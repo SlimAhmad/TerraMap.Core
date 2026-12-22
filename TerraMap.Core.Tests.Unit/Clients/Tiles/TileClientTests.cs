@@ -8,8 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Clients.Tiles;
-using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
-using TerraMap.Core.Services.Foundations.Tiles;
+using TerraMap.Core.Models.Services.Orchestrations.Tiles.Exceptions;
+using TerraMap.Core.Services.Orchestrations.Tiles;
 using Tynamix.ObjectFiller;
 using Xeptions;
 
@@ -17,15 +17,15 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 {
     public partial class TileClientTests
     {
-        private readonly Mock<ITileService> tileServiceMock;
+        private readonly Mock<ITileOrchestrationService> tileOrchestrationServiceMock;
         private readonly ITileClient tileClient;
 
         public TileClientTests()
         {
-            this.tileServiceMock = new Mock<ITileService>();
+            this.tileOrchestrationServiceMock = new Mock<ITileOrchestrationService>();
 
             ServiceProvider serviceProvider = new ServiceCollection()
-                .AddTransient(_ => this.tileServiceMock.Object)
+                .AddTransient(_ => this.tileOrchestrationServiceMock.Object)
                     .BuildServiceProvider();
 
             this.tileClient = new TileClient(serviceProvider);
@@ -38,8 +38,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 
             return new TheoryData<Xeption>
             {
-                new TileValidationException(GetRandomString(), innerException),
-                new TileDependencyValidationException(GetRandomString(), innerException)
+                new TileOrchestrationValidationException(GetRandomString(), innerException),
+                new TileOrchestrationDependencyValidationException(GetRandomString(), innerException)
             };
         }
 
@@ -50,8 +50,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 
             return new TheoryData<Xeption>
             {
-                new TileDependencyException(GetRandomString(), innerException),
-                new TileServiceException(GetRandomString(), innerException)
+                new TileOrchestrationDependencyException(GetRandomString(), innerException),
+                new TileOrchestrationServiceException(GetRandomString(), innerException)
             };
         }
 
