@@ -37,9 +37,25 @@ namespace TerraMap.Blazor.Views.Components
             this.tileChangeTokenSource = new CancellationTokenSource();
             CancellationToken cancellationToken = this.tileChangeTokenSource.Token;
 
-            this.tileChange = ChangeTilesAsync(this.tileChange, mapRenderer, cancellationToken);
-            await previousTokenSource.CancelAsync();
-            await this.tileChange;
+            try
+            {
+                Task newTileChange = ChangeTilesAsync(this.tileChange, mapRenderer, cancellationToken);
+                this.tileChange = newTileChange;
+                await previousTokenSource.CancelAsync();
+                await newTileChange;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // A newer change replaces this one.
+                return;
+            }
+            catch (Exception exception)
+            {
+                await ReportFailureAsync(exception);
+
+                return;
+            }
+
             await FinishLoadingAsync();
         }
 

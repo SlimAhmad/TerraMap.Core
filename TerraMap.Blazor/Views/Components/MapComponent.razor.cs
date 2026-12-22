@@ -118,6 +118,12 @@ namespace TerraMap.Blazor.Views.Components
 
         private async Task ReportFailureAsync(Exception exception)
         {
+            if (State is ComponentState.Loading)
+            {
+                State = ComponentState.Error;
+            }
+
+            await Failed.InvokeAsync(exception);
         }
     }
 }
