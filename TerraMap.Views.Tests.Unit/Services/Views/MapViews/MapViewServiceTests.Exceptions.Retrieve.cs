@@ -111,5 +111,26 @@ namespace TerraMap.Views.Tests.Unit.Services.Views.MapViews
             this.capabilityClientMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            string someMapSourceId = GetRandomString();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<MapView> retrieveMapViewTask =
+                this.mapViewService.RetrieveMapViewAsync(someMapSourceId, cancelledToken);
+
+            // then
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveMapViewTask.AsTask);
+
+            actualException.CancellationToken.Should().Be(cancelledToken);
+            this.capabilityClientMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
