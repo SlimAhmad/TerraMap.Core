@@ -37,5 +37,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
+        ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
     }
 }
