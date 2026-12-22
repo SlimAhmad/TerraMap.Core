@@ -199,6 +199,11 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private static List<MapLayer> GetShownLayers(
             List<MapLayer> mapLayers,
             Dictionary<string, SceneSource> sceneSources,
