@@ -78,7 +78,39 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default)
+        {
+            if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
+            {
+                await this.mapLibreBroker.DeleteMapAsync(cancellationToken);
+            }
+
+            await this.mapLibreBroker.InsertMapAsync(
+                mapState.Camera,
+                mapState.Constraints ?? CreateDefaultConstraints(),
+                mapState.Padding ?? new MapPadding(),
+                cancellationToken);
+        }
+
+        private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.mapLibreBroker.DeleteMapAsync(cancellationToken);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The user has left the page, so the browser has already removed the map.
+            }
+        }
+
+        private static CameraConstraints CreateDefaultConstraints()
+        {
+            return new CameraConstraints
+            {
+                MaximumZoom = DefaultMaximumZoom,
+                MaximumPitch = DefaultMaximumPitch
+            };
+        }
     }
 }
