@@ -24,8 +24,18 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 (Rule: IsNotPositive(mapImage.PixelRatio), Parameter: nameof(MapImage.PixelRatio)));
         }
 
+        private static void ValidateTileOnModify(TileImage tileImage, Tile tile)
+        {
+            ValidateTileImageIsNotNull(tileImage);
+            ValidateIsNotNull(tile, name: "Tile");
+            Validate((Rule: IsInvalid(tile.Content), Parameter: nameof(Tile.Content)));
+        }
+
         private static void ValidateSceneIsNotNull(Scene scene) =>
             ValidateIsNotNull(scene, name: "Scene");
+
+        private static void ValidateTileImageIsNotNull(TileImage tileImage) =>
+            ValidateIsNotNull(tileImage, name: "Tile image");
 
         private static void ValidateIsNotNull(object value, string name)
         {
