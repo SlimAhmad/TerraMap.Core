@@ -40,6 +40,10 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutOpenStreetMapTileException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullOpenStreetMapTileCoordinateException nullOpenStreetMapTileCoordinateException)
             {
                 throw await CreateAndLogValidationExceptionAsync(

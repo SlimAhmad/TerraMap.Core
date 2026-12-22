@@ -36,6 +36,7 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTileCoordinateOnRetrieve(tileCoordinate);
 
             OpenStreetMapTile openStreetMapTile =
