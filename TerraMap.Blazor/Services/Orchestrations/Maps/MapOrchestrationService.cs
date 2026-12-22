@@ -102,6 +102,23 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask AddOrModifySourceAsync(
+            MapSource mapSource,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var sceneSource = new SceneSource
+            {
+                Source = mapSource,
+                TileCapabilities = await RetrieveTileCapabilitiesAsync(mapSource, cancellationToken)
+            };
+
+            await this.sceneService.AddOrModifySourceAsync(sceneSource, cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
@@ -109,6 +126,15 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             await this.sceneService.RemoveStateAsync(cancellationToken);
         },
         cancellationToken);
+
+        private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            MapSource mapSource,
+            CancellationToken cancellationToken)
+        {
+            return mapSource?.Type is MapSourceType.RasterTiles or MapSourceType.VectorTiles
+                ? await this.mapTileService.RetrieveTileCapabilitiesAsync(mapSource.Id, cancellationToken)
+                : null;
+        }
 
         private async ValueTask<SceneTileResponse> RetrieveSceneTileAsync(
             SceneTileRequest sceneTileRequest,
