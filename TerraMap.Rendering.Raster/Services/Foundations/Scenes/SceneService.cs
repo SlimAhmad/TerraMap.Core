@@ -199,10 +199,14 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+        public async ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+
+            return await this.geometryBroker.GetCoordinateAsync(mapState, screenPoint);
+        }
 
         private static List<MapLayer> GetShownLayers(
             List<MapLayer> mapLayers,
