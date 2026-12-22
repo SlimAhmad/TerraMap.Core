@@ -66,8 +66,28 @@ namespace TerraMap.Blazor.Views.Bases
         public IReadOnlyDictionary<string, object> AdditionalAttributes { get; set; }
 
         /// <inheritdoc />
-        protected override Task OnAfterRenderAsync(bool firstRender) =>
-            throw new System.NotImplementedException();
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (Renderer is null || Renderer == this.initializedRenderer)
+            {
+                return;
+            }
+
+            this.initializedRenderer = Renderer;
+
+            try
+            {
+                await InitializeRendererAsync(Renderer);
+            }
+            catch (Exception exception) when (Failed.HasDelegate)
+            {
+                await Failed.InvokeAsync(exception);
+
+                return;
+            }
+
+            await Ready.InvokeAsync();
+        }
 
         private async ValueTask InitializeRendererAsync(IWebMapRenderer webMapRenderer)
         {
