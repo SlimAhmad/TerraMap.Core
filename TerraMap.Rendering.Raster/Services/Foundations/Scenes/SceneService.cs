@@ -1,0 +1,95 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.Raster.Brokers.Geometries;
+using TerraMap.Rendering.Raster.Brokers.Loggings;
+using TerraMap.Rendering.Raster.Brokers.Scenes;
+using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
+
+namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
+{
+    internal partial class SceneService : ISceneService
+    {
+        private const double MaximumLatitude = 85.0511287798066;
+        private const double DefaultMaximumZoom = 22;
+        private readonly ISceneBroker sceneBroker;
+        private readonly IGeometryBroker geometryBroker;
+        private readonly ILoggingBroker loggingBroker;
+
+        public SceneService(
+            ISceneBroker sceneBroker,
+            IGeometryBroker geometryBroker,
+            ILoggingBroker loggingBroker)
+        {
+            this.sceneBroker = sceneBroker;
+            this.geometryBroker = geometryBroker;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStateOnAdd(mapState);
+
+            var newMapState = new MapState
+            {
+                Camera = ConstrainCamera(mapState.Camera, mapState.Constraints),
+                Padding = mapState.Padding,
+                Viewport = mapState.Viewport,
+                Constraints = mapState.Constraints
+            };
+
+            await this.sceneBroker.UpdateStateAsync(newMapState);
+        },
+        cancellationToken);
+
+        private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
+        {
+            CoordinateBounds bounds = cameraConstraints?.Bounds;
+
+            var center = new Coordinate
+            {
+                Latitude = Math.Clamp(
+                    mapCamera.Center.Latitude,
+                    min: Math.Max(bounds?.South ?? -MaximumLatitude, -MaximumLatitude),
+                    max: Math.Min(bounds?.North ?? MaximumLatitude, MaximumLatitude)),
+
+                Longitude = Math.Clamp(
+                    mapCamera.Center.Longitude,
+                    min: bounds?.West ?? -180,
+                    max: bounds?.East ?? 180)
+            };
+
+            return CreateCamera(center, ConstrainZoom(mapCamera.Zoom, cameraConstraints));
+        }
+
+        private static double ConstrainZoom(double zoom, CameraConstraints cameraConstraints)
+        {
+            return Math.Clamp(
+                zoom,
+                min: cameraConstraints?.MinimumZoom ?? 0,
+                max: cameraConstraints?.MaximumZoom ?? DefaultMaximumZoom);
+        }
+
+        private static MapCamera CreateCamera(Coordinate center, double zoom)
+        {
+            return new MapCamera
+            {
+                Center = center,
+                Zoom = zoom
+            };
+        }
+    }
+}
