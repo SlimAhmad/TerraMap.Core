@@ -89,6 +89,31 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
+        public ValueTask ModifyTileImageAsync(
+            TileImage tileImage,
+            Tile tile,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTileOnModify(tileImage, tile);
+            SKImage image = await this.surfaceBroker.DecodeImageAsync(tile.Content);
+            ValidateImageIsDecoded(image, name: "Tile");
+            await UpdateTileImageAsync(tileImage, TileImageStatus.Loaded, image);
+        },
+        cancellationToken);
+
+        public ValueTask ModifyTileImageAsFailedAsync(
+            TileImage tileImage,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTileImageIsNotNull(tileImage);
+            await UpdateTileImageAsync(tileImage, TileImageStatus.Failed, image: null);
+        },
+        cancellationToken);
+
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
             return scene.Layers.Where(layer => layer.Type is MapLayerType.Raster)
