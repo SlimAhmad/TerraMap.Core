@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTileStorageException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullTileStorageException nullTileStorageException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileStorageException);
