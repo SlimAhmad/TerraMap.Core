@@ -14,34 +14,41 @@ namespace TerraMap.Rendering.MapLibre.Styles.Tests.Unit
 {
     public partial class SourceDocumentTests
     {
-        [Theory]
-        [InlineData(MapSourceType.RasterTiles, "raster")]
-        [InlineData(MapSourceType.VectorTiles, "vector")]
-        public void ShouldCreateTileSource(MapSourceType mapSourceType, string expectedType)
+        [Fact]
+        public void ShouldCreateRasterTileSource()
         {
             // given
-            var sceneSource = new SceneSource
-            {
-                Source = new MapSource
-                {
-                    Id = "streets",
-                    Type = mapSourceType
-                },
-
-                TileCapabilities = new TileCapabilities
-                {
-                    TileSize = 512,
-                    MinimumZoom = 1,
-                    MaximumZoom = 14
-                }
-            };
+            SceneSource sceneSource = CreateTileSource(MapSourceType.RasterTiles);
 
             string expectedDocument =
-                $$"""
+                """
                 {
-                    "type": "{{expectedType}}",
+                    "type": "raster",
                     "tiles": ["terramap://tiles/streets/{z}/{x}/{y}"],
                     "tileSize": 512,
+                    "minzoom": 1,
+                    "maxzoom": 14
+                }
+                """;
+
+            // when
+            string actualDocument = SourceDocument.Create(sceneSource);
+
+            // then
+            AssertSameJson(actualDocument, expectedDocument);
+        }
+
+        [Fact]
+        public void ShouldCreateVectorTileSourceWithoutTileSize()
+        {
+            // given
+            SceneSource sceneSource = CreateTileSource(MapSourceType.VectorTiles);
+
+            string expectedDocument =
+                """
+                {
+                    "type": "vector",
+                    "tiles": ["terramap://tiles/streets/{z}/{x}/{y}"],
                     "minzoom": 1,
                     "maxzoom": 14
                 }
@@ -122,6 +129,25 @@ namespace TerraMap.Rendering.MapLibre.Styles.Tests.Unit
         }
 
         private static readonly ClusterOptions noClusterOptions = null;
+
+        private static SceneSource CreateTileSource(MapSourceType mapSourceType)
+        {
+            return new SceneSource
+            {
+                Source = new MapSource
+                {
+                    Id = "streets",
+                    Type = mapSourceType
+                },
+
+                TileCapabilities = new TileCapabilities
+                {
+                    TileSize = 512,
+                    MinimumZoom = 1,
+                    MaximumZoom = 14
+                }
+            };
+        }
 
         private static SceneSource CreateFeatureSource(ClusterOptions clusterOptions)
         {
