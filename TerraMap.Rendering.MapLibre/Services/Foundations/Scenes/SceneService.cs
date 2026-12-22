@@ -194,6 +194,66 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapLayerOnAddOrModify(mapLayer);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            ValidateSourceExists(sceneSources, mapLayer.SourceId);
+            ValidateLayerFitsSource(mapLayer, sceneSources[mapLayer.SourceId]);
+            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            string nextMapLayerId = GetNextLayerId(mapLayers, mapLayer);
+            MapLayer maybeMapLayer = mapLayers.Find(layer => layer.Id == mapLayer.Id);
+
+            if (maybeMapLayer is null)
+            {
+                await this.mapLibreBroker.InsertLayerAsync(mapLayer, nextMapLayerId);
+            }
+            else
+            {
+                await ReplaceLayerAsync(mapLayers, maybeMapLayer, mapLayer, nextMapLayerId);
+            }
+        },
+        cancellationToken);
+
+        private async ValueTask ReplaceLayerAsync(
+            List<MapLayer> mapLayers,
+            MapLayer currentMapLayer,
+            MapLayer newMapLayer,
+            string nextMapLayerId)
+        {
+            await this.mapLibreBroker.DeleteLayerByIdAsync(currentMapLayer.Id);
+
+            try
+            {
+                await this.mapLibreBroker.InsertLayerAsync(newMapLayer, nextMapLayerId);
+            }
+            catch (Exception)
+            {
+                await this.mapLibreBroker.InsertLayerAsync(
+                    currentMapLayer,
+                    GetNextLayerId(mapLayers, currentMapLayer));
+
+                throw;
+            }
+        }
+
+        private static string GetNextLayerId(List<MapLayer> mapLayers, MapLayer mapLayer)
+        {
+            return mapLayers.Where(layer => layer.Id != mapLayer.Id && CompareLayers(layer, mapLayer) > 0)
+                .Order(Comparer<MapLayer>.Create(CompareLayers))
+                    .FirstOrDefault()?.Id;
+        }
+
+        private static int CompareLayers(MapLayer firstMapLayer, MapLayer secondMapLayer)
+        {
+            return firstMapLayer.Order == secondMapLayer.Order
+                ? string.CompareOrdinal(firstMapLayer.Id, secondMapLayer.Id)
+                : firstMapLayer.Order.CompareTo(secondMapLayer.Order);
+        }
+
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
             return new MapViewport
