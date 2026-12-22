@@ -24,6 +24,9 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
     /// </summary>
     public sealed class MapBroker : IAsyncDisposable
     {
+        private static readonly string mapboxAccessToken =
+            Environment.GetEnvironmentVariable("TERRAMAP_MAPBOX_TOKEN");
+
         public const string StreetSourceId = "streets";
         public const string TopographicSourceId = "topographic";
         private const string UserAgent = "TerraMapSample/0.1 (+https://github.com/SlimAhmad/TerraMap.Core)";
@@ -51,11 +54,20 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
         public event EventHandler TileRequested;
 
         /// <summary>
-        /// Gets the address of the MapLibre style to show instead of the tiles, or null.
+        /// Gets the address of the style to show instead of the tiles, or null.
         /// </summary>
-        public string StyleUrl { get; } = Environment.GetEnvironmentVariable("TERRAMAP_STYLE_URL");
+        public string StyleUrl { get; } =
+            Environment.GetEnvironmentVariable("TERRAMAP_STYLE_URL")
+                ?? (mapboxAccessToken is null ? null : "mapbox://styles/mapbox/standard");
 
         public IWebMapRenderer CreateWebMapRenderer(IJSRuntime jsRuntime)
+        {
+            return mapboxAccessToken is null
+                ? CreateMapLibreWebMapRenderer(jsRuntime)
+                : CreateMapboxWebMapRenderer(jsRuntime);
+        }
+
+        private MapLibreWebMapRenderer CreateMapLibreWebMapRenderer(IJSRuntime jsRuntime)
         {
             var mapLibreWebMapRendererConfiguration = new MapLibreWebMapRendererConfiguration();
             mapLibreWebMapRendererConfiguration.StyleUrl = StyleUrl;
@@ -66,6 +78,17 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
             }
 
             return new MapLibreWebMapRenderer(mapLibreWebMapRendererConfiguration, jsRuntime);
+        }
+
+        private MapboxWebMapRenderer CreateMapboxWebMapRenderer(IJSRuntime jsRuntime)
+        {
+            var mapboxWebMapRendererConfiguration = new MapboxWebMapRendererConfiguration
+            {
+                AccessToken = mapboxAccessToken,
+                StyleUrl = StyleUrl
+            };
+
+            return new MapboxWebMapRenderer(mapboxWebMapRendererConfiguration, jsRuntime);
         }
 
         public int GetTileRequestCount()
