@@ -58,5 +58,91 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             await this.surfaceBroker.UpsertSurfaceImageAsync(surfaceImage);
         },
         cancellationToken);
+
+        public ValueTask<TileImage> AddNextTileImageAsync(
+            Scene scene,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneIsNotNull(scene);
+            DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
+
+            foreach (SceneSource sceneSource in GetShownRasterSources(scene))
+            {
+                List<VisibleTile> visibleTiles =
+                    await this.geometryBroker.GetVisibleTilesAsync(scene.State, sceneSource.TileCapabilities);
+
+                foreach (VisibleTile visibleTile in visibleTiles)
+                {
+                    TileImage tileImage =
+                        await TryAddTileImageAsync(sceneSource, visibleTile.Coordinate, currentDate);
+
+                    if (tileImage is not null)
+                    {
+                        return tileImage;
+                    }
+                }
+            }
+
+            return null;
+        },
+        cancellationToken);
+
+        private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
+        {
+            return scene.Layers.Where(layer => layer.Type is MapLayerType.Raster)
+                .Select(layer => layer.SourceId)
+                    .Distinct()
+                        .Select(mapSourceId => scene.Sources[mapSourceId]);
+        }
+
+        private async ValueTask<TileImage> TryAddTileImageAsync(
+            SceneSource sceneSource,
+            TileCoordinate tileCoordinate,
+            DateTimeOffset currentDate)
+        {
+            var tileImage = new TileImage
+            {
+                Key = CreateTileImageKey(sceneSource.Source.Id, tileCoordinate),
+                Status = TileImageStatus.Requested,
+                UsedDate = currentDate
+            };
+
+            TileImage maybeTileImage = await this.surfaceBroker.SelectTileImageByKeyAsync(tileImage.Key);
+
+            if (maybeTileImage is not null && await IsReadyForRetryAsync(maybeTileImage, currentDate) is false)
+            {
+                return null;
+            }
+
+            bool isAdded = maybeTileImage is null
+                ? await this.surfaceBroker.InsertTileImageAsync(tileImage)
+                : await this.surfaceBroker.UpdateTileImageAsync(tileImage, maybeTileImage);
+
+            return isAdded ? tileImage : null;
+        }
+
+        private async ValueTask<bool> IsReadyForRetryAsync(TileImage tileImage, DateTimeOffset currentDate)
+        {
+            return tileImage.Status is TileImageStatus.Failed
+                && tileImage.UsedDate + await this.surfaceBroker.GetTileRetryDelayAsync() <= currentDate;
+        }
+
+        private static TileImageKey CreateTileImageKey(string mapSourceId, TileCoordinate tileCoordinate) =>
+            new TileImageKey(mapSourceId, tileCoordinate.Zoom, tileCoordinate.X, tileCoordinate.Y);
+
+        private async ValueTask UpdateTileImageAsync(TileImage tileImage, TileImageStatus status, SKImage image)
+        {
+            var newTileImage = new TileImage
+            {
+                Key = tileImage.Key,
+                Status = status,
+                Image = image,
+                UsedDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync()
+            };
+
+            await this.surfaceBroker.UpdateTileImageAsync(newTileImage, tileImage);
+        }
     }
 }
