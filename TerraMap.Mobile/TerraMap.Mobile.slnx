@@ -14,6 +14,7 @@
     <Project Path="../TerraMap.Avalonia.Android/TerraMap.Avalonia.Android.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Samples/">
+    <Project Path="../TerraMap.Samples.Avalonia.Android/TerraMap.Samples.Avalonia.Android.csproj" />
     <Project Path="../TerraMap.Samples.Maui/TerraMap.Samples.Maui.csproj" />
   </Folder>
 </Solution>

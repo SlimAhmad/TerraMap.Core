@@ -1,0 +1,15 @@
+<UserControl
+    x:Class="TerraMap.Samples.Avalonia.Android.Views.Pages.MapPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:TerraMap.Avalonia.Views.Components">
+    <Grid RowDefinitions="*,Auto">
+        <components:MapComponent x:Name="Map" />
+        <TextBlock
+            x:Name="Status"
+            Grid.Row="1"
+            Margin="12"
+            Text="Tap a shape on the map."
+            TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

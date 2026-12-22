@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.terramap.samples.avalonia</ApplicationId>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="MapboxAccessToken" Value="$(TERRAMAP_MAPBOX_TOKEN)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\SampleLayers.cs" Link="Views\Pages\SampleLayers.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Avalonia.Android\TerraMap.Avalonia.Android.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.Mapbox.Android\TerraMap.Rendering.Mapbox.Android.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
+  </ItemGroup>
+
+  <!-- Apps that install the package get this file from it. -->
+  <Import Project="..\TerraMap.Bindings.Mapbox.Android\TerraMap.Bindings.Mapbox.Android.targets" />
+
+</Project>
