@@ -78,8 +78,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default)
+        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStateOnAdd(mapState);
+
             if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
             {
                 await this.mapLibreBroker.DeleteMapAsync(cancellationToken);
@@ -90,7 +94,8 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                 mapState.Constraints ?? CreateDefaultConstraints(),
                 mapState.Padding ?? new MapPadding(),
                 cancellationToken);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
