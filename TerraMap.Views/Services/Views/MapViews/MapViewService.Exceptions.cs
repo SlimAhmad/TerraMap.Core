@@ -6,6 +6,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Core.Models.Clients.Capabilities.Exceptions;
 using TerraMap.Views.Models.Views.MapViews;
 using TerraMap.Views.Models.Views.MapViews.Exceptions;
 using Xeptions;
@@ -32,6 +33,16 @@ namespace TerraMap.Views.Services.Views.MapViews
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundMapViewException);
             }
+            catch (CapabilityClientDependencyException capabilityClientDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    capabilityClientDependencyException.InnerException as Xeption);
+            }
+            catch (CapabilityClientServiceException capabilityClientServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    capabilityClientServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<MapViewValidationException> CreateAndLogValidationExceptionAsync(
@@ -45,6 +56,19 @@ namespace TerraMap.Views.Services.Views.MapViews
             await this.loggingBroker.LogErrorAsync(mapViewValidationException);
 
             return mapViewValidationException;
+        }
+
+        private async ValueTask<MapViewDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapViewDependencyException =
+                new MapViewDependencyException(
+                    message: "Map view dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapViewDependencyException);
+
+            return mapViewDependencyException;
         }
     }
 }
