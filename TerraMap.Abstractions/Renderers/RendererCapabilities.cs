@@ -37,5 +37,11 @@ namespace TerraMap.Abstractions.Renderers
         /// Gets or sets a value indicating whether nearby points can be grouped.
         /// </summary>
         public bool IsClusteringSupported { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the camera can move with an animation. If not,
+        /// only <see cref="Maps.CameraTransitionType.Jump"/> works.
+        /// </summary>
+        public bool IsCameraAnimationSupported { get; set; }
     }
 }
