@@ -16,6 +16,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [Theory]
         [InlineData("TerraMap.Core")]
         [InlineData("TerraMap.Providers.OpenStreetMap")]
+        [InlineData("TerraMap.Rendering.MapLibre")]
         [InlineData("TerraMap.Rendering.Raster")]
         public void ShouldOnlyContainServicesThatFollowHierarchy(string assemblyName)
         {

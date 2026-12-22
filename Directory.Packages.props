@@ -17,6 +17,8 @@
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <PackageVersion Include="DeepCloner" Version="0.10.4" />
     <PackageVersion Include="FluentAssertions" Version="[7.2.2]" />
+    <PackageVersion Include="Maplibre.NativeFfi" Version="[0.202612.5]" />
+    <PackageVersion Include="Maplibre.NativeFfi.Runtime" Version="[0.202612.5]" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />

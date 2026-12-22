@@ -29,6 +29,8 @@ jobs:
       run: dotnet test TerraMap.Providers.OpenStreetMap.Tests.Unit --no-build --verbosity normal
     - name: Test - OpenStreetMap Acceptance
       run: dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance --no-build --verbosity normal
+    - name: Test - MapLibre Unit
+      run: dotnet test TerraMap.Rendering.MapLibre.Tests.Unit --no-build --verbosity normal
     - name: Test - Raster Unit
       run: dotnet test TerraMap.Rendering.Raster.Tests.Unit --no-build --verbosity normal
     - name: Test - Raster Acceptance
