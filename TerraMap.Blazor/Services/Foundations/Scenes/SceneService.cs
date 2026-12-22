@@ -177,10 +177,15 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default)
+        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapLayerOnAddOrModify(mapLayer);
             await ValidateMapIsCreatedAsync();
             Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            ValidateSourceExists(sceneSources, mapLayer.SourceId);
+            ValidateLayerFitsSource(mapLayer, sceneSources[mapLayer.SourceId]);
             List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
             string nextMapLayerId = GetNextLayerId(mapLayers, mapLayer);
             MapLayer maybeMapLayer = mapLayers.Find(layer => layer.Id == mapLayer.Id);
@@ -198,7 +203,8 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                     nextMapLayerId,
                     cancellationToken);
             }
-        }
+        },
+        cancellationToken);
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
