@@ -116,5 +116,22 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.TileStorages
             this.tileStorageBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnAddAsync()
+        {
+            // given
+            Tile someTile = CreateRandomTile();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Tile> addTileTask =
+                this.tileStorageService.AddTileAsync(someTile, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(addTileTask.AsTask);
+            this.tileStorageBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
