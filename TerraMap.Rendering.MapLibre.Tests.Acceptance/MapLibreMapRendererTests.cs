@@ -24,7 +24,6 @@ using TerraMap.Providers.OpenStreetMap;
 using TerraMap.Providers.OpenStreetMap.Models.Configurations;
 using TerraMap.Rendering.MapLibre.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Models.Renderers.Exceptions;
-using TerraMap.Rendering.Skia.Models.Renderers;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;

@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles;
-using TerraMap.Rendering.Skia.Models.Renderers;
 using Native = Maplibre.NativeFfi;
 
 namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres

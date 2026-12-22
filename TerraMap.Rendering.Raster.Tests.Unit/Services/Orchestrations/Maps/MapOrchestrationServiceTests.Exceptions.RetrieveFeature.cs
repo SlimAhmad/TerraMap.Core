@@ -8,10 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.Raster.Models.Services.Orchestrations.Maps.Exceptions;
-using TerraMap.Rendering.Skia.Models.Renderers;
 using Xeptions;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps

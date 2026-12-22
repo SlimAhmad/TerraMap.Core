@@ -3,7 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-namespace TerraMap.Rendering.Skia.Models.Renderers
+namespace TerraMap.Abstractions.Maps
 {
     /// <summary>
     /// Represents a position on the map surface, in device-independent pixels from the top left.

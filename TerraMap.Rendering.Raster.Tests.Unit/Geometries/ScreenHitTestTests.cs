@@ -4,9 +4,9 @@
 // ---------------------------------------------------------------
 
 using FluentAssertions;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Raster.Geometries;
 using TerraMap.Rendering.Raster.Models.Renderers;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
 {

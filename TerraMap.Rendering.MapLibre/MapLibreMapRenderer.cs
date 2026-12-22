@@ -18,7 +18,6 @@ using TerraMap.Rendering.MapLibre.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps;
 using TerraMap.Rendering.Skia;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.MapLibre
 {

@@ -8,7 +8,6 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes.Exceptions;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
 {

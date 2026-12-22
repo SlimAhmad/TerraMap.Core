@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Models.Services.Orchestrations.Maps.Exceptions;
-using TerraMap.Rendering.Skia.Models.Renderers;
 using Xeptions;
 
 namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Orchestrations.Maps

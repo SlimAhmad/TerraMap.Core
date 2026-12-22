@@ -11,7 +11,7 @@ using Maplibre.NativeFfi;
 using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes.Exceptions;
-using ScreenPoint = TerraMap.Rendering.Skia.Models.Renderers.ScreenPoint;
+using ScreenPoint = TerraMap.Abstractions.Maps.ScreenPoint;
 
 namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
 {

@@ -20,7 +20,6 @@ using TerraMap.Rendering.Raster.Models.Renderers.Exceptions;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.Raster.Models.Services.Orchestrations.Maps.Exceptions;
 using TerraMap.Rendering.Raster.Services.Orchestrations.Maps;
-using TerraMap.Rendering.Skia.Models.Renderers;
 using Xeptions;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit
