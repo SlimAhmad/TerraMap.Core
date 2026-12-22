@@ -140,6 +140,25 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateSourceExists(Dictionary<string, SceneSource> sceneSources, string mapSourceId)
+        {
+            if (sceneSources.ContainsKey(mapSourceId) is false)
+            {
+                throw new NotFoundSceneException(message: $"Could not find source with id: {mapSourceId}.");
+            }
+        }
+
+        private static void ValidateSourceIsNotUsed(List<MapLayer> mapLayers, string mapSourceId)
+        {
+            MapLayer maybeMapLayer = mapLayers.Find(layer => layer.SourceId == mapSourceId);
+
+            if (maybeMapLayer is not null)
+            {
+                throw new InvalidSceneException(
+                    message: $"Source {mapSourceId} is used by layer {maybeMapLayer.Id}, remove the layer first.");
+            }
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
