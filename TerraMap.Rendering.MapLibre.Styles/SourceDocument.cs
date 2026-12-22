@@ -39,14 +39,20 @@ namespace TerraMap.Rendering.MapLibre.Styles
 
         private static JsonObject CreateTileSource(MapSource mapSource, TileCapabilities tileCapabilities)
         {
-            return new JsonObject
+            var source = new JsonObject
             {
                 ["type"] = mapSource.Type is MapSourceType.RasterTiles ? "raster" : "vector",
                 ["tiles"] = new JsonArray(TileAddress.CreateTemplate(mapSource.Id)),
-                ["tileSize"] = tileCapabilities.TileSize,
                 ["minzoom"] = tileCapabilities.MinimumZoom,
                 ["maxzoom"] = tileCapabilities.MaximumZoom
             };
+
+            if (mapSource.Type is MapSourceType.RasterTiles)
+            {
+                source["tileSize"] = tileCapabilities.TileSize;
+            }
+
+            return source;
         }
 
         private static JsonObject CreateFeatureSource(MapSource mapSource)
