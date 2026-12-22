@@ -19,6 +19,18 @@ namespace TerraMap.Core.Models.Configurations
         public ITileProvider TileProvider { get; set; }
 
         /// <summary>
+        /// Gets or sets how many bytes of tiles may be kept in memory. The default is 64 MiB.
+        /// </summary>
+        public long TileMemoryCacheSizeInBytes { get; set; } = 64 * 1024 * 1024;
+
+        /// <summary>
+        /// Gets or sets the path of the SQLite file that keeps tiles between runs, or null to
+        /// keep none on disk. The folder must exist. Tiles are only stored if the tile provider's
+        /// terms allow it, and apps that use different tile providers can share one file.
+        /// </summary>
+        public string TileStorageFilePath { get; set; }
+
+        /// <summary>
         /// Gets or sets where TerraMap writes its logs, or null to write none.
         /// </summary>
         public ILoggerFactory LoggerFactory { get; set; }
