@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Rendering.MapLibre.Styles</PackageId>
+    <Description>MapLibre style documents that the TerraMap renderers share.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre" />
+    <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre.Tests.Unit" />
+    <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre.Styles.Tests.Unit" />
+    <InternalsVisibleTo Include="TerraMap.Blazor" />
+    <InternalsVisibleTo Include="TerraMap.Blazor.Tests.Unit" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Abstractions\TerraMap.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

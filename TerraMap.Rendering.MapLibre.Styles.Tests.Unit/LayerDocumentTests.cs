@@ -7,9 +7,8 @@ using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using TerraMap.Abstractions.Layers;
-using TerraMap.Rendering.MapLibre.Styles;
 
-namespace TerraMap.Rendering.MapLibre.Tests.Unit.Styles
+namespace TerraMap.Rendering.MapLibre.Styles.Tests.Unit
 {
     public partial class LayerDocumentTests
     {

@@ -4,9 +4,8 @@
 // ---------------------------------------------------------------
 
 using FluentAssertions;
-using TerraMap.Rendering.MapLibre.Styles;
 
-namespace TerraMap.Rendering.MapLibre.Tests.Unit.Styles
+namespace TerraMap.Rendering.MapLibre.Styles.Tests.Unit
 {
     public partial class ZoomScaleTests
     {

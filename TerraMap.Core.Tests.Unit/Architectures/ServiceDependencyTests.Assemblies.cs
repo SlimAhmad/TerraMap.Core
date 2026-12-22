@@ -38,6 +38,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData("TerraMap.Abstractions")]
         [InlineData("TerraMap.Core")]
         [InlineData("TerraMap.Providers.OpenStreetMap")]
+        [InlineData("TerraMap.Rendering.MapLibre.Styles")]
         [InlineData("TerraMap.Rendering.Raster")]
         public void ShouldNotReferenceUiOrRendererAssemblies(string assemblyName)
         {

@@ -18,6 +18,7 @@ using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Services.Foundations.MapTiles;
 using TerraMap.Rendering.MapLibre.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
 {

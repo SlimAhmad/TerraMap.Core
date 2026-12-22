@@ -16,6 +16,7 @@ using TerraMap.Rendering.MapLibre.Brokers.Loggings;
 using TerraMap.Rendering.MapLibre.Brokers.MapLibres;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Services.Foundations.Scenes;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 using Tynamix.ObjectFiller;
 using Xeptions;
 

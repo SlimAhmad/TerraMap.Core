@@ -5,7 +5,7 @@
 
 using TerraMap.Abstractions.Geometries;
 
-namespace TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes
+namespace TerraMap.Rendering.MapLibre.Styles.Models
 {
     internal class SceneFeature
     {

@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.MapLibre.Styles\TerraMap.Rendering.MapLibre.Styles.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Skia\TerraMap.Rendering.Skia.csproj" />
   </ItemGroup>
 

@@ -15,8 +15,8 @@ using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.MapLibre.Models.Renderers;
-using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Rendering.MapLibre

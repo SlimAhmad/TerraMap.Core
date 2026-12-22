@@ -11,6 +11,7 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Styles;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 using Native = Maplibre.NativeFfi;
 
 namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres

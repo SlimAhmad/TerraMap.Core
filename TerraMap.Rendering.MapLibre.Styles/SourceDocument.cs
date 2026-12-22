@@ -10,7 +10,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Tiles;
-using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Rendering.MapLibre.Styles
 {
