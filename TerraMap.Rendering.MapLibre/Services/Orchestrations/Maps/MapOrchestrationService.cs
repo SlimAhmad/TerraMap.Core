@@ -158,8 +158,13 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
+        {
+            SceneImage sceneImage =
+                await this.surfaceService.RetrieveSceneImageAsync(mapImage, cancellationToken);
+
+            await this.sceneService.AddOrModifyImageAsync(sceneImage, cancellationToken);
+        }
 
         public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
