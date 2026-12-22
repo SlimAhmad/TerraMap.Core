@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Blazor\TerraMap.Blazor.csproj" />
     <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.MapLibre\TerraMap.Rendering.MapLibre.csproj" />
