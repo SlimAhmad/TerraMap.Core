@@ -27,5 +27,26 @@ namespace TerraMap.Blazor.Tests.Unit
             // then
             createAction.Should().Throw<ArgumentNullException>();
         }
+
+        [Theory]
+        [InlineData(null, "https://example.com")]
+        [InlineData(" ", "https://example.com")]
+        [InlineData("pk.test", null)]
+        [InlineData("pk.test", " ")]
+        public void ShouldThrowArgumentExceptionIfSettingIsMissing(string accessToken, string libraryUrl)
+        {
+            // given
+            var configuration = new MapboxWebMapRendererConfiguration
+            {
+                AccessToken = accessToken,
+                LibraryUrl = libraryUrl
+            };
+
+            // when
+            Action createAction = () => new MapboxWebMapRenderer(configuration, this.jsRuntime);
+
+            // then
+            createAction.Should().Throw<ArgumentException>();
+        }
     }
 }
