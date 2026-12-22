@@ -99,9 +99,26 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public ValueTask AddOrModifySourceAsync(
+        public async ValueTask AddOrModifySourceAsync(
             MapSource mapSource,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            var sceneSource = new SceneSource
+            {
+                Source = mapSource,
+                TileCapabilities = await RetrieveTileCapabilitiesAsync(mapSource, cancellationToken)
+            };
+
+            await this.sceneService.AddOrModifySourceAsync(sceneSource, cancellationToken);
+        }
+
+        private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            MapSource mapSource,
+            CancellationToken cancellationToken)
+        {
+            return mapSource?.Type is MapSourceType.RasterTiles
+                ? await this.rasterTileService.RetrieveTileCapabilitiesAsync(mapSource.Id, cancellationToken)
+                : null;
+        }
     }
 }
