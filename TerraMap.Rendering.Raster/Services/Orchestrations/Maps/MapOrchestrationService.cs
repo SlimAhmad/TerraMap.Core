@@ -185,6 +185,24 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Scene scene = await this.sceneService.RetrieveSceneAsync(cancellationToken);
+            TileImage tileImage = await this.surfaceService.AddNextTileImageAsync(scene, cancellationToken);
+
+            if (tileImage is null)
+            {
+                return false;
+            }
+
+            await LoadTileImageAsync(tileImage, cancellationToken);
+
+            return true;
+        },
+        cancellationToken);
+
         private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             MapSource mapSource,
             CancellationToken cancellationToken)
@@ -196,5 +214,28 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
 
         private static string GetAttribution(SceneSource sceneSource) =>
             sceneSource.Source.Attribution ?? sceneSource.TileCapabilities?.Attribution;
+
+        private async ValueTask LoadTileImageAsync(TileImage tileImage, CancellationToken cancellationToken)
+        {
+            try
+            {
+                Tile tile = await this.rasterTileService.RetrieveTileAsync(
+                    tileImage.Key.SourceId,
+                    tileImage.GetTileCoordinate(),
+                    cancellationToken);
+
+                await this.surfaceService.ModifyTileImageAsync(tileImage, tile, cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is RasterTileValidationException
+                    or RasterTileDependencyValidationException
+                    or RasterTileDependencyException
+                    or RasterTileServiceException
+                    or SurfaceValidationException
+                    or SurfaceServiceException)
+            {
+                await this.surfaceService.ModifyTileImageAsFailedAsync(tileImage, cancellationToken);
+            }
+        }
     }
 }
