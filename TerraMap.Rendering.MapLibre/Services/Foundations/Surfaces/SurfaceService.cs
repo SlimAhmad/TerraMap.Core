@@ -50,5 +50,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
             await this.surfaceBroker.UpdateFrameAsync(sceneImage);
         },
         cancellationToken);
+
+        public ValueTask DrawFrameAsync(SKCanvas canvas, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
