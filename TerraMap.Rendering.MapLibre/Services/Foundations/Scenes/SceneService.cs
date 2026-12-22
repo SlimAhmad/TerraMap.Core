@@ -218,12 +218,17 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default)
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateId(mapLayerId);
             await ValidateMapIsCreatedAsync();
             List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            ValidateLayerExists(mapLayers, mapLayerId);
             await this.mapLibreBroker.DeleteLayerByIdAsync(mapLayerId);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,

@@ -202,6 +202,14 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateLayerExists(List<MapLayer> mapLayers, string mapLayerId)
+        {
+            if (mapLayers.Exists(layer => layer.Id == mapLayerId) is false)
+            {
+                throw new NotFoundSceneException(message: $"Could not find layer with id: {mapLayerId}.");
+            }
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
