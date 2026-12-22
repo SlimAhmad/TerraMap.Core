@@ -8,7 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Clients.Tiles.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Core.Services.Foundations.Tiles;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.Tiles
 {
@@ -23,13 +26,35 @@ namespace TerraMap.Core.Clients.Tiles
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            ITileService tileService =
-                serviceScope.ServiceProvider.GetRequiredService<ITileService>();
+                ITileService tileService =
+                    serviceScope.ServiceProvider.GetRequiredService<ITileService>();
 
-            return await tileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+                return await tileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+            }
+            catch (TileValidationException tileValidationException)
+            {
+                throw CreateTileClientValidationException(
+                    tileValidationException.InnerException as Xeption);
+            }
+            catch (TileDependencyValidationException tileDependencyValidationException)
+            {
+                throw CreateTileClientValidationException(
+                    tileDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static TileClientValidationException CreateTileClientValidationException(
+            Xeption innerException)
+        {
+            return new TileClientValidationException(
+                message: "Tile client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
