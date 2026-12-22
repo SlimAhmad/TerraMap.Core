@@ -36,6 +36,15 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             }
         }
 
+        private static void ValidateTileProviderIsRegistered(TileCapabilities tileCapabilities)
+        {
+            if (tileCapabilities is null)
+            {
+                throw new NotSupportedTileException(
+                    message: "Tiles are not supported, no tile provider is registered.");
+            }
+        }
+
         private static void ValidateTileZoomIsSupported(
             TileCoordinate tileCoordinate,
             TileCapabilities tileCapabilities)

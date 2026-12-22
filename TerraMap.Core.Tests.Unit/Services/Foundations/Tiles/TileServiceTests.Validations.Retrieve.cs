@@ -253,5 +253,52 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
             this.tileBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfTileProviderIsNotRegisteredAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            TileCapabilities noTileCapabilities = null;
+
+            var notSupportedTileException =
+                new NotSupportedTileException(
+                    message: "Tiles are not supported, no tile provider is registered.");
+
+            var expectedTileValidationException =
+                new TileValidationException(
+                    message: "Tile validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedTileException);
+
+            this.tileBrokerMock.Setup(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(noTileCapabilities);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileValidationException actualTileValidationException =
+                await Assert.ThrowsAsync<TileValidationException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileValidationException.Should().BeEquivalentTo(
+                expectedTileValidationException);
+
+            this.tileBrokerMock.Verify(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileValidationException))),
+                        Times.Once);
+
+            this.tileBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
