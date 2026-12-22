@@ -236,5 +236,49 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTiles
             await Assert.ThrowsAsync<OperationCanceledException>(retrieveTileTask.AsTask);
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapboxTileServiceException =
+                new FailedMapboxTileServiceException(
+                    message: "Failed Mapbox tile service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapboxTileServiceException =
+                new MapboxTileServiceException(
+                    message: "Mapbox tile service error occurred, contact support.",
+                    innerException: failedMapboxTileServiceException);
+
+            SetupBrokerFailure(someTileCoordinate, serviceException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.mapboxTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTileServiceException actualMapboxTileServiceException =
+                await Assert.ThrowsAsync<MapboxTileServiceException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualMapboxTileServiceException.Should().BeEquivalentTo(
+                expectedMapboxTileServiceException);
+
+            VerifyBrokerCall(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTileServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
