@@ -14,6 +14,7 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Avalonia.Views.Components;
 using TerraMap.Rendering.Skia;
 using TerraMap.Views.Models.Components;
@@ -143,6 +144,76 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
             mapComponent.FindControl<TextBlock>("Attribution").Text.Should().Be("first | second");
         }
 
+        [AvaloniaFact]
+        public void ShouldShowProgressOnlyUntilTilesAreKnown()
+        {
+            // given
+            var mapViewSource = new TaskCompletionSource<MapView>();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+
+            this.mapViewServiceMock.Setup(service =>
+                service.RetrieveMapViewAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask<MapView>(mapViewSource.Task));
+
+            ShowWindow(mapComponent);
+            ProgressBar progressBar = mapComponent.FindControl<ProgressBar>("Loading");
+            bool wasVisible = progressBar.IsVisible;
+
+            // when
+            mapViewSource.SetResult(CreateMapView("streets"));
+            Dispatcher.UIThread.RunJobs();
+
+            // then
+            wasVisible.Should().BeTrue();
+            progressBar.IsVisible.Should().BeFalse();
+        }
+
+        [AvaloniaFact]
+        public void ShouldShowErrorIfTilesCannotBeRetrieved()
+        {
+            // given
+            var expectedException = new InvalidOperationException();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+
+            this.mapViewServiceMock.Setup(service =>
+                service.RetrieveMapViewAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Throws(expectedException);
+
+            // when . then
+            VerifyErrorWhenShown(mapComponent, expectedException);
+        }
+
+        [AvaloniaFact]
+        public void ShouldShowErrorIfRendererCannotStart()
+        {
+            // given
+            var expectedException = new InvalidOperationException();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+
+            this.canvasMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Throws(expectedException);
+
+            // when . then
+            VerifyErrorWhenShown(mapComponent, expectedException);
+        }
+
+        [AvaloniaFact]
+        public void ShouldShowErrorIfRendererIsNotSupported()
+        {
+            // given
+            var actualExceptions = new List<Exception>();
+            var mapComponent = new MapComponent();
+            mapComponent.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+
+            // when
+            mapComponent.Renderer = new Mock<IMapRenderer>().Object;
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeOfType<NotSupportedException>();
+            mapComponent.State.Should().Be(ComponentState.Error);
+        }
+
         private MapComponent CreateMapComponent(string mapSourceId)
         {
             return new MapComponent
@@ -173,6 +244,21 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
                 Source = new MapSource { Id = mapSourceId },
                 Layer = new MapLayer { Id = mapSourceId }
             };
+        }
+
+        private static void VerifyErrorWhenShown(MapComponent mapComponent, Exception expectedException)
+        {
+            var actualExceptions = new List<Exception>();
+            mapComponent.ErrorText = "No map today.";
+            mapComponent.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+            ShowWindow(mapComponent);
+            TextBlock error = mapComponent.FindControl<TextBlock>("Error");
+            error.IsVisible.Should().BeTrue();
+            error.Text.Should().Be("No map today.");
+            mapComponent.State.Should().Be(ComponentState.Error);
+            mapComponent.FindControl<ProgressBar>("Loading").IsVisible.Should().BeFalse();
+            actualExceptions.Should().NotBeEmpty();
+            actualExceptions.Should().AllSatisfy(exception => exception.Should().BeSameAs(expectedException));
         }
 
         private void VerifyTilesAdded(string mapSourceId)
