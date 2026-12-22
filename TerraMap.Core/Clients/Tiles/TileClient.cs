@@ -46,6 +46,16 @@ namespace TerraMap.Core.Clients.Tiles
                 throw CreateTileClientValidationException(
                     tileDependencyValidationException.InnerException as Xeption);
             }
+            catch (TileDependencyException tileDependencyException)
+            {
+                throw CreateTileClientDependencyException(
+                    tileDependencyException.InnerException as Xeption);
+            }
+            catch (TileServiceException tileServiceException)
+            {
+                throw CreateTileClientDependencyException(
+                    tileServiceException.InnerException as Xeption);
+            }
         }
 
         private static TileClientValidationException CreateTileClientValidationException(
@@ -53,6 +63,15 @@ namespace TerraMap.Core.Clients.Tiles
         {
             return new TileClientValidationException(
                 message: "Tile client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static TileClientDependencyException CreateTileClientDependencyException(
+            Xeption innerException)
+        {
+            return new TileClientDependencyException(
+                message: "Tile client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
