@@ -66,5 +66,22 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.TileMemoryCaches
             this.tileMemoryCacheBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnAddAsync()
+        {
+            // given
+            Tile someTile = CreateRandomTile();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Tile> addTileTask =
+                this.tileMemoryCacheService.AddTileAsync(someTile, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(addTileTask.AsTask);
+            this.tileMemoryCacheBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
