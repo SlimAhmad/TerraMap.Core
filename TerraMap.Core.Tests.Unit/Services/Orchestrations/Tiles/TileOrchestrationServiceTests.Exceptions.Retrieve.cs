@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -72,6 +73,55 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
             this.tileMemoryCacheServiceMock.Setup(service =>
                 service.RetrieveTileByCoordinateAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileOrchestrationService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileOrchestrationDependencyException actualTileOrchestrationDependencyException =
+                await Assert.ThrowsAsync<TileOrchestrationDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedTileOrchestrationDependencyException);
+
+            VerifyMemoryCacheRead(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutTileOrchestrationException =
+                new TimeoutTileOrchestrationException(
+                    message: "Failed tile orchestration timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedTileOrchestrationDependencyException =
+                new TileOrchestrationDependencyException(
+                    message: "Tile orchestration dependency error occurred, contact support.",
+                    innerException: timeoutTileOrchestrationException);
+
+            this.tileMemoryCacheServiceMock.Setup(service =>
+                service.RetrieveTileByCoordinateAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
 
             // when
             ValueTask<Tile> retrieveTileTask =
