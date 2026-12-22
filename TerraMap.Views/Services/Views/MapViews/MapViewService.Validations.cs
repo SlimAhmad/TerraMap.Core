@@ -24,5 +24,14 @@ namespace TerraMap.Views.Services.Views.MapViews
                 throw invalidMapViewException;
             }
         }
+
+        private static void ValidateTileProviderExists(MapCapabilities mapCapabilities)
+        {
+            if (mapCapabilities.Tiles is null)
+            {
+                throw new NotFoundMapViewException(
+                    message: "Couldn't find a tile provider. Give one to the TerraMap client and try again.");
+            }
+        }
     }
 }

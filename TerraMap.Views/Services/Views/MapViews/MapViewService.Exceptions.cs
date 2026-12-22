@@ -28,6 +28,10 @@ namespace TerraMap.Views.Services.Views.MapViews
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapViewException);
             }
+            catch (NotFoundMapViewException notFoundMapViewException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notFoundMapViewException);
+            }
         }
 
         private async ValueTask<MapViewValidationException> CreateAndLogValidationExceptionAsync(

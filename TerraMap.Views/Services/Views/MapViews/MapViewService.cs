@@ -36,6 +36,8 @@ namespace TerraMap.Views.Services.Views.MapViews
             MapCapabilities mapCapabilities =
                 await this.capabilityClient.RetrieveMapCapabilitiesAsync(cancellationToken);
 
+            ValidateTileProviderExists(mapCapabilities);
+
             return CreateMapView(mapSourceId, mapCapabilities);
         }, cancellationToken);
 
