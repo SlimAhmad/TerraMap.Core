@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Maui.Android</PackageId>
+    <Description>Shows native map renderers of TerraMap in .NET MAUI apps on Android.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Maui\TerraMap.Maui.csproj" />
+  </ItemGroup>
+
+</Project>

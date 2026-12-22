@@ -7,4 +7,7 @@
     <Project Path="../TerraMap.Rendering.Mapbox.Android.Tests.Acceptance/TerraMap.Rendering.Mapbox.Android.Tests.Acceptance.csproj" />
     <Project Path="../TerraMap.Rendering.Mapbox.Android/TerraMap.Rendering.Mapbox.Android.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Maui/">
+    <Project Path="../TerraMap.Maui.Android/TerraMap.Maui.Android.csproj" />
+  </Folder>
 </Solution>
