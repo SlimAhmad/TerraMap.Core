@@ -49,6 +49,8 @@ namespace TerraMap.Blazor
             MapboxWebMapRendererConfiguration mapboxWebMapRendererConfiguration)
         {
             ArgumentNullException.ThrowIfNull(mapboxWebMapRendererConfiguration);
+            ArgumentException.ThrowIfNullOrWhiteSpace(mapboxWebMapRendererConfiguration.AccessToken);
+            ArgumentException.ThrowIfNullOrWhiteSpace(mapboxWebMapRendererConfiguration.LibraryUrl);
 
             return new WebMapConfiguration
             {
