@@ -17,5 +17,9 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
     {
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
         ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default);
     }
 }
