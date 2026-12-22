@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.Skia;
 using TerraMap.Samples.Avalonia.Brokers.Maps;
 
 namespace TerraMap.Samples.Avalonia.Views.Pages
@@ -17,56 +18,108 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     public partial class MapPage : Window
     {
         private readonly MapBroker mapBroker;
+        private MapCamera mapCamera;
+        private bool isReady;
 
         public MapPage()
         {
             InitializeComponent();
             this.mapBroker = new MapBroker();
             this.mapBroker.TileRequested += (_, _) => Dispatcher.UIThread.Post(ShowTileRequests);
-            this.mapBroker.Renderer.FeatureTapped += (_, eventArgs) => Status.Text = $"Tapped: {eventArgs.FeatureId}";
 
-            Map.InitialCamera = new MapCamera
+            this.mapCamera = new MapCamera
             {
                 Center = new Coordinate { Latitude = 6.5244, Longitude = 3.3792 },
                 Zoom = 11
             };
 
+            Marker.IsChecked = true;
+            Route.IsChecked = true;
+            Zone.IsChecked = true;
+            Connect(Marker, SampleLayers.CreateMarkerLayer());
+            Connect(Route, SampleLayers.CreateRouteLayer());
+            Connect(Zone, SampleLayers.CreateZoneLayer());
+            Topographic.IsCheckedChanged += (_, _) => Run(ShowTilesAsync);
+            Tilt.IsCheckedChanged += (_, _) => Run(TiltAsync);
+            MapLibre.IsCheckedChanged += (_, _) => Run(ShowRendererAsync);
             Map.Ready += (_, _) => Run(AddMapAsync);
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
-            Map.Renderer = this.mapBroker.Renderer;
-            Attribution.Renderer = this.mapBroker.Renderer;
-            Closed += (_, _) => Run(this.mapBroker.DisposeAsync);
+            Closed += (_, _) => Run(CloseAsync);
+            Run(ShowRendererAsync);
+        }
+
+        private async ValueTask ShowRendererAsync()
+        {
+            this.isReady = false;
+            ICanvasMapRenderer previousRenderer = Map.Renderer;
+
+            ICanvasMapRenderer canvasMapRenderer = MapLibre.IsChecked is true
+                ? this.mapBroker.CreateMapLibreMapRenderer()
+                : this.mapBroker.CreateRasterMapRenderer();
+
+            canvasMapRenderer.CameraChanged += (_, eventArgs) => this.mapCamera = eventArgs.Camera;
+
+            canvasMapRenderer.FeatureTapped += (_, eventArgs) =>
+                Dispatcher.UIThread.Post(() => Status.Text = $"Tapped: {eventArgs.FeatureId}");
+
+            Tilt.IsEnabled = canvasMapRenderer.Capabilities.IsPitchSupported;
+            Tilt.IsChecked = false;
+            MapLibre.IsEnabled = false;
+            Map.InitialCamera = CreateCamera(bearing: 0, pitch: 0);
+            Map.Renderer = canvasMapRenderer;
+            Attribution.Renderer = canvasMapRenderer;
+
+            if (previousRenderer is not null)
+            {
+                await previousRenderer.DisposeAsync();
+            }
         }
 
         private async ValueTask AddMapAsync()
         {
-            await this.mapBroker.Renderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
-            await this.mapBroker.Renderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage());
-            await ShowTilesAsync(isTopographic: false);
-
-            Connect(Marker, SampleLayers.CreateMarkerLayer());
-            Connect(Route, SampleLayers.CreateRouteLayer());
-            Connect(Zone, SampleLayers.CreateZoneLayer());
-
-            Topographic.IsCheckedChanged += (_, _) =>
-                Run(() => ShowTilesAsync(Topographic.IsChecked is true));
-
-            Marker.IsChecked = true;
-            Route.IsChecked = true;
-            Zone.IsChecked = true;
+            await Map.Renderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
+            await Map.Renderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage());
+            this.isReady = true;
+            await ShowTilesAsync();
+            await ShowLayerAsync(Marker, SampleLayers.CreateMarkerLayer());
+            await ShowLayerAsync(Route, SampleLayers.CreateRouteLayer());
+            await ShowLayerAsync(Zone, SampleLayers.CreateZoneLayer());
+            MapLibre.IsEnabled = true;
         }
 
-        private void Connect(CheckBox checkBox, MapLayer mapLayer)
+        private void Connect(CheckBox checkBox, MapLayer mapLayer) =>
+            checkBox.IsCheckedChanged += (_, _) => Run(() => ShowLayerAsync(checkBox, mapLayer));
+
+        private async ValueTask ShowLayerAsync(CheckBox checkBox, MapLayer mapLayer)
         {
-            checkBox.IsCheckedChanged += (_, _) => Run(() =>
-                checkBox.IsChecked is true
-                    ? this.mapBroker.Renderer.AddOrUpdateLayerAsync(mapLayer)
-                    : this.mapBroker.Renderer.RemoveLayerByIdAsync(mapLayer.Id));
+            if (this.isReady is false)
+            {
+                return;
+            }
+
+            if (checkBox.IsChecked is true)
+            {
+                await Map.Renderer.AddOrUpdateLayerAsync(mapLayer);
+            }
+            else
+            {
+                await Map.Renderer.RemoveLayerByIdAsync(mapLayer.Id);
+            }
         }
 
-        private async ValueTask ShowTilesAsync(bool isTopographic)
+        private async ValueTask ShowTilesAsync()
         {
-            string mapSourceId = isTopographic ? MapBroker.TopographicSourceId : MapBroker.StreetSourceId;
+            bool isStyleShown = MapLibre.IsChecked is true && this.mapBroker.StyleUrl is not null;
+            Topographic.IsEnabled = isStyleShown is false;
+
+            if (this.isReady is false || isStyleShown)
+            {
+                return;
+            }
+
+            string mapSourceId = Topographic.IsChecked is true
+                ? MapBroker.TopographicSourceId
+                : MapBroker.StreetSourceId;
 
             var mapSource = new MapSource
             {
@@ -74,8 +127,45 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Type = MapSourceType.RasterTiles
             };
 
-            await this.mapBroker.Renderer.AddOrUpdateSourceAsync(mapSource);
-            await this.mapBroker.Renderer.AddOrUpdateLayerAsync(SampleLayers.CreateTileLayer(mapSourceId));
+            await Map.Renderer.AddOrUpdateSourceAsync(mapSource);
+            await Map.Renderer.AddOrUpdateLayerAsync(SampleLayers.CreateTileLayer(mapSourceId));
+        }
+
+        private async ValueTask TiltAsync()
+        {
+            if (this.isReady is false)
+            {
+                return;
+            }
+
+            MapCamera tiltedCamera = Tilt.IsChecked is true
+                ? CreateCamera(bearing: 30, pitch: 50)
+                : CreateCamera(bearing: 0, pitch: 0);
+
+            var cameraTransition = new CameraTransition
+            {
+                Type = CameraTransitionType.Ease,
+                Duration = TimeSpan.FromMilliseconds(800)
+            };
+
+            await Map.Renderer.SetCameraAsync(tiltedCamera, cameraTransition);
+        }
+
+        private MapCamera CreateCamera(double bearing, double pitch)
+        {
+            return new MapCamera
+            {
+                Center = this.mapCamera.Center,
+                Zoom = this.mapCamera.Zoom,
+                Bearing = bearing,
+                Pitch = pitch
+            };
+        }
+
+        private async ValueTask CloseAsync()
+        {
+            await Map.Renderer.DisposeAsync();
+            await this.mapBroker.DisposeAsync();
         }
 
         private async void Run(Func<ValueTask> function)
@@ -93,7 +183,10 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
         private void ShowTileRequests() =>
             TileRequests.Text = $"Tiles downloaded: {this.mapBroker.GetTileRequestCount()}";
 
-        private void ShowFailure(Exception exception) =>
+        private void ShowFailure(Exception exception)
+        {
             Status.Text = (exception.InnerException ?? exception).Message;
+            MapLibre.IsEnabled = true;
+        }
     }
 }

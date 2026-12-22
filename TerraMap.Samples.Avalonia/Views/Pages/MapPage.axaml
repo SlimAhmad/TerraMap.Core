@@ -21,6 +21,8 @@
                 <CheckBox x:Name="Route" Content="Route" />
                 <CheckBox x:Name="Zone" Content="Zone" />
                 <CheckBox x:Name="Topographic" Content="Topographic tiles" />
+                <CheckBox x:Name="MapLibre" Content="Draw with MapLibre" />
+                <CheckBox x:Name="Tilt" Content="Tilt the map" />
                 <TextBlock x:Name="TileRequests" Text="Tiles downloaded: 0" />
                 <TextBlock x:Name="Status" Text="Tap a shape on the map." TextWrapping="Wrap" />
             </StackPanel>
