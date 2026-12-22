@@ -5,7 +5,7 @@
 
 using TerraMap.Abstractions.Tiles;
 
-namespace TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes
+namespace TerraMap.Rendering.MapLibre.Styles.Models
 {
     internal class SceneTileRequest
     {

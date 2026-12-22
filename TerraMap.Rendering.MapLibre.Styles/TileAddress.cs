@@ -6,7 +6,7 @@
 using System;
 using System.Globalization;
 using TerraMap.Abstractions.Tiles;
-using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Rendering.MapLibre.Styles
 {

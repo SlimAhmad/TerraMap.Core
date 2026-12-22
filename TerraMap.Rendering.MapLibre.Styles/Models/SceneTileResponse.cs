@@ -3,7 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-namespace TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes
+namespace TerraMap.Rendering.MapLibre.Styles.Models
 {
     internal class SceneTileResponse
     {

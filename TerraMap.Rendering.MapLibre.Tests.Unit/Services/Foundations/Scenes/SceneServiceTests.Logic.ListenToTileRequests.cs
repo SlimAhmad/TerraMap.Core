@@ -7,7 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
-using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
 {

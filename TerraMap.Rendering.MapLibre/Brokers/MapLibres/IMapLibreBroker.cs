@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 {

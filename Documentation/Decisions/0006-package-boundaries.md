@@ -24,9 +24,9 @@ Each later project arrives with the phase that needs it:
 | Phase | Projects |
 | --- | --- |
 | 2 | `TerraMap.Rendering.Raster`, `TerraMap.Providers.OpenStreetMap`, the first `TerraMap.Avalonia` control and sample, `TerraMap.Tests.Integration` and its Aspire AppHost |
-| 3 | `TerraMap.Rendering.Skia` (the contract of renderers that draw on a SkiaSharp canvas), `TerraMap.Rendering.MapLibre`, and `TerraMap.Bindings.MapLibre.*` if decision 2 falls back to them |
+| 3 | `TerraMap.Rendering.Skia` (the contract of renderers that draw on a SkiaSharp canvas), `TerraMap.Rendering.MapLibre`, `TerraMap.Rendering.MapLibre.Styles` (the style documents that the native and the web renderer share), `TerraMap.Blazor` with the first map component, and `TerraMap.Bindings.MapLibre.*` if decision 2 falls back to them |
 | 4 | `TerraMap.Rendering.Mapbox`, `TerraMap.Providers.Mapbox`, `TerraMap.Bindings.Mapbox.*` |
-| 5 | `TerraMap.Views`, `TerraMap.Maui`, `TerraMap.Blazor`, and the full `TerraMap.Avalonia` |
+| 5 | `TerraMap.Views`, `TerraMap.Maui`, and the full `TerraMap.Avalonia` and `TerraMap.Blazor` |
 | 6 | `TerraMap.Navigation` and the routing and geocoding providers |
 
 A folder becomes its own package only when a second package needs it.
