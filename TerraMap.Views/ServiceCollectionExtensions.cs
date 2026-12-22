@@ -5,7 +5,10 @@
 
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Core.Models.Configurations;
+using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Views
 {
@@ -26,7 +29,15 @@ namespace TerraMap.Views
             this IServiceCollection services,
             TerraMapConfiguration terraMapConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            services.AddSingleton<ITerraMapClient>(_ => new TerraMapClient(terraMapConfiguration));
+
+            services.AddTransient<IMapViewService>(serviceProvider =>
+                serviceProvider.GetRequiredService<ITerraMapClient>()
+                    .CreateMapViewService(serviceProvider.GetService<ILoggerFactory>()));
+
+            return services;
         }
     }
 }
