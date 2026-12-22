@@ -12,5 +12,9 @@ namespace TerraMap.Core.Brokers.TileStorages
     internal interface ITileStorageBroker
     {
         ValueTask<Tile> InsertOrReplaceTileAsync(Tile tile, CancellationToken cancellationToken = default);
+
+        ValueTask<Tile> SelectTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default);
     }
 }

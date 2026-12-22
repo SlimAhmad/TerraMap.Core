@@ -32,6 +32,11 @@ namespace TerraMap.Core.Brokers.TileStorages
             VALUES ($source, $zoom, $x, $y, $content, $contentType, $entityTag, $expiresDate);
             """;
 
+        private const string SelectTileSql = """
+            SELECT Content, ContentType, EntityTag, ExpiresDate FROM Tiles
+            WHERE Source = $source AND Zoom = $zoom AND X = $x AND Y = $y;
+            """;
+
         private readonly string connectionString;
         private readonly string source;
 
@@ -66,6 +71,20 @@ namespace TerraMap.Core.Brokers.TileStorages
             return tile;
         }
 
+        public async ValueTask<Tile> SelectTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqliteConnection(this.connectionString);
+            await OpenConnectionAsync(connection, cancellationToken);
+            await using SqliteCommand command = CreateTileCommand(connection, SelectTileSql, tileCoordinate);
+            await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            return await reader.ReadAsync(cancellationToken)
+                ? ReadTile(reader, tileCoordinate)
+                : null;
+        }
+
         public void Dispose()
         {
             using var connection = new SqliteConnection(this.connectionString);
@@ -95,6 +114,21 @@ namespace TerraMap.Core.Brokers.TileStorages
             command.Parameters.AddWithValue("$y", tileCoordinate.Y);
 
             return command;
+        }
+
+        private static Tile ReadTile(SqliteDataReader reader, TileCoordinate tileCoordinate)
+        {
+            return new Tile
+            {
+                Coordinate = tileCoordinate,
+                Content = reader.GetFieldValue<byte[]>(0),
+                ContentType = reader.IsDBNull(1) ? null : reader.GetString(1),
+                EntityTag = reader.IsDBNull(2) ? null : reader.GetString(2),
+
+                ExpiresDate = reader.IsDBNull(3)
+                    ? null
+                    : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(3))
+            };
         }
     }
 }
