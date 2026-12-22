@@ -10,7 +10,6 @@ using Avalonia.Threading;
 using FluentAssertions;
 using Moq;
 using TerraMap.Avalonia.Views.Bases;
-using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases

@@ -10,14 +10,13 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Models.Bases;
-using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
 {
     /// <summary>
-    /// Shows the map of a raster renderer. The user can drag the map, zoom with the wheel and tap
-    /// features. The app owns the renderer and disposes it.
+    /// Shows the map of any renderer that draws on a canvas. The user can drag the map, zoom with
+    /// the wheel and tap features. The app owns the renderer and disposes it.
     /// </summary>
     public partial class MapBase : Control
     {

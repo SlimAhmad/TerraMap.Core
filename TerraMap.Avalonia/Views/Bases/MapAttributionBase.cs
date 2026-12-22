@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases

@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Avalonia\TerraMap.Avalonia.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
   </ItemGroup>
 
 </Project>

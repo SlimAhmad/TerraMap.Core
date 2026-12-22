@@ -14,8 +14,6 @@ using Moq;
 using SkiaSharp;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Views.Bases;
-using TerraMap.Rendering.Raster;
-using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Skia;
 using TerraMap.Rendering.Skia.Models.Renderers;
 

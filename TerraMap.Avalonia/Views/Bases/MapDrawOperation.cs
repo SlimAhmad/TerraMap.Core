@@ -9,7 +9,6 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
-using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
