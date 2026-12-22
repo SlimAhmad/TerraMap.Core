@@ -106,11 +106,14 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraAsync(
+        public ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapCameraOnModify(mapCamera, cameraTransition);
             await ValidateMapIsCreatedAsync();
 
             await this.mapLibreBroker.UpdateCameraAsync(
@@ -119,7 +122,8 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                 cancellationToken);
 
             return await this.mapLibreBroker.SelectCameraAsync(cancellationToken);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
