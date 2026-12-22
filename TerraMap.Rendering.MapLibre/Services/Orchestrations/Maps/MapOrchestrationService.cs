@@ -201,6 +201,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask LoadFrameAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
