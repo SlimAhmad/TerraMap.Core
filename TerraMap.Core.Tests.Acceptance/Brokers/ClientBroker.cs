@@ -17,7 +17,7 @@ namespace TerraMap.Core.Tests.Acceptance.Brokers
         private readonly HttpClient httpClient;
         private readonly ITerraMapClient terraMapClient;
 
-        public ClientBroker(string tileServerUrl, TimeSpan timeout)
+        public ClientBroker(string tileServerUrl, TimeSpan timeout, string tileStorageFilePath = null)
         {
             this.httpClient = new HttpClient
             {
@@ -25,8 +25,12 @@ namespace TerraMap.Core.Tests.Acceptance.Brokers
                 Timeout = timeout
             };
 
-            var terraMapConfiguration = new TerraMapConfiguration();
-            terraMapConfiguration.TileProvider = new HttpTileProvider(this.httpClient);
+            var terraMapConfiguration = new TerraMapConfiguration
+            {
+                TileProvider = new HttpTileProvider(this.httpClient),
+                TileStorageFilePath = tileStorageFilePath
+            };
+
             this.terraMapClient = new TerraMapClient(terraMapConfiguration);
         }
 
