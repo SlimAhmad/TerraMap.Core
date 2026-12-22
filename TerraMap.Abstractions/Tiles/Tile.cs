@@ -34,6 +34,7 @@ namespace TerraMap.Abstractions.Tiles
 
         /// <summary>
         /// Gets or sets when the source says the tile goes out of date, or null if it doesn't say.
+        /// A tile without a date is kept in memory, but never on disk.
         /// </summary>
         public DateTimeOffset? ExpiresDate { get; set; }
     }
