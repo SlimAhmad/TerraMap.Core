@@ -63,6 +63,11 @@ namespace TerraMap.Rendering.Skia
             await canvasMapRenderer.PanAsync(
                 deltaX: center.X - previousCenter.X,
                 deltaY: center.Y - previousCenter.Y);
+
+            if (previousDistance > 0 && distance > 0)
+            {
+                await canvasMapRenderer.ZoomAsync(center, zoomDelta: Math.Log2(distance / previousDistance));
+            }
         }
 
         /// <summary>
@@ -111,7 +116,14 @@ namespace TerraMap.Rendering.Skia
 
         private (ScreenPoint Center, double Distance) GetSpan()
         {
-            return (this.pointers.Values.First(), Distance: 0);
+            ScreenPoint firstPoint = this.pointers.Values.First();
+            ScreenPoint lastPoint = this.pointers.Values.Last();
+
+            var center = new ScreenPoint(
+                (firstPoint.X + lastPoint.X) / 2,
+                (firstPoint.Y + lastPoint.Y) / 2);
+
+            return (center, GetDistance(firstPoint, lastPoint));
         }
 
         private static double GetDistance(ScreenPoint firstPoint, ScreenPoint secondPoint) =>
