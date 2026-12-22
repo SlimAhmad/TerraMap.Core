@@ -24,15 +24,20 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<SceneImage> RetrieveSceneImageAsync(
+        public ValueTask<SceneImage> RetrieveSceneImageAsync(
             MapImage mapImage,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapImageOnRetrieve(mapImage);
             SceneImage maybeSceneImage = await this.surfaceBroker.DecodeImageAsync(mapImage.Content);
+            ValidateImageIsDecoded(maybeSceneImage, name: $"Image {mapImage.Id}");
             maybeSceneImage.Id = mapImage.Id;
             maybeSceneImage.PixelRatio = mapImage.PixelRatio;
 
             return maybeSceneImage;
-        }
+        },
+        cancellationToken);
     }
 }
