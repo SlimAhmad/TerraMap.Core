@@ -108,6 +108,11 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Rendering.Raster.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - Views Unit",
+                        command:
+                            "dotnet test TerraMap.Views.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - Avalonia Unit",
                         command:
                             "dotnet test TerraMap.Avalonia.Tests.Unit " +
