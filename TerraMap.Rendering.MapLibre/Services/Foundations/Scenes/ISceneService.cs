@@ -49,5 +49,6 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             CancellationToken cancellationToken = default);
         ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
         ValueTask<SceneImage> RetrieveFrameAsync(CancellationToken cancellationToken = default);
+        ValueTask RemoveStateAsync(CancellationToken cancellationToken = default);
     }
 }
