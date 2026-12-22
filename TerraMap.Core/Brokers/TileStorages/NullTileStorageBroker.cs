@@ -20,5 +20,12 @@ namespace TerraMap.Core.Brokers.TileStorages
         {
             return tile;
         }
+
+        public async ValueTask<Tile> SelectTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default)
+        {
+            return null;
+        }
     }
 }
