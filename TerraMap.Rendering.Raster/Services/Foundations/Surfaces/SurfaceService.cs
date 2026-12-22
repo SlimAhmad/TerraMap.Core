@@ -40,9 +40,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
+        public ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapImageOnAddOrModify(mapImage);
             SKImage image = await this.surfaceBroker.DecodeImageAsync(mapImage.Content);
+            ValidateImageIsDecoded(image, name: $"Image {mapImage.Id}");
 
             var surfaceImage = new SurfaceImage
             {
@@ -52,6 +56,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             };
 
             await this.surfaceBroker.UpsertSurfaceImageAsync(surfaceImage);
-        }
+        },
+        cancellationToken);
     }
 }
