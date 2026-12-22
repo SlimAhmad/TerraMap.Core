@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
@@ -25,7 +24,7 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        public async ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default) =>
+            await this.tileStorageBroker.InsertOrReplaceTileAsync(tile, cancellationToken);
     }
 }
