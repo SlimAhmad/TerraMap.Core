@@ -42,5 +42,10 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             await this.mapLibreBroker.ListenToRedrawsAsync(redrawHandler);
         },
         cancellationToken);
+
+        public ValueTask ListenToTileRequestsAsync(
+            Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
