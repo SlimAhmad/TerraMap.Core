@@ -13,12 +13,14 @@
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="CompareNETObjects" Version="4.84.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <PackageVersion Include="DeepCloner" Version="0.10.4" />
     <PackageVersion Include="FluentAssertions" Version="[7.2.2]" />
     <PackageVersion Include="Maplibre.NativeFfi" Version="[0.202612.5]" />
     <PackageVersion Include="Maplibre.NativeFfi.Runtime" Version="[0.202612.5]" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />

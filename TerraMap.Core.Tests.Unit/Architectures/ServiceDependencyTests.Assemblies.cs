@@ -14,6 +14,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
     public partial class ServiceDependencyTests
     {
         [Theory]
+        [InlineData("TerraMap.Blazor")]
         [InlineData("TerraMap.Core")]
         [InlineData("TerraMap.Providers.OpenStreetMap")]
         [InlineData("TerraMap.Rendering.MapLibre")]

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Blazor</PackageId>
+    <Description>Blazor map component for TerraMap.</Description>
+    <!-- BL0016 asks for a try/catch around JavaScript calls. Brokers leave that to the services. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TerraMap.Blazor.Tests.Unit" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Xeption" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.MapLibre.Styles\TerraMap.Rendering.MapLibre.Styles.csproj" />
+  </ItemGroup>
+
+</Project>
