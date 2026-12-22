@@ -55,11 +55,15 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask ModifyViewportAsync(
+        public ValueTask ModifyViewportAsync(
             MapViewport mapViewport,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapViewportOnModify(mapViewport);
             MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
 
             var newMapState = new MapState
             {
@@ -70,7 +74,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             };
 
             await this.sceneBroker.UpdateStateAsync(newMapState);
-        }
+        },
+        cancellationToken);
 
         private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
         {
