@@ -29,6 +29,11 @@ namespace TerraMap.Core.Services.Foundations.Tiles
         {
             ValidateTileCoordinateOnRetrieve(tileCoordinate);
 
+            TileCapabilities tileCapabilities =
+                await this.tileBroker.GetTileCapabilitiesAsync(cancellationToken);
+
+            ValidateTileZoomIsSupported(tileCoordinate, tileCapabilities);
+
             return await this.tileBroker.GetTileAsync(tileCoordinate, cancellationToken);
         });
     }

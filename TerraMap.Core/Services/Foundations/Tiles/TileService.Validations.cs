@@ -36,6 +36,19 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             }
         }
 
+        private static void ValidateTileZoomIsSupported(
+            TileCoordinate tileCoordinate,
+            TileCapabilities tileCapabilities)
+        {
+            if (tileCoordinate.Zoom < tileCapabilities.MinimumZoom
+                || tileCoordinate.Zoom > tileCapabilities.MaximumZoom)
+            {
+                throw new NotSupportedTileException(
+                    message: $"Tile zoom {tileCoordinate.Zoom} is not supported, the provider supports " +
+                        $"zoom {tileCapabilities.MinimumZoom} to {tileCapabilities.MaximumZoom}.");
+            }
+        }
+
         private static dynamic IsInvalidZoom(int zoom) => new
         {
             Condition = zoom < MinimumZoom || zoom > MaximumZoom,

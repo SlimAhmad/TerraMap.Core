@@ -29,6 +29,10 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidTileCoordinateException);
             }
+            catch (NotSupportedTileException notSupportedTileException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedTileException);
+            }
         }
 
         private async ValueTask<TileValidationException> CreateAndLogValidationExceptionAsync(
