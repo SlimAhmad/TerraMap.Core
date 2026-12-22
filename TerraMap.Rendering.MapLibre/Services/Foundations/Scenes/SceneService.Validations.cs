@@ -39,6 +39,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapViewportOnModify(MapViewport mapViewport)
+        {
+            ValidateIsNotNull(mapViewport, name: "Map viewport");
+            ValidateMapViewport(mapViewport);
+        }
+
         private static void ValidateMapViewport(MapViewport mapViewport)
         {
             Validate(
