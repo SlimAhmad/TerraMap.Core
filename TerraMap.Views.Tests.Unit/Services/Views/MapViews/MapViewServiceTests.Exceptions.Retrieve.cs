@@ -132,5 +132,54 @@ namespace TerraMap.Views.Tests.Unit.Services.Views.MapViews
             this.capabilityClientMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            string someMapSourceId = GetRandomString();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapViewServiceException =
+                new FailedMapViewServiceException(
+                    message: "Failed map view service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapViewServiceException =
+                new MapViewServiceException(
+                    message: "Map view service error occurred, contact support.",
+                    innerException: failedMapViewServiceException);
+
+            this.capabilityClientMock.Setup(client =>
+                client.RetrieveMapCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<MapView> retrieveMapViewTask =
+                this.mapViewService.RetrieveMapViewAsync(
+                    someMapSourceId,
+                    TestContext.Current.CancellationToken);
+
+            MapViewServiceException actualMapViewServiceException =
+                await Assert.ThrowsAsync<MapViewServiceException>(
+                    retrieveMapViewTask.AsTask);
+
+            // then
+            actualMapViewServiceException.Should().BeEquivalentTo(
+                expectedMapViewServiceException);
+
+            this.capabilityClientMock.Verify(client =>
+                client.RetrieveMapCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapViewServiceException))),
+                        Times.Once);
+
+            this.capabilityClientMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
