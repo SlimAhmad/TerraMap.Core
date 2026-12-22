@@ -88,6 +88,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateNumbers(params (double Number, string Parameter)[] numbers)
+        {
+            Validate(numbers.Select(number =>
+                (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)

@@ -107,16 +107,20 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraByPanAsync(
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
             double deltaX,
             double deltaY,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((deltaX, nameof(deltaX)), (deltaY, nameof(deltaY)));
             await ValidateMapIsCreatedAsync();
             await this.mapLibreBroker.UpdateCameraByPanAsync(deltaX, deltaY);
 
             return await this.mapLibreBroker.SelectCameraAsync();
-        }
+        },
+        cancellationToken);
 
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
