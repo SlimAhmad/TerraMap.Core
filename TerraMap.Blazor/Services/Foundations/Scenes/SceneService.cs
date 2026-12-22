@@ -34,9 +34,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask ListenToTileRequestsAsync(
+        public async ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.mapLibreBroker.ListenToTileRequestsAsync(tileRequestHandler);
+        }
     }
 }
