@@ -178,10 +178,15 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask RemoveSourceByIdAsync(
+        public async ValueTask RemoveSourceByIdAsync(
             string mapSourceId,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            await this.mapLibreBroker.DeleteSourceByIdAsync(mapSourceId);
+        }
 
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
