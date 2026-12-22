@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -77,6 +79,31 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit.Services.Foundations.OpenS
                 broker.GetCurrentDateTimeOffsetAsync(),
                     Times.Once);
 
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveNoTileIfServerHasNoTileAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+
+            var httpRequestException = new HttpRequestException(
+                message: GetRandomString(),
+                inner: null,
+                statusCode: HttpStatusCode.NotFound);
+
+            SetupBrokerFailure(someTileCoordinate, httpRequestException);
+
+            // when
+            Tile actualTile =
+                await this.openStreetMapTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualTile.Should().BeNull();
+            VerifyBrokerCall(someTileCoordinate);
             VerifyNoOtherCalls();
         }
     }
