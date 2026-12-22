@@ -146,5 +146,21 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileOrchestrationService.RetrieveTileAsync(someTileCoordinate, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(retrieveTileTask.AsTask);
+            VerifyNoOtherCalls();
+        }
     }
 }
