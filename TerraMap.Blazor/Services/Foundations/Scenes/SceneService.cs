@@ -135,10 +135,26 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask AddOrModifySourceAsync(
+        public async ValueTask AddOrModifySourceAsync(
             SceneSource sceneSource,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+
+            if (sceneSources.ContainsKey(sceneSource.Source.Id) is false)
+            {
+                await this.mapLibreBroker.InsertSourceAsync(sceneSource, cancellationToken);
+            }
+            else if (sceneSource.Source.Type is MapSourceType.Features)
+            {
+                await this.mapLibreBroker.UpdateSourceFeaturesAsync(sceneSource, cancellationToken);
+            }
+            else
+            {
+                await this.mapLibreBroker.UpdateSourceAsync(sceneSource);
+            }
+        }
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
