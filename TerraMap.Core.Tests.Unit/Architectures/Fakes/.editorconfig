@@ -1,0 +1,3 @@
+[*.cs]
+# Fake services only declare constructor dependencies; they never use them.
+dotnet_diagnostic.CS9113.severity = none

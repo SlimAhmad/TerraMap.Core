@@ -1,0 +1,27 @@
+name: TerraMap.Core
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+    branches:
+    - main
+jobs:
+  build:
+    name: Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+    - name: Setup Dot Net Version
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.100
+    - name: Restore
+      run: dotnet restore
+    - name: Build
+      run: dotnet build --no-restore
+    - name: Test - Core Unit
+      run: dotnet test TerraMap.Core.Tests.Unit --no-build --verbosity normal
+    - name: Test - Core Acceptance
+      run: dotnet test TerraMap.Core.Tests.Acceptance --no-build --verbosity normal
