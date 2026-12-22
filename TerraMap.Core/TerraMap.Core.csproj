@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Xeption" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\TerraMap.Abstractions\TerraMap.Abstractions.csproj" />
   </ItemGroup>
 
