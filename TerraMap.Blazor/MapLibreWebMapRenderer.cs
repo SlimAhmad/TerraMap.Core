@@ -36,7 +36,12 @@ namespace TerraMap.Blazor
             MapLibreWebMapRendererConfiguration mapLibreWebMapRendererConfiguration,
             IJSRuntime jsRuntime)
         {
-            throw new System.NotImplementedException();
+            ArgumentNullException.ThrowIfNull(mapLibreWebMapRendererConfiguration);
+            ArgumentNullException.ThrowIfNull(jsRuntime);
+            this.serviceProvider = ConfigureDependencies(mapLibreWebMapRendererConfiguration, jsRuntime);
+
+            this.mapOrchestrationService =
+                this.serviceProvider.GetRequiredService<IMapOrchestrationService>();
         }
 
         internal MapLibreWebMapRenderer(IMapOrchestrationService mapOrchestrationService) =>
@@ -72,49 +77,95 @@ namespace TerraMap.Blazor
         };
 
         /// <inheritdoc />
-        public ValueTask AttachAsync(ElementReference mapElement, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask AttachAsync(ElementReference mapElement, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyElementAsync(mapElement, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
         /// <remarks>
         /// The browser measures the element that shows the map, so the viewport isn't used.
         /// </remarks>
-        public ValueTask InitializeAsync(MapState mapState, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask InitializeAsync(MapState mapState, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                async () =>
+                {
+                    await this.mapOrchestrationService.ListenToCameraChangesAsync(
+                        ReportCamera,
+                        cancellationToken);
+
+                    await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
+                    await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
+
+                    return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);
+                },
+                cancellationToken);
+        }
 
         /// <inheritdoc />
         /// <remarks>
         /// The map follows the size of its element by itself. Call this method to measure the
         /// element again right away.
         /// </remarks>
-        public ValueTask ResizeAsync(MapViewport mapViewport, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask ResizeAsync(MapViewport mapViewport, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.RefreshSizeAsync(cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
         public ValueTask SetCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition = null,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyCameraAsync(mapCamera, cameraTransition, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
-        public ValueTask AddOrUpdateSourceAsync(MapSource mapSource, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask AddOrUpdateSourceAsync(MapSource mapSource, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.AddOrModifySourceAsync(mapSource, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
-        public ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.RemoveSourceByIdAsync(mapSourceId, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
-        public ValueTask AddOrUpdateLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask AddOrUpdateLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.AddOrModifyLayerAsync(mapLayer, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
-        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.RemoveLayerByIdAsync(mapLayerId, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
-        public ValueTask AddOrUpdateImageAsync(MapImage mapImage, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public ValueTask AddOrUpdateImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.AddOrModifyImageAsync(mapImage, cancellationToken),
+                cancellationToken);
+        }
     }
 }

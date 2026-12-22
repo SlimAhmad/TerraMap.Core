@@ -24,6 +24,23 @@ namespace TerraMap.Blazor
         /// </summary>
         public async ValueTask DisposeAsync()
         {
+            if (this.isDisposed)
+            {
+                return;
+            }
+
+            this.isDisposed = true;
+
+            await ChangeAsync(
+                () => this.mapOrchestrationService.RemoveMapAsync(),
+                CancellationToken.None);
+
+            if (this.serviceProvider is not null)
+            {
+                await this.serviceProvider.DisposeAsync();
+            }
+
+            GC.SuppressFinalize(this);
         }
 
         private ValueTask ChangeAsync(Func<ValueTask> changeFunction, CancellationToken cancellationToken) =>
