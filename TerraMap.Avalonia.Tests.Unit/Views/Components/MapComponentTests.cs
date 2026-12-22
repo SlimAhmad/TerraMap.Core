@@ -9,12 +9,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Avalonia.Views.Components;
 using TerraMap.Rendering.Skia;
 using TerraMap.Views.Models.Components;
@@ -23,7 +25,8 @@ using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Components
 {
-    public class MapComponentTests
+    [Collection("Native views")]
+    public sealed partial class MapComponentTests : IDisposable
     {
         private readonly Mock<ICanvasMapRenderer> canvasMapRendererMock;
         private readonly Mock<IMapViewService> mapViewServiceMock;
@@ -32,6 +35,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
         {
             this.canvasMapRendererMock = new Mock<ICanvasMapRenderer>();
             this.mapViewServiceMock = new Mock<IMapViewService>();
+            NativeMapBase.HandleFactory = _ => new Mock<IPlatformHandle>().Object;
 
             this.canvasMapRendererMock.Setup(renderer =>
                 renderer.RetrieveAttributionsAsync(It.IsAny<CancellationToken>()))
@@ -42,6 +46,9 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
                     .Returns((string mapSourceId, CancellationToken _) =>
                         ValueTask.FromResult(CreateMapView(mapSourceId)));
         }
+
+        public void Dispose() =>
+            NativeMapBase.HandleFactory = null;
 
         [AvaloniaFact]
         public void ShouldShowTilesWhenMapIsReady()

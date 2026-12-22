@@ -28,6 +28,7 @@ namespace TerraMap.Avalonia.Views.Components
             {
                 null => null,
                 ICanvasMapRenderer canvasMapRenderer => CreateMapBase(canvasMapRenderer),
+                INativeMapRenderer nativeMapRenderer => CreateNativeMapBase(nativeMapRenderer),
                 _ => CreateNoMapBase(mapRenderer)
             };
         }
@@ -42,6 +43,18 @@ namespace TerraMap.Avalonia.Views.Components
             mapBase.Renderer = canvasMapRenderer;
 
             return mapBase;
+        }
+
+        private NativeMapBase CreateNativeMapBase(INativeMapRenderer nativeMapRenderer)
+        {
+            var nativeMapBase = new NativeMapBase();
+            nativeMapBase.Bind(NativeMapBase.InitialCameraProperty, this.GetObservable(InitialCameraProperty));
+            nativeMapBase.Bind(NativeMapBase.ConstraintsProperty, this.GetObservable(ConstraintsProperty));
+            nativeMapBase.Ready += OnMapBaseReady;
+            nativeMapBase.Failed += OnMapBaseFailed;
+            nativeMapBase.Renderer = nativeMapRenderer;
+
+            return nativeMapBase;
         }
 
         private Control CreateNoMapBase(IMapRenderer mapRenderer)

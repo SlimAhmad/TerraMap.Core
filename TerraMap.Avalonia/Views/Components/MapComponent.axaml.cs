@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Avalonia.Models.Bases;
+using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Views.Models.Components;
 using TerraMap.Views.Services.Views.MapViews;
 
@@ -166,6 +167,9 @@ namespace TerraMap.Avalonia.Views.Components
                 Loading.IsVisible = State is ComponentState.Loading;
                 Error.IsVisible = State is ComponentState.Error;
                 Error.Text = ErrorText;
+
+                // The platform draws native maps above other controls, so one would cover the error.
+                MapHost.IsVisible = State is not ComponentState.Error || MapHost.Child is not NativeMapBase;
             }
         }
     }
