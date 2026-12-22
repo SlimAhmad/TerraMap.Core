@@ -38,10 +38,12 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Tile> RetrieveTileAsync(
+        public ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateTileCoordinateIsNotNull(tileCoordinate);
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             Tile maybeCachedTile =
@@ -60,7 +62,7 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             return tileCapabilities.IsPersistentCachingAllowed
                 ? await RetrieveStoredOrProvidedTileAsync(tileCoordinate, currentDate, cancellationToken)
                 : await RetrieveProvidedTileAsync(tileCoordinate, currentDate, cancellationToken);
-        }
+        });
 
         private async ValueTask<Tile> RetrieveStoredOrProvidedTileAsync(
             TileCoordinate tileCoordinate,
