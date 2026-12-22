@@ -260,6 +260,12 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Mapbox Android Acceptance",
                     Run = "dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Mapbox Android Renderer Acceptance",
+                    Run = "dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal"
                 }
             ];
         }
