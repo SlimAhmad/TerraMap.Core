@@ -284,8 +284,10 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default)
+        public ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await ValidateMapIsCreatedAsync();
             List<string> styleAttributions = await this.mapLibreBroker.SelectStyleAttributionsAsync();
             Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
@@ -301,7 +303,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
                 .Where(attribution => !string.IsNullOrWhiteSpace(attribution))
                     .Distinct()
                         .ToList();
-        }
+        },
+        cancellationToken);
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
