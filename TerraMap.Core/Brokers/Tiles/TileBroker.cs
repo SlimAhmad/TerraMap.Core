@@ -13,13 +13,13 @@ namespace TerraMap.Core.Brokers.Tiles
     {
         private readonly ITileProvider tileProvider;
 
-        public TileBroker(ITileProvider tileProvider) =>
+        public TileBroker(ITileProvider tileProvider = null) =>
             this.tileProvider = tileProvider;
 
         public async ValueTask<TileCapabilities> GetTileCapabilitiesAsync(
             CancellationToken cancellationToken = default)
         {
-            return this.tileProvider.Capabilities;
+            return this.tileProvider?.Capabilities;
         }
 
         public async ValueTask<Tile> GetTileAsync(
