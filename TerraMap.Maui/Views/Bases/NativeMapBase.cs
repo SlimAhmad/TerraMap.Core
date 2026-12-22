@@ -93,6 +93,44 @@ namespace TerraMap.Maui.Views.Bases
 
         private async void UpdateViewport()
         {
+            INativeMapRenderer nativeMapRenderer = Renderer;
+
+            if (nativeMapRenderer is null || Handler is null || Width <= 0 || Height <= 0)
+            {
+                return;
+            }
+
+            var mapViewport = new MapViewport
+            {
+                Width = Width,
+                Height = Height,
+                PixelRatio = Window?.DisplayDensity ?? 1
+            };
+
+            try
+            {
+                if (nativeMapRenderer == this.initializedRenderer)
+                {
+                    await nativeMapRenderer.ResizeAsync(mapViewport);
+
+                    return;
+                }
+
+                this.initializedRenderer = nativeMapRenderer;
+
+                await nativeMapRenderer.InitializeAsync(new MapState
+                {
+                    Camera = InitialCamera ?? new MapCamera(),
+                    Viewport = mapViewport,
+                    Constraints = Constraints
+                });
+
+                Ready?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception exception)
+            {
+                Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
         }
     }
 }
