@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/TerraMap.Bindings/">
+    <Project Path="../TerraMap.Bindings.Mapbox.iOS/TerraMap.Bindings.Mapbox.iOS.csproj" />
+    <Project Path="../TerraMap.Bindings.Mapbox.iOS.Tests.Acceptance/TerraMap.Bindings.Mapbox.iOS.Tests.Acceptance.csproj" />
+  </Folder>
+</Solution>
