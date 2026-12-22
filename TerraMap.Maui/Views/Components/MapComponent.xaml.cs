@@ -140,11 +140,5 @@ namespace TerraMap.Maui.Views.Components
             State = state;
             OnPropertyChanged(nameof(State));
         }
-
-        private void ShowRenderer()
-        { }
-
-        private void ShowTiles()
-        { }
     }
 }
