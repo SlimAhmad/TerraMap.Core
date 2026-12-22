@@ -36,5 +36,6 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             double zoomDelta,
             CancellationToken cancellationToken = default);
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+        ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
     }
 }

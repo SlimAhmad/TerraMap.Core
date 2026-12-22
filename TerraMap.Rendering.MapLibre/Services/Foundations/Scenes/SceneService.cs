@@ -152,6 +152,32 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask AddOrModifySourceAsync(
+            SceneSource sceneSource,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneSourceOnAddOrModify(sceneSource);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            ValidateSourceKindIsUnchanged(sceneSources, sceneSource.Source);
+
+            if (sceneSources.ContainsKey(sceneSource.Source.Id) is false)
+            {
+                await this.mapLibreBroker.InsertSourceAsync(sceneSource);
+            }
+            else if (sceneSource.Source.Type is MapSourceType.Features)
+            {
+                await this.mapLibreBroker.UpdateSourceFeaturesAsync(sceneSource);
+            }
+            else
+            {
+                await this.mapLibreBroker.UpdateSourceAsync(sceneSource);
+            }
+        },
+        cancellationToken);
+
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
             return new MapViewport
