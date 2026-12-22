@@ -255,10 +255,13 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+        public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
             await ValidateMapIsCreatedAsync();
             List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
 
@@ -278,7 +281,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
 
             return maybeSceneFeature;
-        }
+        },
+        cancellationToken);
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
