@@ -1,0 +1,85 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Maps;
+
+namespace TerraMap.Rendering.Skia
+{
+    /// <summary>
+    /// Turns what a mouse, a pen or fingers do into calls of a renderer. One pointer drags or taps
+    /// the map, two pointers also zoom it. Use one instance for each control, on its UI thread.
+    /// </summary>
+    public sealed class MapGestures
+    {
+        private const double TapDistance = 4;
+        private const double ZoomPerWheelStep = 0.5;
+
+        private readonly Dictionary<long, ScreenPoint> pointers =
+            new Dictionary<long, ScreenPoint>();
+
+        private ScreenPoint pressedPoint;
+        private bool isTapPossible;
+
+        /// <summary>
+        /// Starts to follow a pointer that went down on the map.
+        /// </summary>
+        /// <param name="pointerId">The id of the finger, pen or mouse.</param>
+        /// <param name="screenPoint">Its position on the map, in device-independent pixels.</param>
+        public void Press(long pointerId, ScreenPoint screenPoint)
+        {
+        }
+
+        /// <summary>
+        /// Moves or zooms the map when a pointer moved. Pointers that aren't down do nothing.
+        /// </summary>
+        /// <param name="canvasMapRenderer">The renderer of the map.</param>
+        /// <param name="pointerId">The id of the finger, pen or mouse.</param>
+        /// <param name="screenPoint">Its new position on the map.</param>
+        public async ValueTask MoveAsync(
+            ICanvasMapRenderer canvasMapRenderer,
+            long pointerId,
+            ScreenPoint screenPoint)
+        {
+        }
+
+        /// <summary>
+        /// Stops following a pointer that went up, and taps the map if it barely moved.
+        /// </summary>
+        /// <param name="canvasMapRenderer">The renderer of the map.</param>
+        /// <param name="pointerId">The id of the finger, pen or mouse.</param>
+        /// <param name="screenPoint">Its last position on the map.</param>
+        public async ValueTask ReleaseAsync(
+            ICanvasMapRenderer canvasMapRenderer,
+            long pointerId,
+            ScreenPoint screenPoint)
+        {
+        }
+
+        /// <summary>
+        /// Stops following a pointer that the system took away.
+        /// </summary>
+        /// <param name="pointerId">The id of the finger, pen or mouse.</param>
+        public void Cancel(long pointerId)
+        {
+        }
+
+        /// <summary>
+        /// Zooms the map while the position under the pointer stays in place.
+        /// </summary>
+        /// <param name="canvasMapRenderer">The renderer of the map.</param>
+        /// <param name="screenPoint">The position of the pointer on the map.</param>
+        /// <param name="stepCount">The number of wheel steps. More than 0 zooms in.</param>
+        public async ValueTask TurnWheelAsync(
+            ICanvasMapRenderer canvasMapRenderer,
+            ScreenPoint screenPoint,
+            double stepCount)
+        {
+        }
+    }
+}
