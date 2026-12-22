@@ -84,5 +84,52 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Capabilities
             this.capabilityBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            var serviceException = new Exception(GetRandomString());
+
+            var failedCapabilityServiceException =
+                new FailedCapabilityServiceException(
+                    message: "Failed capability service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedCapabilityServiceException =
+                new CapabilityServiceException(
+                    message: "Capability service error occurred, contact support.",
+                    innerException: failedCapabilityServiceException);
+
+            this.capabilityBrokerMock.Setup(broker =>
+                broker.GetMapCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<MapCapabilities> retrieveMapCapabilitiesTask =
+                this.capabilityService.RetrieveMapCapabilitiesAsync(
+                    TestContext.Current.CancellationToken);
+
+            CapabilityServiceException actualCapabilityServiceException =
+                await Assert.ThrowsAsync<CapabilityServiceException>(
+                    retrieveMapCapabilitiesTask.AsTask);
+
+            // then
+            actualCapabilityServiceException.Should().BeEquivalentTo(
+                expectedCapabilityServiceException);
+
+            this.capabilityBrokerMock.Verify(broker =>
+                broker.GetMapCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedCapabilityServiceException))),
+                        Times.Once);
+
+            this.capabilityBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
