@@ -306,8 +306,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<SceneImage> RetrieveFrameAsync(CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask<SceneImage> RetrieveFrameAsync(CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+
+            return await this.mapLibreBroker.SelectFrameAsync(cancellationToken);
+        }
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
