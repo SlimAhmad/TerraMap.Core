@@ -33,11 +33,15 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             return await this.tileStorageBroker.InsertOrReplaceTileAsync(tile, cancellationToken);
         }, cancellationToken);
 
-        public async ValueTask<Tile> RetrieveTileByCoordinateAsync(
+        public ValueTask<Tile> RetrieveTileByCoordinateAsync(
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTileCoordinateIsNotNull(tileCoordinate);
+
             return await this.tileStorageBroker.SelectTileByCoordinateAsync(tileCoordinate, cancellationToken);
-        }
+        }, cancellationToken);
     }
 }
