@@ -122,6 +122,77 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
                 .Should().BeSameAs(canvasMapRendererMock.Object);
         }
 
+        [Fact]
+        public void ShouldShowProgressOnlyUntilTilesAreKnown()
+        {
+            // given
+            var mapViewSource = new TaskCompletionSource<MapView>();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+
+            this.mapViewServiceMock.Setup(service =>
+                service.RetrieveMapViewAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask<MapView>(mapViewSource.Task));
+
+            ShowMap(mapComponent);
+            ActivityIndicator activityIndicator = mapComponent.FindByName<ActivityIndicator>("Loading");
+            bool wasVisible = activityIndicator.IsVisible;
+
+            // when
+            mapViewSource.SetResult(CreateMapView("streets"));
+
+            // then
+            wasVisible.Should().BeTrue();
+            
+            SpinWait.SpinUntil(() => activityIndicator.IsVisible is false, millisecondsTimeout: 5000)
+                .Should().BeTrue();
+        }
+
+        [Fact]
+        public void ShouldShowErrorIfTilesCannotBeRetrieved()
+        {
+            // given
+            var expectedException = new InvalidOperationException();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+
+            this.mapViewServiceMock.Setup(service =>
+                service.RetrieveMapViewAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Throws(expectedException);
+
+            // when . then
+            VerifyErrorWhenShown(mapComponent, expectedException);
+        }
+
+        [Fact]
+        public void ShouldShowErrorIfRendererCannotStart()
+        {
+            // given
+            var expectedException = new InvalidOperationException();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+
+            this.mapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Throws(expectedException);
+
+            // when . then
+            VerifyErrorWhenShown(mapComponent, expectedException);
+        }
+
+        [Fact]
+        public void ShouldShowErrorIfRendererIsNotSupported()
+        {
+            // given
+            var actualExceptions = new List<Exception>();
+            var mapComponent = new MapComponent();
+            mapComponent.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+
+            // when
+            mapComponent.Renderer = new Mock<IMapRenderer>().Object;
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeOfType<NotSupportedException>();
+            mapComponent.State.Should().Be(ComponentState.Error);
+        }
+
         private MapComponent CreateMapComponent(string mapSourceId)
         {
             return new MapComponent
@@ -147,6 +218,20 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
                 Source = new MapSource { Id = mapSourceId },
                 Layer = new MapLayer { Id = mapSourceId }
             };
+        }
+
+        private static void VerifyErrorWhenShown(MapComponent mapComponent, Exception expectedException)
+        {
+            var actualExceptions = new List<Exception>();
+            mapComponent.ErrorText = "No map today.";
+            mapComponent.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+            ShowMap(mapComponent);
+            Label error = mapComponent.FindByName<Label>("Error");
+            error.IsVisible.Should().BeTrue();
+            error.Text.Should().Be("No map today.");
+            mapComponent.State.Should().Be(ComponentState.Error);
+            mapComponent.FindByName<ActivityIndicator>("Loading").IsVisible.Should().BeFalse();
+            actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(expectedException);
         }
 
         private void VerifyTilesAdded(string mapSourceId)
