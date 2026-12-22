@@ -30,6 +30,6 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             ValidateTileOnAdd(tile);
 
             return await this.tileStorageBroker.InsertOrReplaceTileAsync(tile, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }

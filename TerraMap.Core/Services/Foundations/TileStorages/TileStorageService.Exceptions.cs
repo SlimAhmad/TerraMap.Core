@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using TerraMap.Abstractions.Tiles;
@@ -16,11 +18,26 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
         private delegate ValueTask<Tile> ReturningTileFunction();
 
         private async ValueTask<Tile> TryCatch(
-            ReturningTileFunction returningTileFunction)
+            ReturningTileFunction returningTileFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningTileFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutTileStorageException =
+                    new TimeoutTileStorageException(
+                        message: "Failed tile storage timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutTileStorageException);
             }
             catch (NullTileStorageException nullTileStorageException)
             {
@@ -65,6 +82,19 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(tileStorageDependencyException);
+
+            return tileStorageDependencyException;
+        }
+
+        private async ValueTask<TileStorageDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tileStorageDependencyException =
+                new TileStorageDependencyException(
+                    message: "Tile storage dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileStorageDependencyException);
 
             return tileStorageDependencyException;
         }
