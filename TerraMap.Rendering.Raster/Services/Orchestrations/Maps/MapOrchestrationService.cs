@@ -45,40 +45,58 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default)
+        public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.AddStateAsync(mapState, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask ModifyViewportAsync(
+        public ValueTask ModifyViewportAsync(
             MapViewport mapViewport,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.ModifyViewportAsync(mapViewport, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraAsync(
+        public ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            return await this.sceneService.ModifyCameraAsync(mapCamera, cameraTransition, cancellationToken);
-        }
+            cancellationToken.ThrowIfCancellationRequested();
 
-        public async ValueTask<MapCamera> ModifyCameraByPanAsync(
+            return await this.sceneService.ModifyCameraAsync(mapCamera, cameraTransition, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
             double deltaX,
             double deltaY,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            return await this.sceneService.ModifyCameraByPanAsync(deltaX, deltaY, cancellationToken);
-        }
+            cancellationToken.ThrowIfCancellationRequested();
 
-        public async ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            return await this.sceneService.ModifyCameraByPanAsync(deltaX, deltaY, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
             ScreenPoint screenPoint,
             double zoomDelta,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.sceneService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken);
-        }
+        },
+        cancellationToken);
     }
 }
