@@ -18,7 +18,8 @@ namespace TerraMap.Abstractions.Maps
         public Coordinate Center { get; set; }
 
         /// <summary>
-        /// Gets or sets the zoom level. Fractions are allowed.
+        /// Gets or sets the zoom level. Fractions are allowed. At zoom level 0 the whole world is 256
+        /// device-independent pixels wide, and every level doubles that width.
         /// </summary>
         public double Zoom { get; set; }
 
