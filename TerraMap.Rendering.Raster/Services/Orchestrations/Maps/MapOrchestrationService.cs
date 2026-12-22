@@ -98,5 +98,10 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             return await this.sceneService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask AddOrModifySourceAsync(
+            MapSource mapSource,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
