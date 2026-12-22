@@ -50,6 +50,16 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidTileMemoryCacheException);
             }
+            catch (Exception exception)
+            {
+                var failedTileMemoryCacheServiceException =
+                    new FailedTileMemoryCacheServiceException(
+                        message: "Failed tile memory cache service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTileMemoryCacheServiceException);
+            }
         }
 
         private async ValueTask<TileMemoryCacheValidationException> CreateAndLogValidationExceptionAsync(
@@ -76,6 +86,19 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
             await this.loggingBroker.LogErrorAsync(tileMemoryCacheDependencyException);
 
             return tileMemoryCacheDependencyException;
+        }
+
+        private async ValueTask<TileMemoryCacheServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tileMemoryCacheServiceException =
+                new TileMemoryCacheServiceException(
+                    message: "Tile memory cache service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileMemoryCacheServiceException);
+
+            return tileMemoryCacheServiceException;
         }
     }
 }
