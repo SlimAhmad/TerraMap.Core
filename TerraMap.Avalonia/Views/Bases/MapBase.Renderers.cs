@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Models.Bases;
-using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
