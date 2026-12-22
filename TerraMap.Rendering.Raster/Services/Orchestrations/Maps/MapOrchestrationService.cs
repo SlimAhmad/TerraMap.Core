@@ -45,30 +45,40 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.AddStateAsync(mapState, cancellationToken);
+        }
 
-        public ValueTask ModifyViewportAsync(
+        public async ValueTask ModifyViewportAsync(
             MapViewport mapViewport,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.ModifyViewportAsync(mapViewport, cancellationToken);
+        }
 
-        public ValueTask<MapCamera> ModifyCameraAsync(
+        public async ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return await this.sceneService.ModifyCameraAsync(mapCamera, cameraTransition, cancellationToken);
+        }
 
-        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+        public async ValueTask<MapCamera> ModifyCameraByPanAsync(
             double deltaX,
             double deltaY,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return await this.sceneService.ModifyCameraByPanAsync(deltaX, deltaY, cancellationToken);
+        }
 
-        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
+        public async ValueTask<MapCamera> ModifyCameraByZoomAsync(
             ScreenPoint screenPoint,
             double zoomDelta,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return await this.sceneService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken);
+        }
     }
 }
