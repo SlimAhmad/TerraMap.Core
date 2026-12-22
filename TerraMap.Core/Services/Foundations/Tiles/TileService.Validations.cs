@@ -49,6 +49,16 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             }
         }
 
+        private static void ValidateTileExists(Tile maybeTile, TileCoordinate tileCoordinate)
+        {
+            if (maybeTile is null)
+            {
+                throw new NotFoundTileException(
+                    message: $"Could not find tile at zoom {tileCoordinate.Zoom}, " +
+                        $"x {tileCoordinate.X} and y {tileCoordinate.Y}.");
+            }
+        }
+
         private static dynamic IsInvalidZoom(int zoom) => new
         {
             Condition = zoom < MinimumZoom || zoom > MaximumZoom,

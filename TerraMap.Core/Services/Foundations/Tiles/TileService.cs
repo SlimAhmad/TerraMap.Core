@@ -33,8 +33,10 @@ namespace TerraMap.Core.Services.Foundations.Tiles
                 await this.tileBroker.GetTileCapabilitiesAsync(cancellationToken);
 
             ValidateTileZoomIsSupported(tileCoordinate, tileCapabilities);
+            Tile maybeTile = await this.tileBroker.GetTileAsync(tileCoordinate, cancellationToken);
+            ValidateTileExists(maybeTile, tileCoordinate);
 
-            return await this.tileBroker.GetTileAsync(tileCoordinate, cancellationToken);
+            return maybeTile;
         });
     }
 }
