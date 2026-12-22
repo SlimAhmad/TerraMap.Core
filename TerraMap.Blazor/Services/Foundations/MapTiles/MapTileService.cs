@@ -36,9 +36,14 @@ namespace TerraMap.Blazor.Services.Foundations.MapTiles
         },
         cancellationToken);
 
-        public ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+        public async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             string mapSourceId,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            MapCapabilities mapCapabilities =
+                await this.mapTileBroker.GetMapCapabilitiesAsync(mapSourceId, cancellationToken);
+
+            return mapCapabilities.Tiles;
+        }
     }
 }
