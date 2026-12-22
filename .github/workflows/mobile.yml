@@ -4,11 +4,21 @@ on:
     paths:
     - Directory.*.props
     - TerraMap.Abstractions/**
+    - TerraMap.Avalonia/**
+    - TerraMap.Avalonia.Android/**
     - TerraMap.Bindings.*/**
     - TerraMap.Core/**
+    - TerraMap.Maui/**
+    - TerraMap.Maui.Android/**
     - TerraMap.Mobile/**
+    - TerraMap.Providers.OpenStreetMap/**
     - TerraMap.Rendering.Mapbox*/**
     - TerraMap.Rendering.MapLibre.Styles/**
+    - TerraMap.Rendering.Raster/**
+    - TerraMap.Rendering.Skia/**
+    - TerraMap.Samples.Avalonia*/**
+    - TerraMap.Samples.Maui/**
+    - TerraMap.Views/**
     branches:
     - main
 jobs:
@@ -22,14 +32,18 @@ jobs:
       uses: actions/setup-dotnet@v5
       with:
         dotnet-version: 11.0.100
-    - name: Install Android Workload
-      run: dotnet workload install android
+    - name: Install Android Workloads
+      run: dotnet workload install android maui-android
     - name: Install Android SDK
       run: dotnet build TerraMap.Bindings.Mapbox.Android --target:InstallAndroidDependencies --property:AndroidSdkDirectory=$ANDROID_HOME --property:AcceptAndroidSdkLicenses=true
     - name: Test - Mapbox Android Acceptance
       run: dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal
     - name: Test - Mapbox Android Renderer Acceptance
       run: dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal
+    - name: Build Maui Sample
+      run: dotnet build TerraMap.Samples.Maui
+    - name: Build Avalonia Sample
+      run: dotnet build TerraMap.Samples.Avalonia.Android
   ios:
     name: iOS
     runs-on: xcode-27

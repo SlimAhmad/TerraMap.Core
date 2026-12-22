@@ -28,6 +28,10 @@
     <Project Path="TerraMap.Core.Tests.Unit/TerraMap.Core.Tests.Unit.csproj" />
     <Project Path="TerraMap.Core/TerraMap.Core.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Maui/">
+    <Project Path="TerraMap.Maui.Tests.Unit/TerraMap.Maui.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Maui/TerraMap.Maui.csproj" />
+  </Folder>
   <Folder Name="/TerraMap.Providers/">
     <Project Path="TerraMap.Providers.Mapbox.Tests.Acceptance/TerraMap.Providers.Mapbox.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.Mapbox.Tests.Unit/TerraMap.Providers.Mapbox.Tests.Unit.csproj" />
@@ -47,6 +51,7 @@
     <Project Path="TerraMap.Rendering.Raster.Tests.Acceptance/TerraMap.Rendering.Raster.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Rendering.Raster.Tests.Unit/TerraMap.Rendering.Raster.Tests.Unit.csproj" />
     <Project Path="TerraMap.Rendering.Raster/TerraMap.Rendering.Raster.csproj" />
+    <Project Path="TerraMap.Rendering.Skia.Tests.Unit/TerraMap.Rendering.Skia.Tests.Unit.csproj" />
     <Project Path="TerraMap.Rendering.Skia/TerraMap.Rendering.Skia.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Samples/">
@@ -56,6 +61,10 @@
   <Folder Name="/TerraMap.Tests/">
     <Project Path="TerraMap.Tests.Integration.AppHost/TerraMap.Tests.Integration.AppHost.csproj" />
     <Project Path="TerraMap.Tests.Integration/TerraMap.Tests.Integration.csproj" />
+  </Folder>
+  <Folder Name="/TerraMap.Views/">
+    <Project Path="TerraMap.Views.Tests.Unit/TerraMap.Views.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Views/TerraMap.Views.csproj" />
   </Folder>
   <Project Path="TerraMap.Infrastructure/TerraMap.Infrastructure.csproj" />
 </Solution>

@@ -108,6 +108,16 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Rendering.Raster.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - Skia Unit",
+                        command:
+                            "dotnet test TerraMap.Rendering.Skia.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Views Unit",
+                        command:
+                            "dotnet test TerraMap.Views.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - Avalonia Unit",
                         command:
                             "dotnet test TerraMap.Avalonia.Tests.Unit " +
@@ -121,6 +131,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Blazor Acceptance",
                         command:
                             "dotnet test TerraMap.Blazor.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Maui Unit",
+                        command:
+                            "dotnet test TerraMap.Maui.Tests.Unit " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");
@@ -178,11 +193,21 @@ namespace TerraMap.Infrastructure.Services
                         [
                             "Directory.*.props",
                             "TerraMap.Abstractions/**",
+                            "TerraMap.Avalonia/**",
+                            "TerraMap.Avalonia.Android/**",
                             "TerraMap.Bindings.*/**",
                             "TerraMap.Core/**",
+                            "TerraMap.Maui/**",
+                            "TerraMap.Maui.Android/**",
                             "TerraMap.Mobile/**",
+                            "TerraMap.Providers.OpenStreetMap/**",
                             "TerraMap.Rendering.Mapbox*/**",
-                            "TerraMap.Rendering.MapLibre.Styles/**"
+                            "TerraMap.Rendering.MapLibre.Styles/**",
+                            "TerraMap.Rendering.Raster/**",
+                            "TerraMap.Rendering.Skia/**",
+                            "TerraMap.Samples.Avalonia*/**",
+                            "TerraMap.Samples.Maui/**",
+                            "TerraMap.Views/**"
                         ]
                     }
                 },
@@ -292,8 +317,8 @@ namespace TerraMap.Infrastructure.Services
 
                 new TestTask
                 {
-                    Name = "Install Android Workload",
-                    Run = "dotnet workload install android"
+                    Name = "Install Android Workloads",
+                    Run = "dotnet workload install android maui-android"
                 },
 
                 new TestTask
@@ -317,6 +342,18 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Mapbox Android Renderer Acceptance",
                     Run = "dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Build Maui Sample",
+                    Run = "dotnet build TerraMap.Samples.Maui"
+                },
+
+                new TestTask
+                {
+                    Name = "Build Avalonia Sample",
+                    Run = "dotnet build TerraMap.Samples.Avalonia.Android"
                 }
             ];
         }

@@ -13,6 +13,7 @@ using TerraMap.Core.Tests.Unit.Architectures.Fakes.Services.Managements;
 using TerraMap.Core.Tests.Unit.Architectures.Fakes.Services.Orchestrations;
 using TerraMap.Core.Tests.Unit.Architectures.Fakes.Services.Processings;
 using TerraMap.Core.Tests.Unit.Architectures.Fakes.Services.UberManagements;
+using TerraMap.Core.Tests.Unit.Architectures.Fakes.Services.Views;
 
 namespace TerraMap.Core.Tests.Unit.Architectures
 {
@@ -28,6 +29,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData(typeof(RouteCoordinationService))]
         [InlineData(typeof(RouteManagementService))]
         [InlineData(typeof(RouteUberManagementService))]
+        [InlineData(typeof(RouteViewService))]
         public void ShouldAcceptServiceIfDependenciesFollowHierarchy(Type serviceType)
         {
             // given . when
@@ -50,6 +52,8 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData(typeof(OrchestrationManagementService))]
         [InlineData(typeof(CoordinationUberManagementService))]
         [InlineData(typeof(RouteHelperService))]
+        [InlineData(typeof(TwoClientRouteViewService))]
+        [InlineData(typeof(FoundationRouteViewService))]
         public void ShouldRejectServiceIfDependenciesBreakHierarchy(Type serviceType)
         {
             // given . when

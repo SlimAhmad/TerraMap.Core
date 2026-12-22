@@ -47,9 +47,15 @@ jobs:
       run: dotnet test TerraMap.Rendering.Raster.Tests.Unit --no-build --verbosity normal
     - name: Test - Raster Acceptance
       run: dotnet test TerraMap.Rendering.Raster.Tests.Acceptance --no-build --verbosity normal
+    - name: Test - Skia Unit
+      run: dotnet test TerraMap.Rendering.Skia.Tests.Unit --no-build --verbosity normal
+    - name: Test - Views Unit
+      run: dotnet test TerraMap.Views.Tests.Unit --no-build --verbosity normal
     - name: Test - Avalonia Unit
       run: dotnet test TerraMap.Avalonia.Tests.Unit --no-build --verbosity normal
     - name: Test - Blazor Unit
       run: dotnet test TerraMap.Blazor.Tests.Unit --no-build --verbosity normal
     - name: Test - Blazor Acceptance
       run: dotnet test TerraMap.Blazor.Tests.Acceptance --no-build --verbosity normal
+    - name: Test - Maui Unit
+      run: dotnet test TerraMap.Maui.Tests.Unit --no-build --verbosity normal

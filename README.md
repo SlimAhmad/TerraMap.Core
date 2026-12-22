@@ -2,7 +2,7 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 4. TerraMap draws maps in Avalonia and Blazor apps, with markers, lines and polygons. The Avalonia map has a raster renderer and a MapLibre renderer, and the Blazor map uses MapLibre GL JS. Tiles are cached in memory and on disk. Mapbox support is under way: its tiles, its web map, and its Android and iOS bindings are here. The iOS bindings haven't been built on a Mac yet. Nothing is published on NuGet yet.
+**Status:** phase 5. TerraMap has map components for Avalonia, .NET MAUI and Blazor, with markers, lines and polygons. They draw raster tiles, MapLibre maps, and Mapbox maps on Android and the web. Tiles are cached in memory and on disk. The Mapbox bindings for iOS are written but not built yet. Nothing is published on NuGet yet.
 
 ## Show a map in Avalonia
 
@@ -23,23 +23,22 @@ rasterMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
 var rasterMapRenderer = new RasterMapRenderer(rasterMapRendererConfiguration);
 ```
 
-Give the renderer to a `MapBase` control, and add the source and a layer when the control raises `Ready`:
+Put a `MapComponent` on the page. Its children appear over the map:
 
-```csharp
-await rasterMapRenderer.AddOrUpdateSourceAsync(
-    new MapSource { Id = "streets", Type = MapSourceType.RasterTiles });
-
-await rasterMapRenderer.AddOrUpdateLayerAsync(new MapLayer
-{
-    Id = "streets",
-    SourceId = "streets",
-    Type = MapLayerType.Raster,
-    IsVisible = true,
-    MaximumZoom = 22
-});
+```xml
+<components:MapComponent x:Name="Map" />
 ```
 
-- Put a `MapAttributionBase` over a corner of the map. OpenStreetMap requires its credit to be visible.
+```csharp
+Map.MapViewService = terraMapClient.CreateMapViewService();
+Map.MapSourceId = "streets";
+Map.Renderer = rasterMapRenderer;
+```
+
+`MapSourceId` is the key of the client in `TerraMapClients`. The component adds its tiles below your layers, and shows progress, an error text and the credits. Add your own sources and layers when it raises `Ready`, with an `Order` of 1 or more.
+
+- Don't cover the credits in the corner of the map. OpenStreetMap requires them to be visible.
+- To build your own layout, use the `MapBase` and `MapAttributionBase` controls that the component is made of.
 - The public OpenStreetMap servers are for light use and don't allow bulk downloads. Read their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), or set `TileUrlTemplate` to your own server.
 - The raster renderer doesn't support bearing, pitch, clustering, vector tiles or camera animations. It throws `RasterMapRendererValidationException` if you ask for them.
 - The app owns the renderer and the clients, and disposes the renderer first.
@@ -64,13 +63,36 @@ var mapLibreMapRenderer = new MapLibreMapRenderer(mapLibreMapRendererConfigurati
 
 Set `StyleUrl` to start with a MapLibre style. The renderer has been tested on Linux only.
 
+## Show a map in .NET MAUI
+
+Reference `TerraMap.Maui`, and register TerraMap in `MauiProgram`:
+
+```csharp
+builder.UseMauiApp<App>().UseTerraMap(terraMapConfiguration);
+```
+
+Pages can then ask for `ITerraMapClient` and `IMapViewService` in their constructors. Use the `MapComponent` of `TerraMap.Maui.Views.Components` with the same properties as in Avalonia.
+
+[TerraMap.Samples.Maui](TerraMap.Samples.Maui) is a complete app for Android. With a phone or an emulator connected:
+
+```bash
+dotnet workload install maui-android
+dotnet build TerraMap.Samples.Maui --target:Run
+```
+
+The sample builds, but it hasn't run on a device yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
+
 ## Show a map in Blazor
 
-Reference `TerraMap.Blazor`. Create the renderer with the `IJSRuntime` of the page, and show it with the `MapBase` component. The component fills its parent, so give the parent a height:
+Reference `TerraMap.Blazor`. Create the renderer with the `IJSRuntime` of the page, and show it with the `MapComponent` component. The component fills its parent, so give the parent a height:
 
 ```razor
 <div style="height: 400px">
-    <MapBase Renderer="this.webMapRenderer" InitialCamera="this.mapCamera" Ready="AddMapAsync" />
+    <MapComponent Renderer="this.webMapRenderer"
+                  InitialCamera="this.mapCamera"
+                  MapViewService="this.mapViewService"
+                  MapSourceId="streets"
+                  Ready="AddMapAsync" />
 </div>
 ```
 
@@ -78,9 +100,10 @@ Reference `TerraMap.Blazor`. Create the renderer with the `IJSRuntime` of the pa
 var mapLibreWebMapRendererConfiguration = new MapLibreWebMapRendererConfiguration();
 mapLibreWebMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
 this.webMapRenderer = new MapLibreWebMapRenderer(mapLibreWebMapRendererConfiguration, jsRuntime);
+this.mapViewService = terraMapClient.CreateMapViewService();
 ```
 
-- Add the sources and layers in `Ready`, with the same calls as in Avalonia.
+- Add your sources and layers in `Ready`, with the same calls as in Avalonia.
 - The map needs an interactive render mode. It has been tested with Blazor Server, not yet with WebAssembly or Blazor Hybrid.
 - Tiles of a `TerraMapClient` pass through .NET, so with Blazor Server your server downloads and caches them. The browser downloads a `StyleUrl` itself, so don't put a secret in it.
 - Create one renderer for each map, and dispose it with the page.
@@ -131,6 +154,9 @@ SetContentView(renderer.View);
 await renderer.InitializeAsync(mapState);
 ```
 
+- To show it in a `MapComponent`, reference `TerraMap.Maui.Android` or `TerraMap.Avalonia.Android`, call `UseTerraMapAndroid()` on the app builder, and set the renderer as usual. The component then calls `InitializeAsync` itself.
+- Android draws the map above Avalonia controls, so in Avalonia put buttons next to the map, not over it. MAUI controls can lie over it.
+- [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. The token becomes part of the app.
 - It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
 - Tests build an app with the renderer, but it hasn't run on a device yet.
@@ -197,10 +223,10 @@ dotnet build
 dotnet test
 ```
 
-The Android bindings have their own solution, `TerraMap.Mobile/TerraMap.Mobile.slnx`. They need the Android SDK, with `ANDROID_HOME` set to its folder, and the .NET workload:
+The Android projects have their own solution, `TerraMap.Mobile/TerraMap.Mobile.slnx`. They need the Android SDK, with `ANDROID_HOME` set to its folder, and the .NET workloads:
 
 ```bash
-dotnet workload install android
+dotnet workload install android maui-android
 dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance
 dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance
 ```
@@ -233,6 +259,7 @@ A unit test checks these rules for every service in every package:
 | Coordinations | Orchestration services | 2 to 3 |
 | Managements | Coordination services | 2 to 3 |
 | UberManagements | Management services | 2 to 3 |
+| View services | A client | 1 |
 
 The logging, date-time and geometry brokers are support brokers and don't count.
 

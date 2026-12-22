@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:bases="clr-namespace:TerraMap.Maui.Views.Bases">
+    <Style x:Key="MapLoading" TargetType="ActivityIndicator">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+    <Style x:Key="MapError" TargetType="Label">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="Margin" Value="24" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+    <Style x:Key="MapAttribution" TargetType="bases:MapAttributionBase">
+        <Setter Property="BackgroundColor" Value="#D9FFFFFF" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="TextColor" Value="#1F1F1F" />
+        <Setter Property="VerticalOptions" Value="End" />
+    </Style>
+</ResourceDictionary>

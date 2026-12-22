@@ -13,6 +13,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
     public partial class ServiceDependencyTests
     {
         private const string BrokersLayer = "Brokers";
+        private const string ClientsLayer = "Clients";
 
         private static readonly string[] supportBrokerNames =
         [
@@ -29,7 +30,8 @@ namespace TerraMap.Core.Tests.Unit.Architectures
                 ["Orchestrations"] = (["Foundations", "Processings"], 2, 3),
                 ["Coordinations"] = (["Orchestrations"], 2, 3),
                 ["Managements"] = (["Coordinations"], 2, 3),
-                ["UberManagements"] = (["Managements"], 2, 3)
+                ["UberManagements"] = (["Managements"], 2, 3),
+                ["Views"] = ([ClientsLayer], 1, 1)
             };
 
         private static IEnumerable<string> GetDependencyViolations(Type serviceType)
@@ -85,7 +87,8 @@ namespace TerraMap.Core.Tests.Unit.Architectures
                 return namespaceParts.ElementAtOrDefault(servicesIndex + 1) ?? string.Empty;
             }
 
-            return namespaceParts.Contains(BrokersLayer) ? BrokersLayer : string.Empty;
+            return new[] { BrokersLayer, ClientsLayer }
+                .FirstOrDefault(layer => namespaceParts.Contains(layer)) ?? string.Empty;
         }
     }
 }

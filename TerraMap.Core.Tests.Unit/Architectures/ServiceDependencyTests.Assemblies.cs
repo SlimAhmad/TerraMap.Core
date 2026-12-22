@@ -21,6 +21,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData("TerraMap.Rendering.Mapbox")]
         [InlineData("TerraMap.Rendering.MapLibre")]
         [InlineData("TerraMap.Rendering.Raster")]
+        [InlineData("TerraMap.Views")]
         public void ShouldOnlyContainServicesThatFollowHierarchy(string assemblyName)
         {
             // given
@@ -44,6 +45,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData("TerraMap.Providers.OpenStreetMap")]
         [InlineData("TerraMap.Rendering.MapLibre.Styles")]
         [InlineData("TerraMap.Rendering.Raster")]
+        [InlineData("TerraMap.Views")]
         public void ShouldNotReferenceUiOrRendererAssemblies(string assemblyName)
         {
             // given
