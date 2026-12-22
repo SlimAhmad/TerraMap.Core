@@ -22,10 +22,11 @@ namespace TerraMap.Core.Services.Foundations.Capabilities
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<MapCapabilities> RetrieveMapCapabilitiesAsync(
-            CancellationToken cancellationToken = default)
+        public ValueTask<MapCapabilities> RetrieveMapCapabilitiesAsync(
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             return await this.capabilityBroker.GetMapCapabilitiesAsync(cancellationToken);
-        }
+        }, cancellationToken);
     }
 }
