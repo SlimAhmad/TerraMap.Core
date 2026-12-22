@@ -193,11 +193,21 @@ namespace TerraMap.Infrastructure.Services
                         [
                             "Directory.*.props",
                             "TerraMap.Abstractions/**",
+                            "TerraMap.Avalonia/**",
+                            "TerraMap.Avalonia.Android/**",
                             "TerraMap.Bindings.*/**",
                             "TerraMap.Core/**",
+                            "TerraMap.Maui/**",
+                            "TerraMap.Maui.Android/**",
                             "TerraMap.Mobile/**",
+                            "TerraMap.Providers.OpenStreetMap/**",
                             "TerraMap.Rendering.Mapbox*/**",
-                            "TerraMap.Rendering.MapLibre.Styles/**"
+                            "TerraMap.Rendering.MapLibre.Styles/**",
+                            "TerraMap.Rendering.Raster/**",
+                            "TerraMap.Rendering.Skia/**",
+                            "TerraMap.Samples.Avalonia*/**",
+                            "TerraMap.Samples.Maui/**",
+                            "TerraMap.Views/**"
                         ]
                     }
                 },
@@ -266,8 +276,8 @@ namespace TerraMap.Infrastructure.Services
 
                 new TestTask
                 {
-                    Name = "Install Android Workload",
-                    Run = "dotnet workload install android"
+                    Name = "Install Android Workloads",
+                    Run = "dotnet workload install android maui-android"
                 },
 
                 new TestTask
@@ -291,6 +301,18 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Mapbox Android Renderer Acceptance",
                     Run = "dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Build Maui Sample",
+                    Run = "dotnet build TerraMap.Samples.Maui"
+                },
+
+                new TestTask
+                {
+                    Name = "Build Avalonia Sample",
+                    Run = "dotnet build TerraMap.Samples.Avalonia.Android"
                 }
             ];
         }
