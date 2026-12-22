@@ -82,6 +82,7 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 
             await this.map.SetStyleAsync(style);
             this.sceneSources.Clear();
+            this.mapLayers.Clear();
         }
 
         public async ValueTask UpdateLimitsAsync(CameraConstraints cameraConstraints, MapPadding mapPadding)
