@@ -23,6 +23,12 @@ namespace TerraMap.Abstractions.Layers
         public string SourceId { get; set; }
 
         /// <summary>
+        /// Gets or sets the part of the source to draw, for a source of type
+        /// <see cref="MapSourceType.VectorTiles"/>. Other sources have only one part, so use null.
+        /// </summary>
+        public string SourceLayer { get; set; }
+
+        /// <summary>
         /// Gets or sets how the source is drawn.
         /// </summary>
         public MapLayerType Type { get; set; }
