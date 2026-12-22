@@ -53,5 +53,28 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             await this.sceneService.ListenToTapsAsync(tapHandler, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask ModifyElementAsync(
+            ElementReference mapElement,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
