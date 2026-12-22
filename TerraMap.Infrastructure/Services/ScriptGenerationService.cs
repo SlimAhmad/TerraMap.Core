@@ -63,6 +63,11 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - MapLibre Unit",
+                        command:
+                            "dotnet test TerraMap.Rendering.MapLibre.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - Raster Unit",
                         command:
                             "dotnet test TerraMap.Rendering.Raster.Tests.Unit " +

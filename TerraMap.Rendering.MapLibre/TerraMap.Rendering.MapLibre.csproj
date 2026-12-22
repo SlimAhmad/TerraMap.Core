@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Rendering.MapLibre</PackageId>
+    <Description>MapLibre map renderer for TerraMap.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre.Tests.Unit" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Maplibre.NativeFfi" />
+    <PackageReference Include="Maplibre.NativeFfi.Runtime" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="Xeption" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.Skia\TerraMap.Rendering.Skia.csproj" />
+  </ItemGroup>
+
+</Project>
