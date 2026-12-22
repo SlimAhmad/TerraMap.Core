@@ -242,10 +242,14 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+        public async ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+
+            return await this.mapLibreBroker.SelectCoordinateAsync(screenPoint);
+        }
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
