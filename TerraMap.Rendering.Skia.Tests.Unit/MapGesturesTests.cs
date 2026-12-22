@@ -79,6 +79,41 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
             this.canvasMapRendererMock.VerifyNoOtherCalls();
         }
 
+        [Fact]
+        public async Task ShouldZoomMapWhenTwoPointersMoveApartAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            this.mapGestures.Press(SecondPointerId, new ScreenPoint(200, 100));
+
+            // when
+            await MoveAsync(SecondPointerId, x: 300, y: 100);
+
+            // then
+            VerifyPan(deltaX: 50, deltaY: 0);
+            VerifyZoom(x: 200, y: 100, zoomDelta: 1);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldPanWithoutJumpAndNotTapAfterOneOfTwoPointersIsReleasedAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            this.mapGestures.Press(SecondPointerId, new ScreenPoint(200, 100));
+            await MoveAsync(SecondPointerId, x: 300, y: 100);
+            this.canvasMapRendererMock.Invocations.Clear();
+
+            // when
+            await ReleaseAsync(SecondPointerId, x: 300, y: 100);
+            await MoveAsync(FirstPointerId, x: 101, y: 102);
+            await ReleaseAsync(FirstPointerId, x: 101, y: 102);
+
+            // then
+            VerifyPan(deltaX: 1, deltaY: 2);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
         private ValueTask MoveAsync(long pointerId, double x, double y)
         {
             return this.mapGestures.MoveAsync(
