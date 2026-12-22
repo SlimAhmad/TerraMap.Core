@@ -37,7 +37,54 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default)
+        {
+            var newMapState = new MapState
+            {
+                Camera = ConstrainCamera(mapState.Camera, mapState.Constraints),
+                Padding = mapState.Padding,
+                Viewport = mapState.Viewport,
+                Constraints = mapState.Constraints
+            };
+
+            await this.sceneBroker.UpdateStateAsync(newMapState);
+        }
+
+        private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
+        {
+            CoordinateBounds bounds = cameraConstraints?.Bounds;
+
+            var center = new Coordinate
+            {
+                Latitude = Math.Clamp(
+                    mapCamera.Center.Latitude,
+                    min: Math.Max(bounds?.South ?? -MaximumLatitude, -MaximumLatitude),
+                    max: Math.Min(bounds?.North ?? MaximumLatitude, MaximumLatitude)),
+
+                Longitude = Math.Clamp(
+                    mapCamera.Center.Longitude,
+                    min: bounds?.West ?? -180,
+                    max: bounds?.East ?? 180)
+            };
+
+            return CreateCamera(center, ConstrainZoom(mapCamera.Zoom, cameraConstraints));
+        }
+
+        private static double ConstrainZoom(double zoom, CameraConstraints cameraConstraints)
+        {
+            return Math.Clamp(
+                zoom,
+                min: cameraConstraints?.MinimumZoom ?? 0,
+                max: cameraConstraints?.MaximumZoom ?? DefaultMaximumZoom);
+        }
+
+        private static MapCamera CreateCamera(Coordinate center, double zoom)
+        {
+            return new MapCamera
+            {
+                Center = center,
+                Zoom = zoom
+            };
+        }
     }
 }
