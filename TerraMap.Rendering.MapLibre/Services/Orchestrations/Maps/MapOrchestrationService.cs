@@ -41,11 +41,14 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask ListenToRedrawsAsync(
+        public ValueTask ListenToRedrawsAsync(
             Action redrawHandler,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.ListenToRedrawsAsync(redrawHandler, cancellationToken);
-        }
+        },
+        cancellationToken);
     }
 }
