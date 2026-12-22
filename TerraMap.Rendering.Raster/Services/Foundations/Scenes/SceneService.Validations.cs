@@ -49,6 +49,17 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                 (Rule: IsNotPositive(mapViewport.PixelRatio), Parameter: nameof(MapViewport.PixelRatio)));
         }
 
+        private static void ValidateMapCameraOnModify(MapCamera mapCamera, CameraTransition cameraTransition)
+        {
+            ValidateMapCamera(mapCamera);
+
+            if (cameraTransition is not null && cameraTransition.Type is not CameraTransitionType.Jump)
+            {
+                throw new NotSupportedSceneException(
+                    message: $"Camera transition {cameraTransition.Type} is not supported, use Jump.");
+            }
+        }
+
         private static void ValidateMapCamera(MapCamera mapCamera)
         {
             ValidateIsNotNull(mapCamera, name: "Map camera");
@@ -70,6 +81,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             {
                 throw new NotFoundSceneException(message: "Could not find the map, initialize the renderer first.");
             }
+        }
+
+        private static void ValidateNumbers(params (double Number, string Parameter)[] numbers)
+        {
+            Validate(numbers.Select(number =>
+                (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
         }
 
         private static void ValidateIsNotNull(object value, string name)
@@ -112,6 +129,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         {
             Condition = double.IsFinite(number) is false || number <= 0,
             Message = "Value must be more than 0"
+        };
+
+        private static dynamic IsNotFinite(double number) => new
+        {
+            Condition = double.IsFinite(number) is false,
+            Message = "Value must be a finite number"
         };
 
         private static dynamic IsInvalidRange(double minimum, double maximum) => new

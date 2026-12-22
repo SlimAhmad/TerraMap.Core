@@ -77,6 +77,76 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapCameraOnModify(mapCamera, cameraTransition);
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+
+            return await UpdateCameraAsync(mapState, mapCamera);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((deltaX, nameof(deltaX)), (deltaY, nameof(deltaY)));
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+            Coordinate center = await this.geometryBroker.GetPannedCenterAsync(mapState, deltaX, deltaY);
+
+            return await UpdateCameraAsync(mapState, CreateCamera(center, mapState.Camera.Zoom));
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ValidateNumbers(
+                (screenPoint.X, nameof(ScreenPoint.X)),
+                (screenPoint.Y, nameof(ScreenPoint.Y)),
+                (zoomDelta, nameof(zoomDelta)));
+
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+            double zoom = ConstrainZoom(mapState.Camera.Zoom + zoomDelta, mapState.Constraints);
+            Coordinate center = await this.geometryBroker.GetZoomedCenterAsync(mapState, screenPoint, zoom);
+
+            return await UpdateCameraAsync(mapState, CreateCamera(center, zoom));
+        },
+        cancellationToken);
+
+        private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
+        {
+            MapCamera newMapCamera = ConstrainCamera(mapCamera, mapState.Constraints);
+
+            var newMapState = new MapState
+            {
+                Camera = newMapCamera,
+                Padding = mapState.Padding,
+                Viewport = mapState.Viewport,
+                Constraints = mapState.Constraints
+            };
+
+            await this.sceneBroker.UpdateStateAsync(newMapState);
+
+            return newMapCamera;
+        }
+
         private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
         {
             CoordinateBounds bounds = cameraConstraints?.Bounds;
