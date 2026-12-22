@@ -1,0 +1,26 @@
+name: Mobile Bindings
+on:
+  pull_request:
+    paths:
+    - Directory.*.props
+    - TerraMap.Bindings.*/**
+    - TerraMap.Mobile/**
+    branches:
+    - main
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+    - name: Setup .Net
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.100
+    - name: Install Android Workload
+      run: dotnet workload install android
+    - name: Install Android SDK
+      run: dotnet build TerraMap.Bindings.Mapbox.Android --target:InstallAndroidDependencies --property:AndroidSdkDirectory=$ANDROID_HOME --property:AcceptAndroidSdkLicenses=true
+    - name: Test - Mapbox Android Acceptance
+      run: dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal
