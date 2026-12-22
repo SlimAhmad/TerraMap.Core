@@ -1,0 +1,62 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.JSInterop;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
+using TerraMap.Blazor.Models.Renderers;
+
+namespace TerraMap.Blazor
+{
+    /// <summary>
+    /// Draws Mapbox styles, vector tiles, raster tiles and features in the browser with Mapbox GL JS.
+    /// </summary>
+    /// <remarks>
+    /// You need a Mapbox account, and Mapbox bills it for each map that loads. Don't hide the Mapbox logo
+    /// or the credits on the map, and don't use the renderer in mobile apps, because Mapbox's terms only
+    /// allow its mobile SDKs there.
+    /// </remarks>
+    public sealed class MapboxWebMapRenderer : WebMapRenderer
+    {
+        private const string BridgePath = "./_content/TerraMap.Blazor/mapbox-bridge.js";
+
+        /// <summary>
+        /// Creates a renderer for one map.
+        /// </summary>
+        /// <param name="mapboxWebMapRendererConfiguration">
+        /// The access token, the style and the tile clients to use.
+        /// </param>
+        /// <param name="jsRuntime">The JavaScript runtime that Blazor injects into the page.</param>
+        /// <exception cref="ArgumentNullException">Thrown when a parameter is null.</exception>
+        /// <exception cref="ArgumentException">
+        /// Thrown when the access token or the library address is missing, or when the token is a secret one.
+        /// </exception>
+        public MapboxWebMapRenderer(
+            MapboxWebMapRendererConfiguration mapboxWebMapRendererConfiguration,
+            IJSRuntime jsRuntime)
+            : base(
+                CreateWebMapConfiguration(mapboxWebMapRendererConfiguration),
+                mapboxWebMapRendererConfiguration.LoggerFactory,
+                jsRuntime)
+        { }
+
+        /// <inheritdoc />
+        public override string Name => "Mapbox GL JS";
+
+        private static WebMapConfiguration CreateWebMapConfiguration(
+            MapboxWebMapRendererConfiguration mapboxWebMapRendererConfiguration)
+        {
+            return new WebMapConfiguration
+            {
+                BridgePath = BridgePath,
+                LibraryUrl = mapboxWebMapRendererConfiguration.LibraryUrl,
+                AccessToken = mapboxWebMapRendererConfiguration.AccessToken,
+                StyleUrl = mapboxWebMapRendererConfiguration.StyleUrl,
+                StyleJson = mapboxWebMapRendererConfiguration.StyleJson,
+                TerraMapClients = mapboxWebMapRendererConfiguration.TerraMapClients
+            };
+        }
+    }
+}
