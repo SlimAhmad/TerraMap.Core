@@ -10,6 +10,9 @@ using Moq;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.TileMemoryCaches.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.TileStorages.Exceptions;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
@@ -42,6 +45,17 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
                 tileStorageService: this.tileStorageServiceMock.Object,
                 dateTimeBroker: this.dateTimeBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> StorageFailures()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new TileStorageDependencyException(GetRandomString(), innerException),
+                new TileStorageServiceException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>

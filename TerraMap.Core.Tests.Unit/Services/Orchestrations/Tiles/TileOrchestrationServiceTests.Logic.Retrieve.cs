@@ -10,6 +10,7 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Tiles;
+using Xeptions;
 
 namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
 {
@@ -188,6 +189,44 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
                 service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(StorageFailures))]
+        public async Task ShouldRetrieveTileFromProviderIfStorageFailsAsync(Xeption storageException)
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            DateTimeOffset currentDate = GetRandomDateTimeOffset();
+            TileCoordinate inputTileCoordinate = CreateRandomTileCoordinate();
+            Tile providedTile = CreateRandomTile(inputTileCoordinate, expiresDate: currentDate.AddDays(1));
+            Tile expectedTile = providedTile.DeepClone();
+            SetupCurrentDate(currentDate);
+            SetupMemoryCache(inputTileCoordinate, maybeTile: null);
+            SetupProvider(inputTileCoordinate, providedTile, isPersistentCachingAllowed: true);
+
+            this.tileStorageServiceMock.Setup(service =>
+                service.RetrieveTileByCoordinateAsync(inputTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(storageException);
+
+            this.tileStorageServiceMock.Setup(service =>
+                service.AddTileAsync(providedTile, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(storageException);
+
+            // when
+            Tile actualTile =
+                await this.tileOrchestrationService.RetrieveTileAsync(
+                    inputTileCoordinate,
+                    cancellationToken);
+
+            // then
+            actualTile.Should().BeEquivalentTo(expectedTile);
+            VerifyMemoryCacheRead(inputTileCoordinate);
+            VerifyStorageRead(inputTileCoordinate);
+            VerifyProviderCall(inputTileCoordinate);
+            VerifyMemoryCacheWrite(providedTile);
+            VerifyStorageWrite(providedTile);
             VerifyNoOtherCalls();
         }
     }
