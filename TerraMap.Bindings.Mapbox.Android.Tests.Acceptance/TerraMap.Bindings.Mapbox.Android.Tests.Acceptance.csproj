@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <IsTestProject>true</IsTestProject>
     <DefaultItemExcludes>$(DefaultItemExcludes);App/**</DefaultItemExcludes>
   </PropertyGroup>
