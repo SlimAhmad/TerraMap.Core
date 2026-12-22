@@ -1,0 +1,32 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.Extensions.DependencyInjection;
+using TerraMap.Core.Models.Configurations;
+
+namespace TerraMap.Views
+{
+    /// <summary>
+    /// Registers TerraMap in the services of an app.
+    /// </summary>
+    public static class ServiceCollectionExtensions
+    {
+        /// <summary>
+        /// Registers one <see cref="Core.Clients.TerraMaps.ITerraMapClient"/> for the whole app, and the
+        /// view services of the TerraMap components.
+        /// </summary>
+        /// <param name="services">The services of the app.</param>
+        /// <param name="terraMapConfiguration">The providers and settings to use.</param>
+        /// <returns>The same services, so that calls can be chained.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
+        public static IServiceCollection AddTerraMap(
+            this IServiceCollection services,
+            TerraMapConfiguration terraMapConfiguration)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
