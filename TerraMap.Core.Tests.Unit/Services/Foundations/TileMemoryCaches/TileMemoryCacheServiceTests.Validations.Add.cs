@@ -49,5 +49,53 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.TileMemoryCaches
             this.tileMemoryCacheBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(new byte[0])]
+        public async Task ShouldThrowValidationExceptionOnAddIfTileIsInvalidAndLogItAsync(byte[] invalidContent)
+        {
+            // given
+            var invalidTile = new Tile { Content = invalidContent };
+
+            var invalidTileMemoryCacheException =
+                new InvalidTileMemoryCacheException(
+                    message: "Tile is invalid, fix the errors and try again.");
+
+            invalidTileMemoryCacheException.UpsertDataList(
+                key: nameof(Tile.Coordinate),
+                value: "Value is required");
+
+            invalidTileMemoryCacheException.UpsertDataList(
+                key: nameof(Tile.Content),
+                value: "Value is required");
+
+            var expectedTileMemoryCacheValidationException =
+                new TileMemoryCacheValidationException(
+                    message: "Tile memory cache validation error occurred, fix the errors and try again.",
+                    innerException: invalidTileMemoryCacheException);
+
+            // when
+            ValueTask<Tile> addTileTask =
+                this.tileMemoryCacheService.AddTileAsync(
+                    invalidTile,
+                    TestContext.Current.CancellationToken);
+
+            TileMemoryCacheValidationException actualTileMemoryCacheValidationException =
+                await Assert.ThrowsAsync<TileMemoryCacheValidationException>(
+                    addTileTask.AsTask);
+
+            // then
+            actualTileMemoryCacheValidationException.Should().BeEquivalentTo(
+                expectedTileMemoryCacheValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileMemoryCacheValidationException))),
+                        Times.Once);
+
+            this.tileMemoryCacheBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
