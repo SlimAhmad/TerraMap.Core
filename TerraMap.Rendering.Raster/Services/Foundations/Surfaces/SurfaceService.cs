@@ -103,6 +103,11 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
+        public ValueTask ModifyTileImageAsFailedAsync(
+            TileImage tileImage,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
             return scene.Layers.Where(layer => layer.Type is MapLayerType.Raster)

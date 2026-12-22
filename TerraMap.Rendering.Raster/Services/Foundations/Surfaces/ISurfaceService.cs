@@ -21,5 +21,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             TileImage tileImage,
             Tile tile,
             CancellationToken cancellationToken = default);
+        ValueTask ModifyTileImageAsFailedAsync(
+            TileImage tileImage,
+            CancellationToken cancellationToken = default);
     }
 }
