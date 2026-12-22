@@ -42,6 +42,18 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             MapSource mapSource,
             CancellationToken cancellationToken = default);
 
+        ValueTask RemoveSourceByIdAsync(
+            string mapSourceId,
+            CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
+        ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
+        ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default);
+
+        ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
+
         ValueTask RemoveMapAsync(CancellationToken cancellationToken = default);
     }
 }
