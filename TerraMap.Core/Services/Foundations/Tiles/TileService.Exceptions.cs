@@ -81,6 +81,16 @@ namespace TerraMap.Core.Services.Foundations.Tiles
 
                 throw await CreateAndLogDependencyExceptionAsync(failedTileDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedTileServiceException =
+                    new FailedTileServiceException(
+                        message: "Failed tile service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTileServiceException);
+            }
         }
 
         private async ValueTask<TileValidationException> CreateAndLogValidationExceptionAsync(
@@ -120,6 +130,19 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             await this.loggingBroker.LogErrorAsync(tileDependencyException);
 
             return tileDependencyException;
+        }
+
+        private async ValueTask<TileServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tileServiceException =
+                new TileServiceException(
+                    message: "Tile service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileServiceException);
+
+            return tileServiceException;
         }
     }
 }
