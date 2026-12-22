@@ -185,6 +185,9 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             MapSource mapSource,
             CancellationToken cancellationToken)

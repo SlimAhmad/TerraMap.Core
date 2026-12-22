@@ -44,5 +44,6 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
         ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
+        ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default);
     }
 }
