@@ -255,10 +255,30 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+        public async ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+
+            List<string> hitTestableLayerIds =
+                mapLayers.Where(layer => layer.IsHitTestable && layer.Type is not MapLayerType.Raster)
+                    .Select(layer => layer.Id)
+                        .ToList();
+
+            List<SceneFeature> sceneFeatures =
+                await this.mapLibreBroker.SelectFeaturesAsync(screenPoint, hitTestableLayerIds);
+
+            SceneFeature maybeSceneFeature = sceneFeatures.Find(feature => feature.FeatureId is not null);
+
+            if (maybeSceneFeature is not null)
+            {
+                maybeSceneFeature.Coordinate = await this.mapLibreBroker.SelectCoordinateAsync(screenPoint);
+            }
+
+            return maybeSceneFeature;
+        }
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
