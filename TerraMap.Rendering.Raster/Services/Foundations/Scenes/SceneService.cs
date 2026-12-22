@@ -170,11 +170,16 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default)
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateId(mapLayerId);
             List<MapLayer> mapLayers = await this.sceneBroker.SelectAllLayersAsync();
+            ValidateLayerExists(mapLayers, mapLayerId);
             await this.sceneBroker.DeleteLayerByIdAsync(mapLayerId);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
