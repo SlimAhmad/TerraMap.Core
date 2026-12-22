@@ -12,5 +12,9 @@ namespace TerraMap.Core.Brokers.TileMemoryCaches
     internal interface ITileMemoryCacheBroker
     {
         ValueTask<Tile> SetTileAsync(Tile tile, CancellationToken cancellationToken = default);
+
+        ValueTask<Tile> GetTileAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default);
     }
 }
