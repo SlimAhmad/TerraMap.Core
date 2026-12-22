@@ -1,0 +1,27 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Tiles;
+
+namespace TerraMap.Core.Clients.TerraMaps
+{
+    /// <summary>
+    /// Defines the entry point to TerraMap.
+    /// </summary>
+    public interface ITerraMapClient : IAsyncDisposable
+    {
+        /// <summary>
+        /// Gets the client for what the registered providers can do.
+        /// </summary>
+        ICapabilityClient CapabilityClient { get; }
+
+        /// <summary>
+        /// Gets the client for map tiles.
+        /// </summary>
+        ITileClient TileClient { get; }
+    }
+}
