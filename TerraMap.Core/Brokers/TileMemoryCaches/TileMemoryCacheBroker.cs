@@ -31,6 +31,13 @@ namespace TerraMap.Core.Brokers.TileMemoryCaches
             return this.memoryCache.Set(CreateKey(tile.Coordinate), tile, memoryCacheEntryOptions);
         }
 
+        public async ValueTask<Tile> GetTileAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default)
+        {
+            return this.memoryCache.Get<Tile>(CreateKey(tileCoordinate));
+        }
+
         public void Dispose() =>
             this.memoryCache.Dispose();
 
