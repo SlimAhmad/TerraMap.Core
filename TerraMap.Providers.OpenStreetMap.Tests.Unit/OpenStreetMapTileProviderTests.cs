@@ -10,9 +10,12 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Abstractions.Tiles.Exceptions;
 using TerraMap.Providers.OpenStreetMap.Models.Configurations;
+using TerraMap.Providers.OpenStreetMap.Models.Services.Foundations.OpenStreetMapTiles.Exceptions;
 using TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTiles;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.OpenStreetMap.Tests.Unit
 {
@@ -97,5 +100,62 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit
             // then
             createAction.Should().Throw<ArgumentException>();
         }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new OpenStreetMapTileValidationException(GetRandomString(), innerException),
+                    typeof(ITileProviderValidationException)
+                },
+                {
+                    new OpenStreetMapTileDependencyValidationException(GetRandomString(), innerException),
+                    typeof(ITileProviderValidationException)
+                },
+                {
+                    new OpenStreetMapTileDependencyException(GetRandomString(), innerException),
+                    typeof(ITileProviderDependencyException)
+                },
+                {
+                    new OpenStreetMapTileServiceException(GetRandomString(), innerException),
+                    typeof(ITileProviderServiceException)
+                }
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();
+
+            this.openStreetMapTileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Tile> getTileTask =
+                this.openStreetMapTileProvider.GetTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            Exception actualException =
+                await Assert.ThrowsAnyAsync<Exception>(getTileTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
     }
 }
