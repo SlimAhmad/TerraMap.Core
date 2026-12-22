@@ -45,5 +45,6 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             CancellationToken cancellationToken = default);
         ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
         ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default);
+        ValueTask DrawMapAsync(SKCanvas canvas, CancellationToken cancellationToken = default);
     }
 }
