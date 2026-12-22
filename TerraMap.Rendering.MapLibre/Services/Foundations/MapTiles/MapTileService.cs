@@ -35,5 +35,10 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.MapTiles
             return await this.mapTileBroker.GetTileAsync(mapSourceId, tileCoordinate, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            string mapSourceId,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
