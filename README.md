@@ -2,7 +2,7 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 4. TerraMap draws maps in Avalonia and Blazor apps, with markers, lines and polygons. The Avalonia map has a raster renderer and a MapLibre renderer, and the Blazor map uses MapLibre GL JS. Tiles are cached in memory and on disk. Mapbox support is under way: its tiles, its web map and its Android bindings are here. Nothing is published on NuGet yet.
+**Status:** phase 4. TerraMap draws maps in Avalonia and Blazor apps, with markers, lines and polygons. The Avalonia map has a raster renderer and a MapLibre renderer, and the Blazor map uses MapLibre GL JS. Tiles are cached in memory and on disk. Mapbox support is under way: its tiles, its web map, and its Android and iOS bindings are here. The iOS bindings haven't been built on a Mac yet. Nothing is published on NuGet yet.
 
 ## Show a map in Avalonia
 
@@ -137,6 +137,24 @@ To move to a newer release, change the three versions in `TerraMap.Bindings.Mapb
 
 The bindings are adapted from [mapbox-for-dotnet](https://github.com/matthewrdev/mapbox-for-dotnet) by Matthew Robbins, which continues the work of Tuyen Vu Duc. See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
 
+## Use the Mapbox SDKs on iOS
+
+`TerraMap.Bindings.Mapbox.iOS` wraps the Mapbox Maps 11.37.0, Navigation 3.37.0 and Search 2.37.0 SDKs for `net11.0-ios`. Mapbox writes them in Swift, which .NET can't call directly, so a small Swift framework of ours exposes the parts that TerraMap needs:
+
+```csharp
+MapboxAccount.AccessToken = accessToken;
+var mapView = new MapboxMapView(frame, styleUri: null, camera);
+```
+
+- It covers maps (style, camera, sources, layers, images and taps), routes, map matching, turn-by-turn guidance, travel time matrices and place search.
+- The package contains no Mapbox files. Your build compiles the Swift framework and downloads the SDKs from Mapbox, so it needs a Mac with Xcode 27.3 and an internet connection. It doesn't need a download token.
+- The app needs a public Mapbox token (`pk.`) at run time, and `NSLocationWhenInUseUsageDescription` in its `Info.plist` for guidance.
+- The bindings haven't been built on a Mac yet.
+
+To move to a newer release, change the three versions in `Xcode/TerraMapMapbox.xcodeproj/project.pbxproj`. Xcode refuses versions that don't belong together.
+
+Tuyen Vu Duc and Matthew Robbins showed the way with a Swift wrapper for Mapbox Maps. This one is our own code.
+
 ## Use the engine without a map
 
 TerraMap hosts nothing. You give it a tile provider, which is a class that implements `ITileProvider`:
@@ -168,6 +186,13 @@ The Android bindings have their own solution, `TerraMap.Mobile/TerraMap.Mobile.s
 ```bash
 dotnet workload install android
 dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance
+```
+
+The iOS bindings have their own solution too, `TerraMap.Mobile/TerraMap.Mobile.Apple.slnx`. On a Mac with Xcode 27.3:
+
+```bash
+dotnet workload install ios
+dotnet test TerraMap.Bindings.Mapbox.iOS.Tests.Acceptance
 ```
 
 The GitHub workflows are generated. Change `TerraMap.Infrastructure`, then regenerate them:
