@@ -65,5 +65,59 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTiles
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(HttpStatusCode.Unauthorized)]
+        [InlineData(HttpStatusCode.Forbidden)]
+        [InlineData(HttpStatusCode.NotFound)]
+        [InlineData(HttpStatusCode.Gone)]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfStyleIsInaccessibleAndLogItAsync(
+            HttpStatusCode? statusCode)
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+
+            var httpRequestException = new HttpRequestException(
+                message: GetRandomString(),
+                inner: null,
+                statusCode: statusCode);
+
+            var failedMapboxTileDependencyException =
+                new FailedMapboxTileDependencyException(
+                    message: "Failed Mapbox tile dependency error occurred, contact support.",
+                    innerException: httpRequestException,
+                    data: httpRequestException.Data);
+
+            var expectedMapboxTileDependencyException =
+                new MapboxTileDependencyException(
+                    message: "Mapbox tile dependency error occurred, contact support.",
+                    innerException: failedMapboxTileDependencyException);
+
+            SetupBrokerFailure(someTileCoordinate, httpRequestException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.mapboxTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTileDependencyException actualMapboxTileDependencyException =
+                await Assert.ThrowsAsync<MapboxTileDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualMapboxTileDependencyException.Should().BeEquivalentTo(
+                expectedMapboxTileDependencyException);
+
+            VerifyBrokerCall(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTileDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
