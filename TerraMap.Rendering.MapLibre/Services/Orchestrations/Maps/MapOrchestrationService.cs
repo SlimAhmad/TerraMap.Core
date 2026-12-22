@@ -210,6 +210,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask DrawMapAsync(SKCanvas canvas, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
