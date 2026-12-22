@@ -41,5 +41,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyImageAsync(SceneImage sceneImage, CancellationToken cancellationToken = default);
+        ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
     }
 }
