@@ -1,0 +1,31 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Brokers.TileStorages;
+
+namespace TerraMap.Core.Services.Foundations.TileStorages
+{
+    internal partial class TileStorageService : ITileStorageService
+    {
+        private readonly ITileStorageBroker tileStorageBroker;
+        private readonly ILoggingBroker loggingBroker;
+
+        public TileStorageService(
+            ITileStorageBroker tileStorageBroker,
+            ILoggingBroker loggingBroker)
+        {
+            this.tileStorageBroker = tileStorageBroker;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+    }
+}
