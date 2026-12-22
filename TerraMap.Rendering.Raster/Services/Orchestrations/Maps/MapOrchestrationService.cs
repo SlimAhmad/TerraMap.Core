@@ -172,6 +172,19 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Scene scene = await this.sceneService.RetrieveSceneAsync(cancellationToken);
+
+            return scene.Layers.Select(layer => GetAttribution(scene.Sources[layer.SourceId]))
+                .Where(attribution => !string.IsNullOrWhiteSpace(attribution))
+                    .Distinct()
+                        .ToList();
+        },
+        cancellationToken);
+
         private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             MapSource mapSource,
             CancellationToken cancellationToken)
@@ -180,5 +193,8 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
                 ? await this.rasterTileService.RetrieveTileCapabilitiesAsync(mapSource.Id, cancellationToken)
                 : null;
         }
+
+        private static string GetAttribution(SceneSource sceneSource) =>
+            sceneSource.Source.Attribution ?? sceneSource.TileCapabilities?.Attribution;
     }
 }
