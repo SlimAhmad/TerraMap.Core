@@ -57,5 +57,9 @@
     <Project Path="TerraMap.Tests.Integration.AppHost/TerraMap.Tests.Integration.AppHost.csproj" />
     <Project Path="TerraMap.Tests.Integration/TerraMap.Tests.Integration.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Views/">
+    <Project Path="TerraMap.Views.Tests.Unit/TerraMap.Views.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Views/TerraMap.Views.csproj" />
+  </Folder>
   <Project Path="TerraMap.Infrastructure/TerraMap.Infrastructure.csproj" />
 </Solution>

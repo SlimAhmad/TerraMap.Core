@@ -208,6 +208,7 @@ A unit test checks these rules for every service in every package:
 | Coordinations | Orchestration services | 2 to 3 |
 | Managements | Coordination services | 2 to 3 |
 | UberManagements | Management services | 2 to 3 |
+| View services | A client | 1 |
 
 The logging, date-time and geometry brokers are support brokers and don't count.
 

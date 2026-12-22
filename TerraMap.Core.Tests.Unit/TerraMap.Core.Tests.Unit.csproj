@@ -30,6 +30,7 @@
     <ProjectReference Include="..\TerraMap.Rendering.Mapbox\TerraMap.Rendering.Mapbox.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.MapLibre\TerraMap.Rendering.MapLibre.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
+    <ProjectReference Include="..\TerraMap.Views\TerraMap.Views.csproj" />
   </ItemGroup>
 
   <ItemGroup>
