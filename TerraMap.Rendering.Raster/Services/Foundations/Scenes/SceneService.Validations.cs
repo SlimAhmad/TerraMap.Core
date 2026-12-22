@@ -89,6 +89,53 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                 (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
         }
 
+        private static void ValidateId(string id) =>
+            Validate((Rule: IsInvalid(id), Parameter: "Id"));
+
+        private static void ValidateSceneSourceOnAddOrModify(SceneSource sceneSource)
+        {
+            ValidateIsNotNull(sceneSource, name: "Map source");
+            ValidateIsNotNull(sceneSource.Source, name: "Map source");
+            MapSource mapSource = sceneSource.Source;
+            ValidateId(mapSource.Id);
+
+            if (mapSource.Type is not (MapSourceType.RasterTiles or MapSourceType.Features))
+            {
+                throw new NotSupportedSceneException(
+                    message: $"Source type {mapSource.Type} is not supported by the raster renderer.");
+            }
+
+            if (mapSource.Clustering is not null)
+            {
+                throw new NotSupportedSceneException(
+                    message: "Clustering is not supported by the raster renderer.");
+            }
+
+            if (mapSource.Type is MapSourceType.RasterTiles && sceneSource.TileCapabilities is null)
+            {
+                throw new NotSupportedSceneException(
+                    message: "Raster tiles are not supported, the client of the source has no tile provider.");
+            }
+
+            if (mapSource.Type is MapSourceType.Features)
+            {
+                Validate((Rule: IsInvalid(mapSource.Features), Parameter: nameof(MapSource.Features)));
+            }
+        }
+
+        private static void ValidateSourceTypeIsUnchanged(
+            Dictionary<string, SceneSource> sceneSources,
+            MapSource mapSource)
+        {
+            if (sceneSources.TryGetValue(mapSource.Id, out SceneSource maybeSceneSource)
+                && maybeSceneSource.Source.Type != mapSource.Type)
+            {
+                throw new InvalidSceneException(
+                    message: $"Source {mapSource.Id} has type {maybeSceneSource.Source.Type}, " +
+                        "remove it before adding it with another type.");
+            }
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
