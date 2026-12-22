@@ -119,24 +119,34 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public ValueTask RemoveSourceByIdAsync(
+        public async ValueTask RemoveSourceByIdAsync(
             string mapSourceId,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.RemoveSourceByIdAsync(mapSourceId, cancellationToken);
+        }
 
-        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.AddOrModifyLayerAsync(mapLayer, cancellationToken);
+        }
 
-        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.RemoveLayerByIdAsync(mapLayerId, cancellationToken);
+        }
 
-        public ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.AddOrModifyImageAsync(mapImage, cancellationToken);
+        }
 
-        public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+        public async ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return await this.sceneService.RetrieveFeatureByPointAsync(screenPoint, cancellationToken);
+        }
 
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
