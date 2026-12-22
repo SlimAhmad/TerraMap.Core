@@ -206,6 +206,18 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateId(mapLayerId);
+            await ValidateMapIsCreatedAsync();
+            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            ValidateLayerExists(mapLayers, mapLayerId);
+            await this.mapLibreBroker.DeleteLayerByIdAsync(mapLayerId, cancellationToken);
+        },
+        cancellationToken);
+
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
             try
