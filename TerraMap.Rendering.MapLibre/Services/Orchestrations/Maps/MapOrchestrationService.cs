@@ -132,41 +132,62 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask RemoveSourceByIdAsync(
+        public ValueTask RemoveSourceByIdAsync(
             string mapSourceId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.RemoveSourceByIdAsync(mapSourceId, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default)
+        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.AddOrModifyLayerAsync(mapLayer, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default)
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.RemoveLayerByIdAsync(mapLayerId, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.sceneService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+        public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            return await this.sceneService.RetrieveFeatureByPointAsync(screenPoint, cancellationToken);
-        }
+            cancellationToken.ThrowIfCancellationRequested();
 
-        public async ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default)
+            return await this.sceneService.RetrieveFeatureByPointAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.sceneService.RetrieveAttributionsAsync(cancellationToken);
-        }
+        },
+        cancellationToken);
 
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
