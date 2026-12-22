@@ -29,5 +29,6 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             ScreenPoint screenPoint,
             double zoomDelta,
             CancellationToken cancellationToken = default);
+        ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
     }
 }
