@@ -22,5 +22,6 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
             CancellationToken cancellationToken = default);
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
+        ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
     }
 }

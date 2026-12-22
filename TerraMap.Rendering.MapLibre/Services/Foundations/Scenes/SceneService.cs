@@ -80,6 +80,18 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask ModifyViewportAsync(
+            MapViewport mapViewport,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapViewportOnModify(mapViewport);
+            await ValidateMapIsCreatedAsync();
+            await this.mapLibreBroker.UpdateViewportAsync(CreateDrawableViewport(mapViewport));
+        },
+        cancellationToken);
+
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
             return new MapViewport
