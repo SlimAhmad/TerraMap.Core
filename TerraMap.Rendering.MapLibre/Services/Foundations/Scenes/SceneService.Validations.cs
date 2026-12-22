@@ -53,6 +53,20 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
                 (Rule: IsNotPositive(mapViewport.PixelRatio), Parameter: nameof(MapViewport.PixelRatio)));
         }
 
+        private static void ValidateMapCameraOnModify(MapCamera mapCamera, CameraTransition cameraTransition)
+        {
+            ValidateMapCamera(mapCamera);
+
+            if (cameraTransition is not null)
+            {
+                Validate(
+                    (Rule: IsInvalid(cameraTransition.Type), Parameter: nameof(CameraTransition.Type)),
+
+                    (Rule: IsInvalidSize(cameraTransition.Duration.TotalMilliseconds),
+                    Parameter: nameof(CameraTransition.Duration)));
+            }
+        }
+
         private static void ValidateMapCamera(MapCamera mapCamera)
         {
             ValidateIsNotNull(mapCamera, name: "Map camera");
@@ -72,6 +86,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             {
                 throw new NotFoundSceneException(message: "Could not find the map, initialize the renderer first.");
             }
+        }
+
+        private static void ValidateNumbers(params (double Number, string Parameter)[] numbers)
+        {
+            Validate(numbers.Select(number =>
+                (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
         }
 
         private static void ValidateIsNotNull(object value, string name)

@@ -92,6 +92,56 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapCameraOnModify(mapCamera, cameraTransition);
+            await ValidateMapIsCreatedAsync();
+            await this.mapLibreBroker.UpdateCameraAsync(mapCamera, cameraTransition ?? new CameraTransition());
+
+            return await this.mapLibreBroker.SelectCameraAsync();
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((deltaX, nameof(deltaX)), (deltaY, nameof(deltaY)));
+            await ValidateMapIsCreatedAsync();
+            await this.mapLibreBroker.UpdateCameraByPanAsync(deltaX, deltaY);
+
+            return await this.mapLibreBroker.SelectCameraAsync();
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ValidateNumbers(
+                (screenPoint.X, nameof(ScreenPoint.X)),
+                (screenPoint.Y, nameof(ScreenPoint.Y)),
+                (zoomDelta, nameof(zoomDelta)));
+
+            await ValidateMapIsCreatedAsync();
+            await this.mapLibreBroker.UpdateCameraByZoomAsync(screenPoint, zoomDelta);
+
+            return await this.mapLibreBroker.SelectCameraAsync();
+        },
+        cancellationToken);
+
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
             return new MapViewport
