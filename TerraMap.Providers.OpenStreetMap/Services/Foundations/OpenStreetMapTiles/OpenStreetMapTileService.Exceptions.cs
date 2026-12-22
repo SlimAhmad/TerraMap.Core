@@ -26,6 +26,11 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
                 throw await CreateAndLogValidationExceptionAsync(
                     nullOpenStreetMapTileCoordinateException);
             }
+            catch (InvalidOpenStreetMapTileCoordinateException invalidOpenStreetMapTileCoordinateException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(
+                    invalidOpenStreetMapTileCoordinateException);
+            }
         }
 
         private async ValueTask<OpenStreetMapTileValidationException> CreateAndLogValidationExceptionAsync(
