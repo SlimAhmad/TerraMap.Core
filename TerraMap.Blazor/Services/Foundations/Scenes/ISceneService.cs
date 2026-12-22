@@ -49,5 +49,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         ValueTask RemoveSourceByIdAsync(
             string mapSourceId,
             CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
     }
 }
