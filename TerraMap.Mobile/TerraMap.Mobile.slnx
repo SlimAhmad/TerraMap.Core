@@ -10,4 +10,7 @@
   <Folder Name="/TerraMap.Maui/">
     <Project Path="../TerraMap.Maui.Android/TerraMap.Maui.Android.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Avalonia/">
+    <Project Path="../TerraMap.Avalonia.Android/TerraMap.Avalonia.Android.csproj" />
+  </Folder>
 </Solution>
