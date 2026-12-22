@@ -55,6 +55,11 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask ModifyViewportAsync(
+            MapViewport mapViewport,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
         {
             CoordinateBounds bounds = cameraConstraints?.Bounds;
