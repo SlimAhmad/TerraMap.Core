@@ -47,6 +47,7 @@
     <Project Path="TerraMap.Rendering.Raster.Tests.Acceptance/TerraMap.Rendering.Raster.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Rendering.Raster.Tests.Unit/TerraMap.Rendering.Raster.Tests.Unit.csproj" />
     <Project Path="TerraMap.Rendering.Raster/TerraMap.Rendering.Raster.csproj" />
+    <Project Path="TerraMap.Rendering.Skia.Tests.Unit/TerraMap.Rendering.Skia.Tests.Unit.csproj" />
     <Project Path="TerraMap.Rendering.Skia/TerraMap.Rendering.Skia.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Samples/">
