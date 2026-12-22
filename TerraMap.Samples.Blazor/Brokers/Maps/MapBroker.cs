@@ -15,6 +15,8 @@ using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Core.Models.Configurations;
 using TerraMap.Providers.OpenStreetMap;
 using TerraMap.Providers.OpenStreetMap.Models.Configurations;
+using TerraMap.Views;
+using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Samples.Blazor.Brokers.Maps
 {
@@ -59,6 +61,9 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
         public string StyleUrl { get; } =
             Environment.GetEnvironmentVariable("TERRAMAP_STYLE_URL")
                 ?? (mapboxAccessToken is null ? null : "mapbox://styles/mapbox/standard");
+
+        public IMapViewService CreateMapViewService(string mapSourceId) =>
+            this.terraMapClients[mapSourceId].CreateMapViewService();
 
         public IWebMapRenderer CreateWebMapRenderer(IJSRuntime jsRuntime)
         {

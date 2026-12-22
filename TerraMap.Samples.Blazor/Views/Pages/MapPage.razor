@@ -1,13 +1,15 @@
 @page "/"
 @using Microsoft.AspNetCore.Components.Web
-@using TerraMap.Blazor.Views.Bases
+@using TerraMap.Blazor.Views.Components
 
 <div class="map">
-    <MapBase Renderer="this.webMapRenderer"
-             InitialCamera="this.mapCamera"
-             Ready="AddMapAsync"
-             Failed="ShowFailure"
-             aria-label="Map of Lagos" />
+    <MapComponent Renderer="this.webMapRenderer"
+                  InitialCamera="this.mapCamera"
+                  MapViewService="this.mapViewService"
+                  MapSourceId="@this.mapSourceId"
+                  Ready="AddMapAsync"
+                  Failed="ShowFailure"
+                  aria-label="Map of Lagos" />
 </div>
 <div class="panel">
     <label>
@@ -23,7 +25,7 @@
         <input type="checkbox"
                disabled="@(MapBroker.StyleUrl is not null)"
                @bind="this.isTopographic"
-               @bind:after="ShowTilesAsync" /> Topographic tiles
+               @bind:after="ShowTiles" /> Topographic tiles
     </label>
     <label>
         <input type="checkbox" @bind="this.isTilted" @bind:after="TiltAsync" /> Tilt the map

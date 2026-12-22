@@ -15,13 +15,16 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor;
 using TerraMap.Samples.Blazor.Brokers.Maps;
+using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Samples.Blazor.Views.Pages
 {
     public partial class MapPage : ComponentBase, IAsyncDisposable
     {
         private IWebMapRenderer webMapRenderer;
+        private IMapViewService mapViewService;
         private MapCamera mapCamera;
+        private string mapSourceId;
         private bool isMarkerShown = true;
         private bool isRouteShown = true;
         private bool isZoneShown = true;
@@ -56,6 +59,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             this.webMapRenderer.CameraChanged += (_, arguments) => this.mapCamera = arguments.Camera;
             this.webMapRenderer.FeatureTapped += OnFeatureTapped;
             MapBroker.TileRequested += OnTileRequested;
+            ShowTiles();
         }
 
         private async Task AddMapAsync()
@@ -64,7 +68,6 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             byte[] pin = await File.ReadAllBytesAsync(pinFilePath);
             await this.webMapRenderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
             await this.webMapRenderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage(pin));
-            await ShowTilesAsync();
             await ShowMarkerAsync();
             await ShowRouteAsync();
             await ShowZoneAsync();
@@ -91,25 +94,14 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             }
         }
 
-        private async Task ShowTilesAsync()
+        private void ShowTiles()
         {
-            if (MapBroker.StyleUrl is not null)
-            {
-                return;
-            }
-
-            string mapSourceId = this.isTopographic
+            string selectedSourceId = this.isTopographic
                 ? MapBroker.TopographicSourceId
                 : MapBroker.StreetSourceId;
 
-            var mapSource = new MapSource
-            {
-                Id = mapSourceId,
-                Type = MapSourceType.RasterTiles
-            };
-
-            await this.webMapRenderer.AddOrUpdateSourceAsync(mapSource);
-            await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateTileLayer(mapSourceId));
+            this.mapViewService = MapBroker.CreateMapViewService(selectedSourceId);
+            this.mapSourceId = MapBroker.StyleUrl is null ? selectedSourceId : null;
         }
 
         private async Task TiltAsync()
