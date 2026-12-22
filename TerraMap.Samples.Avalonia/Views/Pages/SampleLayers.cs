@@ -84,9 +84,6 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             };
         }
 
-        public static MapLayer CreateTileLayer(string mapSourceId) =>
-            CreateMapLayer(id: "tiles", mapSourceId, MapLayerType.Raster, order: 0);
-
         public static MapLayer CreateZoneLayer()
         {
             return CreateMapLayer(
@@ -136,7 +133,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Order = order,
                 IsVisible = true,
                 MaximumZoom = 22,
-                IsHitTestable = mapLayerType is not MapLayerType.Raster,
+                IsHitTestable = true,
                 StyleProperties = new Dictionary<string, object>()
             };
 

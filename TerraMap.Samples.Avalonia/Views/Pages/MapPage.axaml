@@ -2,12 +2,11 @@
     x:Class="TerraMap.Samples.Avalonia.Views.Pages.MapPage"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:bases="using:TerraMap.Avalonia.Views.Bases"
+    xmlns:components="using:TerraMap.Avalonia.Views.Components"
     Title="TerraMap sample"
     Width="1000"
     Height="680">
-    <Grid>
-        <bases:MapBase x:Name="Map" />
+    <components:MapComponent x:Name="Map">
         <Border
             Margin="12"
             Padding="12"
@@ -27,12 +26,5 @@
                 <TextBlock x:Name="Status" Text="Tap a shape on the map." TextWrapping="Wrap" />
             </StackPanel>
         </Border>
-        <Border
-            Padding="6,2"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            Background="#D9FFFFFF">
-            <bases:MapAttributionBase x:Name="Attribution" FontSize="11" />
-        </Border>
-    </Grid>
+    </components:MapComponent>
 </Window>

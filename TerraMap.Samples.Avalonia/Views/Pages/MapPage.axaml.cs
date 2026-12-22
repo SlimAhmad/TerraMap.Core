@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.Skia;
 using TerraMap.Samples.Avalonia.Brokers.Maps;
 
@@ -39,7 +40,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Connect(Marker, SampleLayers.CreateMarkerLayer());
             Connect(Route, SampleLayers.CreateRouteLayer());
             Connect(Zone, SampleLayers.CreateZoneLayer());
-            Topographic.IsCheckedChanged += (_, _) => Run(ShowTilesAsync);
+            Topographic.IsCheckedChanged += (_, _) => ShowTiles();
             Tilt.IsCheckedChanged += (_, _) => Run(TiltAsync);
             MapLibre.IsCheckedChanged += (_, _) => Run(ShowRendererAsync);
             Map.Ready += (_, _) => Run(AddMapAsync);
@@ -51,7 +52,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
         private async ValueTask ShowRendererAsync()
         {
             this.isReady = false;
-            ICanvasMapRenderer previousRenderer = Map.Renderer;
+            IMapRenderer previousRenderer = Map.Renderer;
 
             ICanvasMapRenderer canvasMapRenderer = MapLibre.IsChecked is true
                 ? this.mapBroker.CreateMapLibreMapRenderer()
@@ -66,8 +67,8 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Tilt.IsChecked = false;
             MapLibre.IsEnabled = false;
             Map.InitialCamera = CreateCamera(bearing: 0, pitch: 0);
+            ShowTiles();
             Map.Renderer = canvasMapRenderer;
-            Attribution.Renderer = canvasMapRenderer;
 
             if (previousRenderer is not null)
             {
@@ -80,7 +81,6 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             await Map.Renderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
             await Map.Renderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage());
             this.isReady = true;
-            await ShowTilesAsync();
             await ShowLayerAsync(Marker, SampleLayers.CreateMarkerLayer());
             await ShowLayerAsync(Route, SampleLayers.CreateRouteLayer());
             await ShowLayerAsync(Zone, SampleLayers.CreateZoneLayer());
@@ -107,28 +107,17 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             }
         }
 
-        private async ValueTask ShowTilesAsync()
+        private void ShowTiles()
         {
             bool isStyleShown = MapLibre.IsChecked is true && this.mapBroker.StyleUrl is not null;
             Topographic.IsEnabled = isStyleShown is false;
-
-            if (this.isReady is false || isStyleShown)
-            {
-                return;
-            }
 
             string mapSourceId = Topographic.IsChecked is true
                 ? MapBroker.TopographicSourceId
                 : MapBroker.StreetSourceId;
 
-            var mapSource = new MapSource
-            {
-                Id = mapSourceId,
-                Type = MapSourceType.RasterTiles
-            };
-
-            await Map.Renderer.AddOrUpdateSourceAsync(mapSource);
-            await Map.Renderer.AddOrUpdateLayerAsync(SampleLayers.CreateTileLayer(mapSourceId));
+            Map.MapViewService = this.mapBroker.CreateMapViewService(mapSourceId);
+            Map.MapSourceId = isStyleShown ? null : mapSourceId;
         }
 
         private async ValueTask TiltAsync()
