@@ -162,5 +162,51 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
             await Assert.ThrowsAsync<OperationCanceledException>(retrieveTileTask.AsTask);
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedTileOrchestrationServiceException =
+                new FailedTileOrchestrationServiceException(
+                    message: "Failed tile orchestration service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedTileOrchestrationServiceException =
+                new TileOrchestrationServiceException(
+                    message: "Tile orchestration service error occurred, contact support.",
+                    innerException: failedTileOrchestrationServiceException);
+
+            this.tileMemoryCacheServiceMock.Setup(service =>
+                service.RetrieveTileByCoordinateAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileOrchestrationService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileOrchestrationServiceException actualTileOrchestrationServiceException =
+                await Assert.ThrowsAsync<TileOrchestrationServiceException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileOrchestrationServiceException.Should().BeEquivalentTo(
+                expectedTileOrchestrationServiceException);
+
+            VerifyMemoryCacheRead(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileOrchestrationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
