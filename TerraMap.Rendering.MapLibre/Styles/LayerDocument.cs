@@ -48,9 +48,67 @@ namespace TerraMap.Rendering.MapLibre.Styles
             ["-color", "-opacity", "-halo-width", "-halo-blur", "-translate", "-translate-anchor"];
 
         internal static bool IsSupported(MapLayerType mapLayerType, string name) =>
-            throw new System.NotImplementedException();
+            Array.Exists(prefixes[mapLayerType], prefix => name.StartsWith(prefix, StringComparison.Ordinal));
 
-        internal static string Create(MapLayer mapLayer) =>
-            throw new System.NotImplementedException();
+        internal static string Create(MapLayer mapLayer)
+        {
+            var paint = new JsonObject();
+            var layout = new JsonObject { ["visibility"] = mapLayer.IsVisible ? "visible" : "none" };
+
+            if (mapLayer.Type is MapLayerType.Symbol)
+            {
+                layout["icon-allow-overlap"] = true;
+            }
+
+            foreach ((string name, object value) in mapLayer.StyleProperties ?? [])
+            {
+                JsonObject target = IsLayout(mapLayer.Type, name) ? layout : paint;
+                target[name] = CreateValue(value);
+            }
+
+            var layer = new JsonObject
+            {
+                ["id"] = mapLayer.Id,
+                ["type"] = mapLayer.Type.ToString().ToLowerInvariant(),
+                ["source"] = mapLayer.SourceId,
+                ["minzoom"] = GetNativeZoom(mapLayer.MinimumZoom),
+                ["maxzoom"] = GetNativeZoom(mapLayer.MaximumZoom + ZoomTolerance),
+                ["layout"] = layout,
+                ["paint"] = paint
+            };
+
+            if (mapLayer.SourceLayer is not null)
+            {
+                layer["source-layer"] = mapLayer.SourceLayer;
+            }
+
+            return layer.ToJsonString();
+        }
+
+        private static double GetNativeZoom(double zoom) =>
+            Math.Clamp(ZoomScale.ToNative(zoom), min: 0, max: MaximumNativeZoom);
+
+        private static bool IsLayout(MapLayerType mapLayerType, string name)
+        {
+            return layoutNames.Contains(name)
+                || (mapLayerType is MapLayerType.Symbol
+                    && Array.Exists(symbolPaintSuffixes, suffix =>
+                        name.EndsWith(suffix, StringComparison.Ordinal)) is false);
+        }
+
+        private static JsonNode CreateValue(object value)
+        {
+            return value is string { Length: 9 } color && color[0] == '#'
+                ? CreateColor(color)
+                : JsonSerializer.SerializeToNode(value);
+        }
+
+        private static JsonNode CreateColor(string color)
+        {
+            byte[] parts = Convert.FromHexString(color.AsSpan(start: 1));
+
+            return FormattableString.Invariant(
+                $"rgba({parts[0]}, {parts[1]}, {parts[2]}, {parts[3] / 255.0:0.####})");
+        }
     }
 }
