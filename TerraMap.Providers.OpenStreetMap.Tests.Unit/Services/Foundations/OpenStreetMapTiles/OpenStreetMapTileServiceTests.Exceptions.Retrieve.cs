@@ -215,5 +215,21 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit.Services.Foundations.OpenS
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.openStreetMapTileService.RetrieveTileAsync(someTileCoordinate, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(retrieveTileTask.AsTask);
+            VerifyNoOtherCalls();
+        }
     }
 }
