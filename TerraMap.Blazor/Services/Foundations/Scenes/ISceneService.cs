@@ -39,5 +39,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             MapCamera mapCamera,
             CameraTransition cameraTransition,
             CancellationToken cancellationToken = default);
+
+        ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
     }
 }
