@@ -19,10 +19,58 @@ namespace TerraMap.Rendering.MapLibre.Styles
     /// </summary>
     internal static partial class SourceDocument
     {
-        internal static string Create(SceneSource sceneSource) =>
-            throw new System.NotImplementedException();
+        internal static string Create(SceneSource sceneSource)
+        {
+            JsonObject source = sceneSource.Source.Type is MapSourceType.Features
+                ? CreateFeatureSource(sceneSource.Source)
+                : CreateTileSource(sceneSource.Source, sceneSource.TileCapabilities);
 
-        internal static List<string> GetAttributions(string sources, IEnumerable<string> excludedSourceIds) =>
-            throw new System.NotImplementedException();
+            return source.ToJsonString();
+        }
+
+        internal static List<string> GetAttributions(string sources, IEnumerable<string> excludedSourceIds)
+        {
+            return JsonNode.Parse(sources).AsObject()
+                .Where(source => excludedSourceIds.Contains(source.Key) is false)
+                    .Select(source => GetText(source.Value["attribution"]?.GetValue<string>()))
+                        .Where(attribution => attribution.Length > 0)
+                            .ToList();
+        }
+
+        private static JsonObject CreateTileSource(MapSource mapSource, TileCapabilities tileCapabilities)
+        {
+            return new JsonObject
+            {
+                ["type"] = mapSource.Type is MapSourceType.RasterTiles ? "raster" : "vector",
+                ["tiles"] = new JsonArray(TileAddress.CreateTemplate(mapSource.Id)),
+                ["tileSize"] = tileCapabilities.TileSize,
+                ["minzoom"] = tileCapabilities.MinimumZoom,
+                ["maxzoom"] = tileCapabilities.MaximumZoom
+            };
+        }
+
+        private static JsonObject CreateFeatureSource(MapSource mapSource)
+        {
+            var source = new JsonObject
+            {
+                ["type"] = "geojson",
+                ["data"] = JsonNode.Parse(FeatureDocument.Create(mapSource.Features))
+            };
+
+            if (mapSource.Clustering is not null)
+            {
+                source["cluster"] = true;
+                source["clusterRadius"] = mapSource.Clustering.RadiusInPixels;
+                source["clusterMaxZoom"] = ZoomScale.ToNative(mapSource.Clustering.MaximumZoom);
+            }
+
+            return source;
+        }
+
+        private static string GetText(string attribution) =>
+            WebUtility.HtmlDecode(TagExpression().Replace(attribution ?? string.Empty, string.Empty)).Trim();
+
+        [GeneratedRegex("<[^>]*>")]
+        private static partial Regex TagExpression();
     }
 }
