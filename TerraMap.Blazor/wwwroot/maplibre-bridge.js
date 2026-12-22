@@ -181,6 +181,13 @@ class WebMap {
         });
     }
 
+    selectFeatures(x, y, layerIds) {
+        return this.#map.queryRenderedFeatures([x, y], { layers: layerIds }).map(feature => ({
+            layerId: feature.layer.id,
+            feature: JSON.stringify({ id: feature.id, properties: feature.properties })
+        }));
+    }
+
     // MapLibre reports a change that it refuses as an event, and keeps the map as it was.
     #change(applyChange) {
         let failure = null;
