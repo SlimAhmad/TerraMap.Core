@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System.Threading.Tasks;
+using Microsoft.Data.Sqlite;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Models.Services.Foundations.TileStorages.Exceptions;
 using Xeptions;
@@ -29,6 +30,17 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidTileStorageException);
             }
+            catch (SqliteException sqliteException)
+            {
+                var failedTileStorageDependencyException =
+                    new FailedTileStorageDependencyException(
+                        message: "Failed tile storage dependency error occurred, contact support.",
+                        innerException: sqliteException,
+                        data: sqliteException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedTileStorageDependencyException);
+            }
         }
 
         private async ValueTask<TileStorageValidationException> CreateAndLogValidationExceptionAsync(
@@ -42,6 +54,19 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             await this.loggingBroker.LogErrorAsync(tileStorageValidationException);
 
             return tileStorageValidationException;
+        }
+
+        private async ValueTask<TileStorageDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tileStorageDependencyException =
+                new TileStorageDependencyException(
+                    message: "Tile storage dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(tileStorageDependencyException);
+
+            return tileStorageDependencyException;
         }
     }
 }
