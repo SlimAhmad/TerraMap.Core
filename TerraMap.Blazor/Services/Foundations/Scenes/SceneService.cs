@@ -77,5 +77,8 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             await this.mapLibreBroker.UpdateElementAsync(mapElement);
         },
         cancellationToken);
+
+        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
