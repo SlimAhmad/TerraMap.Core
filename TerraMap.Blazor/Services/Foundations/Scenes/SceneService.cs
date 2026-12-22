@@ -67,11 +67,15 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask ModifyElementAsync(
+        public ValueTask ModifyElementAsync(
             ElementReference mapElement,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapElement(mapElement);
             await this.mapLibreBroker.UpdateElementAsync(mapElement);
-        }
+        },
+        cancellationToken);
     }
 }
