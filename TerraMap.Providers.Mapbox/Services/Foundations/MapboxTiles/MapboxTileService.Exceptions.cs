@@ -26,6 +26,11 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
                 throw await CreateAndLogValidationExceptionAsync(
                     nullMapboxTileCoordinateException);
             }
+            catch (InvalidMapboxTileCoordinateException invalidMapboxTileCoordinateException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(
+                    invalidMapboxTileCoordinateException);
+            }
         }
 
         private async ValueTask<MapboxTileValidationException> CreateAndLogValidationExceptionAsync(
