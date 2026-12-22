@@ -37,8 +37,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default)
+        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStateOnAdd(mapState);
+
             var newMapState = new MapState
             {
                 Camera = ConstrainCamera(mapState.Camera, mapState.Constraints),
@@ -48,7 +52,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             };
 
             await this.sceneBroker.UpdateStateAsync(newMapState);
-        }
+        },
+        cancellationToken);
 
         private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
         {
