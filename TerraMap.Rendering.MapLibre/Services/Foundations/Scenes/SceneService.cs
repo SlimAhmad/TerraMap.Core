@@ -53,5 +53,50 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             await this.mapLibreBroker.ListenToTileRequestsAsync(tileRequestHandler);
         },
         cancellationToken);
+
+        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStateOnAdd(mapState);
+            MapViewport mapViewport = CreateDrawableViewport(mapState.Viewport);
+
+            if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
+            {
+                await this.mapLibreBroker.UpdateViewportAsync(mapViewport);
+            }
+            else
+            {
+                await this.mapLibreBroker.InsertMapAsync(mapViewport);
+            }
+
+            await this.mapLibreBroker.UpdateStyleAsync();
+
+            await this.mapLibreBroker.UpdateLimitsAsync(
+                mapState.Constraints ?? CreateDefaultConstraints(),
+                mapState.Padding ?? new MapPadding());
+
+            await this.mapLibreBroker.UpdateCameraAsync(mapState.Camera, new CameraTransition());
+        },
+        cancellationToken);
+
+        private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
+        {
+            return new MapViewport
+            {
+                Width = Math.Max(Math.Ceiling(mapViewport.Width), 1),
+                Height = Math.Max(Math.Ceiling(mapViewport.Height), 1),
+                PixelRatio = mapViewport.PixelRatio
+            };
+        }
+
+        private static CameraConstraints CreateDefaultConstraints()
+        {
+            return new CameraConstraints
+            {
+                MaximumZoom = DefaultMaximumZoom,
+                MaximumPitch = DefaultMaximumPitch
+            };
+        }
     }
 }

@@ -18,12 +18,182 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
 {
     internal partial class SceneService
     {
+        private static void ValidateMapStateOnAdd(MapState mapState)
+        {
+            ValidateIsNotNull(mapState, name: "Map state");
+            ValidateIsNotNull(mapState.Viewport, name: "Map viewport");
+            ValidateMapCamera(mapState.Camera);
+            ValidateMapViewport(mapState.Viewport);
+
+            if (mapState.Constraints is not null)
+            {
+                Validate(
+                    (Rule: IsInvalidRange(mapState.Constraints.MinimumZoom, mapState.Constraints.MaximumZoom),
+                    Parameter: nameof(CameraConstraints.MaximumZoom)),
+
+                    (Rule: IsInvalidPitch(mapState.Constraints.MaximumPitch),
+                    Parameter: nameof(CameraConstraints.MaximumPitch)),
+
+                    (Rule: IsInvalidBounds(mapState.Constraints.Bounds),
+                    Parameter: nameof(CameraConstraints.Bounds)));
+            }
+        }
+
+        private static void ValidateMapViewport(MapViewport mapViewport)
+        {
+            Validate(
+                (Rule: IsInvalidSize(mapViewport.Width), Parameter: nameof(MapViewport.Width)),
+                (Rule: IsInvalidSize(mapViewport.Height), Parameter: nameof(MapViewport.Height)),
+                (Rule: IsNotPositive(mapViewport.PixelRatio), Parameter: nameof(MapViewport.PixelRatio)));
+        }
+
+        private static void ValidateMapCamera(MapCamera mapCamera)
+        {
+            ValidateIsNotNull(mapCamera, name: "Map camera");
+
+            Validate(
+                (Rule: IsInvalid(mapCamera.Center), Parameter: nameof(MapCamera.Center)),
+                (Rule: IsInvalidSize(mapCamera.Zoom), Parameter: nameof(MapCamera.Zoom)),
+                (Rule: IsNotFinite(mapCamera.Bearing), Parameter: nameof(MapCamera.Bearing)),
+                (Rule: IsInvalidPitch(mapCamera.Pitch), Parameter: nameof(MapCamera.Pitch)));
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
             {
                 throw new NullSceneException(message: $"{name} is null.");
             }
+        }
+
+        private static dynamic IsInvalid(string text) => new
+        {
+            Condition = string.IsNullOrWhiteSpace(text),
+            Message = "Text is required"
+        };
+
+        private static dynamic IsInvalid<T>(T value) where T : struct, Enum => new
+        {
+            Condition = Enum.IsDefined(value) is false,
+            Message = "Value is not recognized"
+        };
+
+        private static dynamic IsInvalid(ClusterOptions clusterOptions) => new
+        {
+            Condition = clusterOptions is not null
+                && (!(clusterOptions.RadiusInPixels > 0) || !(clusterOptions.MaximumZoom >= 1)),
+
+            Message = "Radius must be more than 0, and the maximum zoom must be 1 or more"
+        };
+
+        private static dynamic IsInvalid(Coordinate coordinate) => new
+        {
+            Condition = IsValidCoordinate(coordinate) is false,
+            Message = "Latitude must be between -90 and 90, and longitude between -180 and 180"
+        };
+
+        private static dynamic IsInvalid(List<MapFeature> mapFeatures) => new
+        {
+            Condition = mapFeatures is null
+                || mapFeatures.Exists(feature => feature is null
+                    || string.IsNullOrWhiteSpace(feature.Id)
+                    || IsValidGeometry(feature.Geometry) is false),
+
+            Message = "Every feature must have an id and a valid geometry"
+        };
+
+        private static dynamic IsInvalidSize(double number) => new
+        {
+            Condition = double.IsFinite(number) is false || number < 0,
+            Message = "Value must be 0 or more"
+        };
+
+        private static dynamic IsInvalidPitch(double pitch) => new
+        {
+            Condition = pitch is not (>= 0 and <= MaximumPitch),
+            Message = $"Value must be between 0 and {MaximumPitch}"
+        };
+
+        private static dynamic IsNotPositive(double number) => new
+        {
+            Condition = double.IsFinite(number) is false || number <= 0,
+            Message = "Value must be more than 0"
+        };
+
+        private static dynamic IsNotFinite(double number) => new
+        {
+            Condition = double.IsFinite(number) is false,
+            Message = "Value must be a finite number"
+        };
+
+        private static dynamic IsInvalidRange(double minimum, double maximum) => new
+        {
+            Condition = double.IsFinite(minimum) is false || double.IsFinite(maximum) is false
+                || minimum < 0 || maximum <= minimum,
+
+            Message = "Value must be more than the minimum zoom, and the minimum zoom must be 0 or more"
+        };
+
+        private static dynamic IsInvalidBounds(CoordinateBounds bounds) => new
+        {
+            Condition = bounds is not null
+                && (!(bounds.South < bounds.North) || !(bounds.West < bounds.East)),
+
+            Message = "South must be below north, and west must be below east"
+        };
+
+        private static bool IsValidGeometry(IGeometry geometry)
+        {
+            return geometry switch
+            {
+                Coordinate coordinate => IsValidCoordinate(coordinate),
+                LineString lineString => AreValidCoordinates(lineString.Coordinates, minimumCount: 2),
+                Polygon polygon => IsValidPolygon(polygon),
+
+                MultiPolygon multiPolygon =>
+                    multiPolygon.Polygons is not null && multiPolygon.Polygons.TrueForAll(IsValidPolygon),
+
+                _ => false
+            };
+        }
+
+        private static bool IsValidPolygon(Polygon polygon)
+        {
+            return polygon is not null
+                && polygon.GetRings().All(ring => AreValidCoordinates(ring, minimumCount: 3));
+        }
+
+        private static bool AreValidCoordinates(List<Coordinate> coordinates, int minimumCount)
+        {
+            return coordinates is not null
+                && coordinates.Count >= minimumCount
+                && coordinates.TrueForAll(IsValidCoordinate);
+        }
+
+        private static bool IsValidCoordinate(Coordinate coordinate)
+        {
+            return coordinate is not null
+                && coordinate.Latitude is >= -90 and <= 90
+                && coordinate.Longitude is >= -180 and <= 180;
+        }
+
+        private static void Validate(params (dynamic Rule, string Parameter)[] validations)
+        {
+            var invalidSceneException =
+                new InvalidSceneException(
+                    message: "Map is invalid, fix the errors and try again.");
+
+            foreach ((dynamic rule, string parameter) in validations)
+            {
+                if (rule.Condition)
+                {
+                    invalidSceneException.UpsertDataList(
+                        key: parameter,
+                        value: rule.Message);
+                }
+            }
+
+            invalidSceneException.ThrowIfContainsErrors();
         }
     }
 }
