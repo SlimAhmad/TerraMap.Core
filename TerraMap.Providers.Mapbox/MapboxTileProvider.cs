@@ -13,7 +13,10 @@ using TerraMap.Providers.Mapbox.Brokers.DateTimes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTiles.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -83,7 +86,31 @@ namespace TerraMap.Providers.Mapbox
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            return await this.mapboxTileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+            try
+            {
+                return await this.mapboxTileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+            }
+            catch (MapboxTileValidationException mapboxTileValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxTileValidationException.InnerException as Xeption);
+            }
+            catch (MapboxTileDependencyValidationException
+                mapboxTileDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxTileDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxTileDependencyException mapboxTileDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxTileDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxTileServiceException mapboxTileServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxTileServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -129,6 +156,33 @@ namespace TerraMap.Providers.Mapbox
                 IsOfflineDownloadAllowed = false,
                 Attribution = mapboxConfiguration.Attribution
             };
+        }
+
+        private static MapboxTileProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxTileProviderValidationException(
+                message: "Mapbox tile provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxTileProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxTileProviderDependencyException(
+                message: "Mapbox tile provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxTileProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxTileProviderServiceException(
+                message: "Mapbox tile provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
