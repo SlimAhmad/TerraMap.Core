@@ -108,6 +108,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
             MapCamera newMapCamera = ConstrainCamera(mapCamera, mapState.Constraints);

@@ -25,5 +25,9 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             double deltaX,
             double deltaY,
             CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default);
     }
 }
