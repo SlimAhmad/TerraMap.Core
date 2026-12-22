@@ -62,5 +62,57 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit.Services.Foundations.OpenS
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(HttpStatusCode.Unauthorized)]
+        [InlineData(HttpStatusCode.Forbidden)]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerIsInaccessibleAndLogItAsync(
+            HttpStatusCode? statusCode)
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+
+            var httpRequestException = new HttpRequestException(
+                message: GetRandomString(),
+                inner: null,
+                statusCode: statusCode);
+
+            var failedOpenStreetMapTileDependencyException =
+                new FailedOpenStreetMapTileDependencyException(
+                    message: "Failed OpenStreetMap tile dependency error occurred, contact support.",
+                    innerException: httpRequestException,
+                    data: httpRequestException.Data);
+
+            var expectedOpenStreetMapTileDependencyException =
+                new OpenStreetMapTileDependencyException(
+                    message: "OpenStreetMap tile dependency error occurred, contact support.",
+                    innerException: failedOpenStreetMapTileDependencyException);
+
+            SetupBrokerFailure(someTileCoordinate, httpRequestException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.openStreetMapTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            OpenStreetMapTileDependencyException actualOpenStreetMapTileDependencyException =
+                await Assert.ThrowsAsync<OpenStreetMapTileDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualOpenStreetMapTileDependencyException.Should().BeEquivalentTo(
+                expectedOpenStreetMapTileDependencyException);
+
+            VerifyBrokerCall(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedOpenStreetMapTileDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
