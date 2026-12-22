@@ -64,5 +64,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.TileStorages
             this.tileStorageBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnAddIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            Tile someTile = CreateRandomTile();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutTileStorageException =
+                new TimeoutTileStorageException(
+                    message: "Failed tile storage timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedTileStorageDependencyException =
+                new TileStorageDependencyException(
+                    message: "Tile storage dependency error occurred, contact support.",
+                    innerException: timeoutTileStorageException);
+
+            this.tileStorageBrokerMock.Setup(broker =>
+                broker.InsertOrReplaceTileAsync(someTile, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Tile> addTileTask =
+                this.tileStorageService.AddTileAsync(
+                    someTile,
+                    TestContext.Current.CancellationToken);
+
+            TileStorageDependencyException actualTileStorageDependencyException =
+                await Assert.ThrowsAsync<TileStorageDependencyException>(
+                    addTileTask.AsTask);
+
+            // then
+            actualTileStorageDependencyException.Should().BeEquivalentTo(
+                expectedTileStorageDependencyException);
+
+            this.tileStorageBrokerMock.Verify(broker =>
+                broker.InsertOrReplaceTileAsync(someTile, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileStorageDependencyException))),
+                        Times.Once);
+
+            this.tileStorageBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
