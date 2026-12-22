@@ -1,0 +1,74 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading.Tasks;
+using Moq;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Tiles;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
+
+namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
+{
+    public partial class MapOrchestrationServiceTests
+    {
+        [Fact]
+        public async Task ShouldAddOrModifyRasterSourceWithTileCapabilitiesAsync()
+        {
+            // given
+            var inputMapSource = new MapSource
+            {
+                Id = GetRandomString(),
+                Type = MapSourceType.RasterTiles
+            };
+
+            var tileCapabilities = new TileCapabilities();
+
+            this.rasterTileServiceMock.Setup(service =>
+                service.RetrieveTileCapabilitiesAsync(inputMapSource.Id, TestContext.Current.CancellationToken))
+                    .ReturnsAsync(tileCapabilities);
+
+            // when
+            await this.mapOrchestrationService.AddOrModifySourceAsync(
+                inputMapSource,
+                TestContext.Current.CancellationToken);
+
+            // then
+            this.rasterTileServiceMock.Verify(service =>
+                service.RetrieveTileCapabilitiesAsync(inputMapSource.Id, TestContext.Current.CancellationToken),
+                    Times.Once);
+
+            VerifySourceIsAdded(inputMapSource, tileCapabilities);
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddOrModifyFeatureSourceWithoutTileCapabilitiesAsync()
+        {
+            // given
+            var inputMapSource = new MapSource();
+            inputMapSource.Type = MapSourceType.Features;
+
+            // when
+            await this.mapOrchestrationService.AddOrModifySourceAsync(
+                inputMapSource,
+                TestContext.Current.CancellationToken);
+
+            // then
+            VerifySourceIsAdded(inputMapSource, expectedTileCapabilities: null);
+            VerifyNoOtherCalls();
+        }
+
+        private void VerifySourceIsAdded(MapSource expectedMapSource, TileCapabilities expectedTileCapabilities)
+        {
+            this.sceneServiceMock.Verify(service =>
+                service.AddOrModifySourceAsync(
+                    It.Is<SceneSource>(sceneSource =>
+                        sceneSource.Source == expectedMapSource
+                            && sceneSource.TileCapabilities == expectedTileCapabilities),
+                    TestContext.Current.CancellationToken),
+                        Times.Once);
+        }
+    }
+}

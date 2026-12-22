@@ -98,5 +98,31 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             return await this.sceneService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask AddOrModifySourceAsync(
+            MapSource mapSource,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var sceneSource = new SceneSource
+            {
+                Source = mapSource,
+                TileCapabilities = await RetrieveTileCapabilitiesAsync(mapSource, cancellationToken)
+            };
+
+            await this.sceneService.AddOrModifySourceAsync(sceneSource, cancellationToken);
+        },
+        cancellationToken);
+
+        private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            MapSource mapSource,
+            CancellationToken cancellationToken)
+        {
+            return mapSource?.Type is MapSourceType.RasterTiles
+                ? await this.rasterTileService.RetrieveTileCapabilitiesAsync(mapSource.Id, cancellationToken)
+                : null;
+        }
     }
 }
