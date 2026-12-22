@@ -100,7 +100,10 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
         [InlineData(3, 8, 7)]
         [InlineData(3, -1, 7)]
         [InlineData(30, 1073741824, 1073741823)]
-        public async Task ShouldThrowValidationExceptionOnRetrieveIfTileIsOutsideMatrixAndLogItAsync(int zoom, long invalidIndex, long maximumIndex)
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfTileIsOutsideMatrixAndLogItAsync(
+            int zoom,
+            long invalidIndex,
+            long maximumIndex)
         {
             // given
             var invalidTileCoordinate = new TileCoordinate { Zoom = zoom, X = invalidIndex, Y = invalidIndex };

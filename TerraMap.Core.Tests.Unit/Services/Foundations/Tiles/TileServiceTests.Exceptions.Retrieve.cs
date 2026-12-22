@@ -74,7 +74,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
 
         [Theory]
         [MemberData(nameof(ProviderFailures))]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(Exception providerException)
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
         {
             // given
             TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
@@ -132,7 +133,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(bool isInnerTokenCancelled)
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
         {
             // given
             TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
