@@ -37,11 +37,85 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Tile> RetrieveTileAsync(
+        public async ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
+
+            Tile maybeCachedTile =
+                await this.tileMemoryCacheService.RetrieveTileByCoordinateAsync(
+                    tileCoordinate,
+                    cancellationToken);
+
+            if (IsReusable(maybeCachedTile, currentDate))
+            {
+                return maybeCachedTile;
+            }
+
+            TileCapabilities tileCapabilities =
+                await this.tileService.RetrieveTileCapabilitiesAsync(cancellationToken);
+
+            return tileCapabilities.IsPersistentCachingAllowed
+                ? await RetrieveStoredOrProvidedTileAsync(tileCoordinate, currentDate, cancellationToken)
+                : await RetrieveProvidedTileAsync(tileCoordinate, currentDate, cancellationToken);
+        }
+
+        private async ValueTask<Tile> RetrieveStoredOrProvidedTileAsync(
+            TileCoordinate tileCoordinate,
+            DateTimeOffset currentDate,
+            CancellationToken cancellationToken)
+        {
+            Tile maybeStoredTile =
+                await RetrieveStoredTileAsync(tileCoordinate, cancellationToken);
+
+            if (IsReusable(maybeStoredTile, currentDate))
+            {
+                return await this.tileMemoryCacheService.AddTileAsync(maybeStoredTile, cancellationToken);
+            }
+
+            Tile providedTile =
+                await RetrieveProvidedTileAsync(tileCoordinate, currentDate, cancellationToken);
+
+            if (providedTile.ExpiresDate > currentDate)
+            {
+                await AddStoredTileAsync(providedTile, cancellationToken);
+            }
+
+            return providedTile;
+        }
+
+        private async ValueTask<Tile> RetrieveProvidedTileAsync(
+            TileCoordinate tileCoordinate,
+            DateTimeOffset currentDate,
+            CancellationToken cancellationToken)
+        {
+            Tile providedTile = await this.tileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+
+            if (IsReusable(providedTile, currentDate))
+            {
+                await this.tileMemoryCacheService.AddTileAsync(providedTile, cancellationToken);
+            }
+
+            return providedTile;
+        }
+
+        private async ValueTask<Tile> RetrieveStoredTileAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken)
+        {
+            return await this.tileStorageService.RetrieveTileByCoordinateAsync(
+                tileCoordinate,
+                cancellationToken);
+        }
+
+        private async ValueTask AddStoredTileAsync(Tile tile, CancellationToken cancellationToken) =>
+            await this.tileStorageService.AddTileAsync(tile, cancellationToken);
+
+        private static bool IsReusable(Tile maybeTile, DateTimeOffset currentDate)
+        {
+            return maybeTile is not null
+                && (maybeTile.ExpiresDate is null || maybeTile.ExpiresDate > currentDate);
         }
     }
 }
