@@ -1,0 +1,150 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.Maui.Controls;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
+using TerraMap.Maui.Models.Bases;
+using TerraMap.Views.Models.Components;
+using TerraMap.Views.Services.Views.MapViews;
+
+namespace TerraMap.Maui.Views.Components
+{
+    /// <summary>
+    /// Shows a map with its tiles and credits. It also shows when the map is loading, and when it
+    /// can't be shown. Children of the component appear over the map.
+    /// </summary>
+    public partial class MapComponent : Grid
+    {
+        /// <summary>
+        /// Defines the <see cref="Renderer"/> property.
+        /// </summary>
+        public static readonly BindableProperty RendererProperty =
+            BindableProperty.Create(nameof(Renderer), typeof(IMapRenderer), typeof(MapComponent),
+                propertyChanged: (bindable, _, _) => ((MapComponent)bindable).ShowRenderer());
+
+        /// <summary>
+        /// Defines the <see cref="InitialCamera"/> property.
+        /// </summary>
+        public static readonly BindableProperty InitialCameraProperty =
+            BindableProperty.Create(nameof(InitialCamera), typeof(MapCamera), typeof(MapComponent));
+
+        /// <summary>
+        /// Defines the <see cref="Constraints"/> property.
+        /// </summary>
+        public static readonly BindableProperty ConstraintsProperty =
+            BindableProperty.Create(nameof(Constraints), typeof(CameraConstraints), typeof(MapComponent));
+
+        /// <summary>
+        /// Defines the <see cref="MapViewService"/> property.
+        /// </summary>
+        public static readonly BindableProperty MapViewServiceProperty =
+            BindableProperty.Create(nameof(MapViewService), typeof(IMapViewService), typeof(MapComponent),
+                propertyChanged: (bindable, _, _) => ((MapComponent)bindable).ShowTiles());
+
+        /// <summary>
+        /// Defines the <see cref="MapSourceId"/> property.
+        /// </summary>
+        public static readonly BindableProperty MapSourceIdProperty =
+            BindableProperty.Create(nameof(MapSourceId), typeof(string), typeof(MapComponent),
+                propertyChanged: (bindable, _, _) => ((MapComponent)bindable).ShowTiles());
+
+        /// <summary>
+        /// Defines the <see cref="ErrorText"/> property.
+        /// </summary>
+        public static readonly BindableProperty ErrorTextProperty =
+            BindableProperty.Create(nameof(ErrorText), typeof(string), typeof(MapComponent),
+                defaultValue: "The map can't be shown right now. Try again later.");
+
+        public MapComponent() =>
+            InitializeComponent();
+
+        /// <summary>
+        /// Occurs when the map and its tiles are there, and the app can add its own layers.
+        /// </summary>
+        public event EventHandler Ready;
+
+        /// <summary>
+        /// Occurs when the map can't start, draw, or follow the user, or when its tiles can't be
+        /// found. It's always raised on the UI thread.
+        /// </summary>
+        public event EventHandler<MapFailedEventArgs> Failed;
+
+        /// <summary>
+        /// Gets or sets the renderer that draws the map. Use one renderer for each component. The
+        /// app owns the renderer and disposes it.
+        /// </summary>
+        public IMapRenderer Renderer
+        {
+            get => (IMapRenderer)GetValue(RendererProperty);
+            set => SetValue(RendererProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// </summary>
+        public MapCamera InitialCamera
+        {
+            get => (MapCamera)GetValue(InitialCameraProperty);
+            set => SetValue(InitialCameraProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the limits of the camera, or null for the limits of the renderer.
+        /// They apply when the map starts.
+        /// </summary>
+        public CameraConstraints Constraints
+        {
+            get => (CameraConstraints)GetValue(ConstraintsProperty);
+            set => SetValue(ConstraintsProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the service that finds the tiles of <see cref="MapSourceId"/>.
+        /// </summary>
+        public IMapViewService MapViewService
+        {
+            get => (IMapViewService)GetValue(MapViewServiceProperty);
+            set => SetValue(MapViewServiceProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the id under which the renderer knows the tile client to show, or null for
+        /// no tiles.
+        /// </summary>
+        public string MapSourceId
+        {
+            get => (string)GetValue(MapSourceIdProperty);
+            set => SetValue(MapSourceIdProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the text that users see when the map can't be shown.
+        /// </summary>
+        public string ErrorText
+        {
+            get => (string)GetValue(ErrorTextProperty);
+            set => SetValue(ErrorTextProperty, value);
+        }
+
+        /// <summary>
+        /// Gets whether the component is loading, shows the map, or shows an error.
+        /// </summary>
+        public ComponentState State { get; private set; }
+
+        private void ShowState(ComponentState state)
+        {
+            State = state;
+            OnPropertyChanged(nameof(State));
+        }
+
+        private void ShowRenderer()
+        { }
+
+        private void ShowTiles()
+        { }
+    }
+}
