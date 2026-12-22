@@ -84,7 +84,8 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 map.SetCamera(CreateCameraOptions(mapCamera, CreateEdgeInsets(mapPadding)));
 
                 this.cameraSubscription = map.SubscribeCameraChanged(
-                    new CameraChangedCallback(() => this.cameraChangeHandler?.Invoke(CreateMapCamera(map.CameraState))));
+                    new CameraChangedCallback(() =>
+                        this.cameraChangeHandler?.Invoke(CreateMapCamera(map.CameraState))));
 
                 this.mapClickListener = new MapClickListener(point => ReportTap(map.PixelForCoordinate(point)));
                 GesturesUtils.AddOnMapClickListener(map, this.mapClickListener);

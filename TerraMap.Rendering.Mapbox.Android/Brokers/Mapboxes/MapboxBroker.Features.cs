@@ -33,9 +33,13 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
 
             Expected features = Check(await completion.Task.WaitAsync(cancellationToken));
 
-            return JavaList<QueriedRenderedFeature>.FromJniHandle(features.Value.Handle, JniHandleOwnership.DoNotTransfer)
-                .Select(CreateSceneFeature)
-                    .ToList();
+            IList<QueriedRenderedFeature> queriedFeatures =
+                JavaList<QueriedRenderedFeature>.FromJniHandle(
+                    features.Value.Handle,
+                    JniHandleOwnership.DoNotTransfer);
+
+            return queriedFeatures.Select(CreateSceneFeature)
+                .ToList();
         }
 
         private static SceneFeature CreateSceneFeature(QueriedRenderedFeature queriedRenderedFeature)
