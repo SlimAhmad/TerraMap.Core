@@ -33,6 +33,19 @@ namespace TerraMap.Rendering.MapLibre.Styles
                 [MapLayerType.Symbol] = ["icon-", "text-", "symbol-"]
             };
 
+        /// <summary>
+        /// A source of features can mix geometries. MapLibre would also fill lines and put symbols on
+        /// polygons, and the other renderers draw each geometry only in the layers made for it.
+        /// </summary>
+        private static readonly Dictionary<MapLayerType, string> geometryTypes =
+            new Dictionary<MapLayerType, string>
+            {
+                [MapLayerType.Fill] = "Polygon",
+                [MapLayerType.Line] = "LineString",
+                [MapLayerType.Circle] = "Point",
+                [MapLayerType.Symbol] = "Point"
+            };
+
         private static readonly HashSet<string> layoutNames =
         [
             "fill-sort-key",
@@ -81,8 +94,20 @@ namespace TerraMap.Rendering.MapLibre.Styles
             {
                 layer["source-layer"] = mapLayer.SourceLayer;
             }
+            else if (geometryTypes.TryGetValue(mapLayer.Type, out string geometryType))
+            {
+                layer["filter"] = CreateGeometryFilter(geometryType);
+            }
 
             return layer.ToJsonString();
+        }
+
+        private static JsonArray CreateGeometryFilter(string geometryType)
+        {
+            return new JsonArray(
+                "in",
+                new JsonArray("geometry-type"),
+                new JsonArray("literal", new JsonArray(geometryType, $"Multi{geometryType}")));
         }
 
         private static double GetNativeZoom(double zoom) =>
