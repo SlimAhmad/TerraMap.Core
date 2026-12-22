@@ -159,6 +159,53 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
                     Times.Once);
         }
 
+        [Fact]
+        public void ShouldPanAndTapMapInDeviceIndependentPixels()
+        {
+            // given
+            TestMapBase mapBase = CreateMapBase();
+            mapBase.Paint();
+
+            // when
+            mapBase.RaiseTouch(SKTouchAction.Pressed, x: 200, y: 200);
+            mapBase.RaiseTouch(SKTouchAction.Moved, x: 260, y: 160);
+            mapBase.RaiseTouch(SKTouchAction.Released, x: 260, y: 160);
+            mapBase.RaiseTouch(SKTouchAction.Pressed, x: 80, y: 60);
+            mapBase.RaiseTouch(SKTouchAction.Released, x: 80, y: 60);
+            mapBase.RaiseTouch(SKTouchAction.Pressed, x: 10, y: 10);
+            mapBase.RaiseTouch(SKTouchAction.Cancelled, x: 10, y: 10);
+            mapBase.RaiseTouch(SKTouchAction.Released, x: 10, y: 10);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.PanAsync(30, -20, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.TapAsync(new ScreenPoint(40, 30), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.TapAsync(It.IsAny<ScreenPoint>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+        }
+
+        [Fact]
+        public void ShouldZoomMapWhenWheelTurns()
+        {
+            // given
+            TestMapBase mapBase = CreateMapBase();
+            mapBase.Paint();
+
+            // when
+            mapBase.RaiseTouch(SKTouchAction.WheelChanged, x: 80, y: 100, wheelDelta: 120);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.ZoomAsync(new ScreenPoint(40, 50), 0.5, It.IsAny<CancellationToken>()),
+                    Times.Once);
+        }
+
         private TestMapBase CreateMapBase()
         {
             var mapBase = new TestMapBase();
