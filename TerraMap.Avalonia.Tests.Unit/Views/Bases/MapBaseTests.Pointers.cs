@@ -1,0 +1,95 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Moq;
+using TerraMap.Avalonia.Views.Bases;
+using TerraMap.Rendering.Raster.Models.Renderers;
+
+namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
+{
+    public partial class MapBaseTests
+    {
+        [AvaloniaFact]
+        public void ShouldPanMapWhenDragged()
+        {
+            // given
+            Window window = ShowMapWindow();
+
+            // when
+            window.MouseDown(new Point(x: 100, y: 100), MouseButton.Left);
+            window.MouseMove(new Point(x: 130, y: 80));
+            window.MouseMove(new Point(x: 135, y: 90));
+            window.MouseUp(new Point(x: 135, y: 90), MouseButton.Left);
+            window.MouseMove(new Point(x: 200, y: 200));
+
+            // then
+            this.rasterMapRendererMock.Verify(renderer =>
+                renderer.PanAsync(30, -20, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.rasterMapRendererMock.Verify(renderer =>
+                renderer.PanAsync(5, 10, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyPan(Times.Exactly(callCount: 2));
+            VerifyTap(Times.Never());
+        }
+
+        [AvaloniaFact]
+        public void ShouldTapMapWhenPointerBarelyMoves()
+        {
+            // given
+            Window window = ShowMapWindow();
+
+            // when
+            window.MouseDown(new Point(x: 100, y: 100), MouseButton.Left);
+            window.MouseMove(new Point(x: 102, y: 101));
+            window.MouseUp(new Point(x: 102, y: 101), MouseButton.Left);
+
+            // then
+            this.rasterMapRendererMock.Verify(renderer =>
+                renderer.TapAsync(new ScreenPoint(102, 101), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyPan(Times.Never());
+        }
+
+        [AvaloniaFact]
+        public void ShouldZoomMapAtPointerWhenWheelTurns()
+        {
+            // given
+            Window window = ShowMapWindow();
+
+            // when
+            window.MouseWheel(new Point(x: 40, y: 50), new Vector(x: 0, y: 1));
+            window.MouseWheel(new Point(x: 40, y: 50), new Vector(x: 0, y: -2));
+
+            // then
+            this.rasterMapRendererMock.Verify(renderer =>
+                renderer.ZoomAsync(new ScreenPoint(40, 50), 0.5, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.rasterMapRendererMock.Verify(renderer =>
+                renderer.ZoomAsync(new ScreenPoint(40, 50), -1, It.IsAny<CancellationToken>()),
+                    Times.Once);
+        }
+
+        private Window ShowMapWindow()
+        {
+            var mapBase = new MapBase();
+            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            Window window = ShowWindow(mapBase);
+            window.CaptureRenderedFrame()?.Dispose();
+
+            return window;
+        }
+    }
+}
