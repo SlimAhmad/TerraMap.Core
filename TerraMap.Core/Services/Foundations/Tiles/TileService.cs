@@ -27,6 +27,7 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTileCoordinateOnRetrieve(tileCoordinate);
 
             TileCapabilities tileCapabilities =

@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Foundations.Tiles
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTileException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullTileCoordinateException nullTileCoordinateException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileCoordinateException);
