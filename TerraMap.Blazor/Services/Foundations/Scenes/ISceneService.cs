@@ -27,5 +27,9 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         ValueTask ListenToTapsAsync(
             Func<ScreenPoint, ValueTask> tapHandler,
             CancellationToken cancellationToken = default);
+
+        ValueTask ModifyElementAsync(
+            ElementReference mapElement,
+            CancellationToken cancellationToken = default);
     }
 }
