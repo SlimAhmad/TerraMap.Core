@@ -44,8 +44,22 @@
                       Bind="true" Pack="false" />
     </ItemGroup>
     <ItemGroup Condition="'$(AndroidApplication)' == 'true'">
-      <AndroidLibrary Include="$(_MapboxLibraries)*.aar;$(_MapboxLibraries)*.jar" Bind="false" Pack="false" />
+      <_MapboxAndroidLibrary Include="$(_MapboxLibraries)*.aar;$(_MapboxLibraries)*.jar" />
+      <AndroidLibrary Include="@(_MapboxAndroidLibrary)" Bind="false" Pack="false" />
       <AndroidNativeLibraryNoJniPreload Include="libmapbox-common.so;libmapbox-maps.so;libnavigator-android.so;libSearchCore.so" />
+    </ItemGroup>
+  </Target>
+
+  <!-- An app that references the project of the binding, not the package, also finds copies of the files there. -->
+  <Target Name="_RemoveMapboxAndroidCopies" AfterTargets="_ResolveAars"
+          Condition="'$(AndroidApplication)' == 'true'"
+          DependsOnTargets="_IncludeMapboxAndroid">
+    <ItemGroup>
+      <_OtherAndroidAarLibrary Include="@(AndroidAarLibrary)" />
+      <_OtherAndroidAarLibrary Remove="@(_MapboxAndroidLibrary)" MatchOnMetadata="Filename" />
+      <AndroidAarLibrary Remove="@(AndroidAarLibrary)" />
+      <AndroidAarLibrary Include="@(_OtherAndroidAarLibrary)" />
+      <AndroidAarLibrary Include="@(_MapboxAndroidLibrary)" Condition="'%(Extension)' == '.aar'" Bind="false" Pack="false" />
     </ItemGroup>
   </Target>
 
