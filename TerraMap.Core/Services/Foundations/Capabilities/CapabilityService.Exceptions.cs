@@ -38,6 +38,10 @@ namespace TerraMap.Core.Services.Foundations.Capabilities
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutCapabilityException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
         }
 
         private async ValueTask<CapabilityDependencyException> CreateAndLogDependencyExceptionAsync(

@@ -26,6 +26,8 @@ namespace TerraMap.Core.Services.Foundations.Capabilities
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.capabilityBroker.GetMapCapabilitiesAsync(cancellationToken);
         }, cancellationToken);
     }
