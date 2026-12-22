@@ -1,0 +1,36 @@
+<Window
+    x:Class="TerraMap.Samples.Avalonia.Views.Pages.MapPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:bases="using:TerraMap.Avalonia.Views.Bases"
+    Title="TerraMap sample"
+    Width="1000"
+    Height="680">
+    <Grid>
+        <bases:MapBase x:Name="Map" />
+        <Border
+            Margin="12"
+            Padding="12"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Background="White"
+            BoxShadow="0 1 6 0 #40000000"
+            CornerRadius="8">
+            <StackPanel Width="200" Spacing="8">
+                <CheckBox x:Name="Marker" Content="Marker" />
+                <CheckBox x:Name="Route" Content="Route" />
+                <CheckBox x:Name="Zone" Content="Zone" />
+                <CheckBox x:Name="Topographic" Content="Topographic tiles" />
+                <TextBlock x:Name="TileRequests" Text="Tiles downloaded: 0" />
+                <TextBlock x:Name="Status" Text="Tap a shape on the map." TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+        <Border
+            Padding="6,2"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Background="#D9FFFFFF">
+            <bases:MapAttributionBase x:Name="Attribution" FontSize="11" />
+        </Border>
+    </Grid>
+</Window>
