@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TerraMap.Samples.Maui.Views.Pages.MapPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:TerraMap.Maui.Views.Components;assembly=TerraMap.Maui"
+    Title="TerraMap sample">
+    <components:MapComponent x:Name="Map">
+        <Border
+            Margin="12"
+            Padding="12"
+            BackgroundColor="White"
+            HorizontalOptions="Start"
+            StrokeShape="RoundRectangle 8"
+            VerticalOptions="Start">
+            <Label x:Name="Status" Text="Tap a shape on the map." TextColor="#1F1F1F" />
+        </Border>
+    </components:MapComponent>
+</ContentPage>
