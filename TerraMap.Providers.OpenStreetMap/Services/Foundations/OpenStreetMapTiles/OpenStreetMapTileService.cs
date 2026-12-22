@@ -31,10 +31,13 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Tile> RetrieveTileAsync(
+        public ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateTileCoordinateOnRetrieve(tileCoordinate);
+
             OpenStreetMapTile openStreetMapTile =
                 await this.openStreetMapBroker.GetTileAsync(
                     tileCoordinate.Zoom,
@@ -45,7 +48,7 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             return MapToTile(openStreetMapTile, tileCoordinate, currentDate);
-        }
+        });
 
         private static Tile MapToTile(
             OpenStreetMapTile openStreetMapTile,
