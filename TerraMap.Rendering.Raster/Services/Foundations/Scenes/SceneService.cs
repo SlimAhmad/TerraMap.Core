@@ -77,11 +77,32 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<MapCamera> ModifyCameraAsync(
+        public async ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+
+            return await UpdateCameraAsync(mapState, mapCamera);
+        }
+
+        private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
+        {
+            MapCamera newMapCamera = ConstrainCamera(mapCamera, mapState.Constraints);
+
+            var newMapState = new MapState
+            {
+                Camera = newMapCamera,
+                Padding = mapState.Padding,
+                Viewport = mapState.Viewport,
+                Constraints = mapState.Constraints
+            };
+
+            await this.sceneBroker.UpdateStateAsync(newMapState);
+
+            return newMapCamera;
+        }
 
         private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
         {
