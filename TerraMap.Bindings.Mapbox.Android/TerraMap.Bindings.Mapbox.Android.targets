@@ -1,0 +1,52 @@
+<Project>
+
+  <!-- Adapted from mapbox-for-dotnet. See LICENSE in this project. -->
+  <!-- The binding imports this file, and so does every Android app that installs the package. -->
+  <PropertyGroup>
+    <_MapboxMapsVersion>11.37.0</_MapboxMapsVersion>
+    <_MapboxNavigationVersion>3.37.0</_MapboxNavigationVersion>
+    <_MapboxSearchVersion>2.37.0</_MapboxSearchVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <_MapboxGradleFile Include="$(MSBuildThisFileDirectory)Gradle/*" />
+  </ItemGroup>
+
+  <Target Name="_SetMapboxAndroidPaths">
+    <PropertyGroup>
+      <_MapboxDirectory>$(IntermediateOutputPath)mapbox/$(_MapboxMapsVersion)/</_MapboxDirectory>
+      <_MapboxLibraries>$(_MapboxDirectory)libs/</_MapboxLibraries>
+      <_MapboxJava>java</_MapboxJava>
+      <_MapboxJava Condition="'$(JavaSdkDirectory)' != ''">$(JavaSdkDirectory)/bin/java</_MapboxJava>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_DownloadMapboxAndroid"
+          DependsOnTargets="_SetMapboxAndroidPaths"
+          Inputs="@(_MapboxGradleFile);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)mapbox/$(_MapboxMapsVersion)/download.stamp">
+    <Copy SourceFiles="@(_MapboxGradleFile)" DestinationFolder="$(_MapboxDirectory)" SkipUnchangedFiles="true" />
+    <Exec WorkingDirectory="$(_MapboxDirectory)"
+          Command="&quot;$(_MapboxJava)&quot; -classpath gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --quiet -PmapsVersion=$(_MapboxMapsVersion) -PnavigationVersion=$(_MapboxNavigationVersion) -PsearchVersion=$(_MapboxSearchVersion) stageMapbox" />
+    <Touch Files="$(_MapboxDirectory)download.stamp" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="_CleanMapboxAndroid" AfterTargets="Clean" Condition="'$(_TerraMapMapboxBinding)' == 'true' or '$(AndroidApplication)' == 'true'">
+    <RemoveDir Directories="$(IntermediateOutputPath)mapbox" />
+  </Target>
+
+  <Target Name="_IncludeMapboxAndroid" BeforeTargets="_CategorizeAndroidLibraries"
+          Condition="'$(_TerraMapMapboxBinding)' == 'true' or '$(AndroidApplication)' == 'true'"
+          DependsOnTargets="_DownloadMapboxAndroid">
+    <ItemGroup Condition="'$(_TerraMapMapboxBinding)' == 'true'">
+      <AndroidLibrary Include="$(_MapboxLibraries)*.aar;$(_MapboxLibraries)*.jar"
+                      Exclude="$(_MapboxLibraries)androidsvg*;$(_MapboxLibraries)kotlin-*.jar"
+                      Bind="true" Pack="false" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(AndroidApplication)' == 'true'">
+      <AndroidLibrary Include="$(_MapboxLibraries)*.aar;$(_MapboxLibraries)*.jar" Bind="false" Pack="false" />
+      <AndroidNativeLibraryNoJniPreload Include="libmapbox-common.so;libmapbox-maps.so;libnavigator-android.so;libSearchCore.so" />
+    </ItemGroup>
+  </Target>
+
+</Project>

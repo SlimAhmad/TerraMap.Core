@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Adapted from mapbox-for-dotnet. See LICENSE in this project. -->
+  <Import Project="TerraMap.Bindings.Mapbox.Android.targets" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <IsBindingProject>true</IsBindingProject>
+    <_TerraMapMapboxBinding>true</_TerraMapMapboxBinding>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Gradle/**</DefaultItemExcludes>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AndroidFragmentType>AndroidX.Fragment.App.Fragment</AndroidFragmentType>
+    <AndroidUseIntermediateDesignerFile>false</AndroidUseIntermediateDesignerFile>
+    <NoWarn>$(NoWarn);CS0618;CS0109;CS0114;CS0628;CS0108;CS0809;CS8765;CS8600;BG8606;BG8403;BG8A04;BG8A00;NU5118;BG8102;BG8103;BG8400;XAOBS001;CS8604;CS8603;CS8767;CS8766;CS8764;BG8605;CS8632;CS8618;CS8769;CS0672;CS1570;CS8625</NoWarn>
+    <WarningsAsErrors>$(WarningsAsErrors);BG8401;BG8604;BG8C00;BG8700;BG8800</WarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Bindings.Mapbox.Android</PackageId>
+    <Description>.NET bindings for the Mapbox Maps, Navigation and Search SDKs for Android. Your build downloads the SDKs from Mapbox.</Description>
+    <PackageLicenseExpression>MIT AND BSD-3-Clause</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AndroidNamespaceReplacement Include="Kotlinx" Replacement="KotlinX" />
+    <AndroidNamespaceReplacement Include="Com.Mapbox.Maps.Plugin" Replacement="Com.Mapbox.Maps.Plugins" />
+    <AndroidNamespaceReplacement Include="Com.Mapbox.Maps.Plugins.Attribution" Replacement="Com.Mapbox.Maps.Plugins.Attributions" />
+    <AndroidNamespaceReplacement Include="Com.Mapbox.Maps.Annotation" Replacement="Com.Mapbox.Maps.Annotations" />
+    <AndroidNamespaceReplacement Include="Com.Mapbox.Maps.Plugins.Annotation" Replacement="Com.Mapbox.Maps.Plugins.Annotations" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GoogleGson" />
+    <PackageReference Include="Square.OkHttp3" />
+    <PackageReference Include="Square.OkHttp3.LoggingInterceptor" />
+    <PackageReference Include="Square.Retrofit2" />
+    <PackageReference Include="Square.Retrofit2.ConverterGson" />
+    <PackageReference Include="Xamarin.AndroidX.Annotation" />
+    <PackageReference Include="Xamarin.AndroidX.AppCompat" />
+    <PackageReference Include="Xamarin.AndroidX.AsyncLayoutInflater" />
+    <PackageReference Include="Xamarin.AndroidX.CardView" />
+    <PackageReference Include="Xamarin.AndroidX.ConstraintLayout" />
+    <PackageReference Include="Xamarin.AndroidX.Core" />
+    <PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" />
+    <PackageReference Include="Xamarin.AndroidX.DataBinding.ViewBinding" />
+    <PackageReference Include="Xamarin.AndroidX.DataStore.Preferences" />
+    <PackageReference Include="Xamarin.AndroidX.Interpolator" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" />
+    <PackageReference Include="Xamarin.AndroidX.Room.Runtime" />
+    <PackageReference Include="Xamarin.AndroidX.Startup.StartupRuntime" />
+    <PackageReference Include="Xamarin.AndroidX.Work.Runtime" />
+    <PackageReference Include="Xamarin.Chromium.CroNet.Api" />
+    <PackageReference Include="Xamarin.Google.FlatBuffers.Java" />
+    <PackageReference Include="Xamarin.GooglePlayServices.CroNet" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Location" />
+    <PackageReference Include="Xamarin.Kotlin.StdLib.Common" />
+    <PackageReference Include="Xamarin.Kotlin.StdLib.Jdk7" />
+    <PackageReference Include="Xamarin.Kotlin.StdLib.Jdk8" />
+    <PackageReference Include="Xamarin.KotlinX.Coroutines.Android" />
+    <PackageReference Include="Xamarin.KotlinX.Coroutines.Core" />
+    <PackageReference Include="Xamarin.KotlinX.Coroutines.Core.Jvm" />
+    <PackageReference Include="Xamarin.KotlinX.Serialization.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="LICENSE" Pack="true" PackagePath="" />
+    <None Include="TerraMap.Bindings.Mapbox.Android.targets" Pack="true" PackagePath="buildTransitive/net11.0-android37.0/" />
+    <None Include="Gradle/*" Pack="true" PackagePath="buildTransitive/net11.0-android37.0/Gradle/" />
+  </ItemGroup>
+
+  <!-- Mapbox's SDKs aren't ours to redistribute, so the package never contains them. -->
+  <Target Name="_ExcludeMapboxAar" AfterTargets="_CreateAar" BeforeTargets="_IncludeAarInNuGetPackage">
+    <Delete Files="$(_AarOutputPath)" />
+  </Target>
+
+</Project>

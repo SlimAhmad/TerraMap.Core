@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+    <!-- Internal packages aren't part of Mapbox's public API. -->
+    <remove-node path="/api/package[starts-with(@name, 'com.mapbox.navigation.') and (contains(@name, '.internal.') or substring(@name, string-length(@name) - 8) = '.internal')]" />
+    <!-- The generic builder's T has no managed equivalent. -->
+    <attr path="/api/package[@name='com.mapbox.api.directions.v5.models']/class[@name='DirectionsJsonObject.Builder']/method[@name='unrecognizedJsonProperties']" name="return">com.mapbox.api.directions.v5.models.DirectionsJsonObject.Builder</attr>
+    <attr path="/api/package[@name='com.mapbox.navigation.base.middleware']/class[@name='CoroutineMiddleware']/field[@name='ioScope']" name="managedName">IoScopeField</attr>
+    <attr path="/api/package[@name='com.mapbox.navigation.base.middleware']/class[@name='CoroutineMiddleware']/field[@name='mainScope']" name="managedName">MainScopeField</attr>
+    <attr path="/api/package[@name='com.mapbox.navigation.ui.base.lifecycle']/class[@name='UIComponent' or @name='UICoordinator']/field[@name='coroutineScope']" name="managedName">CoroutineScopeField</attr>
+    <attr path="/api/package[@name='com.mapbox.core']/class[@name='MapboxService']/field[@name='okHttpClient']" name="managedName">OkHttpClientField</attr>
+    <attr path="/api/package[@name='com.mapbox.api.directionsrefresh.v1.models']/class[@name='DirectionsRefreshJsonObject.Builder']/method[@name='unrecognizedJsonProperties']" name="return">com.mapbox.api.directionsrefresh.v1.models.DirectionsRefreshJsonObject.Builder</attr>
+    <attr path="/api/package[@name='com.mapbox.api.directions.v5.models']/class[@name='BannerComponents']/field[@name='TEXT']" name="managedName">TextType</attr>
+    <!-- These members only take or return internal types. -->
+    <remove-node path="/api/package[@name='com.mapbox.navigation.core']/class[@name='MapboxNavigation']/method[@name='getNavigator']" />
+    <remove-node path="/api/package[@name='com.mapbox.navigation.voice.api']/class[@name='MapboxVoiceInstructionsPlayer']/constructor[parameter[contains(@type, '.internal.')]]" />
+    <attr path="/api/package[starts-with(@name, 'com.mapbox.api.directions')]/class[@name='DirectionsJsonObject.Builder' or @name='DirectionsRefreshJsonObject.Builder']" name="visibility">public</attr>
+    <!-- Mapbox's terms want phones to use the mobile SDKs, so its older HTTP clients are left out. -->
+    <remove-node path="/api/package[starts-with(@name, 'com.mapbox.api.') and not(starts-with(@name, 'com.mapbox.api.directions.v5.models') or starts-with(@name, 'com.mapbox.api.directionsrefresh.v1.models') or @name='com.mapbox.api.matching.v5.models' or @name='com.mapbox.api.directions.v5')]" />
+    <remove-node path="//class[starts-with(@extends, 'com.mapbox.core.MapboxService')]" />
+    <remove-node path="/api/package[@name='com.mapbox.api.directions.v5']/*[starts-with(@name, 'MapboxDirections')]" />
+    <remove-node path="/api/package[@name='com.mapbox.core']/class[starts-with(@name, 'MapboxService')]" />
+    <!-- Every parcelable creator returns its own type, but the interface wants an object. -->
+    <attr path="//class[implements[@name='android.os.Parcelable.Creator']]/method[@name='createFromParcel']" name="managedReturn">Java.Lang.Object</attr>
+    <attr path="//class[implements[@name='android.os.Parcelable.Creator']]/method[@name='newArray']" name="managedReturn">Java.Lang.Object[]</attr>
+    <attr path="/api/package[@name='com.mapbox.navigation.base.physics']/class[@name='Speed']/method[@name='compareTo']/parameter" name="managedType">Java.Lang.Object</attr>
+    <attr path="/api/package[@name='com.mapbox.navigation.core']/class[@name='ReplanRouteError']/field[@name='REPLAN_ROUTE_ERROR']" name="managedName">ReplanError</attr>
+    <!-- Annotations only; a property already has each of these names. -->
+    <remove-node path="//interface[@name='JunctionViewData.ResponseFormat' or @name='ShieldFontConfig.FontStyle' or @name='ShieldFontConfig.FontWeight']" />
+    <remove-node path="//class[@name='JunctionViewData.ResponseFormat.Companion' or @name='ShieldFontConfig.FontStyle.Companion' or @name='ShieldFontConfig.FontWeight.Companion']" />
+    <!-- Android starts these by their Java names. -->
+    <remove-node path="//class[starts-with(@name, 'BaseSearchSdkInitializerImpl') or starts-with(@name, 'MapboxNavigationNativeInitializerImpl') or starts-with(@name, 'MapboxSearchCoreInitializerImpl') or starts-with(@name, 'SearchSdkInitializerImpl')]" />
+    <attr path="/api/package[starts-with(@name, 'com.mapbox.navigation.')]/class[implements[@name='java.util.Iterator']]/method[@name='next']" name="managedReturn">Java.Lang.Object</attr>
+    <attr path="/api/package[@name='com.mapbox.navigation.base.performance']/class[@name='NoTrace']/method[@name='attribute' or @name='attributeCustom' or @name='counter' or @name='start']" name="managedReturn">Com.Mapbox.Navigation.Base.Performance.ITrace</attr>
+    <attr path="/api/package[@name='com.mapbox.navigator']/class[@name='Navigator']/method[@name='config']" name="managedReturn">Com.Mapbox.Navigator.IConfigHandleInterface</attr>
+    <attr path="/api/package[@name='com.mapbox.navigator']/class[@name='Navigator']/method[@name='createPredictiveCacheController']" name="managedReturn">Com.Mapbox.Navigator.IPredictiveCacheControllerInterface</attr>
+    <attr path="/api/package[@name='com.mapbox.navigator']/class[@name='Navigator']/method[@name='roadObjectsStore']" name="managedReturn">Com.Mapbox.Navigator.IRoadObjectsStoreInterface</attr>
+    <!-- The generator can't unbox these formatters' numbers, so Additions/Navigation.cs does. -->
+    <remove-node path="/api/package[@name='com.mapbox.navigation.tripdata.progress.model']/class[@name='DistanceRemainingFormatter' or @name='EstimatedTimeToArrivalFormatter' or @name='PercentDistanceTraveledFormatter' or @name='TimeRemainingFormatter']/implements" />
+    <!-- OkHttp 5 for .NET defines EventListener twice, and this listener is Mapbox's own. -->
+    <remove-node path="/api/package[@name='com.mapbox.common.module.okhttp']/*[starts-with(@name, 'NetworkUsageListener')]" />
+</metadata>
