@@ -24,7 +24,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // then
             VerifyMapIsCreatedRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.DeleteMapAsync(TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -48,7 +48,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // given
             SetupMapIsCreated();
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.DeleteMapAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(new JSDisconnectedException(GetRandomString()));
 
@@ -58,7 +58,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // then
             VerifyMapIsCreatedRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.DeleteMapAsync(TestContext.Current.CancellationToken),
                     Times.Once);
 

@@ -15,7 +15,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor.Brokers.Loggings;
-using TerraMap.Blazor.Brokers.MapLibres;
+using TerraMap.Blazor.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Foundations.Scenes
@@ -25,12 +25,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         private const double DefaultMaximumZoom = 22;
         private const double DefaultMaximumPitch = 60;
         private const double MaximumPitch = 85;
-        private readonly IMapLibreBroker mapLibreBroker;
+        private readonly IWebMapBroker webMapBroker;
         private readonly ILoggingBroker loggingBroker;
 
-        public SceneService(IMapLibreBroker mapLibreBroker, ILoggingBroker loggingBroker)
+        public SceneService(IWebMapBroker webMapBroker, ILoggingBroker loggingBroker)
         {
-            this.mapLibreBroker = mapLibreBroker;
+            this.webMapBroker = webMapBroker;
             this.loggingBroker = loggingBroker;
         }
 
@@ -41,7 +41,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(tileRequestHandler, name: "Tile request handler");
-            await this.mapLibreBroker.ListenToTileRequestsAsync(tileRequestHandler);
+            await this.webMapBroker.ListenToTileRequestsAsync(tileRequestHandler);
         },
         cancellationToken);
 
@@ -52,7 +52,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(cameraChangeHandler, name: "Camera change handler");
-            await this.mapLibreBroker.ListenToCameraChangesAsync(cameraChangeHandler);
+            await this.webMapBroker.ListenToCameraChangesAsync(cameraChangeHandler);
         },
         cancellationToken);
 
@@ -63,7 +63,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(tapHandler, name: "Tap handler");
-            await this.mapLibreBroker.ListenToTapsAsync(tapHandler);
+            await this.webMapBroker.ListenToTapsAsync(tapHandler);
         },
         cancellationToken);
 
@@ -74,7 +74,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             cancellationToken.ThrowIfCancellationRequested();
             ValidateMapElement(mapElement);
-            await this.mapLibreBroker.UpdateElementAsync(mapElement);
+            await this.webMapBroker.UpdateElementAsync(mapElement);
         },
         cancellationToken);
 
@@ -84,12 +84,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateMapStateOnAdd(mapState);
 
-            if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
+            if (await this.webMapBroker.SelectIsMapCreatedAsync())
             {
-                await this.mapLibreBroker.DeleteMapAsync(cancellationToken);
+                await this.webMapBroker.DeleteMapAsync(cancellationToken);
             }
 
-            await this.mapLibreBroker.InsertMapAsync(
+            await this.webMapBroker.InsertMapAsync(
                 mapState.Camera,
                 mapState.Constraints ?? CreateDefaultConstraints(),
                 mapState.Padding ?? new MapPadding(),
@@ -102,7 +102,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             cancellationToken.ThrowIfCancellationRequested();
             await ValidateMapIsCreatedAsync();
-            await this.mapLibreBroker.UpdateSizeAsync(cancellationToken);
+            await this.webMapBroker.UpdateSizeAsync(cancellationToken);
         },
         cancellationToken);
 
@@ -116,12 +116,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             ValidateMapCameraOnModify(mapCamera, cameraTransition);
             await ValidateMapIsCreatedAsync();
 
-            await this.mapLibreBroker.UpdateCameraAsync(
+            await this.webMapBroker.UpdateCameraAsync(
                 mapCamera,
                 cameraTransition ?? new CameraTransition(),
                 cancellationToken);
 
-            return await this.mapLibreBroker.SelectCameraAsync(cancellationToken);
+            return await this.webMapBroker.SelectCameraAsync(cancellationToken);
         },
         cancellationToken);
 
@@ -131,7 +131,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             await ValidateMapIsCreatedAsync();
 
-            return await this.mapLibreBroker.SelectCameraAsync(cancellationToken);
+            return await this.webMapBroker.SelectCameraAsync(cancellationToken);
         },
         cancellationToken);
 
@@ -143,20 +143,20 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateSceneSourceOnAddOrModify(sceneSource);
             await ValidateMapIsCreatedAsync();
-            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
             ValidateSourceKindIsUnchanged(sceneSources, sceneSource.Source);
 
             if (sceneSources.ContainsKey(sceneSource.Source.Id) is false)
             {
-                await this.mapLibreBroker.InsertSourceAsync(sceneSource, cancellationToken);
+                await this.webMapBroker.InsertSourceAsync(sceneSource, cancellationToken);
             }
             else if (sceneSource.Source.Type is MapSourceType.Features)
             {
-                await this.mapLibreBroker.UpdateSourceFeaturesAsync(sceneSource, cancellationToken);
+                await this.webMapBroker.UpdateSourceFeaturesAsync(sceneSource, cancellationToken);
             }
             else
             {
-                await this.mapLibreBroker.UpdateSourceAsync(sceneSource);
+                await this.webMapBroker.UpdateSourceAsync(sceneSource);
             }
         },
         cancellationToken);
@@ -169,11 +169,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateId(mapSourceId);
             await ValidateMapIsCreatedAsync();
-            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
             ValidateSourceExists(sceneSources, mapSourceId);
-            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            List<MapLayer> mapLayers = await this.webMapBroker.SelectAllLayersAsync();
             ValidateSourceIsNotUsed(mapLayers, mapSourceId);
-            await this.mapLibreBroker.DeleteSourceByIdAsync(mapSourceId, cancellationToken);
+            await this.webMapBroker.DeleteSourceByIdAsync(mapSourceId, cancellationToken);
         },
         cancellationToken);
 
@@ -183,16 +183,16 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateMapLayerOnAddOrModify(mapLayer);
             await ValidateMapIsCreatedAsync();
-            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
             ValidateSourceExists(sceneSources, mapLayer.SourceId);
             ValidateLayerFitsSource(mapLayer, sceneSources[mapLayer.SourceId]);
-            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            List<MapLayer> mapLayers = await this.webMapBroker.SelectAllLayersAsync();
             string nextMapLayerId = GetNextLayerId(mapLayers, mapLayer);
             MapLayer maybeMapLayer = mapLayers.Find(layer => layer.Id == mapLayer.Id);
 
             if (maybeMapLayer is null)
             {
-                await this.mapLibreBroker.InsertLayerAsync(mapLayer, nextMapLayerId, cancellationToken);
+                await this.webMapBroker.InsertLayerAsync(mapLayer, nextMapLayerId, cancellationToken);
             }
             else
             {
@@ -212,9 +212,9 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateId(mapLayerId);
             await ValidateMapIsCreatedAsync();
-            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            List<MapLayer> mapLayers = await this.webMapBroker.SelectAllLayersAsync();
             ValidateLayerExists(mapLayers, mapLayerId);
-            await this.mapLibreBroker.DeleteLayerByIdAsync(mapLayerId, cancellationToken);
+            await this.webMapBroker.DeleteLayerByIdAsync(mapLayerId, cancellationToken);
         },
         cancellationToken);
 
@@ -226,7 +226,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateMapImageOnAddOrModify(mapImage);
             await ValidateMapIsCreatedAsync();
-            await this.mapLibreBroker.UpdateImageAsync(mapImage, cancellationToken);
+            await this.webMapBroker.UpdateImageAsync(mapImage, cancellationToken);
         },
         cancellationToken);
 
@@ -238,7 +238,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
             await ValidateMapIsCreatedAsync();
-            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            List<MapLayer> mapLayers = await this.webMapBroker.SelectAllLayersAsync();
 
             List<string> hitTestableLayerIds =
                 mapLayers.Where(layer => layer.IsHitTestable && layer.Type is not MapLayerType.Raster)
@@ -246,7 +246,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                         .ToList();
 
             List<SceneFeature> sceneFeatures =
-                await this.mapLibreBroker.SelectFeaturesAsync(
+                await this.webMapBroker.SelectFeaturesAsync(
                     screenPoint,
                     hitTestableLayerIds,
                     cancellationToken);
@@ -256,7 +256,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             if (maybeSceneFeature is not null)
             {
                 maybeSceneFeature.Coordinate =
-                    await this.mapLibreBroker.SelectCoordinateAsync(screenPoint, cancellationToken);
+                    await this.webMapBroker.SelectCoordinateAsync(screenPoint, cancellationToken);
             }
 
             return maybeSceneFeature;
@@ -268,7 +268,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
+            if (await this.webMapBroker.SelectIsMapCreatedAsync())
             {
                 await DeleteMapAsync(cancellationToken);
             }
@@ -279,7 +279,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             try
             {
-                await this.mapLibreBroker.DeleteMapAsync(cancellationToken);
+                await this.webMapBroker.DeleteMapAsync(cancellationToken);
             }
             catch (JSDisconnectedException)
             {
@@ -294,15 +294,15 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             string nextMapLayerId,
             CancellationToken cancellationToken)
         {
-            await this.mapLibreBroker.DeleteLayerByIdAsync(currentMapLayer.Id, cancellationToken);
+            await this.webMapBroker.DeleteLayerByIdAsync(currentMapLayer.Id, cancellationToken);
 
             try
             {
-                await this.mapLibreBroker.InsertLayerAsync(newMapLayer, nextMapLayerId, cancellationToken);
+                await this.webMapBroker.InsertLayerAsync(newMapLayer, nextMapLayerId, cancellationToken);
             }
             catch (Exception)
             {
-                await this.mapLibreBroker.InsertLayerAsync(
+                await this.webMapBroker.InsertLayerAsync(
                     currentMapLayer,
                     GetNextLayerId(mapLayers, currentMapLayer),
                     CancellationToken.None);

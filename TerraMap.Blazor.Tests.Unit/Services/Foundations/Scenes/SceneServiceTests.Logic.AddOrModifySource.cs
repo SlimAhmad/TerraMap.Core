@@ -37,7 +37,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifyMapIsCreatedRead();
             VerifySourcesRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.InsertSourceAsync(inputSceneSource, TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -59,7 +59,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifyMapIsCreatedRead();
             VerifySourcesRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateSourceFeaturesAsync(inputSceneSource, TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -85,7 +85,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifyMapIsCreatedRead();
             VerifySourcesRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateSourceAsync(inputSceneSource),
                     Times.Once);
 

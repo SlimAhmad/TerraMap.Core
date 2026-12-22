@@ -12,9 +12,9 @@ using Microsoft.JSInterop;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Rendering.MapLibre.Styles;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker
+    internal partial class WebMapBroker
     {
         private readonly ConcurrentDictionary<string, MapLayer> mapLayers =
             new ConcurrentDictionary<string, MapLayer>();

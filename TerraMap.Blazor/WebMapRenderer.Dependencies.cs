@@ -8,25 +8,26 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
 using TerraMap.Blazor.Brokers.Loggings;
-using TerraMap.Blazor.Brokers.MapLibres;
+using TerraMap.Blazor.Brokers.WebMaps;
 using TerraMap.Blazor.Brokers.MapTiles;
-using TerraMap.Blazor.Models.Renderers;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Blazor.Services.Foundations.MapTiles;
 using TerraMap.Blazor.Services.Foundations.Scenes;
 using TerraMap.Blazor.Services.Orchestrations.Maps;
 
 namespace TerraMap.Blazor
 {
-    public partial class MapLibreWebMapRenderer
+    public abstract partial class WebMapRenderer
     {
         private static ServiceProvider ConfigureDependencies(
-            MapLibreWebMapRendererConfiguration mapLibreWebMapRendererConfiguration,
+            WebMapConfiguration webMapConfiguration,
+            ILoggerFactory loggerFactory,
             IJSRuntime jsRuntime)
         {
             var services = new ServiceCollection();
-            services.AddSingleton(mapLibreWebMapRendererConfiguration);
+            services.AddSingleton(webMapConfiguration);
             services.AddSingleton(jsRuntime);
-            services.AddSingleton(mapLibreWebMapRendererConfiguration.LoggerFactory ?? NullLoggerFactory.Instance);
+            services.AddSingleton(loggerFactory ?? NullLoggerFactory.Instance);
             services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
             RegisterBrokers(services);
             RegisterServices(services);
@@ -38,7 +39,7 @@ namespace TerraMap.Blazor
         {
             services.AddTransient<ILoggingBroker, LoggingBroker>();
             services.AddTransient<IMapTileBroker, MapTileBroker>();
-            services.AddSingleton<IMapLibreBroker, MapLibreBroker>();
+            services.AddSingleton<IWebMapBroker, WebMapBroker>();
         }
 
         private static void RegisterServices(IServiceCollection services)

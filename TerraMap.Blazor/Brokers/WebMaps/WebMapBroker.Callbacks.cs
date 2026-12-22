@@ -7,13 +7,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
 using TerraMap.Abstractions.Maps;
-using TerraMap.Blazor.Models.Brokers.MapLibres;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker
+    internal partial class WebMapBroker
     {
         [JSInvokable]
         public async Task<byte[]> GetTileAsync(string address)
@@ -21,7 +21,7 @@ namespace TerraMap.Blazor.Brokers.MapLibres
             SceneTileResponse sceneTileResponse =
                 await this.tileRequestHandler(TileAddress.Parse(address), CancellationToken.None);
 
-            // The bridge reports a missing answer to MapLibre as a tile that failed.
+            // The bridge reports a missing answer to the map as a tile that failed.
             return sceneTileResponse.IsSuccessful
                 ? sceneTileResponse.Content ?? []
                 : null;

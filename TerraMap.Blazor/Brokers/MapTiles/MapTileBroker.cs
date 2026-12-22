@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
-using TerraMap.Blazor.Models.Renderers;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Core.Models.Services.Foundations.Capabilities;
 
@@ -17,8 +17,8 @@ namespace TerraMap.Blazor.Brokers.MapTiles
     {
         private readonly Dictionary<string, ITerraMapClient> terraMapClients;
 
-        public MapTileBroker(MapLibreWebMapRendererConfiguration mapLibreWebMapRendererConfiguration) =>
-            this.terraMapClients = mapLibreWebMapRendererConfiguration.TerraMapClients;
+        public MapTileBroker(WebMapConfiguration webMapConfiguration) =>
+            this.terraMapClients = webMapConfiguration.TerraMapClients;
 
         public async ValueTask<Tile> GetTileAsync(
             string mapSourceId,

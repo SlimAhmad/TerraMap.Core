@@ -9,9 +9,9 @@ using System.Threading.Tasks;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial interface IMapLibreBroker
+    internal partial interface IWebMapBroker
     {
         ValueTask<List<SceneFeature>> SelectFeaturesAsync(
             ScreenPoint screenPoint,

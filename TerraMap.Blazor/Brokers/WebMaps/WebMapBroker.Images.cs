@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 using Microsoft.JSInterop;
 using TerraMap.Abstractions.Annotations;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker
+    internal partial class WebMapBroker
     {
         public ValueTask UpdateImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
         {

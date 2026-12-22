@@ -39,7 +39,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             actualMapCamera.Should().BeSameAs(expectedMapCamera);
             VerifyMapIsCreatedRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateCameraAsync(inputMapCamera, inputCameraTransition, TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -62,7 +62,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
                 TestContext.Current.CancellationToken);
 
             // then
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateCameraAsync(
                     inputMapCamera,
                     It.Is(SameAs(new CameraTransition())),

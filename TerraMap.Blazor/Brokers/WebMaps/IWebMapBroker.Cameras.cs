@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial interface IMapLibreBroker
+    internal partial interface IWebMapBroker
     {
         ValueTask UpdateCameraAsync(
             MapCamera mapCamera,

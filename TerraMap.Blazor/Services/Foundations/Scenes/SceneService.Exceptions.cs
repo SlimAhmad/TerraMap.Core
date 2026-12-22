@@ -15,7 +15,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
     internal partial class SceneService
     {
         /// <summary>
-        /// The bridge starts the message with this text when MapLibre refuses a change.
+        /// The bridge starts the message with this text when the map refuses a change.
         /// </summary>
         private const string RejectionPrefix = "Rejected: ";
 
@@ -83,7 +83,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             {
                 var rejectedSceneException =
                     new RejectedSceneException(
-                        message: $"MapLibre rejected the change: {GetDiagnostic(jsException)}",
+                        message: $"The map rejected the change: {GetDiagnostic(jsException)}",
                         innerException: jsException,
                         data: jsException.Data);
 

@@ -21,7 +21,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             await this.sceneService.ModifyElementAsync(inputMapElement, TestContext.Current.CancellationToken);
 
             // then
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateElementAsync(inputMapElement),
                     Times.Once);
 

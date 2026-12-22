@@ -43,13 +43,13 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             string diagnostic = GetRandomString();
             var jsException = new JSException($"Rejected: {diagnostic}\nError: at map");
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectIsMapCreatedAsync())
                     .ThrowsAsync(jsException);
 
             var rejectedSceneException =
                 new RejectedSceneException(
-                    message: $"MapLibre rejected the change: {diagnostic}",
+                    message: $"The map rejected the change: {diagnostic}",
                     innerException: jsException,
                     data: jsException.Data);
 
@@ -91,7 +91,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // given
             MapCamera someMapCamera = CreateRandomMapCamera();
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectIsMapCreatedAsync())
                     .ThrowsAsync(browserException);
 
@@ -140,7 +140,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             var timeoutException =
                 new TimeoutException("The dependency operation timed out.");
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectIsMapCreatedAsync())
                     .ThrowsAsync(new OperationCanceledException());
 
@@ -187,7 +187,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             MapCamera someMapCamera = CreateRandomMapCamera();
             var serviceException = new Exception(GetRandomString());
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectIsMapCreatedAsync())
                     .ThrowsAsync(serviceException);
 

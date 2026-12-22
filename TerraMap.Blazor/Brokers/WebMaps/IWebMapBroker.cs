@@ -10,9 +10,9 @@ using Microsoft.AspNetCore.Components;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial interface IMapLibreBroker
+    internal partial interface IWebMapBroker
     {
         ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler);

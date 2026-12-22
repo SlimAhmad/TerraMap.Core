@@ -48,7 +48,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifySourcesRead();
             VerifyLayersRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.InsertLayerAsync(inputMapLayer, nextMapLayer.Id, TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -74,7 +74,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             await this.sceneService.AddOrModifyLayerAsync(inputMapLayer, TestContext.Current.CancellationToken);
 
             // then
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.InsertLayerAsync(inputMapLayer, expectedNextId, TestContext.Current.CancellationToken),
                     Times.Once);
         }
@@ -100,11 +100,11 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifySourcesRead();
             VerifyLayersRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.DeleteLayerByIdAsync(currentMapLayer.Id, TestContext.Current.CancellationToken),
                     Times.Once);
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.InsertLayerAsync(inputMapLayer, noNextMapLayerId, TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -123,7 +123,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             SetupSources(sceneSource);
             SetupLayers(currentMapLayer);
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.InsertLayerAsync(inputMapLayer, null, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(new Exception(GetRandomString()));
 
@@ -134,7 +134,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             await Assert.ThrowsAnyAsync<Exception>(addOrModifyLayerTask.AsTask);
 
             // then
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.InsertLayerAsync(currentMapLayer, null, CancellationToken.None),
                     Times.Once);
         }

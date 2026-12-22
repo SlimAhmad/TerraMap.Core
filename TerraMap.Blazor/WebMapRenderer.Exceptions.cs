@@ -11,7 +11,7 @@ using Xeptions;
 
 namespace TerraMap.Blazor
 {
-    public partial class MapLibreWebMapRenderer
+    public abstract partial class WebMapRenderer
     {
         private static async ValueTask TryCatch(Func<ValueTask> function)
         {
@@ -31,20 +31,20 @@ namespace TerraMap.Blazor
             }
             catch (MapOrchestrationDependencyValidationException mapOrchestrationDependencyValidationException)
             {
-                throw new MapLibreWebMapRendererValidationException(
-                    message: "MapLibre web map renderer validation error occurred, fix the errors and try again.",
+                throw new WebMapRendererValidationException(
+                    message: "Web map renderer validation error occurred, fix the errors and try again.",
                     innerException: mapOrchestrationDependencyValidationException.InnerException as Xeption);
             }
             catch (MapOrchestrationDependencyException mapOrchestrationDependencyException)
             {
-                throw new MapLibreWebMapRendererDependencyException(
-                    message: "MapLibre web map renderer dependency error occurred, contact support.",
+                throw new WebMapRendererDependencyException(
+                    message: "Web map renderer dependency error occurred, contact support.",
                     innerException: mapOrchestrationDependencyException.InnerException as Xeption);
             }
             catch (MapOrchestrationServiceException mapOrchestrationServiceException)
             {
-                throw new MapLibreWebMapRendererServiceException(
-                    message: "MapLibre web map renderer service error occurred, contact support.",
+                throw new WebMapRendererServiceException(
+                    message: "Web map renderer service error occurred, contact support.",
                     innerException: mapOrchestrationServiceException.InnerException as Xeption);
             }
         }

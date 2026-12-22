@@ -29,7 +29,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifySourcesRead();
             VerifyLayersRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.DeleteSourceByIdAsync(inputId, TestContext.Current.CancellationToken),
                     Times.Once);
 

@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 using Microsoft.JSInterop;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
-using TerraMap.Blazor.Models.Brokers.MapLibres;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker
+    internal partial class WebMapBroker
     {
         private const double MaximumNativeZoom = 24;
 

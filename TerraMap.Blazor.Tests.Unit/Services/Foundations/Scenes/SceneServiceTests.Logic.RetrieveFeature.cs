@@ -33,7 +33,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             SetupLayers(hitTestableLayer, otherLayer, rasterLayer);
             SetupFeatures(inputPoint, featureWithoutId, topFeature, CreateRandomSceneFeature());
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectCoordinateAsync(inputPoint, It.IsAny<CancellationToken>()))
                     .ReturnsAsync(expectedCoordinate);
 
@@ -48,14 +48,14 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifyMapIsCreatedRead();
             VerifyLayersRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.SelectFeaturesAsync(
                     inputPoint,
                     It.Is(SameAs(new List<string> { hitTestableLayer.Id })),
                     TestContext.Current.CancellationToken),
                         Times.Once);
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.SelectCoordinateAsync(inputPoint, TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -91,7 +91,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
 
         private void SetupFeatures(ScreenPoint screenPoint, params SceneFeature[] sceneFeatures)
         {
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectFeaturesAsync(
                     screenPoint,
                     It.IsAny<List<string>>(),

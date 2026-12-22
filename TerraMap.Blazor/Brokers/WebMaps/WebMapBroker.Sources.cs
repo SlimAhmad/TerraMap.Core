@@ -11,9 +11,9 @@ using Microsoft.JSInterop;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker
+    internal partial class WebMapBroker
     {
         private readonly ConcurrentDictionary<string, SceneSource> sceneSources =
             new ConcurrentDictionary<string, SceneSource>();
