@@ -158,11 +158,17 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default)
+        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapLayerOnAddOrModify(mapLayer);
             Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+            ValidateSourceExists(sceneSources, mapLayer.SourceId);
+            ValidateLayerFitsSource(mapLayer, sceneSources[mapLayer.SourceId]);
             await this.sceneBroker.UpsertLayerAsync(mapLayer);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
