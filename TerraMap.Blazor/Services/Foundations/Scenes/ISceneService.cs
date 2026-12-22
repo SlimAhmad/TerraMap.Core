@@ -41,5 +41,9 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             CancellationToken cancellationToken = default);
 
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifySourceAsync(
+            SceneSource sceneSource,
+            CancellationToken cancellationToken = default);
     }
 }

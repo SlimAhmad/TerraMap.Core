@@ -74,6 +74,52 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateId(string id) =>
+            Validate((Rule: IsInvalid(id), Parameter: "Id"));
+
+        private static void ValidateSceneSourceOnAddOrModify(SceneSource sceneSource)
+        {
+            ValidateIsNotNull(sceneSource, name: "Map source");
+            ValidateIsNotNull(sceneSource.Source, name: "Map source");
+            MapSource mapSource = sceneSource.Source;
+            ValidateId(mapSource.Id);
+
+            Validate(
+                (Rule: IsInvalid(mapSource.Type), Parameter: nameof(MapSource.Type)),
+                (Rule: IsInvalid(mapSource.Clustering), Parameter: nameof(MapSource.Clustering)));
+
+            if (mapSource.Type is not MapSourceType.Features && sceneSource.TileCapabilities is null)
+            {
+                throw new NotSupportedSceneException(
+                    message: "Tiles are not supported, the client of the source has no tile provider.");
+            }
+
+            if (mapSource.Type is MapSourceType.Features)
+            {
+                Validate((Rule: IsInvalid(mapSource.Features), Parameter: nameof(MapSource.Features)));
+            }
+        }
+
+        private static void ValidateSourceKindIsUnchanged(
+            Dictionary<string, SceneSource> sceneSources,
+            MapSource mapSource)
+        {
+            if (sceneSources.TryGetValue(mapSource.Id, out SceneSource maybeSceneSource)
+                && maybeSceneSource.Source.Type != mapSource.Type)
+            {
+                throw new InvalidSceneException(
+                    message: $"Source {mapSource.Id} has type {maybeSceneSource.Source.Type}, " +
+                        "remove it before adding it with another type.");
+            }
+
+            if (maybeSceneSource is not null && IsSameClustering(maybeSceneSource.Source, mapSource) is false)
+            {
+                throw new InvalidSceneException(
+                    message: $"Source {mapSource.Id} groups its points in another way, " +
+                        "remove it before adding it with other cluster options.");
+            }
+        }
+
         private static void ValidateMapElement(ElementReference mapElement)
         {
             if (string.IsNullOrWhiteSpace(mapElement.Id))
@@ -165,6 +211,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 
             Message = "South must be below north, and west must be below east"
         };
+
+        private static bool IsSameClustering(MapSource firstMapSource, MapSource secondMapSource)
+        {
+            return firstMapSource.Clustering?.RadiusInPixels == secondMapSource.Clustering?.RadiusInPixels
+                && firstMapSource.Clustering?.MaximumZoom == secondMapSource.Clustering?.MaximumZoom;
+        }
 
         private static bool IsValidGeometry(IGeometry geometry)
         {
