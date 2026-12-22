@@ -40,5 +40,6 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
+        ValueTask AddOrModifyImageAsync(SceneImage sceneImage, CancellationToken cancellationToken = default);
     }
 }
