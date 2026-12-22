@@ -152,6 +152,11 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask AddOrModifySourceAsync(
+            SceneSource sceneSource,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
             return new MapViewport
