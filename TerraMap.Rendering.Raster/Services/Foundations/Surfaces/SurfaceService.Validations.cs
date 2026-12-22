@@ -24,6 +24,9 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 (Rule: IsNotPositive(mapImage.PixelRatio), Parameter: nameof(MapImage.PixelRatio)));
         }
 
+        private static void ValidateSceneIsNotNull(Scene scene) =>
+            ValidateIsNotNull(scene, name: "Scene");
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)

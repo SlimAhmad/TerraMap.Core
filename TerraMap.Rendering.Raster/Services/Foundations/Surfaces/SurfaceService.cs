@@ -59,10 +59,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public async ValueTask<TileImage> AddNextTileImageAsync(
+        public ValueTask<TileImage> AddNextTileImageAsync(
             Scene scene,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneIsNotNull(scene);
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             foreach (SceneSource sceneSource in GetShownRasterSources(scene))
@@ -83,7 +86,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             }
 
             return null;
-        }
+        },
+        cancellationToken);
 
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
