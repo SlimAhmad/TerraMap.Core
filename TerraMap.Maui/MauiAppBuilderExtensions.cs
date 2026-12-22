@@ -27,6 +27,10 @@ namespace TerraMap.Maui
             this MauiAppBuilder mauiAppBuilder,
             TerraMapConfiguration terraMapConfiguration)
         {
+            ArgumentNullException.ThrowIfNull(mauiAppBuilder);
+            mauiAppBuilder.UseSkiaSharp();
+            mauiAppBuilder.Services.AddTerraMap(terraMapConfiguration);
+
             return mauiAppBuilder;
         }
     }
