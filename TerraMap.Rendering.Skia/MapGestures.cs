@@ -33,6 +33,9 @@ namespace TerraMap.Rendering.Skia
         /// <param name="screenPoint">Its position on the map, in device-independent pixels.</param>
         public void Press(long pointerId, ScreenPoint screenPoint)
         {
+            this.isTapPossible = this.pointers.Count == 0;
+            this.pointers[pointerId] = screenPoint;
+            this.pressedPoint = screenPoint;
         }
 
         /// <summary>
@@ -46,6 +49,20 @@ namespace TerraMap.Rendering.Skia
             long pointerId,
             ScreenPoint screenPoint)
         {
+            this.isTapPossible &= GetDistance(this.pressedPoint, screenPoint) <= TapDistance;
+
+            if (this.isTapPossible || this.pointers.ContainsKey(pointerId) is false)
+            {
+                return;
+            }
+
+            (ScreenPoint previousCenter, double previousDistance) = GetSpan();
+            this.pointers[pointerId] = screenPoint;
+            (ScreenPoint center, double distance) = GetSpan();
+
+            await canvasMapRenderer.PanAsync(
+                deltaX: center.X - previousCenter.X,
+                deltaY: center.Y - previousCenter.Y);
         }
 
         /// <summary>
@@ -59,6 +76,13 @@ namespace TerraMap.Rendering.Skia
             long pointerId,
             ScreenPoint screenPoint)
         {
+            bool isTap = this.pointers.Remove(pointerId) && this.isTapPossible;
+            this.isTapPossible = false;
+
+            if (isTap)
+            {
+                await canvasMapRenderer.TapAsync(screenPoint);
+            }
         }
 
         /// <summary>
@@ -67,6 +91,8 @@ namespace TerraMap.Rendering.Skia
         /// <param name="pointerId">The id of the finger, pen or mouse.</param>
         public void Cancel(long pointerId)
         {
+            this.pointers.Remove(pointerId);
+            this.isTapPossible = false;
         }
 
         /// <summary>
@@ -80,6 +106,15 @@ namespace TerraMap.Rendering.Skia
             ScreenPoint screenPoint,
             double stepCount)
         {
+            await canvasMapRenderer.ZoomAsync(screenPoint, zoomDelta: stepCount * ZoomPerWheelStep);
         }
+
+        private (ScreenPoint Center, double Distance) GetSpan()
+        {
+            return (this.pointers.Values.First(), Distance: 0);
+        }
+
+        private static double GetDistance(ScreenPoint firstPoint, ScreenPoint secondPoint) =>
+            Math.Sqrt(Math.Pow(firstPoint.X - secondPoint.X, 2) + Math.Pow(firstPoint.Y - secondPoint.Y, 2));
     }
 }
