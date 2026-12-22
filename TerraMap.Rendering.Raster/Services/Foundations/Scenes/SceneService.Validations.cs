@@ -83,6 +83,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateNumbers(params (double Number, string Parameter)[] numbers)
+        {
+            Validate(numbers.Select(number =>
+                (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
@@ -123,6 +129,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         {
             Condition = double.IsFinite(number) is false || number <= 0,
             Message = "Value must be more than 0"
+        };
+
+        private static dynamic IsNotFinite(double number) => new
+        {
+            Condition = double.IsFinite(number) is false,
+            Message = "Value must be a finite number"
         };
 
         private static dynamic IsInvalidRange(double minimum, double maximum) => new
