@@ -72,7 +72,7 @@ namespace TerraMap.Providers.OpenStreetMap
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.openStreetMapTileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
         }
 
         /// <summary>
