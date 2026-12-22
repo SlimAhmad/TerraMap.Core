@@ -40,9 +40,11 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public ValueTask ModifyFrameAsync(
+        public async ValueTask ModifyFrameAsync(
             SceneImage sceneImage,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.surfaceBroker.UpdateFrameAsync(sceneImage);
+        }
     }
 }
