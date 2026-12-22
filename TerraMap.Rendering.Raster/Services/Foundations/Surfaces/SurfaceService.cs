@@ -114,11 +114,35 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public ValueTask DrawSceneAsync(
+        public async ValueTask DrawSceneAsync(
             SKCanvas canvas,
             Scene scene,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
+
+            var bounds = new SKRect(
+                left: 0,
+                top: 0,
+                right: (float)scene.State.Viewport.Width,
+                bottom: (float)scene.State.Viewport.Height);
+
+            await this.surfaceBroker.BeginDrawingAsync(canvas, bounds, backgroundColor);
+
+            try
+            {
+                foreach (MapLayer mapLayer in scene.Layers)
+                {
+                    await DrawLayerAsync(canvas, scene, mapLayer, currentDate);
+                }
+            }
+            finally
+            {
+                await this.surfaceBroker.EndDrawingAsync(canvas);
+            }
+
+            await RemoveUnusedTileImagesAsync(currentDate);
+        }
 
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
@@ -174,6 +198,25 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             };
 
             await this.surfaceBroker.UpdateTileImageAsync(newTileImage, tileImage);
+        }
+
+        private async ValueTask RemoveUnusedTileImagesAsync(DateTimeOffset currentDate)
+        {
+            List<TileImage> tileImages = await this.surfaceBroker.SelectAllTileImagesAsync();
+            int maximumCount = await this.surfaceBroker.GetMaximumTileImageCountAsync();
+            int excessCount = tileImages.Count - maximumCount;
+
+            List<TileImage> unusedTileImages =
+                tileImages.Where(tileImage =>
+                    tileImage.Status is not TileImageStatus.Requested && tileImage.UsedDate < currentDate)
+                        .OrderBy(tileImage => tileImage.UsedDate)
+                            .Take(Math.Max(excessCount, 0))
+                                .ToList();
+
+            foreach (TileImage unusedTileImage in unusedTileImages)
+            {
+                await this.surfaceBroker.DeleteTileImageAsync(unusedTileImage);
+            }
         }
     }
 }
