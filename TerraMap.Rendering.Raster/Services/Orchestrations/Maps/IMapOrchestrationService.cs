@@ -1,0 +1,36 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using SkiaSharp;
+using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
+
+namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
+{
+    internal interface IMapOrchestrationService
+    {
+        ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default);
+        ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default);
+    }
+}
