@@ -23,5 +23,9 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         ValueTask ListenToCameraChangesAsync(
             Action<MapCamera> cameraChangeHandler,
             CancellationToken cancellationToken = default);
+
+        ValueTask ListenToTapsAsync(
+            Func<ScreenPoint, ValueTask> tapHandler,
+            CancellationToken cancellationToken = default);
     }
 }
