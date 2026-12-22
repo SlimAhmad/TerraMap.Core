@@ -62,6 +62,16 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedTileStorageDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedTileStorageServiceException =
+                    new FailedTileStorageServiceException(
+                        message: "Failed tile storage service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTileStorageServiceException);
+            }
         }
 
         private async ValueTask<TileStorageValidationException> CreateAndLogValidationExceptionAsync(
@@ -101,6 +111,19 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             await this.loggingBroker.LogErrorAsync(tileStorageDependencyException);
 
             return tileStorageDependencyException;
+        }
+
+        private async ValueTask<TileStorageServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tileStorageServiceException =
+                new TileStorageServiceException(
+                    message: "Tile storage service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileStorageServiceException);
+
+            return tileStorageServiceException;
         }
     }
 }
