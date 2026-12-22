@@ -45,6 +45,14 @@ namespace TerraMap.Core.Clients.Capabilities
                 throw CreateCapabilityClientDependencyException(
                     capabilityServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateCapabilityClientServiceException(exception);
+            }
         }
 
         private static CapabilityClientDependencyException CreateCapabilityClientDependencyException(
@@ -54,6 +62,18 @@ namespace TerraMap.Core.Clients.Capabilities
                 message: "Capability client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static CapabilityClientServiceException CreateCapabilityClientServiceException(
+            Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new CapabilityClientServiceException(
+                message: "Capability client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
