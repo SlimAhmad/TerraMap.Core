@@ -36,14 +36,19 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.MapTiles
         },
         cancellationToken);
 
-        public async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+        public ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             string mapSourceId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapSourceId(mapSourceId);
+
             MapCapabilities mapCapabilities =
                 await this.mapTileBroker.GetMapCapabilitiesAsync(mapSourceId, cancellationToken);
 
             return mapCapabilities.Tiles;
-        }
+        },
+        cancellationToken);
     }
 }
