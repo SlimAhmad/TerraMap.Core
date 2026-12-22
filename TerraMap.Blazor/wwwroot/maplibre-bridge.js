@@ -137,6 +137,43 @@ class WebMap {
         return { latitude: coordinate.lat, longitude: coordinate.lng };
     }
 
+    insertSource(id, source, attribution) {
+        const options = JSON.parse(source);
+
+        if (attribution) {
+            options.attribution = encodeHtml(attribution);
+        }
+
+        this.#change(() => this.#map.addSource(id, options));
+    }
+
+    updateSourceFeatures(id, features) {
+        this.#change(() => this.#map.getSource(id).setData(JSON.parse(features)));
+    }
+
+    deleteSource(id) {
+        this.#change(() => this.#map.removeSource(id));
+    }
+
+    // MapLibre reports a change that it refuses as an event, and keeps the map as it was.
+    #change(applyChange) {
+        let failure = null;
+        const onError = event => failure ??= event.error;
+        this.#map.on("error", onError);
+
+        try {
+            applyChange();
+        } catch (error) {
+            failure ??= error;
+        } finally {
+            this.#map.off("error", onError);
+        }
+
+        if (failure !== null) {
+            throw new Error(`Rejected: ${failure.message}`);
+        }
+    }
+
     #getRequestUrl(url) {
         return url.startsWith(tileScheme)
             ? this.#protocol + url.substring(tileScheme.length - 1)
