@@ -57,6 +57,8 @@ namespace TerraMap.Blazor.Brokers.WebMaps
         {
             var options = new
             {
+                LibraryUrl = this.webMapConfiguration.LibraryUrl,
+                AccessToken = this.webMapConfiguration.AccessToken,
                 StyleUrl = this.webMapConfiguration.StyleUrl,
                 StyleJson = this.webMapConfiguration.StyleJson,
                 Camera = CreateWebCamera(mapCamera),
