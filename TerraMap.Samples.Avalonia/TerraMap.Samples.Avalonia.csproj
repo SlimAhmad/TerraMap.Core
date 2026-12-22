@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Avalonia\TerraMap.Avalonia.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+  </ItemGroup>
+
+</Project>

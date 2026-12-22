@@ -33,5 +33,8 @@
     <Project Path="TerraMap.Rendering.Raster.Tests.Unit/TerraMap.Rendering.Raster.Tests.Unit.csproj" />
     <Project Path="TerraMap.Rendering.Raster/TerraMap.Rendering.Raster.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Samples/">
+    <Project Path="TerraMap.Samples.Avalonia/TerraMap.Samples.Avalonia.csproj" />
+  </Folder>
   <Project Path="TerraMap.Infrastructure/TerraMap.Infrastructure.csproj" />
 </Solution>
