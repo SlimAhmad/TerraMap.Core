@@ -31,6 +31,10 @@ jobs:
       run: dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance --no-build --verbosity normal
     - name: Test - MapLibre Unit
       run: dotnet test TerraMap.Rendering.MapLibre.Tests.Unit --no-build --verbosity normal
+    - name: Install Software Graphics Driver
+      run: sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers
+    - name: Test - MapLibre Acceptance
+      run: dotnet test TerraMap.Rendering.MapLibre.Tests.Acceptance --no-build --verbosity normal
     - name: Test - Raster Unit
       run: dotnet test TerraMap.Rendering.Raster.Tests.Unit --no-build --verbosity normal
     - name: Test - Raster Acceptance

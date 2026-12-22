@@ -67,6 +67,16 @@ namespace TerraMap.Infrastructure.Services
                         command:
                             "dotnet test TerraMap.Rendering.MapLibre.Tests.Unit " +
                             "--no-build --verbosity normal")
+                    .AddGenericStep(
+                        name: "Install Software Graphics Driver",
+                        runCommand:
+                            "sudo apt-get update && " +
+                            "sudo apt-get install --yes mesa-vulkan-drivers")
+                    .AddTestStep(
+                        name: "Test - MapLibre Acceptance",
+                        command:
+                            "dotnet test TerraMap.Rendering.MapLibre.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
                     .AddTestStep(
                         name: "Test - Raster Unit",
                         command:
