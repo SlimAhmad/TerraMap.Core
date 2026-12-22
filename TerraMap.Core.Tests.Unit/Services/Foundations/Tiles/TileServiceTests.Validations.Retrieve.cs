@@ -50,5 +50,99 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
             this.tileBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(31)]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfZoomIsInvalidAndLogItAsync(int invalidZoom)
+        {
+            // given
+            var invalidTileCoordinate = new TileCoordinate { Zoom = invalidZoom, X = 0, Y = 0 };
+
+            var invalidTileCoordinateException =
+                new InvalidTileCoordinateException(
+                    message: "Tile coordinate is invalid, fix the errors and try again.");
+
+            invalidTileCoordinateException.UpsertDataList(
+                key: nameof(TileCoordinate.Zoom),
+                value: "Value must be between 0 and 30");
+
+            var expectedTileValidationException =
+                new TileValidationException(
+                    message: "Tile validation error occurred, fix the errors and try again.",
+                    innerException: invalidTileCoordinateException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileService.RetrieveTileAsync(
+                    invalidTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileValidationException actualTileValidationException =
+                await Assert.ThrowsAsync<TileValidationException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileValidationException.Should().BeEquivalentTo(
+                expectedTileValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileValidationException))),
+                        Times.Once);
+
+            this.tileBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(0, 1, 0)]
+        [InlineData(3, 8, 7)]
+        [InlineData(3, -1, 7)]
+        [InlineData(30, 1073741824, 1073741823)]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfTileIsOutsideMatrixAndLogItAsync(int zoom, long invalidIndex, long maximumIndex)
+        {
+            // given
+            var invalidTileCoordinate = new TileCoordinate { Zoom = zoom, X = invalidIndex, Y = invalidIndex };
+
+            var invalidTileCoordinateException =
+                new InvalidTileCoordinateException(
+                    message: "Tile coordinate is invalid, fix the errors and try again.");
+
+            invalidTileCoordinateException.UpsertDataList(
+                key: nameof(TileCoordinate.X),
+                value: $"Value must be between 0 and {maximumIndex}");
+
+            invalidTileCoordinateException.UpsertDataList(
+                key: nameof(TileCoordinate.Y),
+                value: $"Value must be between 0 and {maximumIndex}");
+
+            var expectedTileValidationException =
+                new TileValidationException(
+                    message: "Tile validation error occurred, fix the errors and try again.",
+                    innerException: invalidTileCoordinateException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileService.RetrieveTileAsync(
+                    invalidTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileValidationException actualTileValidationException =
+                await Assert.ThrowsAsync<TileValidationException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileValidationException.Should().BeEquivalentTo(
+                expectedTileValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileValidationException))),
+                        Times.Once);
+
+            this.tileBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
