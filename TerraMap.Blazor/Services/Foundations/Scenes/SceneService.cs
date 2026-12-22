@@ -263,6 +263,9 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask RemoveStateAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
             try
