@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Core.Brokers.Capabilities;
@@ -23,10 +22,10 @@ namespace TerraMap.Core.Services.Foundations.Capabilities
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<MapCapabilities> RetrieveMapCapabilitiesAsync(
+        public async ValueTask<MapCapabilities> RetrieveMapCapabilitiesAsync(
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.capabilityBroker.GetMapCapabilitiesAsync(cancellationToken);
         }
     }
 }
