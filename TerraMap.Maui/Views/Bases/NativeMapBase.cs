@@ -1,0 +1,98 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.Maui.Controls;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
+using TerraMap.Maui.Models.Bases;
+
+namespace TerraMap.Maui.Views.Bases
+{
+    /// <summary>
+    /// Shows the map of a renderer that has its own view, such as Mapbox on Android. The package for
+    /// the platform, such as <c>TerraMap.Maui.Android</c>, puts that view on the screen.
+    /// </summary>
+    public class NativeMapBase : View
+    {
+        /// <summary>
+        /// Defines the <see cref="Renderer"/> property.
+        /// </summary>
+        public static readonly BindableProperty RendererProperty =
+            BindableProperty.Create(nameof(Renderer), typeof(INativeMapRenderer), typeof(NativeMapBase),
+                propertyChanged: (bindable, _, _) => ((NativeMapBase)bindable).UpdateViewport());
+
+        /// <summary>
+        /// Defines the <see cref="InitialCamera"/> property.
+        /// </summary>
+        public static readonly BindableProperty InitialCameraProperty =
+            BindableProperty.Create(nameof(InitialCamera), typeof(MapCamera), typeof(NativeMapBase));
+
+        /// <summary>
+        /// Defines the <see cref="Constraints"/> property.
+        /// </summary>
+        public static readonly BindableProperty ConstraintsProperty =
+            BindableProperty.Create(nameof(Constraints), typeof(CameraConstraints), typeof(NativeMapBase));
+
+        private INativeMapRenderer initializedRenderer;
+
+        /// <summary>
+        /// Occurs when the map has its first size and camera.
+        /// </summary>
+        public event EventHandler Ready;
+
+        /// <summary>
+        /// Occurs when the renderer can't start, or can't follow the layout.
+        /// </summary>
+        public event EventHandler<MapFailedEventArgs> Failed;
+
+        /// <summary>
+        /// Gets or sets the renderer that draws the map. Use one renderer for each control. The app
+        /// owns the renderer and disposes it.
+        /// </summary>
+        public INativeMapRenderer Renderer
+        {
+            get => (INativeMapRenderer)GetValue(RendererProperty);
+            set => SetValue(RendererProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// </summary>
+        public MapCamera InitialCamera
+        {
+            get => (MapCamera)GetValue(InitialCameraProperty);
+            set => SetValue(InitialCameraProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the limits of the camera, or null for the limits of the renderer.
+        /// They apply when the map starts.
+        /// </summary>
+        public CameraConstraints Constraints
+        {
+            get => (CameraConstraints)GetValue(ConstraintsProperty);
+            set => SetValue(ConstraintsProperty, value);
+        }
+
+        /// <inheritdoc />
+        protected override void OnHandlerChanged()
+        {
+            base.OnHandlerChanged();
+            UpdateViewport();
+        }
+
+        /// <inheritdoc />
+        protected override void OnSizeAllocated(double width, double height)
+        {
+            base.OnSizeAllocated(width, height);
+            UpdateViewport();
+        }
+
+        private async void UpdateViewport()
+        {
+        }
+    }
+}
