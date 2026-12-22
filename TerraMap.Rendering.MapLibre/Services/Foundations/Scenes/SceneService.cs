@@ -32,9 +32,11 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask ListenToRedrawsAsync(
+        public async ValueTask ListenToRedrawsAsync(
             Action redrawHandler,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.mapLibreBroker.ListenToRedrawsAsync(redrawHandler);
+        }
     }
 }
