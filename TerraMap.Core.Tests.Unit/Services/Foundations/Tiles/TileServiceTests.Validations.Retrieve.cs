@@ -144,5 +144,55 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
             this.tileBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(4)]
+        [InlineData(11)]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfZoomIsNotSupportedAndLogItAsync(int unsupportedZoom)
+        {
+            // given
+            var unsupportedTileCoordinate = new TileCoordinate { Zoom = unsupportedZoom, X = 0, Y = 0 };
+            var tileCapabilities = new TileCapabilities { MinimumZoom = 5, MaximumZoom = 10 };
+
+            var notSupportedTileException =
+                new NotSupportedTileException(
+                    message: $"Tile zoom {unsupportedZoom} is not supported, " +
+                        "the provider supports zoom 5 to 10.");
+
+            var expectedTileValidationException =
+                new TileValidationException(
+                    message: "Tile validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedTileException);
+
+            this.tileBrokerMock.Setup(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(tileCapabilities);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileService.RetrieveTileAsync(
+                    unsupportedTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileValidationException actualTileValidationException =
+                await Assert.ThrowsAsync<TileValidationException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileValidationException.Should().BeEquivalentTo(
+                expectedTileValidationException);
+
+            this.tileBrokerMock.Verify(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileValidationException))),
+                        Times.Once);
+
+            this.tileBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

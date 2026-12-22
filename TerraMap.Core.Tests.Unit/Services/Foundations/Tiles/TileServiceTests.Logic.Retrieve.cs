@@ -26,6 +26,10 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
             Tile expectedTile = retrievedTile.DeepClone();
 
             this.tileBrokerMock.Setup(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(CreateTileCapabilities());
+
+            this.tileBrokerMock.Setup(broker =>
                 broker.GetTileAsync(inputTileCoordinate, It.IsAny<CancellationToken>()))
                     .ReturnsAsync(retrievedTile);
 
@@ -35,6 +39,10 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
 
             // then
             actualTile.Should().BeEquivalentTo(expectedTile);
+
+            this.tileBrokerMock.Verify(broker =>
+                broker.GetTileCapabilitiesAsync(cancellationToken),
+                    Times.Once);
 
             this.tileBrokerMock.Verify(broker =>
                 broker.GetTileAsync(inputTileCoordinate, cancellationToken),
