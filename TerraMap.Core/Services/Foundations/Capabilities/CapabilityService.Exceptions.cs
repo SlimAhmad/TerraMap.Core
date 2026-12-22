@@ -42,6 +42,16 @@ namespace TerraMap.Core.Services.Foundations.Capabilities
             {
                 throw;
             }
+            catch (Exception exception)
+            {
+                var failedCapabilityServiceException =
+                    new FailedCapabilityServiceException(
+                        message: "Failed capability service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedCapabilityServiceException);
+            }
         }
 
         private async ValueTask<CapabilityDependencyException> CreateAndLogDependencyExceptionAsync(
@@ -55,6 +65,19 @@ namespace TerraMap.Core.Services.Foundations.Capabilities
             await this.loggingBroker.LogErrorAsync(capabilityDependencyException);
 
             return capabilityDependencyException;
+        }
+
+        private async ValueTask<CapabilityServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var capabilityServiceException =
+                new CapabilityServiceException(
+                    message: "Capability service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(capabilityServiceException);
+
+            return capabilityServiceException;
         }
     }
 }
