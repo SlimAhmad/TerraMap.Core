@@ -43,5 +43,6 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
+        ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
     }
 }
