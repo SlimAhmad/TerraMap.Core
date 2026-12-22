@@ -138,6 +138,10 @@ namespace TerraMap.Maui.Views.Components
         private void ShowState(ComponentState state)
         {
             State = state;
+            Loading.IsVisible = state is ComponentState.Loading;
+            Loading.IsRunning = state is ComponentState.Loading;
+            Error.IsVisible = state is ComponentState.Error;
+            Error.Text = ErrorText;
             OnPropertyChanged(nameof(State));
         }
     }

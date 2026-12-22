@@ -29,6 +29,12 @@ namespace TerraMap.Maui.Views.Components
                 INativeMapRenderer nativeMapRenderer => CreateNativeMapBase(nativeMapRenderer),
                 _ => null
             };
+
+            if (Renderer is not null && MapHost.Content is null)
+            {
+                ReportFailure(new NotSupportedException(
+                    $"The renderer '{Renderer.Name}' can't draw in a .NET MAUI control."));
+            }
         }
 
         private MapBase CreateMapBase(ICanvasMapRenderer canvasMapRenderer)
@@ -77,6 +83,12 @@ namespace TerraMap.Maui.Views.Components
 
         private void ReportFailure(Exception exception)
         {
+            if (State is ComponentState.Loading)
+            {
+                ShowState(ComponentState.Error);
+            }
+
+            Failed?.Invoke(this, new MapFailedEventArgs(exception));
         }
     }
 }
