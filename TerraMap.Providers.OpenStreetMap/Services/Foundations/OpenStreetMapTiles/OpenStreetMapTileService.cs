@@ -48,7 +48,7 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             return MapToTile(openStreetMapTile, tileCoordinate, currentDate);
-        });
+        }, cancellationToken);
 
         private static Tile MapToTile(
             OpenStreetMapTile openStreetMapTile,

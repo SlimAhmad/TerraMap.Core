@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Providers.OpenStreetMap.Models.Services.Foundations.OpenStreetMapTiles.Exceptions;
@@ -17,11 +19,26 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
         private delegate ValueTask<Tile> ReturningTileFunction();
 
         private async ValueTask<Tile> TryCatch(
-            ReturningTileFunction returningTileFunction)
+            ReturningTileFunction returningTileFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningTileFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutOpenStreetMapTileException =
+                    new TimeoutOpenStreetMapTileException(
+                        message: "Failed OpenStreetMap tile timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutOpenStreetMapTileException);
             }
             catch (NullOpenStreetMapTileCoordinateException nullOpenStreetMapTileCoordinateException)
             {
