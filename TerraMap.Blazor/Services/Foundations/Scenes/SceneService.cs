@@ -56,9 +56,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask ListenToTapsAsync(
+        public async ValueTask ListenToTapsAsync(
             Func<ScreenPoint, ValueTask> tapHandler,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.mapLibreBroker.ListenToTapsAsync(tapHandler);
+        }
     }
 }
