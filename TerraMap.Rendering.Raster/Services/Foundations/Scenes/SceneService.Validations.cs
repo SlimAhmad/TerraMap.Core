@@ -136,6 +136,44 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapLayerOnAddOrModify(MapLayer mapLayer)
+        {
+            ValidateIsNotNull(mapLayer, name: "Map layer");
+
+            Validate(
+                (Rule: IsInvalid(mapLayer.Id), Parameter: nameof(MapLayer.Id)),
+                (Rule: IsInvalid(mapLayer.SourceId), Parameter: nameof(MapLayer.SourceId)),
+
+                (Rule: IsInvalidRange(mapLayer.MinimumZoom, mapLayer.MaximumZoom),
+                Parameter: nameof(MapLayer.MaximumZoom)));
+
+            Dictionary<string, object> styleProperties = mapLayer.StyleProperties ?? [];
+
+            foreach (string name in styleProperties.Keys)
+            {
+                if (LayerStyle.IsSupported(mapLayer.Type, name) is false)
+                {
+                    throw new NotSupportedSceneException(
+                        message: $"Style property {name} is not supported on {mapLayer.Type} layers.");
+                }
+            }
+
+            Validate(styleProperties.Select(property =>
+                (Rule: IsInvalidStyle(property.Key, property.Value), Parameter: property.Key)).ToArray());
+        }
+
+        private static void ValidateLayerFitsSource(MapLayer mapLayer, SceneSource sceneSource)
+        {
+            bool isRasterLayer = mapLayer.Type is MapLayerType.Raster;
+            bool isRasterSource = sceneSource.Source.Type is MapSourceType.RasterTiles;
+
+            if (isRasterLayer != isRasterSource)
+            {
+                throw new NotSupportedSceneException(
+                    message: $"{mapLayer.Type} layers can't draw a source of type {sceneSource.Source.Type}.");
+            }
+        }
+
         private static void ValidateSourceExists(Dictionary<string, SceneSource> sceneSources, string mapSourceId)
         {
             if (sceneSources.ContainsKey(mapSourceId) is false)
@@ -218,6 +256,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                     || bounds.South >= MaximumLatitude || bounds.North <= -MaximumLatitude),
 
             Message = "South must be below north, and west must be below east"
+        };
+
+        private static dynamic IsInvalidStyle(string name, object value) => new
+        {
+            Condition = LayerStyle.IsValid(name, value) is false,
+            Message = "Value is not valid for this style property"
         };
 
         private static bool IsValidGeometry(IGeometry geometry)

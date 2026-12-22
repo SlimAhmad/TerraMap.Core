@@ -31,5 +31,6 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             CancellationToken cancellationToken = default);
         ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
+        ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
     }
 }
