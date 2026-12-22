@@ -10,7 +10,7 @@ namespace TerraMap.Abstractions.Geometries
     /// <summary>
     /// Represents a connected line through two or more coordinates.
     /// </summary>
-    public class LineString
+    public class LineString : IGeometry
     {
         /// <summary>
         /// Gets or sets the coordinates of the line, in order.

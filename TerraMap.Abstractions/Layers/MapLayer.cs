@@ -1,0 +1,60 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+
+namespace TerraMap.Abstractions.Layers
+{
+    /// <summary>
+    /// Represents one way of drawing a source.
+    /// </summary>
+    public class MapLayer
+    {
+        /// <summary>
+        /// Gets or sets the id, unique within the map.
+        /// </summary>
+        public string Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the id of the source to draw.
+        /// </summary>
+        public string SourceId { get; set; }
+
+        /// <summary>
+        /// Gets or sets how the source is drawn.
+        /// </summary>
+        public MapLayerType Type { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the layer is drawn.
+        /// </summary>
+        public bool IsVisible { get; set; }
+
+        /// <summary>
+        /// Gets or sets the position in the stack. Higher layers are drawn on top.
+        /// </summary>
+        public int Order { get; set; }
+
+        /// <summary>
+        /// Gets or sets the lowest zoom level that shows the layer.
+        /// </summary>
+        public double MinimumZoom { get; set; }
+
+        /// <summary>
+        /// Gets or sets the highest zoom level that shows the layer.
+        /// </summary>
+        public double MaximumZoom { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether features in the layer can be tapped.
+        /// </summary>
+        public bool IsHitTestable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the style values, such as a color or a width.
+        /// </summary>
+        public Dictionary<string, object> StyleProperties { get; set; }
+    }
+}
