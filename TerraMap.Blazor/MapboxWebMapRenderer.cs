@@ -21,6 +21,7 @@ namespace TerraMap.Blazor
     public sealed class MapboxWebMapRenderer : WebMapRenderer
     {
         private const string BridgePath = "./_content/TerraMap.Blazor/mapbox-bridge.js";
+        private const string SecretTokenPrefix = "sk.";
 
         /// <summary>
         /// Creates a renderer for one map.
@@ -51,6 +52,7 @@ namespace TerraMap.Blazor
             ArgumentNullException.ThrowIfNull(mapboxWebMapRendererConfiguration);
             ArgumentException.ThrowIfNullOrWhiteSpace(mapboxWebMapRendererConfiguration.AccessToken);
             ArgumentException.ThrowIfNullOrWhiteSpace(mapboxWebMapRendererConfiguration.LibraryUrl);
+            ValidateAccessTokenIsNotSecret(mapboxWebMapRendererConfiguration.AccessToken);
 
             return new WebMapConfiguration
             {
@@ -61,6 +63,16 @@ namespace TerraMap.Blazor
                 StyleJson = mapboxWebMapRendererConfiguration.StyleJson,
                 TerraMapClients = mapboxWebMapRendererConfiguration.TerraMapClients
             };
+        }
+
+        private static void ValidateAccessTokenIsNotSecret(string accessToken)
+        {
+            if (accessToken.StartsWith(SecretTokenPrefix, StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    message: "The access token is secret, use a public token that starts with pk.",
+                    paramName: nameof(accessToken));
+            }
         }
     }
 }
