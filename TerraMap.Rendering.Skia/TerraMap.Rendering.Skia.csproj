@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Rendering.Skia</PackageId>
+    <Description>Contract of the TerraMap renderers that draw on a SkiaSharp canvas.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Abstractions\TerraMap.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

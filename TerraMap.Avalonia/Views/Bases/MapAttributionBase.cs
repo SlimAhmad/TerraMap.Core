@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using TerraMap.Rendering.Raster;
+using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
 {
@@ -21,13 +22,13 @@ namespace TerraMap.Avalonia.Views.Bases
         /// <summary>
         /// Defines the <see cref="Renderer"/> property.
         /// </summary>
-        public static readonly StyledProperty<IRasterMapRenderer> RendererProperty =
-            AvaloniaProperty.Register<MapAttributionBase, IRasterMapRenderer>(nameof(Renderer));
+        public static readonly StyledProperty<ICanvasMapRenderer> RendererProperty =
+            AvaloniaProperty.Register<MapAttributionBase, ICanvasMapRenderer>(nameof(Renderer));
 
         /// <summary>
         /// Gets or sets the renderer of the map.
         /// </summary>
-        public IRasterMapRenderer Renderer
+        public ICanvasMapRenderer Renderer
         {
             get => GetValue(RendererProperty);
             set => SetValue(RendererProperty, value);
@@ -43,24 +44,24 @@ namespace TerraMap.Avalonia.Views.Bases
 
             if (change.Property == RendererProperty)
             {
-                Unsubscribe(change.GetOldValue<IRasterMapRenderer>());
-                Subscribe(change.GetNewValue<IRasterMapRenderer>());
+                Unsubscribe(change.GetOldValue<ICanvasMapRenderer>());
+                Subscribe(change.GetNewValue<ICanvasMapRenderer>());
             }
         }
 
-        private void Subscribe(IRasterMapRenderer rasterMapRenderer)
+        private void Subscribe(ICanvasMapRenderer canvasMapRenderer)
         {
-            if (rasterMapRenderer is not null)
+            if (canvasMapRenderer is not null)
             {
-                rasterMapRenderer.Invalidated += OnInvalidated;
+                canvasMapRenderer.Invalidated += OnInvalidated;
             }
         }
 
-        private void Unsubscribe(IRasterMapRenderer rasterMapRenderer)
+        private void Unsubscribe(ICanvasMapRenderer canvasMapRenderer)
         {
-            if (rasterMapRenderer is not null)
+            if (canvasMapRenderer is not null)
             {
-                rasterMapRenderer.Invalidated -= OnInvalidated;
+                canvasMapRenderer.Invalidated -= OnInvalidated;
             }
         }
 
@@ -69,11 +70,11 @@ namespace TerraMap.Avalonia.Views.Bases
 
         private async void UpdateText()
         {
-            if (Renderer is IRasterMapRenderer rasterMapRenderer)
+            if (Renderer is ICanvasMapRenderer canvasMapRenderer)
             {
                 try
                 {
-                    List<string> attributions = await rasterMapRenderer.RetrieveAttributionsAsync();
+                    List<string> attributions = await canvasMapRenderer.RetrieveAttributionsAsync();
                     Text = string.Join(" | ", attributions);
                 }
                 catch (Exception)

@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Models.Bases;
 using TerraMap.Rendering.Raster;
+using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
 {
@@ -16,9 +17,9 @@ namespace TerraMap.Avalonia.Views.Bases
     {
         private async void UpdateViewport()
         {
-            IRasterMapRenderer rasterMapRenderer = Renderer;
+            ICanvasMapRenderer canvasMapRenderer = Renderer;
 
-            if (rasterMapRenderer is null || this.topLevel is null || Bounds.Width <= 0 || Bounds.Height <= 0)
+            if (canvasMapRenderer is null || this.topLevel is null || Bounds.Width <= 0 || Bounds.Height <= 0)
             {
                 return;
             }
@@ -30,18 +31,18 @@ namespace TerraMap.Avalonia.Views.Bases
                 PixelRatio = this.topLevel.RenderScaling
             };
 
-            if (this.initializedRenderer == rasterMapRenderer)
+            if (this.initializedRenderer == canvasMapRenderer)
             {
-                await ReportFailureAsync(() => rasterMapRenderer.ResizeAsync(mapViewport));
+                await ReportFailureAsync(() => canvasMapRenderer.ResizeAsync(mapViewport));
             }
             else
             {
-                await ReportFailureAsync(() => InitializeRendererAsync(rasterMapRenderer, mapViewport));
+                await ReportFailureAsync(() => InitializeRendererAsync(canvasMapRenderer, mapViewport));
             }
         }
 
         private async ValueTask InitializeRendererAsync(
-            IRasterMapRenderer rasterMapRenderer,
+            ICanvasMapRenderer canvasMapRenderer,
             MapViewport mapViewport)
         {
             var mapState = new MapState
@@ -51,8 +52,8 @@ namespace TerraMap.Avalonia.Views.Bases
                 Constraints = Constraints
             };
 
-            await rasterMapRenderer.InitializeAsync(mapState);
-            this.initializedRenderer = rasterMapRenderer;
+            await canvasMapRenderer.InitializeAsync(mapState);
+            this.initializedRenderer = canvasMapRenderer;
             Ready?.Invoke(this, EventArgs.Empty);
             InvalidateVisual();
         }

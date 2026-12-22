@@ -7,6 +7,8 @@ using Avalonia;
 using Avalonia.Input;
 using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Skia;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Avalonia.Views.Bases
 {
@@ -44,7 +46,7 @@ namespace TerraMap.Avalonia.Views.Bases
             this.isDragging |= this.isPressed
                 && Point.Distance(position, this.pressedPosition) > TapDistance;
 
-            if (this.isDragging is false || this.initializedRenderer is not IRasterMapRenderer rasterMapRenderer)
+            if (this.isDragging is false || this.initializedRenderer is not ICanvasMapRenderer canvasMapRenderer)
             {
                 return;
             }
@@ -52,7 +54,7 @@ namespace TerraMap.Avalonia.Views.Bases
             Point delta = position - this.lastPosition;
             this.lastPosition = position;
             eventArgs.Handled = true;
-            await ReportFailureAsync(() => rasterMapRenderer.PanAsync(delta.X, delta.Y));
+            await ReportFailureAsync(() => canvasMapRenderer.PanAsync(delta.X, delta.Y));
         }
 
         /// <inheritdoc />
@@ -62,11 +64,11 @@ namespace TerraMap.Avalonia.Views.Bases
             bool isTap = this.isPressed && this.isDragging is false;
             StopDragging();
 
-            if (isTap && this.initializedRenderer is IRasterMapRenderer rasterMapRenderer)
+            if (isTap && this.initializedRenderer is ICanvasMapRenderer canvasMapRenderer)
             {
                 ScreenPoint screenPoint = GetScreenPoint(eventArgs);
                 eventArgs.Handled = true;
-                await ReportFailureAsync(() => rasterMapRenderer.TapAsync(screenPoint));
+                await ReportFailureAsync(() => canvasMapRenderer.TapAsync(screenPoint));
             }
         }
 
@@ -82,12 +84,12 @@ namespace TerraMap.Avalonia.Views.Bases
         {
             base.OnPointerWheelChanged(eventArgs);
 
-            if (this.initializedRenderer is IRasterMapRenderer rasterMapRenderer)
+            if (this.initializedRenderer is ICanvasMapRenderer canvasMapRenderer)
             {
                 ScreenPoint screenPoint = GetScreenPoint(eventArgs);
                 double zoomDelta = eventArgs.Delta.Y * ZoomPerWheelStep;
                 eventArgs.Handled = true;
-                await ReportFailureAsync(() => rasterMapRenderer.ZoomAsync(screenPoint, zoomDelta));
+                await ReportFailureAsync(() => canvasMapRenderer.ZoomAsync(screenPoint, zoomDelta));
             }
         }
 

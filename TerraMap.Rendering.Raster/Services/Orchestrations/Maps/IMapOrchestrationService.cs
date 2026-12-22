@@ -13,6 +13,7 @@ using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
 {

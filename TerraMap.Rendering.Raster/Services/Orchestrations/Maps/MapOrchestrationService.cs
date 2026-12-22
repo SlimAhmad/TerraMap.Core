@@ -23,6 +23,7 @@ using TerraMap.Rendering.Raster.Models.Services.Foundations.Surfaces.Exceptions;
 using TerraMap.Rendering.Raster.Services.Foundations.RasterTiles;
 using TerraMap.Rendering.Raster.Services.Foundations.Scenes;
 using TerraMap.Rendering.Raster.Services.Foundations.Surfaces;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
 {

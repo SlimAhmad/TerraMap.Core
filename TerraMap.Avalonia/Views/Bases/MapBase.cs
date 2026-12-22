@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Models.Bases;
 using TerraMap.Rendering.Raster;
+using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
 {
@@ -23,8 +24,8 @@ namespace TerraMap.Avalonia.Views.Bases
         /// <summary>
         /// Defines the <see cref="Renderer"/> property.
         /// </summary>
-        public static readonly StyledProperty<IRasterMapRenderer> RendererProperty =
-            AvaloniaProperty.Register<MapBase, IRasterMapRenderer>(nameof(Renderer));
+        public static readonly StyledProperty<ICanvasMapRenderer> RendererProperty =
+            AvaloniaProperty.Register<MapBase, ICanvasMapRenderer>(nameof(Renderer));
 
         /// <summary>
         /// Defines the <see cref="InitialCamera"/> property.
@@ -38,7 +39,7 @@ namespace TerraMap.Avalonia.Views.Bases
         public static readonly StyledProperty<CameraConstraints> ConstraintsProperty =
             AvaloniaProperty.Register<MapBase, CameraConstraints>(nameof(Constraints));
 
-        private IRasterMapRenderer initializedRenderer;
+        private ICanvasMapRenderer initializedRenderer;
         private TopLevel topLevel;
 
         public MapBase()
@@ -61,7 +62,7 @@ namespace TerraMap.Avalonia.Views.Bases
         /// <summary>
         /// Gets or sets the renderer that draws the map. Use one renderer for each control.
         /// </summary>
-        public IRasterMapRenderer Renderer
+        public ICanvasMapRenderer Renderer
         {
             get => GetValue(RendererProperty);
             set => SetValue(RendererProperty, value);
@@ -93,7 +94,7 @@ namespace TerraMap.Avalonia.Views.Bases
             {
                 context.Custom(new MapDrawOperation(
                     bounds: new Rect(Bounds.Size),
-                    rasterMapRenderer: this.initializedRenderer,
+                    canvasMapRenderer: this.initializedRenderer,
                     reportFailure: ReportFailure));
             }
         }
@@ -127,26 +128,26 @@ namespace TerraMap.Avalonia.Views.Bases
             }
             else if (change.Property == RendererProperty && this.topLevel is not null)
             {
-                DetachRenderer(change.GetOldValue<IRasterMapRenderer>());
-                AttachRenderer(change.GetNewValue<IRasterMapRenderer>());
+                DetachRenderer(change.GetOldValue<ICanvasMapRenderer>());
+                AttachRenderer(change.GetNewValue<ICanvasMapRenderer>());
                 InvalidateVisual();
             }
         }
 
-        private void AttachRenderer(IRasterMapRenderer rasterMapRenderer)
+        private void AttachRenderer(ICanvasMapRenderer canvasMapRenderer)
         {
-            if (rasterMapRenderer is not null)
+            if (canvasMapRenderer is not null)
             {
-                rasterMapRenderer.Invalidated += OnInvalidated;
+                canvasMapRenderer.Invalidated += OnInvalidated;
                 UpdateViewport();
             }
         }
 
-        private void DetachRenderer(IRasterMapRenderer rasterMapRenderer)
+        private void DetachRenderer(ICanvasMapRenderer canvasMapRenderer)
         {
-            if (rasterMapRenderer is not null)
+            if (canvasMapRenderer is not null)
             {
-                rasterMapRenderer.Invalidated -= OnInvalidated;
+                canvasMapRenderer.Invalidated -= OnInvalidated;
             }
         }
 

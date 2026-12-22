@@ -10,21 +10,22 @@ using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using TerraMap.Rendering.Raster;
+using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Views.Bases
 {
     internal sealed class MapDrawOperation : ICustomDrawOperation
     {
-        private readonly IRasterMapRenderer rasterMapRenderer;
+        private readonly ICanvasMapRenderer canvasMapRenderer;
         private readonly Action<Exception> reportFailure;
 
         public MapDrawOperation(
             Rect bounds,
-            IRasterMapRenderer rasterMapRenderer,
+            ICanvasMapRenderer canvasMapRenderer,
             Action<Exception> reportFailure)
         {
             Bounds = bounds;
-            this.rasterMapRenderer = rasterMapRenderer;
+            this.canvasMapRenderer = canvasMapRenderer;
             this.reportFailure = reportFailure;
         }
 
@@ -53,7 +54,7 @@ namespace TerraMap.Avalonia.Views.Bases
             try
             {
                 // Avalonia needs the drawing to be complete when this method returns.
-                this.rasterMapRenderer.DrawAsync(lease.SkCanvas).AsTask().GetAwaiter().GetResult();
+                this.canvasMapRenderer.DrawAsync(lease.SkCanvas).AsTask().GetAwaiter().GetResult();
             }
             catch (Exception exception)
             {

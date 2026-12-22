@@ -11,6 +11,7 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Rendering.Raster;
+using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {
@@ -20,26 +21,26 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         public void ShouldShowAttributionsOfRenderer()
         {
             // given
-            var rasterMapRendererMock = new Mock<IRasterMapRenderer>();
+            var canvasMapRendererMock = new Mock<ICanvasMapRenderer>();
             var mapAttributionBase = new MapAttributionBase();
-            mapAttributionBase.Renderer = rasterMapRendererMock.Object;
+            mapAttributionBase.Renderer = canvasMapRendererMock.Object;
 
-            rasterMapRendererMock.SetupSequence(renderer =>
+            canvasMapRendererMock.SetupSequence(renderer =>
                 renderer.RetrieveAttributionsAsync(It.IsAny<CancellationToken>()))
                     .ReturnsAsync(["first", "second"])
                     .ThrowsAsync(new InvalidOperationException());
 
             // when
-            RaiseInvalidated(rasterMapRendererMock);
-            RaiseInvalidated(rasterMapRendererMock);
+            RaiseInvalidated(canvasMapRendererMock);
+            RaiseInvalidated(canvasMapRendererMock);
 
             // then
             mapAttributionBase.Text.Should().Be("first | second");
         }
 
-        private static void RaiseInvalidated(Mock<IRasterMapRenderer> rasterMapRendererMock)
+        private static void RaiseInvalidated(Mock<ICanvasMapRenderer> canvasMapRendererMock)
         {
-            rasterMapRendererMock.Raise(renderer => renderer.Invalidated += null, EventArgs.Empty);
+            canvasMapRendererMock.Raise(renderer => renderer.Invalidated += null, EventArgs.Empty);
             Dispatcher.UIThread.RunJobs();
         }
     }
