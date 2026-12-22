@@ -31,6 +31,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             Validate((Rule: IsInvalid(tile.Content), Parameter: nameof(Tile.Content)));
         }
 
+        private static void ValidateSceneOnDraw(SKCanvas canvas, Scene scene)
+        {
+            ValidateIsNotNull(canvas, name: "Canvas");
+            ValidateSceneIsNotNull(scene);
+        }
+
         private static void ValidateSceneIsNotNull(Scene scene) =>
             ValidateIsNotNull(scene, name: "Scene");
 
