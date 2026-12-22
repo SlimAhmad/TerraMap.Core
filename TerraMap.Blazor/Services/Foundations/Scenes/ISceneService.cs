@@ -56,5 +56,9 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         ValueTask AddOrModifyImageAsync(
             MapImage mapImage,
             CancellationToken cancellationToken = default);
+
+        ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
     }
 }
