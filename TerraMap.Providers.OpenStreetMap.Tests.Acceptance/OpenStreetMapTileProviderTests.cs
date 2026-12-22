@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -68,6 +70,26 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Acceptance
 
             this.wireMockServer.LogEntries.Single().RequestMessage
                 .Headers["User-Agent"].Should().Equal(UserAgent);
+        }
+
+        [Fact]
+        public async Task ShouldUnpackTileThatServerCompressedAsync()
+        {
+            // given
+            byte[] expectedContent = Encoding.UTF8.GetBytes(Guid.NewGuid().ToString());
+
+            SetupResponse(Response.Create()
+                .WithHeader("Content-Type", "image/png")
+                .WithHeader("Content-Encoding", "gzip")
+                .WithBody(Compress(expectedContent)));
+
+            // when
+            Tile actualTile = await this.openStreetMapTileProvider.GetTileAsync(
+                CreateTileCoordinate(),
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualTile.Content.Should().Equal(expectedContent);
         }
 
         [Fact]
@@ -138,6 +160,18 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Acceptance
             this.openStreetMapTileProvider.Dispose();
             this.wireMockServer.Stop();
             this.wireMockServer.Dispose();
+        }
+
+        private static byte[] Compress(byte[] content)
+        {
+            using var compressedContent = new MemoryStream();
+
+            using (var gzipStream = new GZipStream(compressedContent, CompressionMode.Compress))
+            {
+                gzipStream.Write(content);
+            }
+
+            return compressedContent.ToArray();
         }
 
         private static TileCoordinate CreateTileCoordinate() =>

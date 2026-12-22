@@ -5,6 +5,7 @@
 
 using System;
 using System.Globalization;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
@@ -21,7 +22,9 @@ namespace TerraMap.Providers.OpenStreetMap.Brokers.OpenStreetMaps
 
         public OpenStreetMapBroker(OpenStreetMapConfiguration openStreetMapConfiguration)
         {
-            this.httpClient = new HttpClient();
+            var httpClientHandler = new HttpClientHandler();
+            httpClientHandler.AutomaticDecompression = DecompressionMethods.All;
+            this.httpClient = new HttpClient(httpClientHandler);
             this.httpClient.Timeout = openStreetMapConfiguration.Timeout;
 
             this.httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
