@@ -36,6 +36,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTileCoordinateOnRetrieve(tileCoordinate);
 
             MapboxTile mapboxTile =

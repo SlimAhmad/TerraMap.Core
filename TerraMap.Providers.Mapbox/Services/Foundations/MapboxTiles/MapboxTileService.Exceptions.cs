@@ -40,6 +40,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxTileException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullMapboxTileCoordinateException nullMapboxTileCoordinateException)
             {
                 throw await CreateAndLogValidationExceptionAsync(
