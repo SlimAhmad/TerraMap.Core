@@ -25,6 +25,10 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileStorageException);
             }
+            catch (InvalidTileStorageException invalidTileStorageException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidTileStorageException);
+            }
         }
 
         private async ValueTask<TileStorageValidationException> CreateAndLogValidationExceptionAsync(
