@@ -40,7 +40,18 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
+        {
+            SKImage image = await this.surfaceBroker.DecodeImageAsync(mapImage.Content);
+
+            var surfaceImage = new SurfaceImage
+            {
+                Id = mapImage.Id,
+                Image = image,
+                PixelRatio = mapImage.PixelRatio
+            };
+
+            await this.surfaceBroker.UpsertSurfaceImageAsync(surfaceImage);
+        }
     }
 }
