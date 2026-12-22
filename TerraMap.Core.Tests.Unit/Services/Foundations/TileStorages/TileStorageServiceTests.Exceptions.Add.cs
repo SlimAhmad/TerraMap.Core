@@ -133,5 +133,54 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.TileStorages
             this.tileStorageBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnAddIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            Tile someTile = CreateRandomTile();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedTileStorageServiceException =
+                new FailedTileStorageServiceException(
+                    message: "Failed tile storage service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedTileStorageServiceException =
+                new TileStorageServiceException(
+                    message: "Tile storage service error occurred, contact support.",
+                    innerException: failedTileStorageServiceException);
+
+            this.tileStorageBrokerMock.Setup(broker =>
+                broker.InsertOrReplaceTileAsync(someTile, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Tile> addTileTask =
+                this.tileStorageService.AddTileAsync(
+                    someTile,
+                    TestContext.Current.CancellationToken);
+
+            TileStorageServiceException actualTileStorageServiceException =
+                await Assert.ThrowsAsync<TileStorageServiceException>(
+                    addTileTask.AsTask);
+
+            // then
+            actualTileStorageServiceException.Should().BeEquivalentTo(
+                expectedTileStorageServiceException);
+
+            this.tileStorageBrokerMock.Verify(broker =>
+                broker.InsertOrReplaceTileAsync(someTile, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileStorageServiceException))),
+                        Times.Once);
+
+            this.tileStorageBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
