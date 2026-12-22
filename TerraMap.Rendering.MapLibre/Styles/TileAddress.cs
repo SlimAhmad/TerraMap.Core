@@ -18,9 +18,23 @@ namespace TerraMap.Rendering.MapLibre.Styles
         internal const string Prefix = "terramap://tiles/";
 
         internal static string CreateTemplate(string mapSourceId) =>
-            throw new System.NotImplementedException();
+            Prefix + Uri.EscapeDataString(mapSourceId) + "/{z}/{x}/{y}";
 
-        internal static SceneTileRequest Parse(string address) =>
-            throw new System.NotImplementedException();
+        internal static SceneTileRequest Parse(string address)
+        {
+            string[] parts = address[Prefix.Length..].Split('/');
+
+            return new SceneTileRequest
+            {
+                SourceId = Uri.UnescapeDataString(parts[0]),
+
+                TileCoordinate = new TileCoordinate
+                {
+                    Zoom = int.Parse(parts[1], CultureInfo.InvariantCulture),
+                    X = long.Parse(parts[2], CultureInfo.InvariantCulture),
+                    Y = long.Parse(parts[3], CultureInfo.InvariantCulture)
+                }
+            };
+        }
     }
 }
