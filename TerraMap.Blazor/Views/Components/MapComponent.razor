@@ -1,0 +1,20 @@
+@using TerraMap.Blazor.Views.Bases
+@using TerraMap.Views.Models.Components
+
+<div class="terramap-component">
+    <MapBase Renderer="Renderer"
+             InitialCamera="InitialCamera"
+             Constraints="Constraints"
+             Ready="StartAsync"
+             Failed="ReportFailureAsync"
+             @attributes="AdditionalAttributes" />
+    @if (State is ComponentState.Loading)
+    {
+        <progress class="terramap-loading" aria-label="@LoadingText"></progress>
+    }
+    @if (State is ComponentState.Error)
+    {
+        <p class="terramap-error" role="alert">@ErrorText</p>
+    }
+    @ChildContent
+</div>
