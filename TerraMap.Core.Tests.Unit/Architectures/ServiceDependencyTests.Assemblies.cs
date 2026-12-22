@@ -15,6 +15,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
     {
         [Theory]
         [InlineData("TerraMap.Core")]
+        [InlineData("TerraMap.Providers.OpenStreetMap")]
         public void ShouldOnlyContainServicesThatFollowHierarchy(string assemblyName)
         {
             // given
@@ -34,6 +35,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [Theory]
         [InlineData("TerraMap.Abstractions")]
         [InlineData("TerraMap.Core")]
+        [InlineData("TerraMap.Providers.OpenStreetMap")]
         public void ShouldNotReferenceUiOrRendererAssemblies(string assemblyName)
         {
             // given
