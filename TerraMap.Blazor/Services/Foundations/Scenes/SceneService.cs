@@ -45,9 +45,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask ListenToCameraChangesAsync(
+        public async ValueTask ListenToCameraChangesAsync(
             Action<MapCamera> cameraChangeHandler,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.mapLibreBroker.ListenToCameraChangesAsync(cameraChangeHandler);
+        }
     }
 }
