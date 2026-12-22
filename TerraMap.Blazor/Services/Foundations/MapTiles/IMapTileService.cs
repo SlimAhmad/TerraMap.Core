@@ -15,5 +15,9 @@ namespace TerraMap.Blazor.Services.Foundations.MapTiles
             string mapSourceId,
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default);
+
+        ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            string mapSourceId,
+            CancellationToken cancellationToken = default);
     }
 }
