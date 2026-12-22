@@ -55,6 +55,28 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask ModifyViewportAsync(
+            MapViewport mapViewport,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapViewportOnModify(mapViewport);
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+
+            var newMapState = new MapState
+            {
+                Camera = mapState.Camera,
+                Padding = mapState.Padding,
+                Viewport = mapViewport,
+                Constraints = mapState.Constraints
+            };
+
+            await this.sceneBroker.UpdateStateAsync(newMapState);
+        },
+        cancellationToken);
+
         private static MapCamera ConstrainCamera(MapCamera mapCamera, CameraConstraints cameraConstraints)
         {
             CoordinateBounds bounds = cameraConstraints?.Bounds;

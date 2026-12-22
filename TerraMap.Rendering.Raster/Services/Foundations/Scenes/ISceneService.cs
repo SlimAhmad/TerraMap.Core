@@ -16,5 +16,6 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
     internal interface ISceneService
     {
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
+        ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
     }
 }

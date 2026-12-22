@@ -35,6 +35,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapViewportOnModify(MapViewport mapViewport)
+        {
+            ValidateIsNotNull(mapViewport, name: "Map viewport");
+            ValidateMapViewport(mapViewport);
+        }
+
         private static void ValidateMapViewport(MapViewport mapViewport)
         {
             Validate(
@@ -55,6 +61,14 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             {
                 throw new NotSupportedSceneException(
                     message: "Bearing and pitch are not supported, set both to 0.");
+            }
+        }
+
+        private static void ValidateMapStateExists(MapState maybeMapState)
+        {
+            if (maybeMapState is null)
+            {
+                throw new NotFoundSceneException(message: "Could not find the map, initialize the renderer first.");
             }
         }
 
