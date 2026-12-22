@@ -23,7 +23,13 @@ namespace TerraMap.Core.Clients.Tiles
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            ITileService tileService =
+                serviceScope.ServiceProvider.GetRequiredService<ITileService>();
+
+            return await tileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
         }
     }
 }
