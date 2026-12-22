@@ -14,9 +14,9 @@ namespace TerraMap.Rendering.MapLibre.Styles
         private const double Difference = 1;
 
         internal static double ToNative(double zoom) =>
-            throw new System.NotImplementedException();
+            zoom - Difference;
 
         internal static double FromNative(double nativeZoom) =>
-            throw new System.NotImplementedException();
+            nativeZoom + Difference;
     }
 }
