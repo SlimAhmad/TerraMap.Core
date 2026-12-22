@@ -23,12 +23,17 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.MapTiles
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Tile> RetrieveTileAsync(
+        public ValueTask<Tile> RetrieveTileAsync(
             string mapSourceId,
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateOnRetrieveTile(mapSourceId, tileCoordinate);
+
             return await this.mapTileBroker.GetTileAsync(mapSourceId, tileCoordinate, cancellationToken);
-        }
+        },
+        cancellationToken);
     }
 }
