@@ -25,6 +25,10 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileMemoryCacheException);
             }
+            catch (InvalidTileMemoryCacheException invalidTileMemoryCacheException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidTileMemoryCacheException);
+            }
         }
 
         private async ValueTask<TileMemoryCacheValidationException> CreateAndLogValidationExceptionAsync(
