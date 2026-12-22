@@ -218,6 +218,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
             MapLayer currentMapLayer,
