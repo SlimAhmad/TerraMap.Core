@@ -92,11 +92,16 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+        public async ValueTask<MapCamera> ModifyCameraByPanAsync(
             double deltaX,
             double deltaY,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            Coordinate center = await this.geometryBroker.GetPannedCenterAsync(mapState, deltaX, deltaY);
+
+            return await UpdateCameraAsync(mapState, CreateCamera(center, mapState.Camera.Zoom));
+        }
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
