@@ -17,6 +17,8 @@ using TerraMap.Rendering.MapLibre.Models.Renderers;
 using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Skia;
+using TerraMap.Views;
+using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Samples.Avalonia.Brokers.Maps
 {
@@ -55,6 +57,9 @@ namespace TerraMap.Samples.Avalonia.Brokers.Maps
         /// Gets the address of the MapLibre style to show instead of the tiles, or null.
         /// </summary>
         public string StyleUrl { get; } = Environment.GetEnvironmentVariable("TERRAMAP_STYLE_URL");
+
+        public IMapViewService CreateMapViewService(string mapSourceId) =>
+            this.terraMapClients[mapSourceId].CreateMapViewService();
 
         public ICanvasMapRenderer CreateRasterMapRenderer()
         {
