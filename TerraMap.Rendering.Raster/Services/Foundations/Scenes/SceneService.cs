@@ -108,17 +108,27 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraByZoomAsync(
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
             ScreenPoint screenPoint,
             double zoomDelta,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ValidateNumbers(
+                (screenPoint.X, nameof(ScreenPoint.X)),
+                (screenPoint.Y, nameof(ScreenPoint.Y)),
+                (zoomDelta, nameof(zoomDelta)));
+
             MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
             double zoom = ConstrainZoom(mapState.Camera.Zoom + zoomDelta, mapState.Constraints);
             Coordinate center = await this.geometryBroker.GetZoomedCenterAsync(mapState, screenPoint, zoom);
 
             return await UpdateCameraAsync(mapState, CreateCamera(center, zoom));
-        }
+        },
+        cancellationToken);
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
