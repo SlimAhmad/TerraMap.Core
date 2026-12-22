@@ -6,6 +6,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using AngleSharp.Dom;
 using Bunit;
 using FluentAssertions;
 using Moq;
@@ -129,6 +130,57 @@ namespace TerraMap.Blazor.Tests.Unit.Views.Components
                 .Should().Be("Map of the fleet");
         }
 
+        [Fact]
+        public void ShouldShowProgressOnlyUntilTilesAreKnown()
+        {
+            // given
+            var mapViewSource = new TaskCompletionSource<MapView>();
+
+            this.mapViewServiceMock.Setup(service =>
+                service.RetrieveMapViewAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask<MapView>(mapViewSource.Task));
+
+            IRenderedComponent<MapComponent> renderedMapComponent = RenderMapComponent(mapSourceId: "streets");
+            int progressCount = renderedMapComponent.FindAll("progress").Count;
+
+            // when
+            mapViewSource.SetResult(CreateMapView("streets"));
+
+            // then
+            progressCount.Should().Be(1);
+
+            renderedMapComponent.WaitForAssertion(() =>
+                renderedMapComponent.FindAll("progress").Should().BeEmpty());
+        }
+
+        [Fact]
+        public void ShouldShowErrorIfTilesCannotBeRetrieved()
+        {
+            // given
+            var expectedException = new InvalidOperationException();
+
+            this.mapViewServiceMock.Setup(service =>
+                service.RetrieveMapViewAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Throws(expectedException);
+
+            // when . then
+            VerifyErrorWhenRendered(expectedException);
+        }
+
+        [Fact]
+        public void ShouldShowErrorIfRendererCannotStart()
+        {
+            // given
+            var expectedException = new InvalidOperationException();
+
+            this.webMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(expectedException));
+
+            // when . then
+            VerifyErrorWhenRendered(expectedException);
+        }
+
         private IRenderedComponent<MapComponent> RenderMapComponent(
             string mapSourceId,
             Action<ComponentParameterCollectionBuilder<MapComponent>> addParameters = null)
@@ -151,6 +203,23 @@ namespace TerraMap.Blazor.Tests.Unit.Views.Components
                 Source = new MapSource { Id = mapSourceId },
                 Layer = new MapLayer { Id = mapSourceId }
             };
+        }
+
+        private void VerifyErrorWhenRendered(Exception expectedException)
+        {
+            Exception actualException = null;
+
+            IRenderedComponent<MapComponent> renderedMapComponent = RenderMapComponent(
+                mapSourceId: "streets",
+                parameters => parameters
+                    .Add(mapComponent => mapComponent.ErrorText, "No map today.")
+                    .Add(mapComponent => mapComponent.Failed, exception => actualException = exception));
+
+            IElement error = renderedMapComponent.Find("[role=alert]");
+            error.TextContent.Should().Be("No map today.");
+            renderedMapComponent.FindAll("progress").Should().BeEmpty();
+            renderedMapComponent.Instance.State.Should().Be(ComponentState.Error);
+            actualException.Should().BeSameAs(expectedException);
         }
 
         private static void VerifyTilesAdded(Mock<IWebMapRenderer> rendererMock, string mapSourceId)
