@@ -51,6 +51,20 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     rejectedOpenStreetMapTileException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden)
+            {
+                var failedOpenStreetMapTileDependencyException =
+                    new FailedOpenStreetMapTileDependencyException(
+                        message: "Failed OpenStreetMap tile dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedOpenStreetMapTileDependencyException);
+            }
         }
 
         private async ValueTask<OpenStreetMapTileValidationException> CreateAndLogValidationExceptionAsync(
@@ -77,6 +91,19 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             await this.loggingBroker.LogErrorAsync(openStreetMapTileDependencyValidationException);
 
             return openStreetMapTileDependencyValidationException;
+        }
+
+        private async ValueTask<OpenStreetMapTileDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var openStreetMapTileDependencyException =
+                new OpenStreetMapTileDependencyException(
+                    message: "OpenStreetMap tile dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(openStreetMapTileDependencyException);
+
+            return openStreetMapTileDependencyException;
         }
     }
 }
