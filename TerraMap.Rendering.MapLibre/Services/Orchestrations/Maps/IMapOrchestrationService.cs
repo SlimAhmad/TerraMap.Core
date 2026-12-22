@@ -35,6 +35,7 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             double zoomDelta,
             CancellationToken cancellationToken = default);
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+        ValueTask AddOrModifySourceAsync(MapSource mapSource, CancellationToken cancellationToken = default);
         ValueTask RemoveMapAsync(CancellationToken cancellationToken = default);
     }
 }
