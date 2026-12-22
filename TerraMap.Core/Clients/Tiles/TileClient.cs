@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Models.Clients.Tiles.Exceptions;
-using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
-using TerraMap.Core.Services.Foundations.Tiles;
+using TerraMap.Core.Models.Services.Orchestrations.Tiles.Exceptions;
+using TerraMap.Core.Services.Orchestrations.Tiles;
 using Xeptions;
 
 namespace TerraMap.Core.Clients.Tiles
@@ -31,30 +31,31 @@ namespace TerraMap.Core.Clients.Tiles
                 await using AsyncServiceScope serviceScope =
                     this.serviceScopeFactory.CreateAsyncScope();
 
-                ITileService tileService =
-                    serviceScope.ServiceProvider.GetRequiredService<ITileService>();
+                ITileOrchestrationService tileOrchestrationService =
+                    serviceScope.ServiceProvider.GetRequiredService<ITileOrchestrationService>();
 
-                return await tileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+                return await tileOrchestrationService.RetrieveTileAsync(tileCoordinate, cancellationToken);
             }
-            catch (TileValidationException tileValidationException)
+            catch (TileOrchestrationValidationException tileOrchestrationValidationException)
             {
                 throw CreateTileClientValidationException(
-                    tileValidationException.InnerException as Xeption);
+                    tileOrchestrationValidationException.InnerException as Xeption);
             }
-            catch (TileDependencyValidationException tileDependencyValidationException)
+            catch (TileOrchestrationDependencyValidationException
+                tileOrchestrationDependencyValidationException)
             {
                 throw CreateTileClientValidationException(
-                    tileDependencyValidationException.InnerException as Xeption);
+                    tileOrchestrationDependencyValidationException.InnerException as Xeption);
             }
-            catch (TileDependencyException tileDependencyException)
+            catch (TileOrchestrationDependencyException tileOrchestrationDependencyException)
             {
                 throw CreateTileClientDependencyException(
-                    tileDependencyException.InnerException as Xeption);
+                    tileOrchestrationDependencyException.InnerException as Xeption);
             }
-            catch (TileServiceException tileServiceException)
+            catch (TileOrchestrationServiceException tileOrchestrationServiceException)
             {
                 throw CreateTileClientDependencyException(
-                    tileServiceException.InnerException as Xeption);
+                    tileOrchestrationServiceException.InnerException as Xeption);
             }
             catch (OperationCanceledException)
             {
