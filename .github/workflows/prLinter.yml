@@ -1,0 +1,159 @@
+name: PR Linter
+on:
+  pull_request:
+    types:
+    - opened
+    - edited
+    - synchronize
+    - reopened
+jobs:
+  label:
+    name: Label
+    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+    - name: Apply Label
+      uses: actions/github-script@v8
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        script: >-
+          const prefixes = [
+            'INFRA:',
+            'MINOR INFRA:',
+            'MEDIUM INFRA:',
+            'MAJOR INFRA:',
+            'PROVISIONS:',
+            'RELEASES:',
+            'DATA:',
+            'MINOR DATA:',
+            'MEDIUM DATA:',
+            'MAJOR DATA:',
+            'BROKERS:',
+            'MINOR BROKERS:',
+            'MEDIUM BROKERS:',
+            'MAJOR BROKERS:',
+            'FOUNDATIONS:',
+            'MINOR FOUNDATIONS:',
+            'MEDIUM FOUNDATIONS:',
+            'MAJOR FOUNDATIONS:',
+            'PROCESSINGS:',
+            'MINOR PROCESSINGS:',
+            'MEDIUM PROCESSINGS:',
+            'MAJOR PROCESSINGS:',
+            'ORCHESTRATIONS:',
+            'MINOR ORCHESTRATIONS:',
+            'MEDIUM ORCHESTRATIONS:',
+            'MAJOR ORCHESTRATIONS:',
+            'COORDINATIONS:',
+            'MINOR COORDINATIONS:',
+            'MEDIUM COORDINATIONS:',
+            'MAJOR COORDINATIONS:',
+            'MANAGEMENTS:',
+            'MINOR MANAGEMENTS:',
+            'MEDIUM MANAGEMENTS:',
+            'MAJOR MANAGEMENTS:',
+            'AGGREGATIONS:',
+            'MINOR AGGREGATIONS:',
+            'MEDIUM AGGREGATIONS:',
+            'MAJOR AGGREGATIONS:',
+            'CONTROLLERS:',
+            'MINOR CONTROLLERS:',
+            'MEDIUM CONTROLLERS:',
+            'MAJOR CONTROLLERS:',
+            'CLIENTS:',
+            'MINOR CLIENTS:',
+            'MEDIUM CLIENTS:',
+            'MAJOR CLIENTS:',
+            'EXPOSERS:',
+            'MINOR EXPOSERS:',
+            'MEDIUM EXPOSERS:',
+            'MAJOR EXPOSERS:',
+            'PROVIDERS:',
+            'BASE:',
+            'MINOR BASE:',
+            'MEDIUM BASE:',
+            'MAJOR BASE:',
+            'COMPONENTS:',
+            'MINOR COMPONENTS:',
+            'MEDIUM COMPONENTS:',
+            'MAJOR COMPONENTS:',
+            'VIEWS:',
+            'MINOR VIEWS:',
+            'MEDIUM VIEWS:',
+            'MAJOR VIEWS:',
+            'PAGES:',
+            'MINOR PAGES:',
+            'MEDIUM PAGES:',
+            'MAJOR PAGES:',
+            'ACCEPTANCE:',
+            'MINOR ACCEPTANCE:',
+            'MEDIUM ACCEPTANCE:',
+            'MAJOR ACCEPTANCE:',
+            'INTEGRATIONS:',
+            'MINOR INTEGRATIONS:',
+            'MEDIUM INTEGRATIONS:',
+            'MAJOR INTEGRATIONS:',
+            'CODE RUB:',
+            'MINOR CODE RUB:',
+            'MEDIUM CODE RUB:',
+            'MAJOR CODE RUB:',
+            'MINOR FIX:',
+            'MEDIUM FIX:',
+            'MAJOR FIX:',
+            'DOCUMENTATION:',
+            'CONFIG:',
+            'STANDARD:',
+            'DESIGN:',
+            'MINOR DESIGN:',
+            'MEDIUM DESIGN:',
+            'MAJOR DESIGN:',
+            'BUSINESS:',
+            'MIGRATIONS:',
+            'PLANNING:',
+            'MINOR PLANNING:',
+            'MAJOR PLANNING:',
+            'MENTORSHIP:',
+            'MINOR MENTORSHIP:',
+            'MAJOR MENTORSHIP:',
+            'DISCUSSION:',
+            'MINOR DISCUSSION:',
+            'MAJOR DISCUSSION:',
+            'IMPORTS:',
+            'REVIEWS:',
+            'STATUS:'
+          ];
+
+
+          const pullRequest = context.payload.pull_request;
+
+
+          if (!pullRequest) {
+            console.log('No pull request context available.');
+            return;
+          }
+
+
+          const title = context.payload.pull_request.title;
+
+          const existingLabels = context.payload.pull_request.labels.map(label => label.name);
+
+
+          for (const prefix of prefixes) {
+            if (title.startsWith(prefix)) {
+              const label = prefix.slice(0, -1);
+              if (!existingLabels.includes(label)) {
+                console.log(`Applying label: ${label}`);
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.payload.pull_request.number,
+                  labels: [label]
+                });
+              }
+              break;
+            }
+          }
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
