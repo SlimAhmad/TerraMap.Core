@@ -8,7 +8,7 @@ namespace TerraMap.Abstractions.Geometries
     /// <summary>
     /// Represents a WGS 84 position in degrees.
     /// </summary>
-    public class Coordinate
+    public class Coordinate : IGeometry
     {
         /// <summary>
         /// Gets or sets the latitude in degrees, from -90 to 90.

@@ -10,7 +10,7 @@ namespace TerraMap.Abstractions.Geometries
     /// <summary>
     /// Represents several polygons that belong to one feature.
     /// </summary>
-    public class MultiPolygon
+    public class MultiPolygon : IGeometry
     {
         /// <summary>
         /// Gets or sets the polygons.

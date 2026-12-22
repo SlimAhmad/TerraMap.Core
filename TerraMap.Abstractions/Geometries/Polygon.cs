@@ -10,7 +10,7 @@ namespace TerraMap.Abstractions.Geometries
     /// <summary>
     /// Represents an area with one outer ring and any number of holes.
     /// </summary>
-    public class Polygon
+    public class Polygon : IGeometry
     {
         /// <summary>
         /// Gets or sets the coordinates of the outer ring. Repeating the first coordinate at
