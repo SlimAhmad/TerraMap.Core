@@ -12,5 +12,9 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
     internal interface ITileMemoryCacheService
     {
         ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default);
+
+        ValueTask<Tile> RetrieveTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default);
     }
 }

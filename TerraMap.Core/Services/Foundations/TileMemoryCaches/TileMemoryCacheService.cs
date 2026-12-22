@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
@@ -32,5 +33,12 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
 
             return await this.tileMemoryCacheBroker.SetTileAsync(tile, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Tile> RetrieveTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
