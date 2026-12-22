@@ -48,6 +48,8 @@ namespace TerraMap.Blazor
         private static WebMapConfiguration CreateWebMapConfiguration(
             MapboxWebMapRendererConfiguration mapboxWebMapRendererConfiguration)
         {
+            ArgumentNullException.ThrowIfNull(mapboxWebMapRendererConfiguration);
+
             return new WebMapConfiguration
             {
                 BridgePath = BridgePath,
