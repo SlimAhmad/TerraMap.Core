@@ -8,8 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Clients.Tiles;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Core.Services.Foundations.Tiles;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 {
@@ -27,6 +29,18 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
                     .BuildServiceProvider();
 
             this.tileClient = new TileClient(serviceProvider);
+        }
+
+        public static TheoryData<Xeption> ValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new TileValidationException(GetRandomString(), innerException),
+                new TileDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
