@@ -27,5 +27,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             MapCamera mapCamera,
             CameraTransition cameraTransition,
             CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default);
     }
 }
