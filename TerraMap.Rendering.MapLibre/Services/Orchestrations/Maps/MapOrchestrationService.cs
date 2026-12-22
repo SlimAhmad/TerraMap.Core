@@ -201,11 +201,14 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask LoadFrameAsync(CancellationToken cancellationToken = default)
+        public ValueTask LoadFrameAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             SceneImage frame = await this.sceneService.RetrieveFrameAsync(cancellationToken);
             await this.surfaceService.ModifyFrameAsync(frame, cancellationToken);
-        }
+        },
+        cancellationToken);
 
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
