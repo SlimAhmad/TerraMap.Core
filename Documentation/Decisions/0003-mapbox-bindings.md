@@ -26,3 +26,4 @@ Existing .NET bindings cover the Maps SDK only. None covers Navigation, Search, 
 - One package binds all three SDKs, because they share native libraries. Its Gradle script fails the build if the versions don't belong together.
 - Navigation's `internal` packages and Mapbox's older HTTP clients aren't bound.
 - Mapbox GL JS isn't included in `TerraMap.Blazor`, because its licence doesn't allow that. Browsers download it from Mapbox.
+- The renderer has a shared part, `TerraMap.Rendering.Mapbox`, and one package for each platform that implements its broker. The shared part builds and runs its tests without the mobile SDKs.

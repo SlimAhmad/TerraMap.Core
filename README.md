@@ -119,6 +119,22 @@ Set `TERRAMAP_MAPBOX_TOKEN` to show Mapbox in the sample. With the variable set,
 dotnet test TerraMap.Blazor.Tests.Acceptance
 ```
 
+## Show a Mapbox map on Android
+
+`TerraMap.Rendering.Mapbox.Android` draws a TerraMap map with the Mapbox Maps SDK. Create it on the main thread, in an activity:
+
+```csharp
+var configuration = new MapboxMapRendererConfiguration();
+configuration.AccessToken = accessToken;
+var renderer = new AndroidMapboxMapRenderer(configuration, context: this);
+SetContentView(renderer.View);
+await renderer.InitializeAsync(mapState);
+```
+
+- It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
+- TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
+- Tests build an app with the renderer, but it hasn't run on a device yet.
+
 ## Use the Mapbox SDKs on Android
 
 `TerraMap.Bindings.Mapbox.Android` binds the Mapbox Maps 11.37.0, Navigation 3.37.0 and Search 2.37.0 SDKs for `net11.0-android`. It exposes Mapbox's own API, not TerraMap's:
@@ -168,6 +184,7 @@ The Android bindings have their own solution, `TerraMap.Mobile/TerraMap.Mobile.s
 ```bash
 dotnet workload install android
 dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance
+dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance
 ```
 
 The GitHub workflows are generated. Change `TerraMap.Infrastructure`, then regenerate them:
