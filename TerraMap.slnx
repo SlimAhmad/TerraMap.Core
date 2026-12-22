@@ -24,5 +24,9 @@
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Unit/TerraMap.Providers.OpenStreetMap.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Rendering/">
+    <Project Path="TerraMap.Rendering.Raster.Tests.Unit/TerraMap.Rendering.Raster.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Rendering.Raster/TerraMap.Rendering.Raster.csproj" />
+  </Folder>
   <Project Path="TerraMap.Infrastructure/TerraMap.Infrastructure.csproj" />
 </Solution>
