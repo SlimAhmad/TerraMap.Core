@@ -22,7 +22,13 @@ namespace TerraMap.Core.Clients.Capabilities
         public async ValueTask<MapCapabilities> RetrieveMapCapabilitiesAsync(
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            ICapabilityService capabilityService =
+                serviceScope.ServiceProvider.GetRequiredService<ICapabilityService>();
+
+            return await capabilityService.RetrieveMapCapabilitiesAsync(cancellationToken);
         }
     }
 }
