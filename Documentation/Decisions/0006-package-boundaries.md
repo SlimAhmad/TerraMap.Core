@@ -24,7 +24,7 @@ Each later project arrives with the phase that needs it:
 | Phase | Projects |
 | --- | --- |
 | 2 | `TerraMap.Rendering.Raster`, `TerraMap.Providers.OpenStreetMap`, the first `TerraMap.Avalonia` control and sample, `TerraMap.Tests.Integration` and its Aspire AppHost |
-| 3 | `TerraMap.Rendering.MapLibre`, and `TerraMap.Bindings.MapLibre.*` if decision 2 falls back to them |
+| 3 | `TerraMap.Rendering.Skia` (the contract of renderers that draw on a SkiaSharp canvas), `TerraMap.Rendering.MapLibre`, and `TerraMap.Bindings.MapLibre.*` if decision 2 falls back to them |
 | 4 | `TerraMap.Rendering.Mapbox`, `TerraMap.Providers.Mapbox`, `TerraMap.Bindings.Mapbox.*` |
 | 5 | `TerraMap.Views`, `TerraMap.Maui`, `TerraMap.Blazor`, and the full `TerraMap.Avalonia` |
 | 6 | `TerraMap.Navigation` and the routing and geocoding providers |

@@ -12,7 +12,7 @@ Avalonia's documentation says a hosted native view is always on top. Avalonia co
 | Renderer | Avalonia | MAUI | Blazor |
 | --- | --- | --- | --- |
 | Raster | Drawn by an Avalonia control | Drawn by a MAUI control | MapLibre GL JS with a raster source |
-| MapLibre | FFI texture, with a native view as the fallback | Native view in a handler | MapLibre GL JS |
+| MapLibre | FFI frames copied to an Avalonia canvas, with shared textures as a later speed-up | Native view in a handler | MapLibre GL JS |
 | Mapbox | Native view on mobile, WebView on desktop | Native view in a handler | Mapbox GL JS |
 
 - `MapBase` in each UI package owns the surface. Core never sees one.
@@ -20,6 +20,20 @@ Avalonia's documentation says a hosted native view is always on top. Avalonia co
 
 ## Consequences
 
-- Raster and texture-based MapLibre maps allow normal Avalonia overlays.
+- Raster and MapLibre maps allow normal Avalonia overlays.
 - Mapbox on Avalonia keeps the overlay limit, and the capability matrix will say so.
-- Sharing FFI textures with Avalonia's compositor is unproven. Phase 3 must prove it on Windows and Linux before other work relies on it.
+
+## Update: what phase 3 found
+
+The first version of this decision planned to share the FFI's textures with Avalonia, and to host a native view where that failed. Phase 3 tested this with `Maplibre.NativeFfi` 0.202612.5 and Avalonia 12.2.2.
+
+| Way to show the map | Linux | Windows |
+| --- | --- | --- |
+| Share the texture | Works. Avalonia controls appear over the map, also when they are translucent or rotated. Tested only with a software Vulkan driver. | Not tested. Avalonia needs a keyed mutex on every shared Direct3D texture, and the FFI doesn't document one. We would probably need to copy each frame to a texture of our own. |
+| Copy the pixels | Works with Vulkan and OpenGL. | Not tested, but it needs nothing from the graphics driver that Avalonia uses. |
+
+Copying took 2 to 3 ms a frame at 800 x 600 and 8 to 12 ms at 1920 x 1080, on software drivers. A frame at 60 Hz lasts 16.7 ms.
+
+Texture sharing also depends on the graphics driver. With Mesa's software drivers, for example, Avalonia and the FFI had no kind of texture in common.
+
+So MapLibre maps start with copied pixels on every desktop. This keeps the overlays that a native view would lose, and the same Avalonia control can show raster and MapLibre maps. Shared textures can replace the copy later, where the driver allows it, without a change for apps.
