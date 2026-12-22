@@ -24,7 +24,12 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default) =>
-            await this.tileStorageBroker.InsertOrReplaceTileAsync(tile, cancellationToken);
+        public ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            ValidateTileOnAdd(tile);
+
+            return await this.tileStorageBroker.InsertOrReplaceTileAsync(tile, cancellationToken);
+        });
     }
 }
