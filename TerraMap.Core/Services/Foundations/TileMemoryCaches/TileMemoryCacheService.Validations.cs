@@ -28,6 +28,14 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
             }
         }
 
+        private static void ValidateTileCoordinateIsNotNull(TileCoordinate tileCoordinate)
+        {
+            if (tileCoordinate is null)
+            {
+                throw new NullTileMemoryCacheException(message: "Tile coordinate is null.");
+            }
+        }
+
         private static dynamic IsInvalid(TileCoordinate tileCoordinate) => new
         {
             Condition = tileCoordinate is null,
