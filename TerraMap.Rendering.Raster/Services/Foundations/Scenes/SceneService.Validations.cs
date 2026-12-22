@@ -49,6 +49,17 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                 (Rule: IsNotPositive(mapViewport.PixelRatio), Parameter: nameof(MapViewport.PixelRatio)));
         }
 
+        private static void ValidateMapCameraOnModify(MapCamera mapCamera, CameraTransition cameraTransition)
+        {
+            ValidateMapCamera(mapCamera);
+
+            if (cameraTransition is not null && cameraTransition.Type is not CameraTransitionType.Jump)
+            {
+                throw new NotSupportedSceneException(
+                    message: $"Camera transition {cameraTransition.Type} is not supported, use Jump.");
+            }
+        }
+
         private static void ValidateMapCamera(MapCamera mapCamera)
         {
             ValidateIsNotNull(mapCamera, name: "Map camera");

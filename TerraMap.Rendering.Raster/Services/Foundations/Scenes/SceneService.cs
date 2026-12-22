@@ -77,15 +77,20 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraAsync(
+        public ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapCameraOnModify(mapCamera, cameraTransition);
             MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
 
             return await UpdateCameraAsync(mapState, mapCamera);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
