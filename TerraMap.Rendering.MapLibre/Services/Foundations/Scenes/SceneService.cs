@@ -230,13 +230,17 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask AddOrModifyImageAsync(
+        public ValueTask AddOrModifyImageAsync(
             SceneImage sceneImage,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneImageOnAddOrModify(sceneImage);
             await ValidateMapIsCreatedAsync();
             await this.mapLibreBroker.UpdateImageAsync(sceneImage);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,

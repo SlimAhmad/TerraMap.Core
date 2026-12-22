@@ -183,6 +183,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateSceneImageOnAddOrModify(SceneImage sceneImage)
+        {
+            ValidateIsNotNull(sceneImage, name: "Image");
+            ValidateId(sceneImage.Id);
+        }
+
         private static void ValidateSourceExists(Dictionary<string, SceneSource> sceneSources, string mapSourceId)
         {
             if (sceneSources.ContainsKey(mapSourceId) is false)
