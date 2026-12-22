@@ -3,4 +3,8 @@
     <Project Path="../TerraMap.Bindings.Mapbox.Android/TerraMap.Bindings.Mapbox.Android.csproj" />
     <Project Path="../TerraMap.Bindings.Mapbox.Android.Tests.Acceptance/TerraMap.Bindings.Mapbox.Android.Tests.Acceptance.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Rendering/">
+    <Project Path="../TerraMap.Rendering.Mapbox.Android.Tests.Acceptance/TerraMap.Rendering.Mapbox.Android.Tests.Acceptance.csproj" />
+    <Project Path="../TerraMap.Rendering.Mapbox.Android/TerraMap.Rendering.Mapbox.Android.csproj" />
+  </Folder>
 </Solution>

@@ -1,0 +1,196 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Android.Content;
+using Android.OS;
+using Com.Mapbox.Bindgen;
+using Com.Mapbox.Common;
+using Com.Mapbox.Maps;
+using Com.Mapbox.Maps.Plugins.Gestures;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.Mapbox.Brokers.Mapboxes;
+using TerraMap.Rendering.Mapbox.Models.Brokers.Mapboxes.Exceptions;
+using TerraMap.Rendering.Mapbox.Models.Renderers;
+using TerraMap.Rendering.MapLibre.Styles;
+using TerraMap.Rendering.MapLibre.Styles.Models;
+
+namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
+{
+    internal partial class MapboxBroker : IMapboxBroker
+    {
+        private const double MaximumNativeZoom = 22;
+        private readonly MapboxMapRendererConfiguration mapboxMapRendererConfiguration;
+        private readonly Handler mainHandler = new Handler(Looper.MainLooper);
+        private readonly string mapId = Guid.NewGuid().ToString("N");
+        private readonly float density;
+        private Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler;
+        private Action<MapCamera> cameraChangeHandler;
+        private Func<ScreenPoint, ValueTask> tapHandler;
+        private ICancelable cameraSubscription;
+        private MapClickListener mapClickListener;
+        private bool isMapCreated;
+
+        public MapboxBroker(
+            MapboxMapRendererConfiguration mapboxMapRendererConfiguration,
+            Context context)
+        {
+            this.mapboxMapRendererConfiguration = mapboxMapRendererConfiguration;
+            this.density = context.Resources.DisplayMetrics.Density;
+            MapboxOptions.AccessToken = mapboxMapRendererConfiguration.AccessToken;
+
+            this.MapView = new MapView(
+                context,
+                new MapInitOptions(
+                    context,
+                    MapInitOptions.CompanionField.GetDefaultMapOptions(context),
+                    MapInitOptions.CompanionField.DefaultPluginList,
+                    cameraOptions: null,
+                    textureView: false,
+                    styleUri: null));
+        }
+
+        internal MapView MapView { get; }
+
+        public async ValueTask ListenToTileRequestsAsync(
+            Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler) =>
+            this.tileRequestHandler = tileRequestHandler;
+
+        public async ValueTask ListenToCameraChangesAsync(Action<MapCamera> cameraChangeHandler) =>
+            this.cameraChangeHandler = cameraChangeHandler;
+
+        public async ValueTask ListenToTapsAsync(Func<ScreenPoint, ValueTask> tapHandler) =>
+            this.tapHandler = tapHandler;
+
+        public async ValueTask<bool> SelectIsMapCreatedAsync() =>
+            this.isMapCreated;
+
+        public async ValueTask InsertMapAsync(
+            MapCamera mapCamera,
+            CameraConstraints cameraConstraints,
+            MapPadding mapPadding,
+            CancellationToken cancellationToken = default)
+        {
+            TileInterceptor.Add(this.mapId, this.tileRequestHandler);
+            await LoadStyleAsync(cancellationToken);
+
+            await RunAsync(map =>
+            {
+                Check(map.SetBounds(CreateBoundsOptions(cameraConstraints)));
+                map.SetCamera(CreateCameraOptions(mapCamera, CreateEdgeInsets(mapPadding)));
+
+                this.cameraSubscription = map.SubscribeCameraChanged(
+                    new CameraChangedCallback(() =>
+                        this.cameraChangeHandler?.Invoke(CreateMapCamera(map.CameraState))));
+
+                this.mapClickListener = new MapClickListener(point => ReportTap(map.PixelForCoordinate(point)));
+                GesturesUtils.AddOnMapClickListener(map, this.mapClickListener);
+            },
+            cancellationToken);
+
+            this.sceneSources.Clear();
+            this.mapLayers.Clear();
+            this.isMapCreated = true;
+        }
+
+        public async ValueTask DeleteMapAsync(CancellationToken cancellationToken = default)
+        {
+            this.isMapCreated = false;
+            TileInterceptor.Remove(this.mapId);
+
+            await RunAsync(map =>
+            {
+                this.cameraSubscription?.Cancel();
+                GesturesUtils.RemoveOnMapClickListener(map, this.mapClickListener);
+            },
+            cancellationToken);
+        }
+
+        private async ValueTask LoadStyleAsync(CancellationToken cancellationToken)
+        {
+            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            ICancelable errorSubscription = null;
+
+            await RunAsync(map =>
+            {
+                errorSubscription = map.SubscribeMapLoadingError(new MapLoadingErrorCallback(completion));
+
+                map.LoadStyle(
+                    this.mapboxMapRendererConfiguration.StyleUrl ?? this.mapboxMapRendererConfiguration.StyleJson,
+                    new StyleLoadedCallback(completion));
+            },
+            cancellationToken);
+
+            try
+            {
+                await completion.Task.WaitAsync(cancellationToken);
+            }
+            finally
+            {
+                await RunAsync(_ => errorSubscription.Cancel(), CancellationToken.None);
+            }
+
+            await RunAsync(
+                map => Check(map.SetStyleProjection(ParseValue("""{"name":"mercator"}"""))),
+                cancellationToken);
+        }
+
+        private void ReportTap(ScreenCoordinate screenCoordinate)
+        {
+            _ = this.tapHandler?.Invoke(new ScreenPoint(
+                X: screenCoordinate.GetX() / this.density,
+                Y: screenCoordinate.GetY() / this.density));
+        }
+
+        // Mapbox only accepts calls from the main thread of the app.
+        private async ValueTask RunAsync(Action<MapboxMap> action, CancellationToken cancellationToken)
+        {
+            await RunAsync(
+                map =>
+                {
+                    action(map);
+
+                    return true;
+                },
+                cancellationToken);
+        }
+
+        private async ValueTask<T> RunAsync<T>(Func<MapboxMap, T> function, CancellationToken cancellationToken)
+        {
+            if (Looper.MainLooper.IsCurrentThread)
+            {
+                return function(this.MapView.MapboxMap);
+            }
+
+            var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            this.mainHandler.Post(() =>
+            {
+                try
+                {
+                    completion.SetResult(function(this.MapView.MapboxMap));
+                }
+                catch (Exception exception)
+                {
+                    completion.SetException(exception);
+                }
+            });
+
+            return await completion.Task.WaitAsync(cancellationToken);
+        }
+
+        private static Value ParseValue(string json) =>
+            (Value)Check(Value.FromJson(json)).Value;
+
+        private static Expected Check(Expected expected)
+        {
+            return expected.IsError
+                ? throw new MapboxRejectionException(expected.Error.ToString())
+                : expected;
+        }
+    }
+}
