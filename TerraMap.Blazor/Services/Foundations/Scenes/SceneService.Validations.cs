@@ -20,6 +20,14 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 {
     internal partial class SceneService
     {
+        private static void ValidateMapElement(ElementReference mapElement)
+        {
+            if (string.IsNullOrWhiteSpace(mapElement.Id))
+            {
+                throw new NullSceneException(message: "Map element is null.");
+            }
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
