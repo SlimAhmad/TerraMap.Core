@@ -36,6 +36,16 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             CancellationToken cancellationToken = default);
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
         ValueTask AddOrModifySourceAsync(MapSource mapSource, CancellationToken cancellationToken = default);
+        ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
+        ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
+        ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
+        ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
+        ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
+        ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
         ValueTask RemoveMapAsync(CancellationToken cancellationToken = default);
     }
 }

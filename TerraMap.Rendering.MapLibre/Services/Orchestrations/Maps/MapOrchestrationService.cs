@@ -132,6 +132,30 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask RemoveSourceByIdAsync(
+            string mapSourceId,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
