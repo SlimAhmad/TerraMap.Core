@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Abstractions.Tiles.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using Xeptions;
 
@@ -37,6 +39,17 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundTileException);
             }
+            catch (Exception exception)
+                when (exception is ITileProviderValidationException)
+            {
+                var rejectedTileException =
+                    new RejectedTileException(
+                        message: "Tile request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedTileException);
+            }
         }
 
         private async ValueTask<TileValidationException> CreateAndLogValidationExceptionAsync(
@@ -50,6 +63,19 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             await this.loggingBroker.LogErrorAsync(tileValidationException);
 
             return tileValidationException;
+        }
+
+        private async ValueTask<TileDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
+            Xeption exception)
+        {
+            var tileDependencyValidationException =
+                new TileDependencyValidationException(
+                    message: "Tile dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileDependencyValidationException);
+
+            return tileDependencyValidationException;
         }
     }
 }
