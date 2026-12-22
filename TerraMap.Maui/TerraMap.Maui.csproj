@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Maui</PackageId>
+    <Description>.NET MAUI map control for TerraMap.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TerraMap.Maui.Tests.Unit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiXaml Include="Views\**\*.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Rendering.Skia\TerraMap.Rendering.Skia.csproj" />
+    <ProjectReference Include="..\TerraMap.Views\TerraMap.Views.csproj" />
+  </ItemGroup>
+
+</Project>
