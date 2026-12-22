@@ -1,0 +1,79 @@
+// Adapted from mapbox-for-dotnet. See LICENSE in this project.
+
+repositories {
+    google()
+    mavenCentral()
+    maven {
+        url = uri('https://api.mapbox.com/downloads/v2/releases/maven')
+        content { includeGroupByRegex 'com\\.mapbox(\\..*)?' }
+    }
+}
+
+configurations {
+    mapbox {
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+        }
+    }
+}
+
+dependencies {
+    mapbox "com.mapbox.maps:android-ndk27:$mapsVersion"
+    mapbox "com.mapbox.navigationcore:android-ndk27:$navigationVersion"
+    mapbox "com.mapbox.search:mapbox-search-android-ndk27:$searchVersion"
+
+    // NuGet supplies every other dependency that has a .NET package.
+    components.all {
+        allVariants {
+            withDependencies {
+                removeAll { dependency ->
+                    !dependency.group.startsWith('com.mapbox.') &&
+                        dependency.group != 'com.caverock' &&
+                        !(dependency.group == 'org.jetbrains.kotlin' &&
+                            dependency.name in ['kotlin-parcelize-runtime', 'kotlin-android-extensions-runtime'])
+                }
+            }
+        }
+    }
+}
+
+// Maps, Navigation and Search share native libraries, so they must ask for the same versions.
+def sharedGroups = ['common', 'extension', 'maps', 'module', 'navigationcore', 'navigator', 'plugin', 'search']
+    .collect { "com.mapbox.$it".toString() }
+
+tasks.register('stageMapbox', Sync) {
+    def root = configurations.mapbox.incoming.resolutionResult.rootComponent
+    from configurations.mapbox
+    into 'libs'
+
+    doFirst {
+        def mismatches = [] as Set
+        def visited = [] as Set
+        def pending = [root.get()]
+
+        while (pending) {
+            def component = pending.pop()
+
+            if (visited.add(component.id)) {
+                component.dependencies.each { dependency ->
+                    if (dependency instanceof UnresolvedDependencyResult) {
+                        throw new GradleException("Couldn't find ${dependency.attempted}.")
+                    }
+
+                    def requested = dependency.requested
+                    def selected = dependency.selected
+                    pending.push(selected)
+
+                    if (requested.group in sharedGroups && requested.version != selected.moduleVersion.version) {
+                        mismatches.add("$requested was replaced by ${selected.moduleVersion.version}")
+                    }
+                }
+            }
+        }
+
+        if (mismatches) {
+            throw new GradleException(
+                "The Mapbox Maps, Navigation and Search versions don't match:\n" + mismatches.join('\n'))
+        }
+    }
+}

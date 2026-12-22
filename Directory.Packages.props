@@ -6,18 +6,19 @@
 
   <ItemGroup>
     <PackageVersion Include="ADotNet" Version="6.0.0" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
-    <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
-    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.2" />
-    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="CompareNETObjects" Version="4.84.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <PackageVersion Include="DeepCloner" Version="0.10.4" />
     <PackageVersion Include="FluentAssertions" Version="[7.2.2]" />
+    <PackageVersion Include="GoogleGson" Version="2.15.0" />
     <PackageVersion Include="Maplibre.NativeFfi" Version="[0.202612.5]" />
     <PackageVersion Include="Maplibre.NativeFfi.Runtime" Version="[0.202612.5]" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
@@ -29,11 +30,42 @@
     <PackageVersion Include="Moq" Version="4.20.72" />
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+    <PackageVersion Include="Square.OkHttp3" Version="4.12.0.10" />
+    <PackageVersion Include="Square.OkHttp3.LoggingInterceptor" Version="4.12.0.10" />
+    <PackageVersion Include="Square.Retrofit2" Version="2.11.0.6" />
+    <PackageVersion Include="Square.Retrofit2.ConverterGson" Version="2.11.0.6" />
     <PackageVersion Include="Tynamix.ObjectFiller" Version="1.5.9" />
     <PackageVersion Include="WireMock.Net" Version="2.38.0" />
+    <PackageVersion Include="Xamarin.AndroidX.Annotation" Version="1.11.0" />
+    <PackageVersion Include="Xamarin.AndroidX.AppCompat" Version="1.8.0" />
+    <PackageVersion Include="Xamarin.AndroidX.AsyncLayoutInflater" Version="1.1.0.6" />
+    <PackageVersion Include="Xamarin.AndroidX.CardView" Version="1.0.0.39" />
+    <PackageVersion Include="Xamarin.AndroidX.ConstraintLayout" Version="2.2.2" />
+    <PackageVersion Include="Xamarin.AndroidX.Core" Version="1.19.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.19.1" />
+    <PackageVersion Include="Xamarin.AndroidX.DataBinding.ViewBinding" Version="9.5.1" />
+    <PackageVersion Include="Xamarin.AndroidX.DataStore.Preferences" Version="1.3.0" />
+    <PackageVersion Include="Xamarin.AndroidX.Interpolator" Version="1.0.0.37" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Runtime" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Room.Runtime" Version="2.8.5" />
+    <PackageVersion Include="Xamarin.AndroidX.Startup.StartupRuntime" Version="1.2.0.8" />
+    <PackageVersion Include="Xamarin.AndroidX.Work.Runtime" Version="2.12.0" />
+    <PackageVersion Include="Xamarin.Chromium.CroNet.Api" Version="143.7445.0.3" />
+    <PackageVersion Include="Xamarin.Google.FlatBuffers.Java" Version="25.2.10.6" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.CroNet" Version="118.1.1.5" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.Location" Version="121.4.0.2" />
+    <PackageVersion Include="Xamarin.Kotlin.StdLib.Common" Version="2.0.21.8" />
+    <PackageVersion Include="Xamarin.Kotlin.StdLib.Jdk7" Version="2.4.21" />
+    <PackageVersion Include="Xamarin.Kotlin.StdLib.Jdk8" Version="2.4.21" />
+    <PackageVersion Include="Xamarin.KotlinX.Coroutines.Android" Version="1.11.0.1" />
+    <PackageVersion Include="Xamarin.KotlinX.Coroutines.Core" Version="1.11.0.1" />
+    <PackageVersion Include="Xamarin.KotlinX.Coroutines.Core.Jvm" Version="1.11.0.1" />
+    <PackageVersion Include="Xamarin.KotlinX.Serialization.Json" Version="1.13.0" />
+    <PackageVersion Include="Xeption" Version="2.9.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
-    <PackageVersion Include="Xeption" Version="2.9.0" />
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
