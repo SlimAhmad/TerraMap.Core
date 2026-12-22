@@ -124,6 +124,41 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
             actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(expectedException);
         }
 
+        [Fact]
+        public async Task ShouldDrawAgainWhenRendererIsInvalidatedAsync()
+        {
+            // given
+            TestMapBase mapBase = CreateMapBase();
+            mapBase.Paint();
+            await WaitUntilAsync(() => mapBase.Paint() == SKColors.Red);
+            this.canvasMapRendererMock.Invocations.Clear();
+
+            // when
+            this.canvasMapRendererMock.Raise(renderer => renderer.Invalidated += null, EventArgs.Empty);
+
+            // then
+            await WaitUntilAsync(() => this.canvasMapRendererMock.Invocations.Count > 0);
+
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.DrawAsync(It.IsAny<SKCanvas>(), It.IsAny<CancellationToken>()),
+                    Times.AtLeastOnce);
+        }
+
+        [Fact]
+        public void ShouldStopListeningToRendererWhenItIsRemoved()
+        {
+            // given
+            TestMapBase mapBase = CreateMapBase();
+
+            // when
+            mapBase.Renderer = null;
+
+            // then
+            this.canvasMapRendererMock.VerifyRemove(renderer =>
+                renderer.Invalidated -= It.IsAny<EventHandler>(),
+                    Times.Once);
+        }
+
         private TestMapBase CreateMapBase()
         {
             var mapBase = new TestMapBase();
