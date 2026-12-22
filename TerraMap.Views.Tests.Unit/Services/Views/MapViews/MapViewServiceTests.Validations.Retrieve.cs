@@ -66,5 +66,52 @@ namespace TerraMap.Views.Tests.Unit.Services.Views.MapViews
             this.capabilityClientMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfTileProviderIsNotFoundAndLogItAsync()
+        {
+            // given
+            string someMapSourceId = GetRandomString();
+            var emptyMapCapabilities = new MapCapabilities();
+
+            var notFoundMapViewException =
+                new NotFoundMapViewException(
+                    message: "Couldn't find a tile provider. Give one to the TerraMap client and try again.");
+
+            var expectedMapViewValidationException =
+                new MapViewValidationException(
+                    message: "Map view validation error occurred, fix the errors and try again.",
+                    innerException: notFoundMapViewException);
+
+            this.capabilityClientMock.Setup(client =>
+                client.RetrieveMapCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(emptyMapCapabilities);
+
+            // when
+            ValueTask<MapView> retrieveMapViewTask =
+                this.mapViewService.RetrieveMapViewAsync(
+                    someMapSourceId,
+                    TestContext.Current.CancellationToken);
+
+            MapViewValidationException actualMapViewValidationException =
+                await Assert.ThrowsAsync<MapViewValidationException>(
+                    retrieveMapViewTask.AsTask);
+
+            // then
+            actualMapViewValidationException.Should().BeEquivalentTo(
+                expectedMapViewValidationException);
+
+            this.capabilityClientMock.Verify(client =>
+                client.RetrieveMapCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapViewValidationException))),
+                        Times.Once);
+
+            this.capabilityClientMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
