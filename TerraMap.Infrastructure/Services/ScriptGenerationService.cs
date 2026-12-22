@@ -157,6 +157,40 @@ namespace TerraMap.Infrastructure.Services
                 path: $"{WorkflowsPath}/integration.yml");
         }
 
+        public void GenerateMobileScript(string branchName, string dotNetVersion)
+        {
+            var githubPipeline = new GithubPipeline
+            {
+                Name = "Mobile Bindings",
+
+                OnEvents = new Events
+                {
+                    PullRequest = new PathPullRequestEvent
+                    {
+                        Branches = [branchName],
+                        Paths = ["Directory.*.props", "TerraMap.Bindings.*/**", "TerraMap.Mobile/**"]
+                    }
+                },
+
+                Jobs = new Dictionary<string, Job>
+                {
+                    {
+                        "android",
+                        new Job
+                        {
+                            Name = "Android",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            Steps = CreateAndroidSteps(dotNetVersion)
+                        }
+                    }
+                }
+            };
+
+            this.adotNetClient.SerializeAndWriteToFile(
+                adoPipeline: githubPipeline,
+                path: $"{WorkflowsPath}/mobile.yml");
+        }
+
         public void GeneratePrLintScript()
         {
             var githubPipeline = new GithubPipeline
@@ -186,6 +220,43 @@ namespace TerraMap.Infrastructure.Services
             this.adotNetClient.SerializeAndWriteToFile(
                 adoPipeline: githubPipeline,
                 path: $"{WorkflowsPath}/prLinter.yml");
+        }
+
+        private static List<GithubTask> CreateAndroidSteps(string dotNetVersion)
+        {
+            return
+            [
+                new CheckoutTaskV5 { Name = "Check out" },
+
+                new SetupDotNetTaskV5
+                {
+                    Name = "Setup .Net",
+                    With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+                },
+
+                new TestTask
+                {
+                    Name = "Install Android Workload",
+                    Run = "dotnet workload install android"
+                },
+
+                new TestTask
+                {
+                    Name = "Install Android SDK",
+
+                    Run =
+                        "dotnet build TerraMap.Bindings.Mapbox.Android " +
+                        "--target:InstallAndroidDependencies " +
+                        "--property:AndroidSdkDirectory=$ANDROID_HOME " +
+                        "--property:AcceptAndroidSdkLicenses=true"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Mapbox Android Acceptance",
+                    Run = "dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal"
+                }
+            ];
         }
 
         private static List<GithubTask> CreateIntegrationSteps(string dotNetVersion)
