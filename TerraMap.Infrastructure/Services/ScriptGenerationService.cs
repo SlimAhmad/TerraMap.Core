@@ -53,6 +53,16 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Core.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - Mapbox Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.Mapbox.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Mapbox Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.Mapbox.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - OpenStreetMap Unit",
                         command:
                             "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Unit " +
