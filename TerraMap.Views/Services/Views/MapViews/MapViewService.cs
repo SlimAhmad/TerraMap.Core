@@ -29,6 +29,37 @@ namespace TerraMap.Views.Services.Views.MapViews
         public ValueTask<MapView> RetrieveMapViewAsync(
             string mapSourceId,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            MapCapabilities mapCapabilities =
+                await this.capabilityClient.RetrieveMapCapabilitiesAsync(cancellationToken);
+
+            return CreateMapView(mapSourceId, mapCapabilities);
+        }, cancellationToken);
+
+        private static MapView CreateMapView(string mapSourceId, MapCapabilities mapCapabilities)
+        {
+            return new MapView
+            {
+                ProviderName = mapCapabilities.TileProviderName,
+
+                Source = new MapSource
+                {
+                    Id = mapSourceId,
+                    Type = MapSourceType.RasterTiles,
+                    Attribution = mapCapabilities.Tiles.Attribution
+                },
+
+                Layer = new MapLayer
+                {
+                    Id = mapSourceId,
+                    SourceId = mapSourceId,
+                    Type = MapLayerType.Raster,
+                    IsVisible = true,
+                    MinimumZoom = mapCapabilities.Tiles.MinimumZoom,
+                    MaximumZoom = MaximumLayerZoom
+                }
+            };
+        }
     }
 }
