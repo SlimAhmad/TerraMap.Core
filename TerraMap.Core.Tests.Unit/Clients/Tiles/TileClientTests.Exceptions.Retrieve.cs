@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -87,6 +88,74 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 
             this.tileServiceMock.Verify(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.tileServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedTileClientServiceException =
+                new TileClientServiceException(
+                    message: "Tile client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileClient.RetrieveTileAsync(
+                    someTileCoordinate, TestContext.Current.CancellationToken);
+
+            TileClientServiceException actualTileClientServiceException =
+                await Assert.ThrowsAsync<TileClientServiceException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileClientServiceException.Should().BeEquivalentTo(
+                expectedTileClientServiceException);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.tileServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileClient.RetrieveTileAsync(someTileCoordinate, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileAsync(someTileCoordinate, cancelledToken),
                     Times.Once);
 
             this.tileServiceMock.VerifyNoOtherCalls();
