@@ -50,5 +50,101 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             await this.sceneService.ListenToRedrawsAsync(redrawHandler, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ListenToTileRequestsAsync(RetrieveSceneTileAsync, cancellationToken);
+            await this.sceneService.AddStateAsync(mapState, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask ModifyViewportAsync(
+            MapViewport mapViewport,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ModifyViewportAsync(mapViewport, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.ModifyCameraAsync(mapCamera, cameraTransition, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.ModifyCameraByPanAsync(deltaX, deltaY, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveCameraAsync(cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.RemoveStateAsync(cancellationToken);
+        },
+        cancellationToken);
+
+        private async ValueTask<SceneTileResponse> RetrieveSceneTileAsync(
+            SceneTileRequest sceneTileRequest,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                Tile tile = await this.mapTileService.RetrieveTileAsync(
+                    sceneTileRequest.SourceId,
+                    sceneTileRequest.TileCoordinate,
+                    cancellationToken);
+
+                return new SceneTileResponse
+                {
+                    IsSuccessful = true,
+                    Content = tile.Content
+                };
+            }
+            catch (Exception)
+            {
+                // The service has logged the failure. MapLibre asks again for a tile that failed.
+                return new SceneTileResponse();
+            }
+        }
     }
 }

@@ -20,5 +20,21 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
     internal interface IMapOrchestrationService
     {
         ValueTask ListenToRedrawsAsync(Action redrawHandler, CancellationToken cancellationToken = default);
+        ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default);
+        ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default);
+        ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+        ValueTask RemoveMapAsync(CancellationToken cancellationToken = default);
     }
 }
