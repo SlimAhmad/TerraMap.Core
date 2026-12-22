@@ -155,6 +155,14 @@ class WebMap {
         this.#change(() => this.#map.removeSource(id));
     }
 
+    insertLayer(layer, nextLayerId) {
+        this.#change(() => this.#map.addLayer(JSON.parse(layer), nextLayerId ?? undefined));
+    }
+
+    deleteLayer(id) {
+        this.#change(() => this.#map.removeLayer(id));
+    }
+
     // MapLibre reports a change that it refuses as an event, and keeps the map as it was.
     #change(applyChange) {
         let failure = null;

@@ -83,6 +83,7 @@ namespace TerraMap.Blazor.Brokers.MapLibres
                 this.brokerReference);
 
             this.sceneSources.Clear();
+            this.mapLayers.Clear();
         }
 
         public ValueTask UpdateSizeAsync(CancellationToken cancellationToken = default) =>
