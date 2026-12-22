@@ -115,10 +115,13 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask AddOrModifySourceAsync(
+        public ValueTask AddOrModifySourceAsync(
             MapSource mapSource,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var sceneSource = new SceneSource
             {
                 Source = mapSource,
@@ -126,7 +129,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             };
 
             await this.sceneService.AddOrModifySourceAsync(sceneSource, cancellationToken);
-        }
+        },
+        cancellationToken);
 
         public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
