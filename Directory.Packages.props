@@ -6,6 +6,9 @@
 
   <ItemGroup>
     <PackageVersion Include="ADotNet" Version="6.0.0" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.2" />
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
     <PackageVersion Include="CompareNETObjects" Version="4.84.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <PackageVersion Include="DeepCloner" Version="0.10.4" />

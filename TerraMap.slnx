@@ -13,6 +13,10 @@
     <File Path="Documentation/Decisions/0005-target-frameworks.md" />
     <File Path="Documentation/Decisions/0006-package-boundaries.md" />
   </Folder>
+  <Folder Name="/TerraMap.Avalonia/">
+    <Project Path="TerraMap.Avalonia.Tests.Unit/TerraMap.Avalonia.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Avalonia/TerraMap.Avalonia.csproj" />
+  </Folder>
   <Folder Name="/TerraMap.Core/">
     <Project Path="TerraMap.Abstractions/TerraMap.Abstractions.csproj" />
     <Project Path="TerraMap.Core.Tests.Acceptance/TerraMap.Core.Tests.Acceptance.csproj" />
