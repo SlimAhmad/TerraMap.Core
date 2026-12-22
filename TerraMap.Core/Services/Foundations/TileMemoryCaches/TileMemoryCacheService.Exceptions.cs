@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Models.Services.Foundations.TileMemoryCaches.Exceptions;
@@ -15,11 +17,26 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
         private delegate ValueTask<Tile> ReturningTileFunction();
 
         private async ValueTask<Tile> TryCatch(
-            ReturningTileFunction returningTileFunction)
+            ReturningTileFunction returningTileFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningTileFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutTileMemoryCacheException =
+                    new TimeoutTileMemoryCacheException(
+                        message: "Failed tile memory cache timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutTileMemoryCacheException);
             }
             catch (NullTileMemoryCacheException nullTileMemoryCacheException)
             {
@@ -42,6 +59,19 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
             await this.loggingBroker.LogErrorAsync(tileMemoryCacheValidationException);
 
             return tileMemoryCacheValidationException;
+        }
+
+        private async ValueTask<TileMemoryCacheDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tileMemoryCacheDependencyException =
+                new TileMemoryCacheDependencyException(
+                    message: "Tile memory cache dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileMemoryCacheDependencyException);
+
+            return tileMemoryCacheDependencyException;
         }
     }
 }
