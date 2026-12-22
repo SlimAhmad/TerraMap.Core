@@ -34,14 +34,18 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask ListenToCameraChangesAsync(
+        public async ValueTask ListenToCameraChangesAsync(
             Action<MapCamera> cameraChangeHandler,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.ListenToCameraChangesAsync(cameraChangeHandler, cancellationToken);
+        }
 
-        public ValueTask ListenToTapsAsync(
+        public async ValueTask ListenToTapsAsync(
             Func<ScreenPoint, ValueTask> tapHandler,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await this.sceneService.ListenToTapsAsync(tapHandler, cancellationToken);
+        }
     }
 }
