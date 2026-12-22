@@ -39,6 +39,7 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
+        ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default);
         ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
