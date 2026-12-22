@@ -58,6 +58,16 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
                 (Rule: IsInvalidPitch(mapCamera.Pitch), Parameter: nameof(MapCamera.Pitch)));
         }
 
+        private async ValueTask ValidateMapIsCreatedAsync()
+        {
+            bool isMapCreated = await this.mapLibreBroker.SelectIsMapCreatedAsync();
+
+            if (isMapCreated is false)
+            {
+                throw new NotFoundSceneException(message: "Could not find the map, initialize the renderer first.");
+            }
+        }
+
         private static void ValidateIsNotNull(object value, string name)
         {
             if (value is null)
