@@ -13,7 +13,7 @@ namespace TerraMap.Blazor.Tests.Acceptance.Views.Pages
 {
     public partial class MapTestPage : ComponentBase, IAsyncDisposable
     {
-        private MapLibreWebMapRenderer mapLibreWebMapRenderer;
+        private IWebMapRenderer webMapRenderer;
 
         [Inject]
         public MapTestSession MapTestSession { get; set; }
@@ -22,16 +22,13 @@ namespace TerraMap.Blazor.Tests.Acceptance.Views.Pages
         public IJSRuntime JSRuntime { get; set; }
 
         public ValueTask DisposeAsync() =>
-            this.mapLibreWebMapRenderer.DisposeAsync();
+            this.webMapRenderer.DisposeAsync();
 
-        protected override void OnInitialized()
-        {
-            this.mapLibreWebMapRenderer =
-                new MapLibreWebMapRenderer(MapTestSession.RendererConfiguration, JSRuntime);
-        }
+        protected override void OnInitialized() =>
+            this.webMapRenderer = MapTestSession.CreateRenderer(JSRuntime);
 
         private void CompleteStart() =>
-            MapTestSession.Start.TrySetResult(this.mapLibreWebMapRenderer);
+            MapTestSession.Start.TrySetResult(this.webMapRenderer);
 
         private void FailStart(Exception exception) =>
             MapTestSession.Start.TrySetException(exception);
