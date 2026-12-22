@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
   </ItemGroup>
 
   <ItemGroup>
