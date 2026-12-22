@@ -161,6 +161,12 @@ namespace TerraMap.Avalonia.Views.Components
             {
                 ShowTiles();
             }
+            else if (change.Property == StateProperty)
+            {
+                Loading.IsVisible = State is ComponentState.Loading;
+                Error.IsVisible = State is ComponentState.Error;
+                Error.Text = ErrorText;
+            }
         }
     }
 }

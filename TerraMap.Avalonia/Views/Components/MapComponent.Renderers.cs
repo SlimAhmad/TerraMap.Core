@@ -5,7 +5,9 @@
 
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Avalonia.Models.Bases;
 using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Rendering.Skia;
 using TerraMap.Views.Models.Components;
@@ -22,7 +24,12 @@ namespace TerraMap.Avalonia.Views.Components
             Attribution.Renderer = mapRenderer as ICanvasMapRenderer;
             AttributionPanel.IsVisible = Attribution.Renderer is not null;
 
-            MapHost.Child = CreateMapBase(mapRenderer as ICanvasMapRenderer);
+            MapHost.Child = mapRenderer switch
+            {
+                null => null,
+                ICanvasMapRenderer canvasMapRenderer => CreateMapBase(canvasMapRenderer),
+                _ => CreateNoMapBase(mapRenderer)
+            };
         }
 
         private MapBase CreateMapBase(ICanvasMapRenderer canvasMapRenderer)
@@ -31,9 +38,18 @@ namespace TerraMap.Avalonia.Views.Components
             mapBase.Bind(MapBase.InitialCameraProperty, this.GetObservable(InitialCameraProperty));
             mapBase.Bind(MapBase.ConstraintsProperty, this.GetObservable(ConstraintsProperty));
             mapBase.Ready += OnMapBaseReady;
+            mapBase.Failed += OnMapBaseFailed;
             mapBase.Renderer = canvasMapRenderer;
 
             return mapBase;
+        }
+
+        private Control CreateNoMapBase(IMapRenderer mapRenderer)
+        {
+            ReportFailure(new NotSupportedException(
+                $"The renderer '{mapRenderer.Name}' can't draw in an Avalonia control."));
+
+            return null;
         }
 
         private void OnMapBaseReady(object sender, EventArgs eventArgs)
@@ -43,6 +59,24 @@ namespace TerraMap.Avalonia.Views.Components
                 this.startedRenderer = Renderer;
                 ShowTiles();
             }
+        }
+
+        private void OnMapBaseFailed(object sender, MapFailedEventArgs eventArgs)
+        {
+            if (sender == MapHost.Child)
+            {
+                ReportFailure(eventArgs.Exception);
+            }
+        }
+
+        private void ReportFailure(Exception exception)
+        {
+            if (State is ComponentState.Loading)
+            {
+                State = ComponentState.Error;
+            }
+
+            Failed?.Invoke(this, new MapFailedEventArgs(exception));
         }
     }
 }

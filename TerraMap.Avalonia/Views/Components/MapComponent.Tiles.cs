@@ -33,9 +33,20 @@ namespace TerraMap.Avalonia.Views.Components
             CancellationToken cancellationToken = this.tileChangeTokenSource.Token;
             Task previousTileChange = this.tileChange;
 
-            this.tileChange = ChangeTilesAsync(previousTileChange, mapRenderer, cancellationToken);
-            await this.tileChange;
-            FinishLoading();
+            try
+            {
+                this.tileChange = ChangeTilesAsync(previousTileChange, mapRenderer, cancellationToken);
+                await this.tileChange;
+                FinishLoading();
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // A newer change replaces this one.
+            }
+            catch (Exception exception)
+            {
+                ReportFailure(exception);
+            }
         }
 
         private async Task ChangeTilesAsync(
