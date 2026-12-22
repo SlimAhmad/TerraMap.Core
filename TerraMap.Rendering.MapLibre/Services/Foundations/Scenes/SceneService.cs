@@ -92,6 +92,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
             return new MapViewport
