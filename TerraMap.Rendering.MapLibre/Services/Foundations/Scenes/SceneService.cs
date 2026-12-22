@@ -142,8 +142,12 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+
+            return await this.mapLibreBroker.SelectCameraAsync();
+        }
 
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
