@@ -11,6 +11,8 @@ namespace TerraMap.Core.Services.Foundations.Tiles
 {
     internal interface ITileService
     {
+        ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(CancellationToken cancellationToken = default);
+
         ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default);

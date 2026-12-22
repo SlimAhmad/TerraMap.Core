@@ -22,6 +22,20 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             this.loggingBroker = loggingBroker;
         }
 
+        public ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            TileCapabilities tileCapabilities =
+                await this.tileBroker.GetTileCapabilitiesAsync(cancellationToken);
+
+            ValidateTileProviderIsRegistered(tileCapabilities);
+
+            return tileCapabilities;
+        }, cancellationToken);
+
         public ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default) =>

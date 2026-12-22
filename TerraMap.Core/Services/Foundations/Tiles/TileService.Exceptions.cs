@@ -15,7 +15,50 @@ namespace TerraMap.Core.Services.Foundations.Tiles
 {
     internal partial class TileService
     {
+        private delegate ValueTask<TileCapabilities> ReturningTileCapabilitiesFunction();
         private delegate ValueTask<Tile> ReturningTileFunction();
+
+        private async ValueTask<TileCapabilities> TryCatch(
+            ReturningTileCapabilitiesFunction returningTileCapabilitiesFunction,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await returningTileCapabilitiesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutTileException =
+                    new TimeoutTileException(
+                        message: "Failed tile timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutTileException);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (NotSupportedTileException notSupportedTileException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedTileException);
+            }
+            catch (Exception exception)
+            {
+                var failedTileServiceException =
+                    new FailedTileServiceException(
+                        message: "Failed tile service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTileServiceException);
+            }
+        }
 
         private async ValueTask<Tile> TryCatch(
             ReturningTileFunction returningTileFunction,
