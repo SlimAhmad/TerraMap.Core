@@ -114,6 +114,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
+        public ValueTask DrawSceneAsync(
+            SKCanvas canvas,
+            Scene scene,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
             return scene.Layers.Where(layer => layer.Type is MapLayerType.Raster)

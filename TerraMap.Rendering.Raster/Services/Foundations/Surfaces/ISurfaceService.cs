@@ -24,5 +24,6 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         ValueTask ModifyTileImageAsFailedAsync(
             TileImage tileImage,
             CancellationToken cancellationToken = default);
+        ValueTask DrawSceneAsync(SKCanvas canvas, Scene scene, CancellationToken cancellationToken = default);
     }
 }
