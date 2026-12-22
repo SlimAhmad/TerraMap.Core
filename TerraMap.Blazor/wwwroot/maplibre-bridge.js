@@ -163,6 +163,24 @@ class WebMap {
         this.#change(() => this.#map.removeLayer(id));
     }
 
+    async updateImage(id, content, pixelRatio) {
+        let image;
+
+        try {
+            image = await createImageBitmap(new Blob([content]));
+        } catch {
+            throw new Error(`Rejected: Image ${id} can't be decoded.`);
+        }
+
+        this.#change(() => {
+            if (this.#map.hasImage(id)) {
+                this.#map.removeImage(id);
+            }
+
+            this.#map.addImage(id, image, { pixelRatio });
+        });
+    }
+
     // MapLibre reports a change that it refuses as an event, and keeps the map as it was.
     #change(applyChange) {
         let failure = null;
