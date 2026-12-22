@@ -185,8 +185,10 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default)
+        public ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Scene scene = await this.sceneService.RetrieveSceneAsync(cancellationToken);
             TileImage tileImage = await this.surfaceService.AddNextTileImageAsync(scene, cancellationToken);
 
@@ -198,7 +200,8 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             await LoadTileImageAsync(tileImage, cancellationToken);
 
             return true;
-        }
+        },
+        cancellationToken);
 
         private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             MapSource mapSource,
