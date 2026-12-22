@@ -220,5 +220,21 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTiles
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.mapboxTileService.RetrieveTileAsync(someTileCoordinate, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(retrieveTileTask.AsTask);
+            VerifyNoOtherCalls();
+        }
     }
 }
