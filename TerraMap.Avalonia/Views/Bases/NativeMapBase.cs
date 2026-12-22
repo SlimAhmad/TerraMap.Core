@@ -99,16 +99,64 @@ namespace TerraMap.Avalonia.Views.Bases
         /// <inheritdoc />
         protected override IPlatformHandle CreateNativeControlCore(IPlatformHandle parent)
         {
+            if (HandleFactory is not null && Renderer is not null)
+            {
+                return HandleFactory(Renderer.NativeView);
+            }
+
             return base.CreateNativeControlCore(parent);
         }
 
         /// <inheritdoc />
         protected override void DestroyNativeControlCore(IPlatformHandle control)
         {
+            // The app owns the renderer, and Avalonia shows the same view again after a tab change.
+            if (HandleFactory is null || Renderer is null)
+            {
+                base.DestroyNativeControlCore(control);
+            }
         }
 
         private async void UpdateViewport()
         {
+            INativeMapRenderer nativeMapRenderer = Renderer;
+
+            if (nativeMapRenderer is null || Bounds.Width <= 0 || Bounds.Height <= 0)
+            {
+                return;
+            }
+
+            var mapViewport = new MapViewport
+            {
+                Width = Bounds.Width,
+                Height = Bounds.Height,
+                PixelRatio = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1
+            };
+
+            try
+            {
+                if (nativeMapRenderer == this.initializedRenderer)
+                {
+                    await nativeMapRenderer.ResizeAsync(mapViewport);
+
+                    return;
+                }
+
+                this.initializedRenderer = nativeMapRenderer;
+
+                await nativeMapRenderer.InitializeAsync(new MapState
+                {
+                    Camera = InitialCamera ?? new MapCamera(),
+                    Viewport = mapViewport,
+                    Constraints = Constraints
+                });
+
+                Ready?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception exception)
+            {
+                Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
         }
     }
 }
