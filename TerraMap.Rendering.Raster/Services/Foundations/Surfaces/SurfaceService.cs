@@ -103,10 +103,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public ValueTask ModifyTileImageAsFailedAsync(
+        public async ValueTask ModifyTileImageAsFailedAsync(
             TileImage tileImage,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            await UpdateTileImageAsync(tileImage, TileImageStatus.Failed, image: null);
+        }
 
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
