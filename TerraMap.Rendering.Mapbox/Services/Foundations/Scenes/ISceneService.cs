@@ -1,0 +1,60 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.MapLibre.Styles.Models;
+
+namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
+{
+    internal interface ISceneService
+    {
+        ValueTask ListenToTileRequestsAsync(
+            Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
+            CancellationToken cancellationToken = default);
+
+        ValueTask ListenToCameraChangesAsync(
+            Action<MapCamera> cameraChangeHandler,
+            CancellationToken cancellationToken = default);
+
+        ValueTask ListenToTapsAsync(
+            Func<ScreenPoint, ValueTask> tapHandler,
+            CancellationToken cancellationToken = default);
+
+        ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
+
+        ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default);
+
+        ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifySourceAsync(
+            SceneSource sceneSource,
+            CancellationToken cancellationToken = default);
+
+        ValueTask RemoveSourceByIdAsync(
+            string mapSourceId,
+            CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
+        ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifyImageAsync(
+            MapImage mapImage,
+            CancellationToken cancellationToken = default);
+
+        ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
+
+        ValueTask RemoveStateAsync(CancellationToken cancellationToken = default);
+    }
+}

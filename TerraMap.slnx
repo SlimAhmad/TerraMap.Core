@@ -37,6 +37,8 @@
     <Project Path="TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Rendering/">
+    <Project Path="TerraMap.Rendering.Mapbox.Tests.Unit/TerraMap.Rendering.Mapbox.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Rendering.Mapbox/TerraMap.Rendering.Mapbox.csproj" />
     <Project Path="TerraMap.Rendering.MapLibre.Styles.Tests.Unit/TerraMap.Rendering.MapLibre.Styles.Tests.Unit.csproj" />
     <Project Path="TerraMap.Rendering.MapLibre.Styles/TerraMap.Rendering.MapLibre.Styles.csproj" />
     <Project Path="TerraMap.Rendering.MapLibre.Tests.Acceptance/TerraMap.Rendering.MapLibre.Tests.Acceptance.csproj" />
