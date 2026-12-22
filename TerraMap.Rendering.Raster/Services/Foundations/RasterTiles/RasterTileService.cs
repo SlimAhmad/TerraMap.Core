@@ -35,5 +35,20 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.RasterTiles
             return await this.rasterTileBroker.GetTileAsync(mapSourceId, tileCoordinate, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
+            string mapSourceId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapSourceId(mapSourceId);
+
+            MapCapabilities mapCapabilities =
+                await this.rasterTileBroker.GetMapCapabilitiesAsync(mapSourceId, cancellationToken);
+
+            return mapCapabilities.Tiles;
+        },
+        cancellationToken);
     }
 }
