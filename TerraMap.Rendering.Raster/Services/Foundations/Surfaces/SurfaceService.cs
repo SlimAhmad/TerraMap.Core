@@ -58,5 +58,10 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             await this.surfaceBroker.UpsertSurfaceImageAsync(surfaceImage);
         },
         cancellationToken);
+
+        public ValueTask<TileImage> AddNextTileImageAsync(
+            Scene scene,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
