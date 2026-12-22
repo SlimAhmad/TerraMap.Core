@@ -7,8 +7,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Core.Clients.Capabilities;
 using TerraMap.Core.Models.Services.Foundations.Capabilities;
+using TerraMap.Core.Models.Services.Foundations.Capabilities.Exceptions;
 using TerraMap.Core.Services.Foundations.Capabilities;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Core.Tests.Unit.Clients.Capabilities
 {
@@ -26,6 +28,18 @@ namespace TerraMap.Core.Tests.Unit.Clients.Capabilities
                     .BuildServiceProvider();
 
             this.capabilityClient = new CapabilityClient(serviceProvider);
+        }
+
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new CapabilityDependencyException(GetRandomString(), innerException),
+                new CapabilityServiceException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
