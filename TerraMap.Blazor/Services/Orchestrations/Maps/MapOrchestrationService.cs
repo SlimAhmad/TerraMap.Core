@@ -54,41 +54,61 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask ModifyElementAsync(
+        public ValueTask ModifyElementAsync(
             ElementReference mapElement,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.ModifyElementAsync(mapElement, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default)
+        public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.ListenToTileRequestsAsync(RetrieveSceneTileAsync, cancellationToken);
             await this.sceneService.AddStateAsync(mapState, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default)
+        public ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.RefreshSizeAsync(cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraAsync(
+        public ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.sceneService.ModifyCameraAsync(mapCamera, cameraTransition, cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default)
+        public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.sceneService.RetrieveCameraAsync(cancellationToken);
-        }
+        },
+        cancellationToken);
 
-        public async ValueTask RemoveMapAsync(CancellationToken cancellationToken = default)
+        public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.RemoveStateAsync(cancellationToken);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask<SceneTileResponse> RetrieveSceneTileAsync(
             SceneTileRequest sceneTileRequest,
