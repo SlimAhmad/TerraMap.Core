@@ -97,6 +97,16 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedOpenStreetMapTileDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedOpenStreetMapTileServiceException =
+                    new FailedOpenStreetMapTileServiceException(
+                        message: "Failed OpenStreetMap tile service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedOpenStreetMapTileServiceException);
+            }
         }
 
         private async ValueTask<OpenStreetMapTileValidationException> CreateAndLogValidationExceptionAsync(
@@ -149,6 +159,19 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             await this.loggingBroker.LogErrorAsync(openStreetMapTileDependencyException);
 
             return openStreetMapTileDependencyException;
+        }
+
+        private async ValueTask<OpenStreetMapTileServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var openStreetMapTileServiceException =
+                new OpenStreetMapTileServiceException(
+                    message: "OpenStreetMap tile service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(openStreetMapTileServiceException);
+
+            return openStreetMapTileServiceException;
         }
     }
 }
