@@ -131,6 +131,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Blazor Acceptance",
                         command:
                             "dotnet test TerraMap.Blazor.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Maui Unit",
+                        command:
+                            "dotnet test TerraMap.Maui.Tests.Unit " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");
