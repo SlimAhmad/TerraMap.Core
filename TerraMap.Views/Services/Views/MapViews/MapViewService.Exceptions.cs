@@ -61,6 +61,16 @@ namespace TerraMap.Views.Services.Views.MapViews
             {
                 throw;
             }
+            catch (Exception exception)
+            {
+                var failedMapViewServiceException =
+                    new FailedMapViewServiceException(
+                        message: "Failed map view service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedMapViewServiceException);
+            }
         }
 
         private async ValueTask<MapViewValidationException> CreateAndLogValidationExceptionAsync(
@@ -87,6 +97,19 @@ namespace TerraMap.Views.Services.Views.MapViews
             await this.loggingBroker.LogErrorAsync(mapViewDependencyException);
 
             return mapViewDependencyException;
+        }
+
+        private async ValueTask<MapViewServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var mapViewServiceException =
+                new MapViewServiceException(
+                    message: "Map view service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapViewServiceException);
+
+            return mapViewServiceException;
         }
     }
 }
