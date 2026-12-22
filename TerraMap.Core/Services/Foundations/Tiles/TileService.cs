@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
@@ -23,11 +22,11 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Tile> RetrieveTileAsync(
+        public async ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.tileBroker.GetTileAsync(tileCoordinate, cancellationToken);
         }
     }
 }
