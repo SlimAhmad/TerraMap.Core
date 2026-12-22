@@ -213,10 +213,41 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
+        public async ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            List<MapLayer> mapLayers = await this.sceneBroker.SelectAllLayersAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+
+            List<MapLayer> hitTestableLayers =
+                GetShownLayers(mapLayers, sceneSources, mapState.Camera.Zoom)
+                    .Where(layer => layer.IsHitTestable && layer.Type is not MapLayerType.Raster)
+                        .Reverse()
+                            .ToList();
+
+            foreach (MapLayer mapLayer in hitTestableLayers)
+            {
+                MapFeature mapFeature = await FindFeatureAsync(
+                    mapState,
+                    mapLayer,
+                    sceneSources[mapLayer.SourceId].Source.Features,
+                    screenPoint);
+
+                if (mapFeature is not null)
+                {
+                    return new SceneFeature
+                    {
+                        LayerId = mapLayer.Id,
+                        FeatureId = mapFeature.Id,
+                        Coordinate = await this.geometryBroker.GetCoordinateAsync(mapState, screenPoint)
+                    };
+                }
+            }
+
+            return null;
+        }
 
         private static List<MapLayer> GetShownLayers(
             List<MapLayer> mapLayers,
