@@ -39,6 +39,18 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
                 // A server without a tile at this address isn't an error, for example out at sea.
                 return null;
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is HttpStatusCode.BadRequest)
+            {
+                var rejectedOpenStreetMapTileException =
+                    new RejectedOpenStreetMapTileException(
+                        message: "Tile request was rejected by the server, fix the errors and try again.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    rejectedOpenStreetMapTileException);
+            }
         }
 
         private async ValueTask<OpenStreetMapTileValidationException> CreateAndLogValidationExceptionAsync(
@@ -52,6 +64,19 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             await this.loggingBroker.LogErrorAsync(openStreetMapTileValidationException);
 
             return openStreetMapTileValidationException;
+        }
+
+        private async ValueTask<OpenStreetMapTileDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var openStreetMapTileDependencyValidationException =
+                new OpenStreetMapTileDependencyValidationException(
+                    message: "OpenStreetMap tile dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(openStreetMapTileDependencyValidationException);
+
+            return openStreetMapTileDependencyValidationException;
         }
     }
 }
