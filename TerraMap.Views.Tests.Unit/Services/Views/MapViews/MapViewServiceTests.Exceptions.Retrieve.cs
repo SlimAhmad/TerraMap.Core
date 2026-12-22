@@ -59,5 +59,57 @@ namespace TerraMap.Views.Tests.Unit.Services.Views.MapViews
             this.capabilityClientMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            string someMapSourceId = GetRandomString();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutMapViewException =
+                new TimeoutMapViewException(
+                    message: "Failed map view timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedMapViewDependencyException =
+                new MapViewDependencyException(
+                    message: "Map view dependency error occurred, contact support.",
+                    innerException: timeoutMapViewException);
+
+            this.capabilityClientMock.Setup(client =>
+                client.RetrieveMapCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<MapView> retrieveMapViewTask =
+                this.mapViewService.RetrieveMapViewAsync(
+                    someMapSourceId,
+                    TestContext.Current.CancellationToken);
+
+            MapViewDependencyException actualMapViewDependencyException =
+                await Assert.ThrowsAsync<MapViewDependencyException>(
+                    retrieveMapViewTask.AsTask);
+
+            // then
+            actualMapViewDependencyException.Should().BeEquivalentTo(
+                expectedMapViewDependencyException);
+
+            this.capabilityClientMock.Verify(client =>
+                client.RetrieveMapCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapViewDependencyException))),
+                        Times.Once);
+
+            this.capabilityClientMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
