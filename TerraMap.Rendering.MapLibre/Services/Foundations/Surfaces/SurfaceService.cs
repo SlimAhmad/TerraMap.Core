@@ -51,9 +51,13 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public async ValueTask DrawFrameAsync(SKCanvas canvas, CancellationToken cancellationToken = default)
+        public ValueTask DrawFrameAsync(SKCanvas canvas, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateIsNotNull(canvas, name: "Canvas");
             await this.surfaceBroker.DrawFrameAsync(canvas);
-        }
+        },
+        cancellationToken);
     }
 }
