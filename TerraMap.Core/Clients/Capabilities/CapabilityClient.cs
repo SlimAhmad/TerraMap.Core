@@ -7,8 +7,11 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using TerraMap.Core.Models.Clients.Capabilities.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.Capabilities;
+using TerraMap.Core.Models.Services.Foundations.Capabilities.Exceptions;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.Capabilities
 {
@@ -22,13 +25,35 @@ namespace TerraMap.Core.Clients.Capabilities
         public async ValueTask<MapCapabilities> RetrieveMapCapabilitiesAsync(
             CancellationToken cancellationToken = default)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            ICapabilityService capabilityService =
-                serviceScope.ServiceProvider.GetRequiredService<ICapabilityService>();
+                ICapabilityService capabilityService =
+                    serviceScope.ServiceProvider.GetRequiredService<ICapabilityService>();
 
-            return await capabilityService.RetrieveMapCapabilitiesAsync(cancellationToken);
+                return await capabilityService.RetrieveMapCapabilitiesAsync(cancellationToken);
+            }
+            catch (CapabilityDependencyException capabilityDependencyException)
+            {
+                throw CreateCapabilityClientDependencyException(
+                    capabilityDependencyException.InnerException as Xeption);
+            }
+            catch (CapabilityServiceException capabilityServiceException)
+            {
+                throw CreateCapabilityClientDependencyException(
+                    capabilityServiceException.InnerException as Xeption);
+            }
+        }
+
+        private static CapabilityClientDependencyException CreateCapabilityClientDependencyException(
+            Xeption innerException)
+        {
+            return new CapabilityClientDependencyException(
+                message: "Capability client dependency error occurred, contact support.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
