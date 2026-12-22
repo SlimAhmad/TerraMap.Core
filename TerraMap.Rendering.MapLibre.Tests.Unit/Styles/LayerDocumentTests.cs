@@ -84,7 +84,8 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit.Styles
                     "minzoom": 0,
                     "maxzoom": 24,
                     "layout": { "visibility": "none", "icon-allow-overlap": true, "text-field": "Van" },
-                    "paint": { "text-color": "#00FF00" }
+                    "paint": { "text-color": "#00FF00" },
+                    "filter": ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]]
                 }
                 """;
 
@@ -93,6 +94,51 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit.Styles
 
             // then
             AssertSameJson(actualDocument, expectedDocument);
+        }
+
+        [Theory]
+        [InlineData(MapLayerType.Fill, "Polygon")]
+        [InlineData(MapLayerType.Line, "LineString")]
+        [InlineData(MapLayerType.Circle, "Point")]
+        [InlineData(MapLayerType.Symbol, "Point")]
+        public void ShouldDrawOnlyMatchingGeometriesOfFeatures(
+            MapLayerType mapLayerType,
+            string geometryType)
+        {
+            // given
+            var mapLayer = new MapLayer
+            {
+                Id = "shapes",
+                SourceId = "features",
+                Type = mapLayerType
+            };
+
+            string expectedFilter =
+                $"""["in", ["geometry-type"], ["literal", ["{geometryType}", "Multi{geometryType}"]]]""";
+
+            // when
+            string actualDocument = LayerDocument.Create(mapLayer);
+
+            // then
+            AssertSameJson(JsonNode.Parse(actualDocument)["filter"]?.ToJsonString() ?? "null", expectedFilter);
+        }
+
+        [Fact]
+        public void ShouldNotFilterRasterLayer()
+        {
+            // given
+            var mapLayer = new MapLayer
+            {
+                Id = "tiles",
+                SourceId = "streets",
+                Type = MapLayerType.Raster
+            };
+
+            // when
+            string actualDocument = LayerDocument.Create(mapLayer);
+
+            // then
+            JsonNode.Parse(actualDocument)["filter"].Should().BeNull();
         }
 
         [Fact]
