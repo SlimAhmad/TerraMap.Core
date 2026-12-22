@@ -8,8 +8,9 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Rendering.Raster.Models.Renderers;
-using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes.Exceptions;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes.Exceptions;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
 {

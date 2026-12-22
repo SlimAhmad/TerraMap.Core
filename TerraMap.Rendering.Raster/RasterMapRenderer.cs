@@ -17,13 +17,15 @@ using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.Raster.Services.Orchestrations.Maps;
+using TerraMap.Rendering.Skia;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster
 {
     /// <summary>
     /// Draws raster tiles and features with SkiaSharp.
     /// </summary>
-    public partial class RasterMapRenderer : IRasterMapRenderer
+    public partial class RasterMapRenderer : ICanvasMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
@@ -34,15 +36,15 @@ namespace TerraMap.Rendering.Raster
         /// <summary>
         /// Creates a renderer for one map.
         /// </summary>
-        /// <param name="rasterMapRendererConfiguration">The tile clients and limits to use.</param>
+        /// <param name="canvasMapRendererConfiguration">The tile clients and limits to use.</param>
         /// <exception cref="ArgumentNullException">
-        /// Thrown when <paramref name="rasterMapRendererConfiguration"/> is null.
+        /// Thrown when <paramref name="canvasMapRendererConfiguration"/> is null.
         /// </exception>
-        public RasterMapRenderer(RasterMapRendererConfiguration rasterMapRendererConfiguration)
+        public RasterMapRenderer(RasterMapRendererConfiguration canvasMapRendererConfiguration)
         {
-            ArgumentNullException.ThrowIfNull(rasterMapRendererConfiguration);
-            this.serviceProvider = ConfigureDependencies(rasterMapRendererConfiguration);
-            this.maximumTileRequestCount = rasterMapRendererConfiguration.MaximumTileRequestCount;
+            ArgumentNullException.ThrowIfNull(canvasMapRendererConfiguration);
+            this.serviceProvider = ConfigureDependencies(canvasMapRendererConfiguration);
+            this.maximumTileRequestCount = canvasMapRendererConfiguration.MaximumTileRequestCount;
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();

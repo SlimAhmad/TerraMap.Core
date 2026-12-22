@@ -16,6 +16,8 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Rendering.Raster;
 using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Skia;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {
@@ -23,13 +25,13 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
     {
         private const int Width = 400;
         private const int Height = 300;
-        private readonly Mock<IRasterMapRenderer> rasterMapRendererMock;
+        private readonly Mock<ICanvasMapRenderer> canvasMapRendererMock;
 
         public MapBaseTests()
         {
-            this.rasterMapRendererMock = new Mock<IRasterMapRenderer>();
+            this.canvasMapRendererMock = new Mock<ICanvasMapRenderer>();
 
-            this.rasterMapRendererMock.Setup(renderer =>
+            this.canvasMapRendererMock.Setup(renderer =>
                 renderer.DrawAsync(It.IsAny<SKCanvas>(), It.IsAny<CancellationToken>()))
                     .Returns((SKCanvas canvas, CancellationToken cancellationToken) =>
                     {
@@ -67,21 +69,21 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 
         private void VerifyInitialization(Times times)
         {
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()),
                     times);
         }
 
         private void VerifyTap(Times times)
         {
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.TapAsync(It.IsAny<ScreenPoint>(), It.IsAny<CancellationToken>()),
                     times);
         }
 
         private void VerifyPan(Times times)
         {
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.PanAsync(It.IsAny<double>(), It.IsAny<double>(), It.IsAny<CancellationToken>()),
                     times);
         }

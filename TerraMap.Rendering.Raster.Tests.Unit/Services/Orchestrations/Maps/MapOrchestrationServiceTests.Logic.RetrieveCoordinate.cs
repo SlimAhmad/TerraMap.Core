@@ -8,6 +8,7 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 {

@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Moq;
 using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {
@@ -31,11 +32,11 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             window.MouseMove(new Point(x: 200, y: 200));
 
             // then
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.PanAsync(30, -20, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.PanAsync(5, 10, It.IsAny<CancellationToken>()),
                     Times.Once);
 
@@ -55,7 +56,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             window.MouseUp(new Point(x: 102, y: 101), MouseButton.Left);
 
             // then
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.TapAsync(new ScreenPoint(102, 101), It.IsAny<CancellationToken>()),
                     Times.Once);
 
@@ -73,11 +74,11 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             window.MouseWheel(new Point(x: 40, y: 50), new Vector(x: 0, y: -2));
 
             // then
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.ZoomAsync(new ScreenPoint(40, 50), 0.5, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.ZoomAsync(new ScreenPoint(40, 50), -1, It.IsAny<CancellationToken>()),
                     Times.Once);
         }
@@ -85,7 +86,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         private Window ShowMapWindow()
         {
             var mapBase = new MapBase();
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
             Window window = ShowWindow(mapBase);
             window.CaptureRenderedFrame()?.Dispose();
 

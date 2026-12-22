@@ -29,7 +29,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 
             var mapBase = new MapBase
             {
-                Renderer = this.rasterMapRendererMock.Object,
+                Renderer = this.canvasMapRendererMock.Object,
                 InitialCamera = mapCamera,
                 Constraints = cameraConstraints
             };
@@ -42,7 +42,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             // then
             readyCount.Should().Be(1);
 
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.InitializeAsync(
                     It.Is<MapState>(mapState =>
                         mapState.Camera == mapCamera
@@ -59,7 +59,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         {
             // given
             var mapBase = new MapBase();
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
             Window window = ShowWindow(mapBase);
 
             // when
@@ -69,7 +69,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             // then
             VerifyInitialization(Times.Once());
 
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.ResizeAsync(
                     It.Is<MapViewport>(mapViewport => mapViewport.Width == 500 && mapViewport.Height == Height),
                     It.IsAny<CancellationToken>()),
@@ -85,7 +85,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             VerifyInitialization(Times.Never());
 
             // when
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
 
             // then
             VerifyInitialization(Times.Once());
@@ -96,7 +96,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         {
             // given
             var mapBase = new MapBase();
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
             Window window = ShowWindow(mapBase);
 
             // when
@@ -111,18 +111,18 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         {
             // given
             var mapBase = new MapBase();
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
             Window window = ShowWindow(mapBase);
             GetCenterColor(window);
-            this.rasterMapRendererMock.Invocations.Clear();
+            this.canvasMapRendererMock.Invocations.Clear();
 
             // when
-            this.rasterMapRendererMock.Raise(renderer => renderer.Invalidated += null, EventArgs.Empty);
+            this.canvasMapRendererMock.Raise(renderer => renderer.Invalidated += null, EventArgs.Empty);
             Dispatcher.UIThread.RunJobs();
             GetCenterColor(window);
 
             // then
-            this.rasterMapRendererMock.Verify(renderer =>
+            this.canvasMapRendererMock.Verify(renderer =>
                 renderer.DrawAsync(It.IsAny<SKCanvas>(), It.IsAny<CancellationToken>()),
                     Times.AtLeastOnce);
         }
@@ -134,10 +134,10 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             var expectedException = new InvalidOperationException(Guid.NewGuid().ToString());
             var actualExceptions = new List<Exception>();
             var mapBase = new MapBase();
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
             mapBase.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
 
-            this.rasterMapRendererMock.Setup(renderer =>
+            this.canvasMapRendererMock.Setup(renderer =>
                 renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
                     .Throws(expectedException);
 
@@ -154,7 +154,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         {
             // given
             var mapBase = new MapBase();
-            mapBase.Renderer = this.rasterMapRendererMock.Object;
+            mapBase.Renderer = this.canvasMapRendererMock.Object;
             Window window = ShowWindow(mapBase);
 
             // when
@@ -162,7 +162,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             Dispatcher.UIThread.RunJobs();
 
             // then
-            this.rasterMapRendererMock.VerifyRemove(renderer =>
+            this.canvasMapRendererMock.VerifyRemove(renderer =>
                 renderer.Invalidated -= It.IsAny<EventHandler>(),
                     Times.Once);
         }

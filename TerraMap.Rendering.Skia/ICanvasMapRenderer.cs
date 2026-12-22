@@ -10,15 +10,15 @@ using System.Threading.Tasks;
 using SkiaSharp;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Renderers;
-using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Skia.Models.Renderers;
 
-namespace TerraMap.Rendering.Raster
+namespace TerraMap.Rendering.Skia
 {
     /// <summary>
-    /// Defines a map renderer that draws raster tiles and features on a SkiaSharp canvas. The UI
-    /// control that owns the canvas calls the members that <see cref="IMapRenderer"/> doesn't have.
+    /// Defines a map renderer that draws on a SkiaSharp canvas. The UI control that owns the
+    /// canvas calls the members that <see cref="IMapRenderer"/> doesn't have.
     /// </summary>
-    public interface IRasterMapRenderer : IMapRenderer
+    public interface ICanvasMapRenderer : IMapRenderer
     {
         /// <summary>
         /// Occurs when the map must be drawn again. It can be raised on any thread.
