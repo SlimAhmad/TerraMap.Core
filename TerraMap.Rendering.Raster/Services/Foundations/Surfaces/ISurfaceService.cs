@@ -17,5 +17,9 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
     {
         ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default);
         ValueTask<TileImage> AddNextTileImageAsync(Scene scene, CancellationToken cancellationToken = default);
+        ValueTask ModifyTileImageAsync(
+            TileImage tileImage,
+            Tile tile,
+            CancellationToken cancellationToken = default);
     }
 }
