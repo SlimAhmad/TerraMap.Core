@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Providers.OpenStreetMap.Models.Services.Foundations.OpenStreetMapTiles.Exceptions;
@@ -30,6 +32,12 @@ namespace TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTil
             {
                 throw await CreateAndLogValidationExceptionAsync(
                     invalidOpenStreetMapTileCoordinateException);
+            }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is HttpStatusCode.NotFound)
+            {
+                // A server without a tile at this address isn't an error, for example out at sea.
+                return null;
             }
         }
 
