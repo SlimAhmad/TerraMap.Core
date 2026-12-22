@@ -284,8 +284,24 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+            List<string> styleAttributions = await this.mapLibreBroker.SelectStyleAttributionsAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+
+            IEnumerable<string> layerAttributions =
+                mapLayers.Where(layer => layer.IsVisible)
+                    .OrderBy(layer => layer.Order)
+                        .ThenBy(layer => layer.Id, StringComparer.Ordinal)
+                            .Select(layer => GetAttribution(sceneSources[layer.SourceId]));
+
+            return styleAttributions.Concat(layerAttributions)
+                .Where(attribution => !string.IsNullOrWhiteSpace(attribution))
+                    .Distinct()
+                        .ToList();
+        }
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
@@ -322,6 +338,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
                 ? string.CompareOrdinal(firstMapLayer.Id, secondMapLayer.Id)
                 : firstMapLayer.Order.CompareTo(secondMapLayer.Order);
         }
+
+        private static string GetAttribution(SceneSource sceneSource) =>
+            sceneSource.Source.Attribution ?? sceneSource.TileCapabilities?.Attribution;
 
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
