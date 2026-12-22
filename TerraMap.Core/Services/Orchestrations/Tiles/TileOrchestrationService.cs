@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.TileStorages.Exceptions;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
@@ -100,17 +101,35 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             return providedTile;
         }
 
+        // The map must keep working when the disk is full or the file is locked or damaged. The
+        // storage service has already logged the failure, so it only counts as a cache miss here.
         private async ValueTask<Tile> RetrieveStoredTileAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken)
         {
-            return await this.tileStorageService.RetrieveTileByCoordinateAsync(
-                tileCoordinate,
-                cancellationToken);
+            try
+            {
+                return await this.tileStorageService.RetrieveTileByCoordinateAsync(
+                    tileCoordinate,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is TileStorageDependencyException or TileStorageServiceException)
+            {
+                return null;
+            }
         }
 
-        private async ValueTask AddStoredTileAsync(Tile tile, CancellationToken cancellationToken) =>
-            await this.tileStorageService.AddTileAsync(tile, cancellationToken);
+        private async ValueTask AddStoredTileAsync(Tile tile, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.tileStorageService.AddTileAsync(tile, cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is TileStorageDependencyException or TileStorageServiceException)
+            { }
+        }
 
         private static bool IsReusable(Tile maybeTile, DateTimeOffset currentDate)
         {
