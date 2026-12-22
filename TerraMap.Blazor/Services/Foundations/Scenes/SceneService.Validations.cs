@@ -74,6 +74,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateNumbers(params (double Number, string Parameter)[] numbers)
+        {
+            Validate(numbers.Select(number =>
+                (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
+        }
+
         private static void ValidateId(string id) =>
             Validate((Rule: IsInvalid(id), Parameter: "Id"));
 
