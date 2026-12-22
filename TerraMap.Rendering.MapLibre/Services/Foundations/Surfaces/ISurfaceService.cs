@@ -16,5 +16,6 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
         ValueTask<SceneImage> RetrieveSceneImageAsync(
             MapImage mapImage,
             CancellationToken cancellationToken = default);
+        ValueTask ModifyFrameAsync(SceneImage sceneImage, CancellationToken cancellationToken = default);
     }
 }

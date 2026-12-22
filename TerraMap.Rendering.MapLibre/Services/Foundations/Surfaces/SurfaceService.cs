@@ -39,5 +39,10 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
             return maybeSceneImage;
         },
         cancellationToken);
+
+        public ValueTask ModifyFrameAsync(
+            SceneImage sceneImage,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
