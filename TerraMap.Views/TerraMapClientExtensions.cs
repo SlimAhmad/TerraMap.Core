@@ -5,7 +5,9 @@
 
 using System;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using TerraMap.Core.Clients.TerraMaps;
+using TerraMap.Views.Brokers.Loggings;
 using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Views
@@ -29,7 +31,11 @@ namespace TerraMap.Views
             this ITerraMapClient terraMapClient,
             ILoggerFactory loggerFactory = null)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapClient);
+            ILoggerFactory usedLoggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
+            var loggingBroker = new LoggingBroker(usedLoggerFactory.CreateLogger<LoggingBroker>());
+
+            return new MapViewService(terraMapClient.CapabilityClient, loggingBroker);
         }
     }
 }
