@@ -31,6 +31,15 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> ProviderFailures()
+        {
+            return new TheoryData<Exception>
+            {
+                new FakeTileProviderDependencyException(GetRandomString()),
+                new FakeTileProviderServiceException(GetRandomString())
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 

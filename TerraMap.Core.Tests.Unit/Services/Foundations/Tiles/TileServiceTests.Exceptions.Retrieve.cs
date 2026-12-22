@@ -71,5 +71,62 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
             this.tileBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(Exception providerException)
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+
+            var failedTileDependencyException =
+                new FailedTileDependencyException(
+                    message: "Failed tile dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedTileDependencyException =
+                new TileDependencyException(
+                    message: "Tile dependency error occurred, contact support.",
+                    innerException: failedTileDependencyException);
+
+            this.tileBrokerMock.Setup(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(CreateTileCapabilities());
+
+            this.tileBrokerMock.Setup(broker =>
+                broker.GetTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileDependencyException actualTileDependencyException =
+                await Assert.ThrowsAsync<TileDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileDependencyException.Should().BeEquivalentTo(
+                expectedTileDependencyException);
+
+            this.tileBrokerMock.Verify(broker =>
+                broker.GetTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.tileBrokerMock.Verify(broker =>
+                broker.GetTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileDependencyException))),
+                        Times.Once);
+
+            this.tileBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
