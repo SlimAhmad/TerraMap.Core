@@ -46,6 +46,22 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     rejectedMapboxTileException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound
+                    or HttpStatusCode.Gone)
+            {
+                var failedMapboxTileDependencyException =
+                    new FailedMapboxTileDependencyException(
+                        message: "Failed Mapbox tile dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxTileDependencyException);
+            }
         }
 
         private async ValueTask<MapboxTileValidationException> CreateAndLogValidationExceptionAsync(
@@ -72,6 +88,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
             await this.loggingBroker.LogErrorAsync(mapboxTileDependencyValidationException);
 
             return mapboxTileDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxTileDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTileDependencyException =
+                new MapboxTileDependencyException(
+                    message: "Mapbox tile dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxTileDependencyException);
+
+            return mapboxTileDependencyException;
         }
     }
 }
