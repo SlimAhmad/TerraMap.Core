@@ -1,0 +1,54 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using FluentAssertions;
+
+namespace TerraMap.Core.Tests.Unit.Architectures
+{
+    public partial class ServiceDependencyTests
+    {
+        [Theory]
+        [InlineData("TerraMap.Core")]
+        public void ShouldOnlyContainServicesThatFollowHierarchy(string assemblyName)
+        {
+            // given
+            IEnumerable<Type> serviceTypes = Assembly.Load(assemblyName).GetTypes()
+                .Where(type => type.IsClass && !type.IsNested)
+                    .Where(type => (type.Namespace ?? string.Empty)
+                        .StartsWith($"{assemblyName}.Services"));
+
+            // when
+            IEnumerable<string> actualViolations =
+                serviceTypes.SelectMany(GetDependencyViolations);
+
+            // then
+            actualViolations.Should().BeEmpty();
+        }
+
+        [Theory]
+        [InlineData("TerraMap.Abstractions")]
+        [InlineData("TerraMap.Core")]
+        public void ShouldNotReferenceUiOrRendererAssemblies(string assemblyName)
+        {
+            // given
+            string[] forbiddenNames =
+                ["Avalonia", "Mapbox", "Maplibre", "Microsoft.AspNetCore.Components", "Microsoft.Maui"];
+
+            // when
+            IEnumerable<string> actualReferences = Assembly.Load(assemblyName)
+                .GetReferencedAssemblies()
+                    .Select(reference => reference.Name)
+                        .Where(name => forbiddenNames.Any(forbiddenName =>
+                            name.Contains(forbiddenName, StringComparison.OrdinalIgnoreCase)));
+
+            // then
+            actualReferences.Should().BeEmpty();
+        }
+    }
+}
