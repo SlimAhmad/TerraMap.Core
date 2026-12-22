@@ -1,0 +1,163 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Geometries;
+using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Surfaces;
+
+namespace TerraMap.Rendering.Raster.Geometries
+{
+    internal static class ScreenProjection
+    {
+        private const int WorldTileSize = 256;
+
+        internal static ScreenPoint[] GetScreenPoints(MapState mapState, IReadOnlyList<Coordinate> coordinates)
+        {
+            WorldPoint origin = GetOrigin(mapState);
+            var screenPoints = new ScreenPoint[coordinates.Count];
+
+            for (int index = 0; index < coordinates.Count; index++)
+            {
+                WorldPoint worldPoint =
+                    WebMercator.Project(coordinates[index], mapState.Camera.Zoom, WorldTileSize);
+
+                screenPoints[index] = new ScreenPoint(
+                    X: worldPoint.X - origin.X,
+                    Y: worldPoint.Y - origin.Y);
+            }
+
+            return screenPoints;
+        }
+
+        internal static Coordinate GetCoordinate(MapState mapState, ScreenPoint screenPoint)
+        {
+            WorldPoint origin = GetOrigin(mapState);
+
+            return GetWrappedCoordinate(
+                x: origin.X + screenPoint.X,
+                y: origin.Y + screenPoint.Y,
+                mapState.Camera.Zoom);
+        }
+
+        internal static double[] GetWorldOffsets(MapState mapState)
+        {
+            WorldPoint origin = GetOrigin(mapState);
+            double worldSize = GetWorldSize(mapState.Camera.Zoom);
+            int firstWorld = (int)Math.Floor(origin.X / worldSize);
+            int lastWorld = (int)Math.Ceiling((origin.X + mapState.Viewport.Width) / worldSize) - 1;
+
+            return Enumerable.Range(firstWorld, Math.Max(lastWorld - firstWorld + 1, 1))
+                .Select(world => world * worldSize)
+                    .ToArray();
+        }
+
+        internal static List<VisibleTile> GetVisibleTiles(MapState mapState, TileCapabilities tileCapabilities)
+        {
+            double idealZoom = mapState.Camera.Zoom + Math.Log2((double)WorldTileSize / tileCapabilities.TileSize);
+            int zoom = Math.Min((int)Math.Round(idealZoom), tileCapabilities.MaximumZoom);
+            var visibleTiles = new List<VisibleTile>();
+
+            if (zoom < tileCapabilities.MinimumZoom)
+            {
+                return visibleTiles;
+            }
+
+            WorldPoint origin = GetOrigin(mapState);
+            long tileCount = 1L << zoom;
+            double size = GetWorldSize(mapState.Camera.Zoom) / tileCount;
+            long firstColumn = (long)Math.Floor(origin.X / size);
+            long lastColumn = (long)Math.Ceiling((origin.X + mapState.Viewport.Width) / size) - 1;
+            long firstRow = Math.Max((long)Math.Floor(origin.Y / size), 0);
+            long lastRow = Math.Min((long)Math.Ceiling((origin.Y + mapState.Viewport.Height) / size), tileCount) - 1;
+
+            for (long row = firstRow; row <= lastRow; row++)
+            {
+                for (long column = firstColumn; column <= lastColumn; column++)
+                {
+                    visibleTiles.Add(new VisibleTile
+                    {
+                        Coordinate = new TileCoordinate
+                        {
+                            Zoom = zoom,
+                            X = (column % tileCount + tileCount) % tileCount,
+                            Y = row
+                        },
+                        Left = column * size - origin.X,
+                        Top = row * size - origin.Y,
+                        Size = size
+                    });
+                }
+            }
+
+            ScreenPoint anchor = GetAnchor(mapState);
+
+            return visibleTiles.OrderBy(tile =>
+                Math.Pow(tile.Left + size / 2 - anchor.X, 2) + Math.Pow(tile.Top + size / 2 - anchor.Y, 2))
+                    .ToList();
+        }
+
+        internal static Coordinate GetPannedCenter(MapState mapState, double deltaX, double deltaY)
+        {
+            ScreenPoint anchor = GetAnchor(mapState);
+
+            return GetCoordinate(mapState, new ScreenPoint(X: anchor.X - deltaX, Y: anchor.Y - deltaY));
+        }
+
+        internal static Coordinate GetZoomedCenter(MapState mapState, ScreenPoint screenPoint, double zoom)
+        {
+            ScreenPoint anchor = GetAnchor(mapState);
+            WorldPoint origin = GetOrigin(mapState);
+            double scale = Math.Pow(2, zoom - mapState.Camera.Zoom);
+
+            return GetWrappedCoordinate(
+                x: (origin.X + screenPoint.X) * scale - screenPoint.X + anchor.X,
+                y: (origin.Y + screenPoint.Y) * scale - screenPoint.Y + anchor.Y,
+                zoom);
+        }
+
+        private static Coordinate GetWrappedCoordinate(double x, double y, double zoom)
+        {
+            double worldSize = GetWorldSize(zoom);
+
+            var worldPoint = new WorldPoint
+            {
+                X = (x % worldSize + worldSize) % worldSize,
+                Y = y
+            };
+
+            return WebMercator.Unproject(worldPoint, zoom, WorldTileSize);
+        }
+
+        private static WorldPoint GetOrigin(MapState mapState)
+        {
+            ScreenPoint anchor = GetAnchor(mapState);
+            WorldPoint center = WebMercator.Project(mapState.Camera.Center, mapState.Camera.Zoom, WorldTileSize);
+
+            return new WorldPoint
+            {
+                X = center.X - anchor.X,
+                Y = center.Y - anchor.Y
+            };
+        }
+
+        private static ScreenPoint GetAnchor(MapState mapState)
+        {
+            MapPadding padding = mapState.Padding ?? new MapPadding();
+
+            return new ScreenPoint(
+                X: (mapState.Viewport.Width + padding.Left - padding.Right) / 2,
+                Y: (mapState.Viewport.Height + padding.Top - padding.Bottom) / 2);
+        }
+
+        private static double GetWorldSize(double zoom) =>
+            WorldTileSize * Math.Pow(2, zoom);
+    }
+}
