@@ -1,0 +1,91 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+
+namespace TerraMap.Abstractions.Renderers
+{
+    /// <summary>
+    /// Defines an engine that draws one map. A UI base component owns the renderer. Services
+    /// never use it.
+    /// </summary>
+    /// <remarks>
+    /// Every method takes a token that can cancel the operation. A method that needs a feature
+    /// missing from <see cref="Capabilities"/> throws an exception that implements
+    /// <see cref="Exceptions.IMapRendererValidationException"/>. Failures of the engine implement
+    /// <see cref="Exceptions.IMapRendererDependencyException"/>, and unexpected faults implement
+    /// <see cref="Exceptions.IMapRendererServiceException"/>.
+    /// </remarks>
+    public interface IMapRenderer : IAsyncDisposable
+    {
+        /// <summary>
+        /// Occurs when the camera moved, by code or by the user.
+        /// </summary>
+        event EventHandler<MapCameraChangedEventArgs> CameraChanged;
+
+        /// <summary>
+        /// Occurs when the user taps a feature in a layer that can be tapped.
+        /// </summary>
+        event EventHandler<MapFeatureTappedEventArgs> FeatureTapped;
+
+        /// <summary>
+        /// Gets the unique name of the renderer.
+        /// </summary>
+        string Name { get; }
+
+        /// <summary>
+        /// Gets what the renderer can draw.
+        /// </summary>
+        RendererCapabilities Capabilities { get; }
+
+        /// <summary>
+        /// Prepares the renderer. Call it once, before any other method.
+        /// </summary>
+        ValueTask InitializeAsync(MapState mapState, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Tells the renderer that the size of the map on the screen changed.
+        /// </summary>
+        ValueTask ResizeAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Moves the camera. A null transition jumps straight to the new position.
+        /// </summary>
+        ValueTask SetCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Adds a source, or replaces the source with the same id.
+        /// </summary>
+        ValueTask AddOrUpdateSourceAsync(MapSource mapSource, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Removes a source.
+        /// </summary>
+        ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Adds a layer, or replaces the layer with the same id.
+        /// </summary>
+        ValueTask AddOrUpdateLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Removes a layer.
+        /// </summary>
+        ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Adds an image that markers can use, or replaces the image with the same id.
+        /// </summary>
+        ValueTask AddOrUpdateImageAsync(MapImage mapImage, CancellationToken cancellationToken = default);
+    }
+}
