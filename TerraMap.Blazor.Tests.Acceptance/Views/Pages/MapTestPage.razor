@@ -1,0 +1,13 @@
+@page "/"
+@using TerraMap.Blazor.Views.Bases
+
+@if (this.mapLibreWebMapRenderer is not null)
+{
+    <div class="test-map">
+        <MapBase Renderer="this.mapLibreWebMapRenderer"
+                 InitialCamera="MapTestSession.InitialCamera"
+                 Ready="CompleteStart"
+                 Failed="FailStart"
+                 aria-label="Test map" />
+    </div>
+}

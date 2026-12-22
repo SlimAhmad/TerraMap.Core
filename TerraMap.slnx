@@ -18,6 +18,7 @@
     <Project Path="TerraMap.Avalonia/TerraMap.Avalonia.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Blazor/">
+    <Project Path="TerraMap.Blazor.Tests.Acceptance/TerraMap.Blazor.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Blazor.Tests.Unit/TerraMap.Blazor.Tests.Unit.csproj" />
     <Project Path="TerraMap.Blazor/TerraMap.Blazor.csproj" />
   </Folder>
