@@ -19,7 +19,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
     {
         [Theory]
         [MemberData(nameof(ValidationExceptions))]
-        public async Task ShouldThrowValidationExceptionOnRetrieveIfValidationErrorOccursAsync(Xeption validationException)
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfValidationErrorOccursAsync(
+            Xeption validationException)
         {
             // given
             TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();
@@ -57,7 +58,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 
         [Theory]
         [MemberData(nameof(DependencyExceptions))]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(Xeption dependencyException)
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
         {
             // given
             TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();

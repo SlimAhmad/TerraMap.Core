@@ -18,7 +18,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.Capabilities
     {
         [Theory]
         [MemberData(nameof(DependencyExceptions))]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(Xeption dependencyException)
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
         {
             // given
             var innerException = dependencyException.InnerException as Xeption;
