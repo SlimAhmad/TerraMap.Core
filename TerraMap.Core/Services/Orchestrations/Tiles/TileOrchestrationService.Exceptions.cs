@@ -67,6 +67,16 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
                 throw await CreateAndLogDependencyExceptionAsync(
                     exception.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedTileOrchestrationServiceException =
+                    new FailedTileOrchestrationServiceException(
+                        message: "Failed tile orchestration service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTileOrchestrationServiceException);
+            }
         }
 
         private async ValueTask<TileOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -82,8 +92,8 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             return tileOrchestrationValidationException;
         }
 
-        private async ValueTask<TileOrchestrationDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
-            Xeption exception)
+        private async ValueTask<TileOrchestrationDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
         {
             var tileOrchestrationDependencyValidationException =
                 new TileOrchestrationDependencyValidationException(
@@ -106,6 +116,19 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             await this.loggingBroker.LogErrorAsync(tileOrchestrationDependencyException);
 
             return tileOrchestrationDependencyException;
+        }
+
+        private async ValueTask<TileOrchestrationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tileOrchestrationServiceException =
+                new TileOrchestrationServiceException(
+                    message: "Tile orchestration service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileOrchestrationServiceException);
+
+            return tileOrchestrationServiceException;
         }
     }
 }
