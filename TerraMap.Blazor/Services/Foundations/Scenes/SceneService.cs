@@ -125,6 +125,16 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await ValidateMapIsCreatedAsync();
+
+            return await this.mapLibreBroker.SelectCameraAsync(cancellationToken);
+        },
+        cancellationToken);
+
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
             try
