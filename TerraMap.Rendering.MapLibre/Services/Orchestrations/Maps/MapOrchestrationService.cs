@@ -50,5 +50,37 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             await this.sceneService.ListenToRedrawsAsync(redrawHandler, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask ModifyViewportAsync(
+            MapViewport mapViewport,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
+            ScreenPoint screenPoint,
+            double zoomDelta,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
+        public ValueTask RemoveMapAsync(CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
     }
 }
