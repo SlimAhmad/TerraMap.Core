@@ -53,5 +53,43 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
 
             this.tileServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(Xeption dependencyException)
+        {
+            // given
+            TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedTileClientDependencyException =
+                new TileClientDependencyException(
+                    message: "Tile client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileClient.RetrieveTileAsync(
+                    someTileCoordinate, TestContext.Current.CancellationToken);
+
+            TileClientDependencyException actualTileClientDependencyException =
+                await Assert.ThrowsAsync<TileClientDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileClientDependencyException.Should().BeEquivalentTo(
+                expectedTileClientDependencyException);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.tileServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
