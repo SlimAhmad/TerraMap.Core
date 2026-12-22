@@ -83,7 +83,7 @@ namespace TerraMap.Providers.Mapbox
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.mapboxTileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
         }
 
         /// <summary>
