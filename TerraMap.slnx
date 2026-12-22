@@ -29,6 +29,9 @@
     <Project Path="TerraMap.Core/TerraMap.Core.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Providers/">
+    <Project Path="TerraMap.Providers.Mapbox.Tests.Acceptance/TerraMap.Providers.Mapbox.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Mapbox.Tests.Unit/TerraMap.Providers.Mapbox.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Mapbox/TerraMap.Providers.Mapbox.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Acceptance/TerraMap.Providers.OpenStreetMap.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Unit/TerraMap.Providers.OpenStreetMap.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
