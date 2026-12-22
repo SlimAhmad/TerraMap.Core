@@ -38,6 +38,10 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTileMemoryCacheException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullTileMemoryCacheException nullTileMemoryCacheException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileMemoryCacheException);

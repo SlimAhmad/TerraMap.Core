@@ -27,6 +27,7 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
         public ValueTask<Tile> AddTileAsync(Tile tile, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTileOnAdd(tile);
 
             return await this.tileMemoryCacheBroker.SetTileAsync(tile, cancellationToken);
