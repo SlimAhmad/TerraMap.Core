@@ -1,0 +1,20 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
+
+namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
+{
+    internal interface ISceneService
+    {
+        ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
+    }
+}
