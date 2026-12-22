@@ -66,7 +66,7 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Tiles
         }
 
         [Fact]
-        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveCapabilitiesAsync()
+        public async Task ShouldThrowRawOperationCanceledExceptionOnRetrieveCapabilitiesIfCancelledAsync()
         {
             // given
             var cancelledToken = new CancellationToken(canceled: true);
