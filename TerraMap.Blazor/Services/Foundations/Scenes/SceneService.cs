@@ -218,6 +218,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask AddOrModifyImageAsync(
+            MapImage mapImage,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
             try
