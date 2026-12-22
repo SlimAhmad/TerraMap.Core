@@ -1,0 +1,44 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Tiles;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTiles.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
+{
+    internal partial class MapboxTileService
+    {
+        private delegate ValueTask<Tile> ReturningTileFunction();
+
+        private async ValueTask<Tile> TryCatch(
+            ReturningTileFunction returningTileFunction)
+        {
+            try
+            {
+                return await returningTileFunction();
+            }
+            catch (NullMapboxTileCoordinateException nullMapboxTileCoordinateException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(
+                    nullMapboxTileCoordinateException);
+            }
+        }
+
+        private async ValueTask<MapboxTileValidationException> CreateAndLogValidationExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTileValidationException =
+                new MapboxTileValidationException(
+                    message: "Mapbox tile validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxTileValidationException);
+
+            return mapboxTileValidationException;
+        }
+    }
+}

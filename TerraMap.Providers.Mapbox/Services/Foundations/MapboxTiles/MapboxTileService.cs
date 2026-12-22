@@ -31,10 +31,13 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Tile> RetrieveTileAsync(
+        public ValueTask<Tile> RetrieveTileAsync(
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateTileCoordinateOnRetrieve(tileCoordinate);
+
             MapboxTile mapboxTile =
                 await this.mapboxBroker.GetTileAsync(
                     tileCoordinate.Zoom,
@@ -45,7 +48,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             return MapToTile(mapboxTile, tileCoordinate, currentDate);
-        }
+        });
 
         private static Tile MapToTile(
             MapboxTile mapboxTile,
