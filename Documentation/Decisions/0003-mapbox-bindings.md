@@ -29,3 +29,4 @@ Existing .NET bindings cover the Maps SDK only. None covers Navigation, Search, 
 - Mapbox's iOS downloads need no token either. The iOS package holds our Swift code, and the app's build compiles it with the SDKs that Xcode downloads.
 - The Swift wrapper covers what TerraMap needs, not Mapbox's whole API. Sources and layers cross it as Mapbox style JSON.
 - Xcode refuses Mapbox versions that don't belong together, so iOS needs no check of its own.
+- The renderer has a shared part, `TerraMap.Rendering.Mapbox`, and one package for each platform that implements its broker. The shared part builds and runs its tests without the mobile SDKs.

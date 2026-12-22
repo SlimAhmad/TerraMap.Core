@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Rendering.Mapbox.Android</PackageId>
+    <Description>Native Mapbox map renderer for TerraMap on Android.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Bindings.Mapbox.Android\TerraMap.Bindings.Mapbox.Android.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.Mapbox\TerraMap.Rendering.Mapbox.csproj" />
+  </ItemGroup>
+
+</Project>

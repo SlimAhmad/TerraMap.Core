@@ -18,6 +18,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData("TerraMap.Core")]
         [InlineData("TerraMap.Providers.Mapbox")]
         [InlineData("TerraMap.Providers.OpenStreetMap")]
+        [InlineData("TerraMap.Rendering.Mapbox")]
         [InlineData("TerraMap.Rendering.MapLibre")]
         [InlineData("TerraMap.Rendering.Raster")]
         public void ShouldOnlyContainServicesThatFollowHierarchy(string assemblyName)

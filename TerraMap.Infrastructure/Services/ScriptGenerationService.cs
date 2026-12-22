@@ -73,6 +73,11 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - Mapbox Renderer Unit",
+                        command:
+                            "dotnet test TerraMap.Rendering.Mapbox.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - MapLibre Styles Unit",
                         command:
                             "dotnet test TerraMap.Rendering.MapLibre.Styles.Tests.Unit " +
@@ -296,6 +301,12 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Mapbox Android Acceptance",
                     Run = "dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Mapbox Android Renderer Acceptance",
+                    Run = "dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal"
                 }
             ];
         }

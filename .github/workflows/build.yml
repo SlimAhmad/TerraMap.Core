@@ -33,6 +33,8 @@ jobs:
       run: dotnet test TerraMap.Providers.OpenStreetMap.Tests.Unit --no-build --verbosity normal
     - name: Test - OpenStreetMap Acceptance
       run: dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance --no-build --verbosity normal
+    - name: Test - Mapbox Renderer Unit
+      run: dotnet test TerraMap.Rendering.Mapbox.Tests.Unit --no-build --verbosity normal
     - name: Test - MapLibre Styles Unit
       run: dotnet test TerraMap.Rendering.MapLibre.Styles.Tests.Unit --no-build --verbosity normal
     - name: Test - MapLibre Unit

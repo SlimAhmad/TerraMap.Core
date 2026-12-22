@@ -7,6 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox" />
+    <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox.Android" />
+    <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox.Tests.Unit" />
     <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre" />
     <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre.Tests.Unit" />
     <InternalsVisibleTo Include="TerraMap.Rendering.MapLibre.Styles.Tests.Unit" />
