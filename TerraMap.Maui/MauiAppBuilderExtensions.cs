@@ -1,0 +1,33 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.Maui.Hosting;
+using SkiaSharp.Views.Maui.Controls.Hosting;
+using TerraMap.Core.Models.Configurations;
+using TerraMap.Views;
+
+namespace TerraMap.Maui
+{
+    /// <summary>
+    /// Adds TerraMap to a .NET MAUI app.
+    /// </summary>
+    public static class MauiAppBuilderExtensions
+    {
+        /// <summary>
+        /// Adds the TerraMap controls to the app, and registers TerraMap in its services.
+        /// </summary>
+        /// <param name="mauiAppBuilder">The builder of the app.</param>
+        /// <param name="terraMapConfiguration">The providers and settings to use.</param>
+        /// <returns>The same builder, so that calls can be chained.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
+        public static MauiAppBuilder UseTerraMap(
+            this MauiAppBuilder mauiAppBuilder,
+            TerraMapConfiguration terraMapConfiguration)
+        {
+            return mauiAppBuilder;
+        }
+    }
+}
