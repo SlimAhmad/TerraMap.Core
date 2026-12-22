@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using TerraMap.Samples.Blazor.Views.Pages
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TerraMap sample</title>
+    <base href="/" />
+    <link rel="icon" href="pin.png" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="TerraMap.Samples.Blazor.styles.css" />
+</head>
+<body>
+    <MapPage @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

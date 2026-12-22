@@ -46,6 +46,7 @@
   </Folder>
   <Folder Name="/TerraMap.Samples/">
     <Project Path="TerraMap.Samples.Avalonia/TerraMap.Samples.Avalonia.csproj" />
+    <Project Path="TerraMap.Samples.Blazor/TerraMap.Samples.Blazor.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Tests/">
     <Project Path="TerraMap.Tests.Integration.AppHost/TerraMap.Tests.Integration.AppHost.csproj" />

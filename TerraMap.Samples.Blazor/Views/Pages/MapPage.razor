@@ -1,0 +1,33 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@using TerraMap.Blazor.Views.Bases
+
+<div class="map">
+    <MapBase Renderer="this.webMapRenderer"
+             InitialCamera="this.mapCamera"
+             Ready="AddMapAsync"
+             Failed="ShowFailure"
+             aria-label="Map of Lagos" />
+</div>
+<div class="panel">
+    <label>
+        <input type="checkbox" @bind="this.isMarkerShown" @bind:after="ShowMarkerAsync" /> Marker
+    </label>
+    <label>
+        <input type="checkbox" @bind="this.isRouteShown" @bind:after="ShowRouteAsync" /> Route
+    </label>
+    <label>
+        <input type="checkbox" @bind="this.isZoneShown" @bind:after="ShowZoneAsync" /> Zone
+    </label>
+    <label>
+        <input type="checkbox"
+               disabled="@(MapBroker.StyleUrl is not null)"
+               @bind="this.isTopographic"
+               @bind:after="ShowTilesAsync" /> Topographic tiles
+    </label>
+    <label>
+        <input type="checkbox" @bind="this.isTilted" @bind:after="TiltAsync" /> Tilt the map
+    </label>
+    <p>Tiles downloaded: @MapBroker.GetTileRequestCount()</p>
+    <p role="status">@this.status</p>
+</div>
