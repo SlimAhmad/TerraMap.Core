@@ -316,10 +316,13 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask RemoveStateAsync(CancellationToken cancellationToken = default)
+        public ValueTask RemoveStateAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.mapLibreBroker.DeleteMapAsync();
-        }
+        },
+        cancellationToken);
 
         private async ValueTask ReplaceLayerAsync(
             List<MapLayer> mapLayers,
