@@ -38,6 +38,15 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     exception.InnerException as Xeption);
             }
+            catch (Exception exception)
+                when (exception is TileDependencyException
+                    or TileServiceException
+                    or TileMemoryCacheDependencyException
+                    or TileMemoryCacheServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    exception.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<TileOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -64,6 +73,19 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             await this.loggingBroker.LogErrorAsync(tileOrchestrationDependencyValidationException);
 
             return tileOrchestrationDependencyValidationException;
+        }
+
+        private async ValueTask<TileOrchestrationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tileOrchestrationDependencyException =
+                new TileOrchestrationDependencyException(
+                    message: "Tile orchestration dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileOrchestrationDependencyException);
+
+            return tileOrchestrationDependencyException;
         }
     }
 }
