@@ -32,7 +32,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
                     innerException: innerException,
                     data: innerException.Data);
 
-            this.tileServiceMock.Setup(service =>
+            this.tileOrchestrationServiceMock.Setup(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(validationException);
 
@@ -49,11 +49,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             actualTileClientValidationException.Should().BeEquivalentTo(
                 expectedTileClientValidationException);
 
-            this.tileServiceMock.Verify(service =>
+            this.tileOrchestrationServiceMock.Verify(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.tileServiceMock.VerifyNoOtherCalls();
+            this.tileOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
         [Theory]
@@ -71,7 +71,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
                     innerException: innerException,
                     data: innerException.Data);
 
-            this.tileServiceMock.Setup(service =>
+            this.tileOrchestrationServiceMock.Setup(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
@@ -88,11 +88,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             actualTileClientDependencyException.Should().BeEquivalentTo(
                 expectedTileClientDependencyException);
 
-            this.tileServiceMock.Verify(service =>
+            this.tileOrchestrationServiceMock.Verify(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.tileServiceMock.VerifyNoOtherCalls();
+            this.tileOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -109,7 +109,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
                     innerException: innerException,
                     data: serviceException.Data);
 
-            this.tileServiceMock.Setup(service =>
+            this.tileOrchestrationServiceMock.Setup(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
@@ -126,11 +126,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             actualTileClientServiceException.Should().BeEquivalentTo(
                 expectedTileClientServiceException);
 
-            this.tileServiceMock.Verify(service =>
+            this.tileOrchestrationServiceMock.Verify(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.tileServiceMock.VerifyNoOtherCalls();
+            this.tileOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -141,7 +141,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             var cancelledToken = new CancellationToken(canceled: true);
             var operationCanceledException = new OperationCanceledException(cancelledToken);
 
-            this.tileServiceMock.Setup(service =>
+            this.tileOrchestrationServiceMock.Setup(service =>
                 service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(operationCanceledException);
 
@@ -156,11 +156,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             // then
             actualException.Should().BeSameAs(operationCanceledException);
 
-            this.tileServiceMock.Verify(service =>
+            this.tileOrchestrationServiceMock.Verify(service =>
                 service.RetrieveTileAsync(someTileCoordinate, cancelledToken),
                     Times.Once);
 
-            this.tileServiceMock.VerifyNoOtherCalls();
+            this.tileOrchestrationServiceMock.VerifyNoOtherCalls();
         }
     }
 }

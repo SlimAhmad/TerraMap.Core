@@ -25,7 +25,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             Tile retrievedTile = randomTile;
             Tile expectedTile = retrievedTile.DeepClone();
 
-            this.tileServiceMock.Setup(service =>
+            this.tileOrchestrationServiceMock.Setup(service =>
                 service.RetrieveTileAsync(inputTileCoordinate, It.IsAny<CancellationToken>()))
                     .ReturnsAsync(retrievedTile);
 
@@ -36,11 +36,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.Tiles
             // then
             actualTile.Should().BeEquivalentTo(expectedTile);
 
-            this.tileServiceMock.Verify(service =>
+            this.tileOrchestrationServiceMock.Verify(service =>
                 service.RetrieveTileAsync(inputTileCoordinate, cancellationToken),
                     Times.Once);
 
-            this.tileServiceMock.VerifyNoOtherCalls();
+            this.tileOrchestrationServiceMock.VerifyNoOtherCalls();
         }
     }
 }
