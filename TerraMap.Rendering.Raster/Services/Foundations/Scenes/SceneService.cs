@@ -199,6 +199,20 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+
+            return await this.geometryBroker.GetCoordinateAsync(mapState, screenPoint);
+        },
+        cancellationToken);
+
         private static List<MapLayer> GetShownLayers(
             List<MapLayer> mapLayers,
             Dictionary<string, SceneSource> sceneSources,

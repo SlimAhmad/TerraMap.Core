@@ -34,5 +34,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
         ValueTask<Scene> RetrieveSceneAsync(CancellationToken cancellationToken = default);
+        ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
     }
 }
