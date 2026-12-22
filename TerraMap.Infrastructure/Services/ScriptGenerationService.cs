@@ -48,6 +48,16 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Core Acceptance",
                         command:
                             "dotnet test TerraMap.Core.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - OpenStreetMap Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - OpenStreetMap Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");
