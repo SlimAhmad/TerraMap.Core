@@ -37,11 +37,12 @@ namespace TerraMap.Providers.OpenStreetMap
         /// Thrown when <paramref name="openStreetMapConfiguration"/> is null.
         /// </exception>
         /// <exception cref="ArgumentException">
-        /// Thrown when the user agent or the tile address is missing.
+        /// Thrown when the name, the user agent or the tile address is missing.
         /// </exception>
         public OpenStreetMapTileProvider(OpenStreetMapConfiguration openStreetMapConfiguration)
         {
             ArgumentNullException.ThrowIfNull(openStreetMapConfiguration);
+            ArgumentException.ThrowIfNullOrWhiteSpace(openStreetMapConfiguration.Name);
             ArgumentException.ThrowIfNullOrWhiteSpace(openStreetMapConfiguration.UserAgent);
             ArgumentException.ThrowIfNullOrWhiteSpace(openStreetMapConfiguration.TileUrlTemplate);
 
@@ -55,16 +56,14 @@ namespace TerraMap.Providers.OpenStreetMap
                 dateTimeBroker: new DateTimeBroker(),
                 loggingBroker: new LoggingBroker(loggerFactory.CreateLogger<LoggingBroker>()));
 
-            Name = openStreetMapConfiguration.TileUrlTemplate;
+            Name = openStreetMapConfiguration.Name;
             Capabilities = CreateCapabilities(openStreetMapConfiguration);
         }
 
         internal OpenStreetMapTileProvider(IOpenStreetMapTileService openStreetMapTileService) =>
             this.openStreetMapTileService = openStreetMapTileService;
 
-        /// <summary>
-        /// Gets the address template of the server, so tiles of different servers never mix in a cache.
-        /// </summary>
+        /// <inheritdoc />
         public string Name { get; }
 
         /// <inheritdoc />

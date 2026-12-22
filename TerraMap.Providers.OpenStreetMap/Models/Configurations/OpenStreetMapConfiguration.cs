@@ -14,6 +14,12 @@ namespace TerraMap.Providers.OpenStreetMap.Models.Configurations
     public class OpenStreetMapConfiguration
     {
         /// <summary>
+        /// Gets or sets the name that cached tiles are stored under. Give each server its own name,
+        /// so that their tiles never mix.
+        /// </summary>
+        public string Name { get; set; } = "OpenStreetMap";
+
+        /// <summary>
         /// Gets or sets the name and version of the app, for example "FleetApp/1.0". It's required:
         /// the public OpenStreetMap servers block apps that don't identify themselves.
         /// </summary>
