@@ -33,5 +33,6 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             CancellationToken cancellationToken = default);
 
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
+        ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default);
     }
 }
