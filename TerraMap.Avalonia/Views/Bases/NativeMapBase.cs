@@ -143,6 +143,7 @@ namespace TerraMap.Avalonia.Views.Bases
                 }
 
                 this.initializedRenderer = nativeMapRenderer;
+                ValidateHandleFactory();
 
                 await nativeMapRenderer.InitializeAsync(new MapState
                 {
@@ -156,6 +157,16 @@ namespace TerraMap.Avalonia.Views.Bases
             catch (Exception exception)
             {
                 Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
+        }
+
+        private static void ValidateHandleFactory()
+        {
+            if (HandleFactory is null)
+            {
+                throw new NotSupportedException(
+                    "Avalonia can't show the view of this renderer. Add the TerraMap package for the " +
+                    "platform, such as TerraMap.Avalonia.Android, and call its method on the app builder.");
             }
         }
     }
