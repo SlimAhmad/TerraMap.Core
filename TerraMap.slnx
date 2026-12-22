@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/Documentation/">
+    <File Path="README.md" />
+    <File Path="Documentation/Audit/RepositoryAudit.md" />
+    <File Path="Documentation/Audit/KeepOrReplace.md" />
+    <File Path="Documentation/Audit/RiskRegister.md" />
+  </Folder>
+  <Folder Name="/Documentation/Decisions/">
+    <File Path="Documentation/Decisions/0001-gmapnet-code-reuse.md" />
+    <File Path="Documentation/Decisions/0002-maplibre-ffi-or-bindings.md" />
+    <File Path="Documentation/Decisions/0003-mapbox-bindings.md" />
+    <File Path="Documentation/Decisions/0004-renderer-surface-hosting.md" />
+    <File Path="Documentation/Decisions/0005-target-frameworks.md" />
+    <File Path="Documentation/Decisions/0006-package-boundaries.md" />
+  </Folder>
+  <Folder Name="/TerraMap.Core/">
+    <Project Path="TerraMap.Abstractions/TerraMap.Abstractions.csproj" />
+    <Project Path="TerraMap.Core.Tests.Acceptance/TerraMap.Core.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Core.Tests.Unit/TerraMap.Core.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Core/TerraMap.Core.csproj" />
+  </Folder>
+  <Project Path="TerraMap.Infrastructure/TerraMap.Infrastructure.csproj" />
+</Solution>
