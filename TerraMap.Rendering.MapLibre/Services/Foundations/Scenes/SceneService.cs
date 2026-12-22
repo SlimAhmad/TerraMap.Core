@@ -122,16 +122,25 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapCamera> ModifyCameraByZoomAsync(
+        public ValueTask<MapCamera> ModifyCameraByZoomAsync(
             ScreenPoint screenPoint,
             double zoomDelta,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ValidateNumbers(
+                (screenPoint.X, nameof(ScreenPoint.X)),
+                (screenPoint.Y, nameof(ScreenPoint.Y)),
+                (zoomDelta, nameof(zoomDelta)));
+
             await ValidateMapIsCreatedAsync();
             await this.mapLibreBroker.UpdateCameraByZoomAsync(screenPoint, zoomDelta);
 
             return await this.mapLibreBroker.SelectCameraAsync();
-        }
+        },
+        cancellationToken);
 
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
