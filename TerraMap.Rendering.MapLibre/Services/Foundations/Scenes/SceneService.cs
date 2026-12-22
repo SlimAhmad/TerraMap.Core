@@ -54,8 +54,11 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default)
+        public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStateOnAdd(mapState);
             MapViewport mapViewport = CreateDrawableViewport(mapState.Viewport);
 
             if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
@@ -74,7 +77,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
                 mapState.Padding ?? new MapPadding());
 
             await this.mapLibreBroker.UpdateCameraAsync(mapState.Camera, new CameraTransition());
-        }
+        },
+        cancellationToken);
 
         private static MapViewport CreateDrawableViewport(MapViewport mapViewport)
         {
