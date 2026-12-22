@@ -114,11 +114,14 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public async ValueTask DrawSceneAsync(
+        public ValueTask DrawSceneAsync(
             SKCanvas canvas,
             Scene scene,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneOnDraw(canvas, scene);
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             var bounds = new SKRect(
@@ -142,7 +145,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             }
 
             await RemoveUnusedTileImagesAsync(currentDate);
-        }
+        },
+        cancellationToken);
 
         private static IEnumerable<SceneSource> GetShownRasterSources(Scene scene)
         {
