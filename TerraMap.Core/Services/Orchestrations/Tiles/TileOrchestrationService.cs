@@ -62,7 +62,7 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             return tileCapabilities.IsPersistentCachingAllowed
                 ? await RetrieveStoredOrProvidedTileAsync(tileCoordinate, currentDate, cancellationToken)
                 : await RetrieveProvidedTileAsync(tileCoordinate, currentDate, cancellationToken);
-        });
+        }, cancellationToken);
 
         private async ValueTask<Tile> RetrieveStoredOrProvidedTileAsync(
             TileCoordinate tileCoordinate,
