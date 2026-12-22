@@ -5,6 +5,7 @@
 
 using Android.Content;
 using Android.Views;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes;
 using TerraMap.Rendering.Mapbox.Models.Renderers;
 
@@ -17,7 +18,7 @@ namespace TerraMap.Rendering.Mapbox.Android
     /// Create the renderer on the main thread, and add <see cref="View"/> to the screen. TerraMap's tiles
     /// use the HTTP interceptor of the Mapbox SDK. The SDK has only one, so an app can't set its own.
     /// </remarks>
-    public sealed class AndroidMapboxMapRenderer : MapboxMapRenderer
+    public sealed class AndroidMapboxMapRenderer : MapboxMapRenderer, INativeMapRenderer
     {
         private readonly MapboxBroker mapboxBroker;
 
@@ -46,5 +47,8 @@ namespace TerraMap.Rendering.Mapbox.Android
         /// Gets the view that shows the map.
         /// </summary>
         public View View => this.mapboxBroker.MapView;
+
+        /// <inheritdoc />
+        public object NativeView => View;
     }
 }
