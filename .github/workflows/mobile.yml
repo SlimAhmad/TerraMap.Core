@@ -24,3 +24,19 @@ jobs:
       run: dotnet build TerraMap.Bindings.Mapbox.Android --target:InstallAndroidDependencies --property:AndroidSdkDirectory=$ANDROID_HOME --property:AcceptAndroidSdkLicenses=true
     - name: Test - Mapbox Android Acceptance
       run: dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal
+  ios:
+    name: iOS
+    runs-on: xcode-27
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+    - name: Setup .Net
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.100
+    - name: Install iOS Workload
+      run: dotnet workload install ios
+    - name: Test - Mapbox iOS Acceptance
+      run: dotnet test TerraMap.Bindings.Mapbox.iOS.Tests.Acceptance --verbosity normal
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer

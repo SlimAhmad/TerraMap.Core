@@ -182,6 +182,21 @@ namespace TerraMap.Infrastructure.Services
                             RunsOn = BuildMachines.UbuntuLatest,
                             Steps = CreateAndroidSteps(dotNetVersion)
                         }
+                    },
+                    {
+                        "ios",
+                        new Job
+                        {
+                            Name = "iOS",
+                            RunsOn = "xcode-27",
+
+                            EnvironmentVariables = new Dictionary<string, string>
+                            {
+                                { "DEVELOPER_DIR", "/Applications/Xcode_27.3.app/Contents/Developer" }
+                            },
+
+                            Steps = CreateAppleSteps(dotNetVersion)
+                        }
                     }
                 }
             };
@@ -220,6 +235,32 @@ namespace TerraMap.Infrastructure.Services
             this.adotNetClient.SerializeAndWriteToFile(
                 adoPipeline: githubPipeline,
                 path: $"{WorkflowsPath}/prLinter.yml");
+        }
+
+        private static List<GithubTask> CreateAppleSteps(string dotNetVersion)
+        {
+            return
+            [
+                new CheckoutTaskV5 { Name = "Check out" },
+
+                new SetupDotNetTaskV5
+                {
+                    Name = "Setup .Net",
+                    With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+                },
+
+                new TestTask
+                {
+                    Name = "Install iOS Workload",
+                    Run = "dotnet workload install ios"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Mapbox iOS Acceptance",
+                    Run = "dotnet test TerraMap.Bindings.Mapbox.iOS.Tests.Acceptance --verbosity normal"
+                }
+            ];
         }
 
         private static List<GithubTask> CreateAndroidSteps(string dotNetVersion)
