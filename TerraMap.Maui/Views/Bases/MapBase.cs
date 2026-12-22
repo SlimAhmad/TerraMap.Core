@@ -86,6 +86,21 @@ namespace TerraMap.Maui.Views.Bases
 
         private void ChangeRenderer(ICanvasMapRenderer oldRenderer, ICanvasMapRenderer newRenderer)
         {
+            this.initializedRenderer = null;
+            this.mapViewport = null;
+            ShowFrame(newFrame: null);
+        }
+
+        private async ValueTask ReportFailureAsync(Func<ValueTask> function)
+        {
+            try
+            {
+                await function();
+            }
+            catch (Exception exception)
+            {
+                Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
         }
     }
 }
