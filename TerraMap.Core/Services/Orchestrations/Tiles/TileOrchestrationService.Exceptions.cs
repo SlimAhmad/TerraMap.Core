@@ -3,8 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Services.Foundations.TileMemoryCaches.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.TileStorages.Exceptions;
 using TerraMap.Core.Models.Services.Orchestrations.Tiles.Exceptions;
 using Xeptions;
 
@@ -25,6 +29,15 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileOrchestrationException);
             }
+            catch (Exception exception)
+                when (exception is TileValidationException
+                    or TileDependencyValidationException
+                    or TileMemoryCacheValidationException
+                    or TileStorageValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    exception.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<TileOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -38,6 +51,19 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             await this.loggingBroker.LogErrorAsync(tileOrchestrationValidationException);
 
             return tileOrchestrationValidationException;
+        }
+
+        private async ValueTask<TileOrchestrationDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
+            Xeption exception)
+        {
+            var tileOrchestrationDependencyValidationException =
+                new TileOrchestrationDependencyValidationException(
+                    message: "Tile orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tileOrchestrationDependencyValidationException);
+
+            return tileOrchestrationDependencyValidationException;
         }
     }
 }
