@@ -39,6 +39,20 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapCameraOnModify(MapCamera mapCamera, CameraTransition cameraTransition)
+        {
+            ValidateMapCamera(mapCamera);
+
+            if (cameraTransition is not null)
+            {
+                Validate(
+                    (Rule: IsInvalid(cameraTransition.Type), Parameter: nameof(CameraTransition.Type)),
+
+                    (Rule: IsInvalidSize(cameraTransition.Duration.TotalMilliseconds),
+                    Parameter: nameof(CameraTransition.Duration)));
+            }
+        }
+
         private static void ValidateMapCamera(MapCamera mapCamera)
         {
             ValidateIsNotNull(mapCamera, name: "Map camera");
