@@ -12,7 +12,7 @@ Avalonia's documentation says a hosted native view is always on top. Avalonia co
 | Renderer | Avalonia | MAUI | Blazor |
 | --- | --- | --- | --- |
 | Raster | Drawn by an Avalonia control | Drawn by a MAUI control | MapLibre GL JS with a raster source |
-| MapLibre | FFI frames copied to an Avalonia canvas, with shared textures as a later speed-up | Native view in a handler | MapLibre GL JS |
+| MapLibre | FFI frames copied to an Avalonia canvas, with shared textures as a later speed-up | FFI frames copied to a MAUI canvas | MapLibre GL JS |
 | Mapbox | Native view on mobile, WebView on desktop | Native view in a handler | Mapbox GL JS |
 
 - `MapBase` in each UI package owns the surface. Core never sees one.
@@ -37,3 +37,11 @@ Copying took 2 to 3 ms a frame at 800 x 600 and 8 to 12 ms at 1920 x 1080, on so
 Texture sharing also depends on the graphics driver. With Mesa's software drivers, for example, Avalonia and the FFI had no kind of texture in common.
 
 So MapLibre maps start with copied pixels on every desktop. This keeps the overlays that a native view would lose, and the same Avalonia control can show raster and MapLibre maps. Shared textures can replace the copy later, where the driver allows it, without a change for apps.
+
+## Update: what phase 5 found
+
+- `TerraMap.Maui` needs no platform code for the raster renderer. It draws on the canvas control of SkiaSharp, which has a version for every MAUI platform. MapLibre can use the same control where the FFI runs, so it needs no native view of its own.
+- Renderers with a view of their own implement `INativeMapRenderer`. `NativeMapBase` puts that view in the layout. The small packages `TerraMap.Maui.Android` and `TerraMap.Avalonia.Android` contain the platform code, so the main UI packages build without the Android SDK.
+- `MapComponent` picks the right base for the renderer it gets.
+- In Avalonia, a native map hides everything that lies over it. The component therefore hides a map that can't start, so that users can read the error.
+- The Android sample apps build, but haven't run on a device yet.
