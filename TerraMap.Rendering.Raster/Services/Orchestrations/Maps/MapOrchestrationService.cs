@@ -203,6 +203,9 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask DrawMapAsync(SKCanvas canvas, CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask<TileCapabilities> RetrieveTileCapabilitiesAsync(
             MapSource mapSource,
             CancellationToken cancellationToken)
