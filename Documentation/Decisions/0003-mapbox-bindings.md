@@ -19,3 +19,10 @@ Existing .NET bindings cover the Maps SDK only. None covers Navigation, Search, 
 
 - We track every Mapbox SDK release ourselves.
 - iOS work needs a Mac with a current Xcode, and CI needs macOS runners from phase 4.
+
+## Amended on 22 December 2026, while building phase 4
+
+- Mapbox's Android downloads no longer need a secret token, so builds don't ask for one.
+- One package binds all three SDKs, because they share native libraries. Its Gradle script fails the build if the versions don't belong together.
+- Navigation's `internal` packages and Mapbox's older HTTP clients aren't bound.
+- Mapbox GL JS isn't included in `TerraMap.Blazor`, because its licence doesn't allow that. Browsers download it from Mapbox.

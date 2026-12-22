@@ -2,7 +2,7 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 3. TerraMap draws maps in Avalonia and Blazor apps, with markers, lines and polygons. The Avalonia map has a raster renderer and a MapLibre renderer, and the Blazor map uses MapLibre GL JS. Tiles are cached in memory and on disk. Mapbox comes next. Nothing is published on NuGet yet.
+**Status:** phase 4. TerraMap draws maps in Avalonia and Blazor apps, with markers, lines and polygons. The Avalonia map has a raster renderer and a MapLibre renderer, and the Blazor map uses MapLibre GL JS. Tiles are cached in memory and on disk. Mapbox support is under way: its tiles, its web map and its Android bindings are here. Nothing is published on NuGet yet.
 
 ## Show a map in Avalonia
 
@@ -119,6 +119,24 @@ Set `TERRAMAP_MAPBOX_TOKEN` to show Mapbox in the sample. With the variable set,
 dotnet test TerraMap.Blazor.Tests.Acceptance
 ```
 
+## Use the Mapbox SDKs on Android
+
+`TerraMap.Bindings.Mapbox.Android` binds the Mapbox Maps 11.37.0, Navigation 3.37.0 and Search 2.37.0 SDKs for `net11.0-android`. It exposes Mapbox's own API, not TerraMap's:
+
+```csharp
+MapboxOptions.AccessToken = accessToken;
+SetContentView(new MapView(this));
+```
+
+- The package contains no Mapbox files. Your build downloads the SDKs from Mapbox, so it needs Java 17 or later and an internet connection. It doesn't need a download token.
+- The app needs a public Mapbox token (`pk.`) at run time.
+- Left out: Navigation's `internal` packages, and Mapbox's older HTTP clients, such as Matrix. On phones, Mapbox's terms require its mobile SDKs.
+- Test builds of an app succeed, but the bindings haven't run on a device yet.
+
+To move to a newer release, change the three versions in `TerraMap.Bindings.Mapbox.Android.targets`. The build fails if they don't belong together.
+
+The bindings are adapted from [mapbox-for-dotnet](https://github.com/matthewrdev/mapbox-for-dotnet) by Matthew Robbins, which continues the work of Tuyen Vu Duc. See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+
 ## Use the engine without a map
 
 TerraMap hosts nothing. You give it a tile provider, which is a class that implements `ITileProvider`:
@@ -143,6 +161,13 @@ You need the .NET 11 SDK. The integration tests also need Docker, because .NET A
 ```bash
 dotnet build
 dotnet test
+```
+
+The Android bindings have their own solution, `TerraMap.Mobile/TerraMap.Mobile.slnx`. They need the Android SDK, with `ANDROID_HOME` set to its folder, and the .NET workload:
+
+```bash
+dotnet workload install android
+dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance
 ```
 
 The GitHub workflows are generated. Change `TerraMap.Infrastructure`, then regenerate them:
