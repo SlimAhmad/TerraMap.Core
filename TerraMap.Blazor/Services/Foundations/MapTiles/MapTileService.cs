@@ -23,10 +23,12 @@ namespace TerraMap.Blazor.Services.Foundations.MapTiles
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Tile> RetrieveTileAsync(
+        public async ValueTask<Tile> RetrieveTileAsync(
             string mapSourceId,
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return await this.mapTileBroker.GetTileAsync(mapSourceId, tileCoordinate, cancellationToken);
+        }
     }
 }
