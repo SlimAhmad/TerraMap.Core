@@ -57,6 +57,10 @@ namespace TerraMap.Views.Services.Views.MapViews
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMapViewException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
         }
 
         private async ValueTask<MapViewValidationException> CreateAndLogValidationExceptionAsync(
