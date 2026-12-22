@@ -92,6 +92,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraByPanAsync(
+            double deltaX,
+            double deltaY,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
             MapCamera newMapCamera = ConstrainCamera(mapCamera, mapState.Constraints);
