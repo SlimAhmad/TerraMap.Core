@@ -13,7 +13,10 @@ using TerraMap.Providers.OpenStreetMap.Brokers.DateTimes;
 using TerraMap.Providers.OpenStreetMap.Brokers.Loggings;
 using TerraMap.Providers.OpenStreetMap.Brokers.OpenStreetMaps;
 using TerraMap.Providers.OpenStreetMap.Models.Configurations;
+using TerraMap.Providers.OpenStreetMap.Models.Providers.Exceptions;
+using TerraMap.Providers.OpenStreetMap.Models.Services.Foundations.OpenStreetMapTiles.Exceptions;
 using TerraMap.Providers.OpenStreetMap.Services.Foundations.OpenStreetMapTiles;
+using Xeptions;
 
 namespace TerraMap.Providers.OpenStreetMap
 {
@@ -72,7 +75,31 @@ namespace TerraMap.Providers.OpenStreetMap
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default)
         {
-            return await this.openStreetMapTileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+            try
+            {
+                return await this.openStreetMapTileService.RetrieveTileAsync(tileCoordinate, cancellationToken);
+            }
+            catch (OpenStreetMapTileValidationException openStreetMapTileValidationException)
+            {
+                throw CreateProviderValidationException(
+                    openStreetMapTileValidationException.InnerException as Xeption);
+            }
+            catch (OpenStreetMapTileDependencyValidationException
+                openStreetMapTileDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    openStreetMapTileDependencyValidationException.InnerException as Xeption);
+            }
+            catch (OpenStreetMapTileDependencyException openStreetMapTileDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    openStreetMapTileDependencyException.InnerException as Xeption);
+            }
+            catch (OpenStreetMapTileServiceException openStreetMapTileServiceException)
+            {
+                throw CreateProviderServiceException(
+                    openStreetMapTileServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -94,6 +121,33 @@ namespace TerraMap.Providers.OpenStreetMap
                 IsOfflineDownloadAllowed = false,
                 Attribution = openStreetMapConfiguration.Attribution
             };
+        }
+
+        private static OpenStreetMapTileProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new OpenStreetMapTileProviderValidationException(
+                message: "OpenStreetMap tile provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OpenStreetMapTileProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new OpenStreetMapTileProviderDependencyException(
+                message: "OpenStreetMap tile provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OpenStreetMapTileProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new OpenStreetMapTileProviderServiceException(
+                message: "OpenStreetMap tile provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
