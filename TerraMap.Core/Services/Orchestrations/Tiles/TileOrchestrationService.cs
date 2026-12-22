@@ -43,6 +43,7 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTileCoordinateIsNotNull(tileCoordinate);
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 

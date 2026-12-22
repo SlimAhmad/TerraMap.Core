@@ -41,6 +41,10 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTileOrchestrationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullTileOrchestrationException nullTileOrchestrationException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTileOrchestrationException);
