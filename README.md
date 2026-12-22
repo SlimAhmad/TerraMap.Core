@@ -93,6 +93,32 @@ dotnet run --project TerraMap.Samples.Blazor
 
 It reads the same two environment variables as the Avalonia sample.
 
+### Use Mapbox instead
+
+You need a Mapbox account. Replace the renderer, and keep the rest of the page:
+
+```csharp
+var mapboxWebMapRendererConfiguration = new MapboxWebMapRendererConfiguration();
+
+mapboxWebMapRendererConfiguration.AccessToken =
+    Environment.GetEnvironmentVariable("TERRAMAP_MAPBOX_TOKEN");
+
+this.webMapRenderer = new MapboxWebMapRenderer(mapboxWebMapRendererConfiguration, jsRuntime);
+```
+
+- Use a public token (`pk.`). The browser receives it, so limit it to your website's address in your Mapbox account.
+- The map starts with the Mapbox Standard style. Set `StyleUrl` to use another one.
+- Mapbox's licence doesn't let TerraMap include Mapbox GL JS, so the browser downloads it from Mapbox. `LibraryUrl` sets the version.
+- Mapbox bills your account for each map that loads. Its terms also need the logo and the credits to stay visible, and don't allow this renderer in mobile apps.
+- A content security policy must allow `https://*.mapbox.com`, `blob:` workers, and `data:` in `connect-src` if a `TerraMapClient` supplies tiles.
+- Drawing hasn't been tested yet, because that needs a real token.
+
+Set `TERRAMAP_MAPBOX_TOKEN` to show Mapbox in the sample. With the variable set, the browser tests also check what Mapbox draws:
+
+```bash
+dotnet test TerraMap.Blazor.Tests.Acceptance
+```
+
 ## Use the engine without a map
 
 TerraMap hosts nothing. You give it a tile provider, which is a class that implements `ITileProvider`:
