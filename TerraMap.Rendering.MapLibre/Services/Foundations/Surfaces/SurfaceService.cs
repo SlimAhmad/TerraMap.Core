@@ -40,11 +40,15 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Surfaces
         },
         cancellationToken);
 
-        public async ValueTask ModifyFrameAsync(
+        public ValueTask ModifyFrameAsync(
             SceneImage sceneImage,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateIsNotNull(sceneImage, name: "Frame");
             await this.surfaceBroker.UpdateFrameAsync(sceneImage);
-        }
+        },
+        cancellationToken);
     }
 }
