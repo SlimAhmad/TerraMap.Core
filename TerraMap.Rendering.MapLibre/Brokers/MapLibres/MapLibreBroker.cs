@@ -81,6 +81,7 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
                 : new Native.JsonDocument.Url(this.mapLibreMapRendererConfiguration.StyleUrl);
 
             await this.map.SetStyleAsync(style);
+            this.sceneSources.Clear();
         }
 
         public async ValueTask UpdateLimitsAsync(CameraConstraints cameraConstraints, MapPadding mapPadding)
