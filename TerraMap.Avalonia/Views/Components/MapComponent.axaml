@@ -1,0 +1,15 @@
+<Grid
+    x:Class="TerraMap.Avalonia.Views.Components.MapComponent"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:bases="using:TerraMap.Avalonia.Views.Bases">
+    <Grid.Styles>
+        <StyleInclude Source="avares://TerraMap.Avalonia/Views/Components/MapComponentStyles.axaml" />
+    </Grid.Styles>
+    <Border x:Name="MapHost" />
+    <ProgressBar x:Name="Loading" Classes="map-loading" />
+    <TextBlock x:Name="Error" Classes="map-error" IsVisible="False" />
+    <Border x:Name="AttributionPanel" Classes="map-attribution" IsVisible="False">
+        <bases:MapAttributionBase x:Name="Attribution" />
+    </Border>
+</Grid>

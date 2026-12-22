@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Rendering.Skia\TerraMap.Rendering.Skia.csproj" />
+    <ProjectReference Include="..\TerraMap.Views\TerraMap.Views.csproj" />
   </ItemGroup>
 
 </Project>
