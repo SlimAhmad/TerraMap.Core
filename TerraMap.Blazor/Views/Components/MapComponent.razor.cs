@@ -94,8 +94,26 @@ namespace TerraMap.Blazor.Views.Components
         /// </summary>
         public ComponentState State { get; private set; }
 
+        /// <inheritdoc />
+        protected override async Task OnParametersSetAsync()
+        {
+            if (Renderer != this.shownRenderer)
+            {
+                this.shownRenderer = Renderer;
+                this.startedRenderer = null;
+                this.shownMapView = null;
+                State = ComponentState.Loading;
+            }
+            else if (MapViewService != this.shownMapViewService || MapSourceId != this.shownMapSourceId)
+            {
+                await ShowTilesAsync();
+            }
+        }
+
         private async Task StartAsync()
         {
+            this.startedRenderer = Renderer;
+            await ShowTilesAsync();
         }
 
         private async Task ReportFailureAsync(Exception exception)
