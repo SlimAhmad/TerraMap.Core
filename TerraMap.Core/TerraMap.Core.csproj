@@ -15,4 +15,8 @@
     <ProjectReference Include="..\TerraMap.Abstractions\TerraMap.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\THIRD-PARTY-NOTICES" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
 </Project>
