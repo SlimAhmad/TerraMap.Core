@@ -27,7 +27,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             VerifyMapIsCreatedRead();
             VerifyLayersRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.DeleteLayerByIdAsync(inputId, TestContext.Current.CancellationToken),
                     Times.Once);
 

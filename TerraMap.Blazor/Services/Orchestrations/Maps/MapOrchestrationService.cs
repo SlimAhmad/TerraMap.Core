@@ -200,7 +200,7 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             }
             catch (Exception)
             {
-                // The service has logged the failure. MapLibre asks again for a tile that failed.
+                // The service has logged the failure. The map asks again for a tile that failed.
                 return new SceneTileResponse();
             }
         }

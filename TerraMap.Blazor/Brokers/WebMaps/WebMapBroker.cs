@@ -9,30 +9,27 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using TerraMap.Abstractions.Maps;
-using TerraMap.Blazor.Models.Renderers;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker : IMapLibreBroker
+    internal partial class WebMapBroker : IWebMapBroker
     {
-        private const string BridgePath = "./_content/TerraMap.Blazor/maplibre-bridge.js";
-        private readonly MapLibreWebMapRendererConfiguration mapLibreWebMapRendererConfiguration;
+        private readonly WebMapConfiguration webMapConfiguration;
         private readonly IJSRuntime jsRuntime;
         private Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler;
         private Action<MapCamera> cameraChangeHandler;
         private Func<ScreenPoint, ValueTask> tapHandler;
-        private DotNetObjectReference<MapLibreBroker> brokerReference;
+        private DotNetObjectReference<WebMapBroker> brokerReference;
         private ElementReference mapElement;
         private IJSObjectReference bridge;
         private IJSObjectReference map;
 
-        public MapLibreBroker(
-            MapLibreWebMapRendererConfiguration mapLibreWebMapRendererConfiguration,
-            IJSRuntime jsRuntime)
+        public WebMapBroker(WebMapConfiguration webMapConfiguration, IJSRuntime jsRuntime)
         {
-            this.mapLibreWebMapRendererConfiguration = mapLibreWebMapRendererConfiguration;
+            this.webMapConfiguration = webMapConfiguration;
             this.jsRuntime = jsRuntime;
         }
 
@@ -60,8 +57,8 @@ namespace TerraMap.Blazor.Brokers.MapLibres
         {
             var options = new
             {
-                StyleUrl = this.mapLibreWebMapRendererConfiguration.StyleUrl,
-                StyleJson = this.mapLibreWebMapRendererConfiguration.StyleJson,
+                StyleUrl = this.webMapConfiguration.StyleUrl,
+                StyleJson = this.webMapConfiguration.StyleJson,
                 Camera = CreateWebCamera(mapCamera),
                 MinimumZoom = ZoomScale.ToNative(cameraConstraints.MinimumZoom),
                 MaximumZoom = Math.Min(ZoomScale.ToNative(cameraConstraints.MaximumZoom), MaximumNativeZoom),
@@ -71,7 +68,10 @@ namespace TerraMap.Blazor.Brokers.MapLibres
             };
 
             this.bridge ??=
-                await this.jsRuntime.InvokeAsync<IJSObjectReference>("import", cancellationToken, BridgePath);
+                await this.jsRuntime.InvokeAsync<IJSObjectReference>(
+                    "import",
+                    cancellationToken,
+                    this.webMapConfiguration.BridgePath);
 
             this.brokerReference ??= DotNetObjectReference.Create(this);
 

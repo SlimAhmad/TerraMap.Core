@@ -24,7 +24,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // then
             VerifyMapIsCreatedRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateImageAsync(inputMapImage, TestContext.Current.CancellationToken),
                     Times.Once);
 

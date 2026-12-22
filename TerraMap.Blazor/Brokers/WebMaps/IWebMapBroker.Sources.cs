@@ -8,9 +8,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial interface IMapLibreBroker
+    internal partial interface IWebMapBroker
     {
         ValueTask InsertSourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
         ValueTask<Dictionary<string, SceneSource>> SelectAllSourcesAsync();

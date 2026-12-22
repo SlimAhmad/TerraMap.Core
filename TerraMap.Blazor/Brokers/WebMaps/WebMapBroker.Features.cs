@@ -9,13 +9,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
 using TerraMap.Abstractions.Maps;
-using TerraMap.Blazor.Models.Brokers.MapLibres;
+using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
-namespace TerraMap.Blazor.Brokers.MapLibres
+namespace TerraMap.Blazor.Brokers.WebMaps
 {
-    internal partial class MapLibreBroker
+    internal partial class WebMapBroker
     {
         public async ValueTask<List<SceneFeature>> SelectFeaturesAsync(
             ScreenPoint screenPoint,

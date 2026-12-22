@@ -3,7 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-namespace TerraMap.Blazor.Models.Brokers.MapLibres
+namespace TerraMap.Blazor.Models.Brokers.WebMaps
 {
     internal class WebFeature
     {

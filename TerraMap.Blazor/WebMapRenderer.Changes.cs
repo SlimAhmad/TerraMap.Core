@@ -12,7 +12,7 @@ using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor
 {
-    public partial class MapLibreWebMapRenderer
+    public abstract partial class WebMapRenderer
     {
         private readonly SemaphoreSlim changeSemaphore = new SemaphoreSlim(initialCount: 1);
         private MapCamera currentMapCamera;

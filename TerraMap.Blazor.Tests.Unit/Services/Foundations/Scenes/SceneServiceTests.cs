@@ -15,7 +15,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor.Brokers.Loggings;
-using TerraMap.Blazor.Brokers.MapLibres;
+using TerraMap.Blazor.Brokers.WebMaps;
 using TerraMap.Blazor.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 using Tynamix.ObjectFiller;
@@ -25,17 +25,17 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
 {
     public partial class SceneServiceTests
     {
-        private readonly Mock<IMapLibreBroker> mapLibreBrokerMock;
+        private readonly Mock<IWebMapBroker> webMapBrokerMock;
         private readonly Mock<ILoggingBroker> loggingBrokerMock;
         private readonly ISceneService sceneService;
 
         public SceneServiceTests()
         {
-            this.mapLibreBrokerMock = new Mock<IMapLibreBroker>();
+            this.webMapBrokerMock = new Mock<IWebMapBroker>();
             this.loggingBrokerMock = new Mock<ILoggingBroker>();
 
             this.sceneService = new SceneService(
-                mapLibreBroker: this.mapLibreBrokerMock.Object,
+                webMapBroker: this.webMapBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
@@ -138,54 +138,54 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
 
         private void SetupMapIsCreated()
         {
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectIsMapCreatedAsync())
                     .ReturnsAsync(true);
         }
 
         private void SetupSources(params SceneSource[] sceneSources)
         {
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectAllSourcesAsync())
                     .ReturnsAsync(CreateSceneSources(sceneSources));
         }
 
         private void SetupLayers(params MapLayer[] mapLayers)
         {
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectAllLayersAsync())
                     .ReturnsAsync([.. mapLayers]);
         }
 
         private void SetupCamera(MapCamera mapCamera)
         {
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.SelectCameraAsync(It.IsAny<CancellationToken>()))
                     .ReturnsAsync(mapCamera);
         }
 
         private void VerifyMapIsCreatedRead() =>
-            this.mapLibreBrokerMock.Verify(broker => broker.SelectIsMapCreatedAsync(), Times.Once);
+            this.webMapBrokerMock.Verify(broker => broker.SelectIsMapCreatedAsync(), Times.Once);
 
         private void VerifyCameraRead()
         {
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.SelectCameraAsync(TestContext.Current.CancellationToken),
                     Times.Once);
         }
 
         private void VerifySourcesRead() =>
-            this.mapLibreBrokerMock.Verify(broker => broker.SelectAllSourcesAsync(), Times.Once);
+            this.webMapBrokerMock.Verify(broker => broker.SelectAllSourcesAsync(), Times.Once);
 
         private void VerifyLayersRead() =>
-            this.mapLibreBrokerMock.Verify(broker => broker.SelectAllLayersAsync(), Times.Once);
+            this.webMapBrokerMock.Verify(broker => broker.SelectAllLayersAsync(), Times.Once);
 
         private static Expression<Func<T, bool>> SameAs<T>(T expected) =>
             actual => new CompareLogic().Compare(expected, actual).AreEqual;
 
         private void VerifyNoOtherCalls()
         {
-            this.mapLibreBrokerMock.VerifyNoOtherCalls();
+            this.webMapBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
     }

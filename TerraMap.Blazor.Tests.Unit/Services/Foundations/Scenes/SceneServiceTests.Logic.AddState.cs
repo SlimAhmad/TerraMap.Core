@@ -47,7 +47,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // then
             VerifyMapIsCreatedRead();
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.DeleteMapAsync(TestContext.Current.CancellationToken),
                     Times.Once);
 
@@ -60,7 +60,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             CameraConstraints expectedConstraints,
             MapPadding expectedPadding)
         {
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.InsertMapAsync(
                     expectedCamera,
                     It.Is(SameAs(expectedConstraints)),

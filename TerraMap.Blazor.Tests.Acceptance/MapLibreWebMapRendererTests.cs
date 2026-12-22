@@ -308,7 +308,7 @@ namespace TerraMap.Blazor.Tests.Acceptance
                 TestContext.Current.CancellationToken);
 
             // then
-            await Assert.ThrowsAsync<MapLibreWebMapRendererValidationException>(addOrUpdateLayerTask.AsTask);
+            await Assert.ThrowsAsync<WebMapRendererValidationException>(addOrUpdateLayerTask.AsTask);
             await WaitForColorsAsync(SKColors.White, center);
         }
 

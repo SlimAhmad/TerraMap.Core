@@ -40,13 +40,13 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             string diagnostic = GetRandomString();
             var jsException = new JSException($"Rejected: {diagnostic}\nError: at map");
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()))
                     .ThrowsAsync(jsException);
 
             var rejectedSceneException =
                 new RejectedSceneException(
-                    message: $"MapLibre rejected the change: {diagnostic}",
+                    message: $"The map rejected the change: {diagnostic}",
                     innerException: jsException,
                     data: jsException.Data);
 
@@ -72,7 +72,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
                     expectedSceneDependencyValidationException))),
                         Times.Once);
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()),
                     Times.Once);
 
@@ -87,7 +87,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             // given
             Func<ScreenPoint, ValueTask> someTapHandler = _ => ValueTask.CompletedTask;
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()))
                     .ThrowsAsync(browserException);
 
@@ -119,7 +119,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
                     expectedSceneDependencyException))),
                         Times.Once);
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()),
                     Times.Once);
 
@@ -135,7 +135,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             var timeoutException =
                 new TimeoutException("The dependency operation timed out.");
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()))
                     .ThrowsAsync(new OperationCanceledException());
 
@@ -167,7 +167,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
                     expectedSceneDependencyException))),
                         Times.Once);
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()),
                     Times.Once);
 
@@ -181,7 +181,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             Func<ScreenPoint, ValueTask> someTapHandler = _ => ValueTask.CompletedTask;
             var serviceException = new Exception(GetRandomString());
 
-            this.mapLibreBrokerMock.Setup(broker =>
+            this.webMapBrokerMock.Setup(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()))
                     .ThrowsAsync(serviceException);
 
@@ -213,7 +213,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
                     expectedSceneServiceException))),
                         Times.Once);
 
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.ListenToTapsAsync(It.IsAny<Func<ScreenPoint, ValueTask>>()),
                     Times.Once);
 

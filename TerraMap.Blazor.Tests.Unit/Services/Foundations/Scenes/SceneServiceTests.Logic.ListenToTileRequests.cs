@@ -26,7 +26,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
                 TestContext.Current.CancellationToken);
 
             // then
-            this.mapLibreBrokerMock.Verify(broker =>
+            this.webMapBrokerMock.Verify(broker =>
                 broker.ListenToTileRequestsAsync(inputTileRequestHandler),
                     Times.Once);
 

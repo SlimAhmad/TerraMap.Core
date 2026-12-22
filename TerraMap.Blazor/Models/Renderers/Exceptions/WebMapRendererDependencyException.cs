@@ -8,9 +8,9 @@ using Xeptions;
 
 namespace TerraMap.Blazor.Models.Renderers.Exceptions
 {
-    public class MapLibreWebMapRendererValidationException : Xeption, IMapRendererValidationException
+    public class WebMapRendererDependencyException : Xeption, IMapRendererDependencyException
     {
-        public MapLibreWebMapRendererValidationException(string message, Xeption innerException)
+        public WebMapRendererDependencyException(string message, Xeption innerException)
             : base(message, innerException)
         { }
     }

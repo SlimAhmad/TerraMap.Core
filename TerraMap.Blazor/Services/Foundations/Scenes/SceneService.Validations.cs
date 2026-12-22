@@ -66,7 +66,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 
         private async ValueTask ValidateMapIsCreatedAsync()
         {
-            bool isMapCreated = await this.mapLibreBroker.SelectIsMapCreatedAsync();
+            bool isMapCreated = await this.webMapBroker.SelectIsMapCreatedAsync();
 
             if (isMapCreated is false)
             {
