@@ -106,6 +106,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
             try
