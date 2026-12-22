@@ -177,8 +177,28 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.mapLibreBroker.SelectAllSourcesAsync();
+            List<MapLayer> mapLayers = await this.mapLibreBroker.SelectAllLayersAsync();
+            string nextMapLayerId = GetNextLayerId(mapLayers, mapLayer);
+            MapLayer maybeMapLayer = mapLayers.Find(layer => layer.Id == mapLayer.Id);
+
+            if (maybeMapLayer is null)
+            {
+                await this.mapLibreBroker.InsertLayerAsync(mapLayer, nextMapLayerId, cancellationToken);
+            }
+            else
+            {
+                await ReplaceLayerAsync(
+                    mapLayers,
+                    maybeMapLayer,
+                    mapLayer,
+                    nextMapLayerId,
+                    cancellationToken);
+            }
+        }
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
@@ -190,6 +210,44 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             {
                 // The user has left the page, so the browser has already removed the map.
             }
+        }
+
+        private async ValueTask ReplaceLayerAsync(
+            List<MapLayer> mapLayers,
+            MapLayer currentMapLayer,
+            MapLayer newMapLayer,
+            string nextMapLayerId,
+            CancellationToken cancellationToken)
+        {
+            await this.mapLibreBroker.DeleteLayerByIdAsync(currentMapLayer.Id, cancellationToken);
+
+            try
+            {
+                await this.mapLibreBroker.InsertLayerAsync(newMapLayer, nextMapLayerId, cancellationToken);
+            }
+            catch (Exception)
+            {
+                await this.mapLibreBroker.InsertLayerAsync(
+                    currentMapLayer,
+                    GetNextLayerId(mapLayers, currentMapLayer),
+                    CancellationToken.None);
+
+                throw;
+            }
+        }
+
+        private static string GetNextLayerId(List<MapLayer> mapLayers, MapLayer mapLayer)
+        {
+            return mapLayers.Where(layer => layer.Id != mapLayer.Id && CompareLayers(layer, mapLayer) > 0)
+                .Order(Comparer<MapLayer>.Create(CompareLayers))
+                    .FirstOrDefault()?.Id;
+        }
+
+        private static int CompareLayers(MapLayer firstMapLayer, MapLayer secondMapLayer)
+        {
+            return firstMapLayer.Order == secondMapLayer.Order
+                ? string.CompareOrdinal(firstMapLayer.Id, secondMapLayer.Id)
+                : firstMapLayer.Order.CompareTo(secondMapLayer.Order);
         }
 
         private static CameraConstraints CreateDefaultConstraints()
