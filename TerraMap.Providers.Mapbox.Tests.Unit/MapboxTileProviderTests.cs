@@ -10,9 +10,12 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Abstractions.Tiles.Exceptions;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTiles.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox.Tests.Unit
 {
@@ -130,6 +133,60 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
             createAction.Should().Throw<ArgumentException>();
         }
 
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new MapboxTileValidationException(GetRandomString(), innerException),
+                    typeof(ITileProviderValidationException)
+                },
+                {
+                    new MapboxTileDependencyValidationException(GetRandomString(), innerException),
+                    typeof(ITileProviderValidationException)
+                },
+                {
+                    new MapboxTileDependencyException(GetRandomString(), innerException),
+                    typeof(ITileProviderDependencyException)
+                },
+                {
+                    new MapboxTileServiceException(GetRandomString(), innerException),
+                    typeof(ITileProviderServiceException)
+                }
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            TileCoordinate someTileCoordinate = new Filler<TileCoordinate>().Create();
+
+            this.mapboxTileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Tile> getTileTask =
+                this.mapboxTileProvider.GetTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            Exception actualException =
+                await Assert.ThrowsAnyAsync<Exception>(getTileTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
         private static MapboxConfiguration CreateConfiguration()
         {
             var mapboxConfiguration = new MapboxConfiguration();
@@ -137,5 +194,8 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             return mapboxConfiguration;
         }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
     }
 }
