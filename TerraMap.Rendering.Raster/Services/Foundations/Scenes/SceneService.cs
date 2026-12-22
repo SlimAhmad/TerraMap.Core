@@ -130,10 +130,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask AddOrModifySourceAsync(
+        public async ValueTask AddOrModifySourceAsync(
             SceneSource sceneSource,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+            await this.sceneBroker.UpsertSourceAsync(sceneSource);
+        }
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
