@@ -163,6 +163,16 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapImageOnAddOrModify(MapImage mapImage)
+        {
+            ValidateIsNotNull(mapImage, name: "Map image");
+
+            Validate(
+                (Rule: IsInvalid(mapImage.Id), Parameter: nameof(MapImage.Id)),
+                (Rule: IsInvalid(mapImage.Content), Parameter: nameof(MapImage.Content)),
+                (Rule: IsNotPositive(mapImage.PixelRatio), Parameter: nameof(MapImage.PixelRatio)));
+        }
+
         private static void ValidateMapElement(ElementReference mapElement)
         {
             if (string.IsNullOrWhiteSpace(mapElement.Id))
@@ -258,6 +268,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             Condition = pitch is not (>= 0 and <= MaximumPitch),
             Message = $"Value must be between 0 and {MaximumPitch}"
+        };
+
+        private static dynamic IsNotPositive(double number) => new
+        {
+            Condition = double.IsFinite(number) is false || number <= 0,
+            Message = "Value must be more than 0"
         };
 
         private static dynamic IsNotFinite(double number) => new
