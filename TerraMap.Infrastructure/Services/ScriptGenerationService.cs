@@ -173,7 +173,17 @@ namespace TerraMap.Infrastructure.Services
                     PullRequest = new PathPullRequestEvent
                     {
                         Branches = [branchName],
-                        Paths = ["Directory.*.props", "TerraMap.Bindings.*/**", "TerraMap.Mobile/**"]
+
+                        Paths =
+                        [
+                            "Directory.*.props",
+                            "TerraMap.Abstractions/**",
+                            "TerraMap.Bindings.*/**",
+                            "TerraMap.Core/**",
+                            "TerraMap.Mobile/**",
+                            "TerraMap.Rendering.Mapbox*/**",
+                            "TerraMap.Rendering.MapLibre.Styles/**"
+                        ]
                     }
                 },
 

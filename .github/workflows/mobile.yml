@@ -3,8 +3,12 @@ on:
   pull_request:
     paths:
     - Directory.*.props
+    - TerraMap.Abstractions/**
     - TerraMap.Bindings.*/**
+    - TerraMap.Core/**
     - TerraMap.Mobile/**
+    - TerraMap.Rendering.Mapbox*/**
+    - TerraMap.Rendering.MapLibre.Styles/**
     branches:
     - main
 jobs:
