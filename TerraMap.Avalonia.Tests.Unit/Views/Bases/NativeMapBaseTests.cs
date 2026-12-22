@@ -92,6 +92,23 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             platformHandleMock.VerifyNoOtherCalls();
         }
 
+        [AvaloniaFact]
+        public void ShouldReportFailureIfPlatformCannotShowViews()
+        {
+            // given
+            var actualExceptions = new List<Exception>();
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+            nativeMapBase.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+            NativeMapBase.HandleFactory = null;
+
+            // when
+            ShowWindow(nativeMapBase);
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeOfType<NotSupportedException>();
+            this.nativeMapRendererMock.VerifyNoOtherCalls();
+        }
+
         private NativeMapBase CreateNativeMapBase()
         {
             var nativeMapBase = new NativeMapBase();
