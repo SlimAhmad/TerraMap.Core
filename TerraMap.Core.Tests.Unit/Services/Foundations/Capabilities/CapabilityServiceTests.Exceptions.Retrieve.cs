@@ -64,5 +64,25 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Capabilities
             this.capabilityBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<MapCapabilities> retrieveMapCapabilitiesTask =
+                this.capabilityService.RetrieveMapCapabilitiesAsync(cancelledToken);
+
+            // then
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveMapCapabilitiesTask.AsTask);
+
+            actualException.CancellationToken.Should().Be(cancelledToken);
+            this.capabilityBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }
