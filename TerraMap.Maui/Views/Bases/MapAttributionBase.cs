@@ -38,6 +38,34 @@ namespace TerraMap.Maui.Views.Bases
 
         private void ChangeRenderer(ICanvasMapRenderer oldRenderer, ICanvasMapRenderer newRenderer)
         {
+            if (oldRenderer is not null)
+            {
+                oldRenderer.Invalidated -= OnInvalidated;
+            }
+
+            if (newRenderer is not null)
+            {
+                newRenderer.Invalidated += OnInvalidated;
+            }
+        }
+
+        private void OnInvalidated(object sender, EventArgs eventArgs) =>
+            Dispatcher.Dispatch(UpdateText);
+
+        private async void UpdateText()
+        {
+            if (Renderer is ICanvasMapRenderer canvasMapRenderer)
+            {
+                try
+                {
+                    List<string> attributions = await canvasMapRenderer.RetrieveAttributionsAsync();
+                    Text = string.Join(" | ", attributions);
+                }
+                catch (Exception)
+                {
+                    // The renderer has logged the failure. The last known credits stay visible.
+                }
+            }
         }
     }
 }
