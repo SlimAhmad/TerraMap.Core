@@ -147,5 +147,20 @@ namespace TerraMap.Avalonia.Views.Components
             get => this.state;
             private set => SetAndRaise(StateProperty, ref this.state, value);
         }
+
+        /// <inheritdoc />
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+
+            if (change.Property == RendererProperty)
+            {
+                ShowRenderer(change.GetNewValue<IMapRenderer>());
+            }
+            else if (change.Property == MapViewServiceProperty || change.Property == MapSourceIdProperty)
+            {
+                ShowTiles();
+            }
+        }
     }
 }
