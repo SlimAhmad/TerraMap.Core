@@ -1,0 +1,23 @@
+name: Integration Tests
+on:
+  pull_request:
+    paths:
+    - TerraMap.Providers.*/**
+    - TerraMap.Tests.Integration*/**
+    branches:
+    - main
+  schedule:
+  - cron: 0 2 * * *
+jobs:
+  integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+    - name: Setup .Net
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.100
+    - name: Test - Integration
+      run: dotnet test TerraMap.Tests.Integration --verbosity normal

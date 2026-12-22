@@ -18,6 +18,10 @@ namespace TerraMap.Infrastructure
                 projectName: "TerraMap.Core",
                 dotNetVersion: "11.0.100");
 
+            scriptGenerationService.GenerateIntegrationScript(
+                branchName: "main",
+                dotNetVersion: "11.0.100");
+
             scriptGenerationService.GeneratePrLintScript();
         }
     }

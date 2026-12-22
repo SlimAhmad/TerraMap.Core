@@ -8,6 +8,9 @@ using System.IO;
 using ADotNet.Clients;
 using ADotNet.Clients.Builders;
 using ADotNet.Models.Pipelines.GithubPipelines.DotNets;
+using ADotNet.Models.Pipelines.GithubPipelines.DotNets.Tasks;
+using ADotNet.Models.Pipelines.GithubPipelines.DotNets.Tasks.SetupDotNetTaskV5s;
+using TerraMap.Infrastructure.Models;
 
 namespace TerraMap.Infrastructure.Services
 {
@@ -78,6 +81,42 @@ namespace TerraMap.Infrastructure.Services
                 .SaveToFile($"{WorkflowsPath}/build.yml");
         }
 
+        public void GenerateIntegrationScript(string branchName, string dotNetVersion)
+        {
+            var githubPipeline = new GithubPipeline
+            {
+                Name = "Integration Tests",
+
+                OnEvents = new ScheduledEvents
+                {
+                    PullRequest = new PathPullRequestEvent
+                    {
+                        Branches = [branchName],
+                        Paths = ["TerraMap.Providers.*/**", "TerraMap.Tests.Integration*/**"]
+                    },
+
+                    Schedule = [new Schedule { Cron = "0 2 * * *" }]
+                },
+
+                Jobs = new Dictionary<string, Job>
+                {
+                    {
+                        "integration",
+                        new Job
+                        {
+                            Name = "Integration Tests",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            Steps = CreateIntegrationSteps(dotNetVersion)
+                        }
+                    }
+                }
+            };
+
+            this.adotNetClient.SerializeAndWriteToFile(
+                adoPipeline: githubPipeline,
+                path: $"{WorkflowsPath}/integration.yml");
+        }
+
         public void GeneratePrLintScript()
         {
             var githubPipeline = new GithubPipeline
@@ -107,6 +146,26 @@ namespace TerraMap.Infrastructure.Services
             this.adotNetClient.SerializeAndWriteToFile(
                 adoPipeline: githubPipeline,
                 path: $"{WorkflowsPath}/prLinter.yml");
+        }
+
+        private static List<GithubTask> CreateIntegrationSteps(string dotNetVersion)
+        {
+            return
+            [
+                new CheckoutTaskV5 { Name = "Check out" },
+
+                new SetupDotNetTaskV5
+                {
+                    Name = "Setup .Net",
+                    With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Integration",
+                    Run = "dotnet test TerraMap.Tests.Integration --verbosity normal"
+                }
+            ];
         }
     }
 }
