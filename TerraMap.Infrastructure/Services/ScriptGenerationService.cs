@@ -101,6 +101,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Blazor Unit",
                         command:
                             "dotnet test TerraMap.Blazor.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Blazor Acceptance",
+                        command:
+                            "dotnet test TerraMap.Blazor.Tests.Acceptance " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");

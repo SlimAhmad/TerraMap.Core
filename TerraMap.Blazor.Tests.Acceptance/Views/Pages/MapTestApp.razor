@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>TerraMap acceptance tests</title>
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="TerraMap.Blazor.Tests.Acceptance.styles.css" />
+    <link rel="stylesheet" href="test.css" />
+</head>
+<body>
+    <MapTestPage @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>
