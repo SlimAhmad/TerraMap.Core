@@ -96,6 +96,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Avalonia Unit",
                         command:
                             "dotnet test TerraMap.Avalonia.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Blazor Unit",
+                        command:
+                            "dotnet test TerraMap.Blazor.Tests.Unit " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");
