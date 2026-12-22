@@ -23,5 +23,20 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         ValueTask ListenToTapsAsync(
             Func<ScreenPoint, ValueTask> tapHandler,
             CancellationToken cancellationToken = default);
+
+        ValueTask ModifyElementAsync(
+            ElementReference mapElement,
+            CancellationToken cancellationToken = default);
+
+        ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default);
+        ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default);
+
+        ValueTask<MapCamera> ModifyCameraAsync(
+            MapCamera mapCamera,
+            CameraTransition cameraTransition,
+            CancellationToken cancellationToken = default);
+
+        ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+        ValueTask RemoveMapAsync(CancellationToken cancellationToken = default);
     }
 }
