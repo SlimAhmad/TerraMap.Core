@@ -181,9 +181,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<Scene> RetrieveSceneAsync(CancellationToken cancellationToken = default)
+        public ValueTask<Scene> RetrieveSceneAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
             List<MapLayer> mapLayers = await this.sceneBroker.SelectAllLayersAsync();
             Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
 
@@ -193,7 +196,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                 Sources = sceneSources,
                 Layers = GetShownLayers(mapLayers, sceneSources, mapState.Camera.Zoom)
             };
-        }
+        },
+        cancellationToken);
 
         private static List<MapLayer> GetShownLayers(
             List<MapLayer> mapLayers,
