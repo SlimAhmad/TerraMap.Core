@@ -17,26 +17,32 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
     {
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
         ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
+
         ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
             CancellationToken cancellationToken = default);
+
         ValueTask<MapCamera> ModifyCameraByPanAsync(
             double deltaX,
             double deltaY,
             CancellationToken cancellationToken = default);
+
         ValueTask<MapCamera> ModifyCameraByZoomAsync(
             ScreenPoint screenPoint,
             double zoomDelta,
             CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
         ValueTask<Scene> RetrieveSceneAsync(CancellationToken cancellationToken = default);
+
         ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
+
         ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);

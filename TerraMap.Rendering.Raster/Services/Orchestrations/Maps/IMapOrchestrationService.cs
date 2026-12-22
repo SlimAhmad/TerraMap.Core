@@ -20,29 +20,36 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
     {
         ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default);
         ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
+
         ValueTask<MapCamera> ModifyCameraAsync(
             MapCamera mapCamera,
             CameraTransition cameraTransition,
             CancellationToken cancellationToken = default);
+
         ValueTask<MapCamera> ModifyCameraByPanAsync(
             double deltaX,
             double deltaY,
             CancellationToken cancellationToken = default);
+
         ValueTask<MapCamera> ModifyCameraByZoomAsync(
             ScreenPoint screenPoint,
             double zoomDelta,
             CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(MapSource mapSource, CancellationToken cancellationToken = default);
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default);
+
         ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
+
         ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
+
         ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
         ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default);
         ValueTask DrawMapAsync(SKCanvas canvas, CancellationToken cancellationToken = default);
