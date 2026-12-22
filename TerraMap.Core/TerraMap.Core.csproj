@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TerraMap.Core.Tests.Unit" />
+    <InternalsVisibleTo Include="TerraMap.Rendering.Raster" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
