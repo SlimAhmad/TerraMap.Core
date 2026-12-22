@@ -71,6 +71,19 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new TileDependencyException(GetRandomString(), innerException),
+                new TileServiceException(GetRandomString(), innerException),
+                new TileMemoryCacheDependencyException(GetRandomString(), innerException),
+                new TileMemoryCacheServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 

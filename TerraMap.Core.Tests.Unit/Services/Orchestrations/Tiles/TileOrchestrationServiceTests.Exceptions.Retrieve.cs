@@ -55,5 +55,46 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+
+            var expectedTileOrchestrationDependencyException =
+                new TileOrchestrationDependencyException(
+                    message: "Tile orchestration dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.tileMemoryCacheServiceMock.Setup(service =>
+                service.RetrieveTileByCoordinateAsync(someTileCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.tileOrchestrationService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            TileOrchestrationDependencyException actualTileOrchestrationDependencyException =
+                await Assert.ThrowsAsync<TileOrchestrationDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualTileOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedTileOrchestrationDependencyException);
+
+            VerifyMemoryCacheRead(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTileOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
