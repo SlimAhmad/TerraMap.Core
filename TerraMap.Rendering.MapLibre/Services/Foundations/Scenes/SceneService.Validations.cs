@@ -140,6 +140,49 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapLayerOnAddOrModify(MapLayer mapLayer)
+        {
+            ValidateIsNotNull(mapLayer, name: "Map layer");
+
+            Validate(
+                (Rule: IsInvalid(mapLayer.Id), Parameter: nameof(MapLayer.Id)),
+                (Rule: IsInvalid(mapLayer.SourceId), Parameter: nameof(MapLayer.SourceId)),
+                (Rule: IsInvalid(mapLayer.Type), Parameter: nameof(MapLayer.Type)),
+
+                (Rule: IsInvalidRange(mapLayer.MinimumZoom, mapLayer.MaximumZoom),
+                Parameter: nameof(MapLayer.MaximumZoom)));
+
+            foreach (string name in (mapLayer.StyleProperties ?? []).Keys)
+            {
+                if (LayerDocument.IsSupported(mapLayer.Type, name) is false)
+                {
+                    throw new NotSupportedSceneException(
+                        message: $"Style property {name} is not supported on {mapLayer.Type} layers.");
+                }
+            }
+        }
+
+        private static void ValidateLayerFitsSource(MapLayer mapLayer, SceneSource sceneSource)
+        {
+            bool isRasterLayer = mapLayer.Type is MapLayerType.Raster;
+            bool isRasterSource = sceneSource.Source.Type is MapSourceType.RasterTiles;
+
+            if (isRasterLayer != isRasterSource)
+            {
+                throw new NotSupportedSceneException(
+                    message: $"{mapLayer.Type} layers can't draw a source of type {sceneSource.Source.Type}.");
+            }
+
+            bool isVectorSource = sceneSource.Source.Type is MapSourceType.VectorTiles;
+
+            if (isVectorSource == string.IsNullOrWhiteSpace(mapLayer.SourceLayer))
+            {
+                throw new InvalidSceneException(
+                    message: $"Layer {mapLayer.Id} needs a source layer if its source has vector tiles, " +
+                        "and must not have one otherwise.");
+            }
+        }
+
         private static void ValidateSourceExists(Dictionary<string, SceneSource> sceneSources, string mapSourceId)
         {
             if (sceneSources.ContainsKey(mapSourceId) is false)
