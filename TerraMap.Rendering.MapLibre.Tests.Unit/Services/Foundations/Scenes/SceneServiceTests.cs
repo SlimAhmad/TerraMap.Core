@@ -1,0 +1,186 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using KellermanSoftware.CompareNetObjects;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.MapLibre.Brokers.Loggings;
+using TerraMap.Rendering.MapLibre.Brokers.MapLibres;
+using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
+using TerraMap.Rendering.MapLibre.Services.Foundations.Scenes;
+using Tynamix.ObjectFiller;
+using Xeptions;
+
+namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
+{
+    public partial class SceneServiceTests
+    {
+        private readonly Mock<IMapLibreBroker> mapLibreBrokerMock;
+        private readonly Mock<ILoggingBroker> loggingBrokerMock;
+        private readonly ISceneService sceneService;
+
+        public SceneServiceTests()
+        {
+            this.mapLibreBrokerMock = new Mock<IMapLibreBroker>();
+            this.loggingBrokerMock = new Mock<ILoggingBroker>();
+
+            this.sceneService = new SceneService(
+                mapLibreBroker: this.mapLibreBrokerMock.Object,
+                loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
+
+        private static double GetRandomNumber() =>
+            new IntRange(min: 2, max: 10).GetValue();
+
+        private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
+            actualException => actualException.SameExceptionAs(expectedException);
+
+        private static Coordinate CreateRandomCoordinate()
+        {
+            return new Coordinate
+            {
+                Latitude = GetRandomNumber(),
+                Longitude = GetRandomNumber()
+            };
+        }
+
+        private static MapCamera CreateRandomMapCamera()
+        {
+            return new MapCamera
+            {
+                Center = CreateRandomCoordinate(),
+                Zoom = GetRandomNumber()
+            };
+        }
+
+        private static MapViewport CreateRandomMapViewport()
+        {
+            return new MapViewport
+            {
+                Width = GetRandomNumber(),
+                Height = GetRandomNumber(),
+                PixelRatio = GetRandomNumber()
+            };
+        }
+
+        private static MapState CreateRandomMapState()
+        {
+            return new MapState
+            {
+                Camera = CreateRandomMapCamera(),
+                Padding = new MapPadding(),
+                Viewport = CreateRandomMapViewport(),
+                Constraints = new CameraConstraints { MaximumZoom = 20, MaximumPitch = 50 }
+            };
+        }
+
+        private static SceneSource CreateRandomSceneSource(params IGeometry[] geometries)
+        {
+            var sceneSource = new SceneSource();
+
+            sceneSource.Source = new MapSource
+            {
+                Id = GetRandomString(),
+                Type = MapSourceType.Features,
+                Features = geometries.Select(CreateRandomMapFeature).ToList()
+            };
+
+            return sceneSource;
+        }
+
+        private static MapFeature CreateRandomMapFeature(IGeometry geometry)
+        {
+            return new MapFeature
+            {
+                Id = GetRandomString(),
+                Geometry = geometry
+            };
+        }
+
+        private static MapLayer CreateRandomMapLayer(string mapSourceId, MapLayerType mapLayerType = MapLayerType.Line)
+        {
+            return new MapLayer
+            {
+                Id = GetRandomString(),
+                SourceId = mapSourceId,
+                Type = mapLayerType,
+                IsVisible = true,
+                MaximumZoom = 22,
+                IsHitTestable = true
+            };
+        }
+
+        private static Dictionary<string, SceneSource> CreateSceneSources(params SceneSource[] sceneSources) =>
+            sceneSources.ToDictionary(sceneSource => sceneSource.Source.Id);
+
+        private static SceneImage CreateRandomSceneImage()
+        {
+            return new SceneImage
+            {
+                Id = GetRandomString(),
+                Width = 1,
+                Height = 1
+            };
+        }
+
+        private void SetupMapIsCreated()
+        {
+            this.mapLibreBrokerMock.Setup(broker =>
+                broker.SelectIsMapCreatedAsync())
+                    .ReturnsAsync(true);
+        }
+
+        private void SetupSources(params SceneSource[] sceneSources)
+        {
+            this.mapLibreBrokerMock.Setup(broker =>
+                broker.SelectAllSourcesAsync())
+                    .ReturnsAsync(CreateSceneSources(sceneSources));
+        }
+
+        private void SetupLayers(params MapLayer[] mapLayers)
+        {
+            this.mapLibreBrokerMock.Setup(broker =>
+                broker.SelectAllLayersAsync())
+                    .ReturnsAsync([.. mapLayers]);
+        }
+
+        private void SetupCamera(MapCamera mapCamera)
+        {
+            this.mapLibreBrokerMock.Setup(broker =>
+                broker.SelectCameraAsync())
+                    .ReturnsAsync(mapCamera);
+        }
+
+        private void VerifyMapIsCreatedRead() =>
+            this.mapLibreBrokerMock.Verify(broker => broker.SelectIsMapCreatedAsync(), Times.Once);
+
+        private void VerifyCameraRead() =>
+            this.mapLibreBrokerMock.Verify(broker => broker.SelectCameraAsync(), Times.Once);
+
+        private void VerifySourcesRead() =>
+            this.mapLibreBrokerMock.Verify(broker => broker.SelectAllSourcesAsync(), Times.Once);
+
+        private void VerifyLayersRead() =>
+            this.mapLibreBrokerMock.Verify(broker => broker.SelectAllLayersAsync(), Times.Once);
+
+        private static Expression<Func<T, bool>> SameAs<T>(T expected) =>
+            actual => new CompareLogic().Compare(expected, actual).AreEqual;
+
+        private void VerifyNoOtherCalls()
+        {
+            this.mapLibreBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+    }
+}
