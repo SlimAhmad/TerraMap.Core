@@ -10,8 +10,8 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Moq;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Views.Bases;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {

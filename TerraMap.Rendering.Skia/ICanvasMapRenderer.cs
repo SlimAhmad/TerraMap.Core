@@ -9,8 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Skia
 {

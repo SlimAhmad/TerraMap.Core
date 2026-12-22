@@ -5,8 +5,8 @@
 
 using Avalonia;
 using Avalonia.Input;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Skia;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Avalonia.Views.Bases
 {

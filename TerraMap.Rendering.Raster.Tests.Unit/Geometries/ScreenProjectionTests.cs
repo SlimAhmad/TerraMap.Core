@@ -12,7 +12,6 @@ using TerraMap.Abstractions.Tiles;
 using TerraMap.Rendering.Raster.Geometries;
 using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Surfaces;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
 {

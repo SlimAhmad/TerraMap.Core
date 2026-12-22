@@ -7,9 +7,9 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Styles;
-using TerraMap.Rendering.Skia.Models.Renderers;
 using Native = Maplibre.NativeFfi;
 
 namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres

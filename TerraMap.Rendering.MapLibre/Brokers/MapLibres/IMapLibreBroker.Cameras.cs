@@ -6,7 +6,6 @@
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 {

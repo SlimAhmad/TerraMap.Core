@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Geometries;
-using TerraMap.Rendering.Skia.Models.Renderers;
+using TerraMap.Abstractions.Maps;
 
 namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Orchestrations.Maps
 {

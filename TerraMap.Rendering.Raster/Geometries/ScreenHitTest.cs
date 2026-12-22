@@ -5,8 +5,8 @@
 
 using System;
 using System.Collections.Generic;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Raster.Models.Renderers;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Rendering.Raster.Geometries
 {

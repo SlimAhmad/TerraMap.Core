@@ -15,7 +15,6 @@ using SkiaSharp;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Rendering.Skia;
-using TerraMap.Rendering.Skia.Models.Renderers;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {
