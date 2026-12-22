@@ -143,10 +143,14 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask RemoveSourceByIdAsync(
+        public async ValueTask RemoveSourceByIdAsync(
             string mapSourceId,
-            CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+            List<MapLayer> mapLayers = await this.sceneBroker.SelectAllLayersAsync();
+            await this.sceneBroker.DeleteSourceByIdAsync(mapSourceId);
+        }
 
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
