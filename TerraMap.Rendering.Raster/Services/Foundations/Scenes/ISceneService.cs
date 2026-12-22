@@ -30,5 +30,6 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             double zoomDelta,
             CancellationToken cancellationToken = default);
         ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
+        ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
     }
 }
