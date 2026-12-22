@@ -48,5 +48,20 @@ namespace TerraMap.Blazor.Tests.Unit
             // then
             createAction.Should().Throw<ArgumentException>();
         }
+
+        [Fact]
+        public void ShouldThrowArgumentExceptionWithoutTokenIfAccessTokenIsSecret()
+        {
+            // given
+            var configuration = new MapboxWebMapRendererConfiguration();
+            configuration.AccessToken = "sk." + Guid.NewGuid();
+
+            // when
+            Action createAction = () => new MapboxWebMapRenderer(configuration, this.jsRuntime);
+
+            // then
+            createAction.Should().Throw<ArgumentException>()
+                .Which.Message.Should().NotContain(configuration.AccessToken);
+        }
     }
 }
