@@ -2,11 +2,11 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 2. TerraMap draws raster maps in Avalonia apps, with markers, lines and polygons, and it caches tiles in memory and on disk. Vector maps with MapLibre come next. Nothing is published on NuGet yet.
+**Status:** phase 3. TerraMap draws maps in Avalonia and Blazor apps, with markers, lines and polygons. The Avalonia map has a raster renderer and a MapLibre renderer, and the Blazor map uses MapLibre GL JS. Tiles are cached in memory and on disk. Mapbox comes next. Nothing is published on NuGet yet.
 
 ## Show a map in Avalonia
 
-Reference `TerraMap.Avalonia` and `TerraMap.Providers.OpenStreetMap`, then create a tile client and a renderer:
+Reference `TerraMap.Avalonia`, `TerraMap.Rendering.Raster` and `TerraMap.Providers.OpenStreetMap`, then create a tile client and a renderer:
 
 ```csharp
 var terraMapClient = new TerraMapClient(new TerraMapConfiguration
@@ -50,7 +50,48 @@ await rasterMapRenderer.AddOrUpdateLayerAsync(new MapLayer
 dotnet run --project TerraMap.Samples.Avalonia
 ```
 
-Set `TERRAMAP_TILE_URL` to use another tile server, for example `http://localhost:8080/data/tiles/{z}/{x}/{y}.png`.
+Set `TERRAMAP_STYLE_URL` to start with a MapLibre style, or `TERRAMAP_TILE_URL` to use another tile server, for example `http://localhost:8080/data/tiles/{z}/{x}/{y}.png`.
+
+### Vector tiles, bearing and pitch
+
+Reference `TerraMap.Rendering.MapLibre` and use a `MapLibreMapRenderer` in the same control. It draws with MapLibre Native, and adds vector tiles, bearing, pitch, clustering and camera animations:
+
+```csharp
+var mapLibreMapRendererConfiguration = new MapLibreMapRendererConfiguration();
+mapLibreMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
+var mapLibreMapRenderer = new MapLibreMapRenderer(mapLibreMapRendererConfiguration);
+```
+
+Set `StyleUrl` to start with a MapLibre style. The renderer has been tested on Linux only.
+
+## Show a map in Blazor
+
+Reference `TerraMap.Blazor`. Create the renderer with the `IJSRuntime` of the page, and show it with the `MapBase` component. The component fills its parent, so give the parent a height:
+
+```razor
+<div style="height: 400px">
+    <MapBase Renderer="this.webMapRenderer" InitialCamera="this.mapCamera" Ready="AddMapAsync" />
+</div>
+```
+
+```csharp
+var mapLibreWebMapRendererConfiguration = new MapLibreWebMapRendererConfiguration();
+mapLibreWebMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
+this.webMapRenderer = new MapLibreWebMapRenderer(mapLibreWebMapRendererConfiguration, jsRuntime);
+```
+
+- Add the sources and layers in `Ready`, with the same calls as in Avalonia.
+- The map needs an interactive render mode. It has been tested with Blazor Server, not yet with WebAssembly or Blazor Hybrid.
+- Tiles of a `TerraMapClient` pass through .NET, so with Blazor Server your server downloads and caches them. The browser downloads a `StyleUrl` itself, so don't put a secret in it.
+- Create one renderer for each map, and dispose it with the page.
+
+[TerraMap.Samples.Blazor](TerraMap.Samples.Blazor) is a complete app. Start it and open http://localhost:5180:
+
+```bash
+dotnet run --project TerraMap.Samples.Blazor
+```
+
+It reads the same two environment variables as the Avalonia sample.
 
 ## Use the engine without a map
 
@@ -71,7 +112,7 @@ Invalid, unsupported or missing tiles throw `TileClientValidationException`. Pro
 
 ## Build and test
 
-You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts a tile server in a container.
+You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts a tile server in a container. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
 
 ```bash
 dotnet build
@@ -111,4 +152,4 @@ The logging, date-time and geometry brokers are support brokers and don't count.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The map maths is adapted from GMap.NET, see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+MIT. See [LICENSE](LICENSE). The map maths is adapted from GMap.NET, and `TerraMap.Blazor` includes MapLibre GL JS. See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
