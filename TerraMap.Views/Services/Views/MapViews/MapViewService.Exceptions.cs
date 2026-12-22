@@ -43,6 +43,20 @@ namespace TerraMap.Views.Services.Views.MapViews
                 throw await CreateAndLogDependencyExceptionAsync(
                     capabilityClientServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapViewException =
+                    new TimeoutMapViewException(
+                        message: "Failed map view timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapViewException);
+            }
         }
 
         private async ValueTask<MapViewValidationException> CreateAndLogValidationExceptionAsync(
