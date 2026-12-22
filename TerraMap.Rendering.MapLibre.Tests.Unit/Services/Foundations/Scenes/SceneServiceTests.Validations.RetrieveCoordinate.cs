@@ -1,0 +1,99 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes.Exceptions;
+using TerraMap.Rendering.Skia.Models.Renderers;
+
+namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
+{
+    public partial class SceneServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveCoordinateByPointIfPointIsInvalidAndLogItAsync()
+        {
+            // given
+            var invalidPoint = new ScreenPoint(X: double.NaN, Y: double.NaN);
+
+            var invalidSceneException =
+                new InvalidSceneException(
+                    message: "Map is invalid, fix the errors and try again.");
+
+            invalidSceneException.UpsertDataList(
+                key: nameof(ScreenPoint.X),
+                value: "Value must be a finite number");
+
+            invalidSceneException.UpsertDataList(
+                key: nameof(ScreenPoint.Y),
+                value: "Value must be a finite number");
+
+            var expectedSceneValidationException =
+                new SceneValidationException(
+                    message: "Scene validation error occurred, fix the errors and try again.",
+                    innerException: invalidSceneException);
+
+            // when
+            ValueTask<Coordinate> retrieveCoordinateByPointTask =
+                this.sceneService.RetrieveCoordinateByPointAsync(
+                    invalidPoint,
+                    TestContext.Current.CancellationToken);
+
+            SceneValidationException actualSceneValidationException =
+                await Assert.ThrowsAsync<SceneValidationException>(
+                    retrieveCoordinateByPointTask.AsTask);
+
+            // then
+            actualSceneValidationException.Should().BeEquivalentTo(
+                expectedSceneValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedSceneValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveCoordinateByPointIfMapIsNotFoundAndLogItAsync()
+        {
+            // given
+            var notFoundSceneException =
+                new NotFoundSceneException(
+                    message: "Could not find the map, initialize the renderer first.");
+
+            var expectedSceneValidationException =
+                new SceneValidationException(
+                    message: "Scene validation error occurred, fix the errors and try again.",
+                    innerException: notFoundSceneException);
+
+            // when
+            ValueTask<Coordinate> retrieveCoordinateByPointTask =
+                this.sceneService.RetrieveCoordinateByPointAsync(
+                    new ScreenPoint(X: 1, Y: 1),
+                    TestContext.Current.CancellationToken);
+
+            SceneValidationException actualSceneValidationException =
+                await Assert.ThrowsAsync<SceneValidationException>(
+                    retrieveCoordinateByPointTask.AsTask);
+
+            // then
+            actualSceneValidationException.Should().BeEquivalentTo(
+                expectedSceneValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedSceneValidationException))),
+                        Times.Once);
+
+            VerifyMapIsCreatedRead();
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
