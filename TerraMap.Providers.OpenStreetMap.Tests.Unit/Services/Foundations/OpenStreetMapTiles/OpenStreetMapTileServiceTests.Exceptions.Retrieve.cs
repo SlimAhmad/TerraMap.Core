@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
@@ -142,6 +144,53 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit.Services.Foundations.OpenS
                     innerException: failedOpenStreetMapTileDependencyException);
 
             SetupBrokerFailure(someTileCoordinate, httpRequestException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.openStreetMapTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            OpenStreetMapTileDependencyException actualOpenStreetMapTileDependencyException =
+                await Assert.ThrowsAsync<OpenStreetMapTileDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualOpenStreetMapTileDependencyException.Should().BeEquivalentTo(
+                expectedOpenStreetMapTileDependencyException);
+
+            VerifyBrokerCall(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOpenStreetMapTileDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutOpenStreetMapTileException =
+                new TimeoutOpenStreetMapTileException(
+                    message: "Failed OpenStreetMap tile timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedOpenStreetMapTileDependencyException =
+                new OpenStreetMapTileDependencyException(
+                    message: "OpenStreetMap tile dependency error occurred, contact support.",
+                    innerException: timeoutOpenStreetMapTileException);
+
+            SetupBrokerFailure(someTileCoordinate, operationCanceledException);
 
             // when
             ValueTask<Tile> retrieveTileTask =
