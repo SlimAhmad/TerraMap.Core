@@ -1,0 +1,61 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading.Tasks;
+using Com.Mapbox.Bindgen;
+using Com.Mapbox.Geojson;
+using Com.Mapbox.Maps;
+using Com.Mapbox.Maps.Plugins.Gestures;
+using TerraMap.Rendering.Mapbox.Models.Brokers.Mapboxes.Exceptions;
+
+namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
+{
+    internal partial class MapboxBroker
+    {
+        private sealed class CameraChangedCallback(Action action) : Java.Lang.Object, ICameraChangedCallback
+        {
+            public void Run(CameraChanged cameraChanged) =>
+                action();
+        }
+
+        private sealed class MapClickListener(Action<Point> action) : Java.Lang.Object, IOnMapClickListener
+        {
+            public bool OnMapClick(Point point)
+            {
+                action(point);
+
+                return false;
+            }
+        }
+
+        private sealed class StyleLoadedCallback(TaskCompletionSource completion)
+            : Java.Lang.Object, Style.IOnStyleLoaded
+        {
+            public void OnStyleLoaded(Style style) =>
+                completion.TrySetResult();
+        }
+
+        private sealed class MapLoadingErrorCallback(TaskCompletionSource completion)
+            : Java.Lang.Object, IMapLoadingErrorCallback
+        {
+            public void Run(MapLoadingError mapLoadingError)
+            {
+                // The map still works when a tile, a sprite or a glyph can't be loaded.
+                if (mapLoadingError.Type.Equals(MapLoadingErrorType.Style))
+                {
+                    completion.TrySetException(new MapboxException(mapLoadingError.Message));
+                }
+            }
+        }
+
+        private sealed class FeaturesCallback(TaskCompletionSource<Expected> completion)
+            : Java.Lang.Object, IQueryRenderedFeaturesCallback
+        {
+            public void Run(Expected features) =>
+                completion.TrySetResult(features);
+        }
+    }
+}
