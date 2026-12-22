@@ -97,8 +97,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        public async ValueTask RefreshSizeAsync(CancellationToken cancellationToken = default)
+        {
+            await ValidateMapIsCreatedAsync();
+            await this.mapLibreBroker.UpdateSizeAsync(cancellationToken);
+        }
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
