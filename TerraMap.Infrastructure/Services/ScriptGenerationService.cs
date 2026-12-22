@@ -63,6 +63,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Raster Unit",
                         command:
                             "dotnet test TerraMap.Rendering.Raster.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Raster Acceptance",
+                        command:
+                            "dotnet test TerraMap.Rendering.Raster.Tests.Acceptance " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");
