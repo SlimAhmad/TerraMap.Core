@@ -48,7 +48,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTiles
             DateTimeOffset currentDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             return MapToTile(mapboxTile, tileCoordinate, currentDate);
-        });
+        }, cancellationToken);
 
         private static Tile MapToTile(
             MapboxTile mapboxTile,
