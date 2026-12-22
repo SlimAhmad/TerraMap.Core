@@ -231,5 +231,49 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit.Services.Foundations.OpenS
             await Assert.ThrowsAsync<OperationCanceledException>(retrieveTileTask.AsTask);
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedOpenStreetMapTileServiceException =
+                new FailedOpenStreetMapTileServiceException(
+                    message: "Failed OpenStreetMap tile service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedOpenStreetMapTileServiceException =
+                new OpenStreetMapTileServiceException(
+                    message: "OpenStreetMap tile service error occurred, contact support.",
+                    innerException: failedOpenStreetMapTileServiceException);
+
+            SetupBrokerFailure(someTileCoordinate, serviceException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.openStreetMapTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            OpenStreetMapTileServiceException actualOpenStreetMapTileServiceException =
+                await Assert.ThrowsAsync<OpenStreetMapTileServiceException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualOpenStreetMapTileServiceException.Should().BeEquivalentTo(
+                expectedOpenStreetMapTileServiceException);
+
+            VerifyBrokerCall(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOpenStreetMapTileServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
