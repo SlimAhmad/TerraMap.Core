@@ -32,5 +32,16 @@ namespace TerraMap.Core.Services.Foundations.TileMemoryCaches
 
             return await this.tileMemoryCacheBroker.SetTileAsync(tile, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Tile> RetrieveTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTileCoordinateIsNotNull(tileCoordinate);
+
+            return await this.tileMemoryCacheBroker.GetTileAsync(tileCoordinate, cancellationToken);
+        }, cancellationToken);
     }
 }
