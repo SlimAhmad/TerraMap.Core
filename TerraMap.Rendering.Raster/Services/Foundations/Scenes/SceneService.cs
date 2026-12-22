@@ -181,6 +181,37 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<Scene> RetrieveSceneAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+            List<MapLayer> mapLayers = await this.sceneBroker.SelectAllLayersAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+
+            return new Scene
+            {
+                State = mapState,
+                Sources = sceneSources,
+                Layers = GetShownLayers(mapLayers, sceneSources, mapState.Camera.Zoom)
+            };
+        },
+        cancellationToken);
+
+        private static List<MapLayer> GetShownLayers(
+            List<MapLayer> mapLayers,
+            Dictionary<string, SceneSource> sceneSources,
+            double zoom)
+        {
+            return mapLayers.Where(layer =>
+                sceneSources.ContainsKey(layer.SourceId)
+                    && layer.IsVisible && zoom >= layer.MinimumZoom && zoom <= layer.MaximumZoom)
+                    .OrderBy(layer => layer.Order)
+                        .ThenBy(layer => layer.Id, StringComparer.Ordinal)
+                            .ToList();
+        }
+
         private async ValueTask<MapCamera> UpdateCameraAsync(MapState mapState, MapCamera mapCamera)
         {
             MapCamera newMapCamera = ConstrainCamera(mapCamera, mapState.Constraints);
