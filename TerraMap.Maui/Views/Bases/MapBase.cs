@@ -89,7 +89,20 @@ namespace TerraMap.Maui.Views.Bases
             this.initializedRenderer = null;
             this.mapViewport = null;
             ShowFrame(newFrame: null);
+
+            if (oldRenderer is not null)
+            {
+                oldRenderer.Invalidated -= OnInvalidated;
+            }
+
+            if (newRenderer is not null)
+            {
+                newRenderer.Invalidated += OnInvalidated;
+            }
         }
+
+        private void OnInvalidated(object sender, EventArgs eventArgs) =>
+            Dispatcher.Dispatch(DrawFrames);
 
         private async ValueTask ReportFailureAsync(Func<ValueTask> function)
         {
