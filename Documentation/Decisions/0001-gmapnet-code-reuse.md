@@ -1,6 +1,6 @@
 # Decision 1: Reuse GMap.NET code selectively
 
-- Status: proposed. Merging this file accepts it
+- Status: accepted on 22 December 2026, when pull request 1 was merged
 - Date: 22 December 2026
 
 ## Context
