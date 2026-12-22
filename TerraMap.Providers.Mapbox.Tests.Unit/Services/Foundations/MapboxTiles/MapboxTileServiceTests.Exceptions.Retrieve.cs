@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
@@ -147,6 +149,53 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTiles
                     innerException: failedMapboxTileDependencyException);
 
             SetupBrokerFailure(someTileCoordinate, httpRequestException);
+
+            // when
+            ValueTask<Tile> retrieveTileTask =
+                this.mapboxTileService.RetrieveTileAsync(
+                    someTileCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTileDependencyException actualMapboxTileDependencyException =
+                await Assert.ThrowsAsync<MapboxTileDependencyException>(
+                    retrieveTileTask.AsTask);
+
+            // then
+            actualMapboxTileDependencyException.Should().BeEquivalentTo(
+                expectedMapboxTileDependencyException);
+
+            VerifyBrokerCall(someTileCoordinate);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTileDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            TileCoordinate someTileCoordinate = CreateRandomTileCoordinate();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutMapboxTileException =
+                new TimeoutMapboxTileException(
+                    message: "Failed Mapbox tile timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedMapboxTileDependencyException =
+                new MapboxTileDependencyException(
+                    message: "Mapbox tile dependency error occurred, contact support.",
+                    innerException: timeoutMapboxTileException);
+
+            SetupBrokerFailure(someTileCoordinate, operationCanceledException);
 
             // when
             ValueTask<Tile> retrieveTileTask =
