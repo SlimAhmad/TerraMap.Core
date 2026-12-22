@@ -263,13 +263,17 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask RemoveStateAsync(CancellationToken cancellationToken = default)
+        public ValueTask RemoveStateAsync(CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (await this.mapLibreBroker.SelectIsMapCreatedAsync())
             {
                 await DeleteMapAsync(cancellationToken);
             }
-        }
+        },
+        cancellationToken);
 
         private async ValueTask DeleteMapAsync(CancellationToken cancellationToken)
         {
