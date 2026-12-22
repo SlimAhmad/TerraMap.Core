@@ -1,0 +1,48 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
+using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Blazor.Brokers.Loggings;
+using TerraMap.Blazor.Brokers.MapLibres;
+using TerraMap.Rendering.MapLibre.Styles.Models;
+
+namespace TerraMap.Blazor.Services.Foundations.Scenes
+{
+    internal partial class SceneService : ISceneService
+    {
+        private const double DefaultMaximumZoom = 22;
+        private const double DefaultMaximumPitch = 60;
+        private const double MaximumPitch = 85;
+        private readonly IMapLibreBroker mapLibreBroker;
+        private readonly ILoggingBroker loggingBroker;
+
+        public SceneService(IMapLibreBroker mapLibreBroker, ILoggingBroker loggingBroker)
+        {
+            this.mapLibreBroker = mapLibreBroker;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask ListenToTileRequestsAsync(
+            Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateIsNotNull(tileRequestHandler, name: "Tile request handler");
+            await this.mapLibreBroker.ListenToTileRequestsAsync(tileRequestHandler);
+        },
+        cancellationToken);
+    }
+}
