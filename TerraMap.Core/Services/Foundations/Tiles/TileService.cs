@@ -37,6 +37,6 @@ namespace TerraMap.Core.Services.Foundations.Tiles
             ValidateTileExists(maybeTile, tileCoordinate);
 
             return maybeTile;
-        });
+        }, cancellationToken);
     }
 }

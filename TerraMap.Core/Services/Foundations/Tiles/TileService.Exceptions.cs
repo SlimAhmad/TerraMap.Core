@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Abstractions.Tiles.Exceptions;
@@ -17,11 +18,26 @@ namespace TerraMap.Core.Services.Foundations.Tiles
         private delegate ValueTask<Tile> ReturningTileFunction();
 
         private async ValueTask<Tile> TryCatch(
-            ReturningTileFunction returningTileFunction)
+            ReturningTileFunction returningTileFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningTileFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutTileException =
+                    new TimeoutTileException(
+                        message: "Failed tile timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutTileException);
             }
             catch (NullTileCoordinateException nullTileCoordinateException)
             {
