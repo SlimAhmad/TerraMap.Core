@@ -2,9 +2,57 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 1. The engine core has models, map maths, provider and renderer contracts, and clients for tiles and capabilities. It doesn't draw a map yet. That starts in phase 2.
+**Status:** phase 2. TerraMap draws raster maps in Avalonia apps, with markers, lines and polygons, and it caches tiles in memory and on disk. Vector maps with MapLibre come next. Nothing is published on NuGet yet.
 
-## Use the engine
+## Show a map in Avalonia
+
+Reference `TerraMap.Avalonia` and `TerraMap.Providers.OpenStreetMap`, then create a tile client and a renderer:
+
+```csharp
+var terraMapClient = new TerraMapClient(new TerraMapConfiguration
+{
+    TileProvider = new OpenStreetMapTileProvider(new OpenStreetMapConfiguration
+    {
+        UserAgent = "MyApp/1.0"
+    }),
+    TileStorageFilePath = "tiles.db"
+});
+
+var rasterMapRendererConfiguration = new RasterMapRendererConfiguration();
+rasterMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
+var rasterMapRenderer = new RasterMapRenderer(rasterMapRendererConfiguration);
+```
+
+Give the renderer to a `MapBase` control, and add the source and a layer when the control raises `Ready`:
+
+```csharp
+await rasterMapRenderer.AddOrUpdateSourceAsync(
+    new MapSource { Id = "streets", Type = MapSourceType.RasterTiles });
+
+await rasterMapRenderer.AddOrUpdateLayerAsync(new MapLayer
+{
+    Id = "streets",
+    SourceId = "streets",
+    Type = MapLayerType.Raster,
+    IsVisible = true,
+    MaximumZoom = 22
+});
+```
+
+- Put a `MapAttributionBase` over a corner of the map. OpenStreetMap requires its credit to be visible.
+- The public OpenStreetMap servers are for light use and don't allow bulk downloads. Read their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), or set `TileUrlTemplate` to your own server.
+- The raster renderer doesn't support bearing, pitch, clustering, vector tiles or camera animations. It throws `RasterMapRendererValidationException` if you ask for them.
+- The app owns the renderer and the clients, and disposes the renderer first.
+
+[TerraMap.Samples.Avalonia](TerraMap.Samples.Avalonia) is a complete app:
+
+```bash
+dotnet run --project TerraMap.Samples.Avalonia
+```
+
+Set `TERRAMAP_TILE_URL` to use another tile server, for example `http://localhost:8080/data/tiles/{z}/{x}/{y}.png`.
+
+## Use the engine without a map
 
 TerraMap hosts nothing. You give it a tile provider, which is a class that implements `ITileProvider`:
 
@@ -23,7 +71,7 @@ Invalid, unsupported or missing tiles throw `TileClientValidationException`. Pro
 
 ## Build and test
 
-You need the .NET 11 SDK.
+You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts a tile server in a container.
 
 ```bash
 dotnet build
@@ -41,7 +89,7 @@ dotnet TerraMap.Infrastructure.dll
 
 ## Service hierarchy
 
-A unit test checks these rules for every service in `TerraMap.Core`:
+A unit test checks these rules for every service in every package:
 
 | Layer | Depends on | Count |
 | --- | --- | --- |
