@@ -31,6 +31,8 @@ namespace TerraMap.Views.Services.Views.MapViews
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            ValidateMapSourceId(mapSourceId);
+
             MapCapabilities mapCapabilities =
                 await this.capabilityClient.RetrieveMapCapabilitiesAsync(cancellationToken);
 

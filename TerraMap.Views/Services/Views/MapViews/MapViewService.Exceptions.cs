@@ -7,6 +7,8 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Views.Models.Views.MapViews;
+using TerraMap.Views.Models.Views.MapViews.Exceptions;
+using Xeptions;
 
 namespace TerraMap.Views.Services.Views.MapViews
 {
@@ -18,7 +20,27 @@ namespace TerraMap.Views.Services.Views.MapViews
             ReturningMapViewFunction returningMapViewFunction,
             CancellationToken cancellationToken)
         {
-            return await returningMapViewFunction();
+            try
+            {
+                return await returningMapViewFunction();
+            }
+            catch (InvalidMapViewException invalidMapViewException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidMapViewException);
+            }
+        }
+
+        private async ValueTask<MapViewValidationException> CreateAndLogValidationExceptionAsync(
+            Xeption exception)
+        {
+            var mapViewValidationException =
+                new MapViewValidationException(
+                    message: "Map view validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapViewValidationException);
+
+            return mapViewValidationException;
         }
     }
 }
