@@ -36,6 +36,26 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     tripProcessingDependencyValidationException.InnerException as Xeption);
             }
+            catch (RouteProcessingDependencyException routeProcessingDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    routeProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (RouteProcessingServiceException routeProcessingServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    routeProcessingServiceException.InnerException as Xeption);
+            }
+            catch (TripProcessingDependencyException tripProcessingDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (TripProcessingServiceException tripProcessingServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripProcessingServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<TripPlanningOrchestrationDependencyValidationException>
@@ -49,6 +69,19 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             await this.loggingBroker.LogErrorAsync(tripPlanningOrchestrationDependencyValidationException);
 
             return tripPlanningOrchestrationDependencyValidationException;
+        }
+
+        private async ValueTask<TripPlanningOrchestrationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tripPlanningOrchestrationDependencyException =
+                new TripPlanningOrchestrationDependencyException(
+                    message: "Trip planning orchestration dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripPlanningOrchestrationDependencyException);
+
+            return tripPlanningOrchestrationDependencyException;
         }
     }
 }
