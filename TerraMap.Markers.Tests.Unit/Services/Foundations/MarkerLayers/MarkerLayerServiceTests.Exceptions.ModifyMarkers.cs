@@ -56,7 +56,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerLayers
 
             // when
             ValueTask actualTask =
-                this.markerLayerService.ModifyMarkersAsync(someMarkers, TimeSpan.Zero, TestContext.Current.CancellationToken);
+                this.markerLayerService.ModifyMarkersAsync(
+                    someMarkers,
+                    TimeSpan.Zero,
+                    TestContext.Current.CancellationToken);
 
             MarkerLayerDependencyException actualMarkerLayerDependencyException =
                 await Assert.ThrowsAsync<MarkerLayerDependencyException>(actualTask.AsTask);
@@ -101,7 +104,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerLayers
 
             // when
             ValueTask actualTask =
-                this.markerLayerService.ModifyMarkersAsync(someMarkers, TimeSpan.Zero, TestContext.Current.CancellationToken);
+                this.markerLayerService.ModifyMarkersAsync(
+                    someMarkers,
+                    TimeSpan.Zero,
+                    TestContext.Current.CancellationToken);
 
             MarkerLayerServiceException actualMarkerLayerServiceException =
                 await Assert.ThrowsAsync<MarkerLayerServiceException>(actualTask.AsTask);
@@ -146,7 +152,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerLayers
 
             // when
             ValueTask actualTask =
-                this.markerLayerService.ModifyMarkersAsync(someMarkers, TimeSpan.Zero, TestContext.Current.CancellationToken);
+                this.markerLayerService.ModifyMarkersAsync(
+                    someMarkers,
+                    TimeSpan.Zero,
+                    TestContext.Current.CancellationToken);
 
             MarkerLayerDependencyValidationException actualMarkerLayerDependencyValidationException =
                 await Assert.ThrowsAsync<MarkerLayerDependencyValidationException>(actualTask.AsTask);
@@ -192,7 +201,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerLayers
 
             // when
             ValueTask actualTask =
-                this.markerLayerService.ModifyMarkersAsync(someMarkers, TimeSpan.Zero, TestContext.Current.CancellationToken);
+                this.markerLayerService.ModifyMarkersAsync(
+                    someMarkers,
+                    TimeSpan.Zero,
+                    TestContext.Current.CancellationToken);
 
             MarkerLayerDependencyException actualMarkerLayerDependencyException =
                 await Assert.ThrowsAsync<MarkerLayerDependencyException>(actualTask.AsTask);

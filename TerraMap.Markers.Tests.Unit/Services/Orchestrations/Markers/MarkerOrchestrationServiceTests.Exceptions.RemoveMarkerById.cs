@@ -125,7 +125,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnRemoveMarkerByIdIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnRemoveMarkerIfValidationErrorOccursAndLogItAsync(
             Xeption dependencyException)
         {
             // given

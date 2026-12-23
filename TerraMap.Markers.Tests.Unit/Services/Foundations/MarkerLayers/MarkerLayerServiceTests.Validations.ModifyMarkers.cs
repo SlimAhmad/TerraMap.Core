@@ -66,7 +66,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerLayers
 
             // when
             ValueTask actualTask =
-                this.markerLayerService.ModifyMarkersAsync(nullMarkers, TimeSpan.Zero, TestContext.Current.CancellationToken);
+                this.markerLayerService.ModifyMarkersAsync(
+                    nullMarkers,
+                    TimeSpan.Zero,
+                    TestContext.Current.CancellationToken);
 
             MarkerLayerValidationException actualMarkerLayerValidationException =
                 await Assert.ThrowsAsync<MarkerLayerValidationException>(actualTask.AsTask);

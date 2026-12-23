@@ -105,8 +105,9 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
             }
         }
 
-        private async ValueTask<MarkerOrchestrationDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
-            Xeption exception)
+        private async ValueTask<MarkerOrchestrationDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(
+                Xeption exception)
         {
             var markerOrchestrationDependencyValidationException =
                 new MarkerOrchestrationDependencyValidationException(

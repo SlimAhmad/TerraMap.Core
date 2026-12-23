@@ -57,7 +57,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
             // when
             ValueTask<bool> actualTask =
-                this.markerOrchestrationService.AddOrModifyMarkersAsync(someMarkers, TestContext.Current.CancellationToken);
+                this.markerOrchestrationService.AddOrModifyMarkersAsync(
+                    someMarkers,
+                    TestContext.Current.CancellationToken);
 
             MarkerOrchestrationDependencyException actualMarkerOrchestrationDependencyException =
                 await Assert.ThrowsAsync<MarkerOrchestrationDependencyException>(actualTask.AsTask);
@@ -102,7 +104,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
             // when
             ValueTask<bool> actualTask =
-                this.markerOrchestrationService.AddOrModifyMarkersAsync(someMarkers, TestContext.Current.CancellationToken);
+                this.markerOrchestrationService.AddOrModifyMarkersAsync(
+                    someMarkers,
+                    TestContext.Current.CancellationToken);
 
             MarkerOrchestrationServiceException actualMarkerOrchestrationServiceException =
                 await Assert.ThrowsAsync<MarkerOrchestrationServiceException>(actualTask.AsTask);
@@ -125,7 +129,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddOrModifyMarkersIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnAddOrModifyIfValidationErrorOccursAndLogItAsync(
             Xeption dependencyException)
         {
             // given
@@ -142,7 +146,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
             // when
             ValueTask<bool> actualTask =
-                this.markerOrchestrationService.AddOrModifyMarkersAsync(someMarkers, TestContext.Current.CancellationToken);
+                this.markerOrchestrationService.AddOrModifyMarkersAsync(
+                    someMarkers,
+                    TestContext.Current.CancellationToken);
 
             MarkerOrchestrationDependencyValidationException actualMarkerOrchestrationDependencyValidationException =
                 await Assert.ThrowsAsync<MarkerOrchestrationDependencyValidationException>(actualTask.AsTask);
@@ -182,7 +188,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
             // when
             ValueTask<bool> actualTask =
-                this.markerOrchestrationService.AddOrModifyMarkersAsync(someMarkers, TestContext.Current.CancellationToken);
+                this.markerOrchestrationService.AddOrModifyMarkersAsync(
+                    someMarkers,
+                    TestContext.Current.CancellationToken);
 
             MarkerOrchestrationDependencyException actualMarkerOrchestrationDependencyException =
                 await Assert.ThrowsAsync<MarkerOrchestrationDependencyException>(actualTask.AsTask);

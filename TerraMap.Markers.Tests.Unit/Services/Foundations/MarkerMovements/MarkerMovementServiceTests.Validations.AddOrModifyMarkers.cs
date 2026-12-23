@@ -55,7 +55,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerMovements
         [InlineData(null)]
         [InlineData("")]
         [InlineData(" ")]
-        public async Task ShouldThrowValidationExceptionOnAddOrModifyMarkersIfMarkerIsInvalidAndLogItAsync(string invalidText)
+        public async Task ShouldThrowValidationExceptionOnAddOrModifyMarkersIfMarkerIsInvalidAndLogItAsync(
+            string invalidText)
         {
             // given
             var invalidMarker = new MarkerAnnotation
@@ -93,7 +94,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerMovements
 
             // when
             ValueTask<MarkerFrame> actualTask =
-                this.markerMovementService.AddOrModifyMarkersAsync([invalidMarker], TestContext.Current.CancellationToken);
+                this.markerMovementService.AddOrModifyMarkersAsync(
+                    [invalidMarker],
+                    TestContext.Current.CancellationToken);
 
             MarkerMovementValidationException actualMarkerMovementValidationException =
                 await Assert.ThrowsAsync<MarkerMovementValidationException>(actualTask.AsTask);

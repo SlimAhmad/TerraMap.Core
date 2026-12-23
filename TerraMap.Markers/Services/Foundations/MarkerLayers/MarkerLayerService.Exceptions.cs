@@ -108,8 +108,9 @@ namespace TerraMap.Markers.Services.Foundations.MarkerLayers
             return markerLayerValidationException;
         }
 
-        private async ValueTask<MarkerLayerDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
-            Xeption exception)
+        private async ValueTask<MarkerLayerDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(
+                Xeption exception)
         {
             var markerLayerDependencyValidationException =
                 new MarkerLayerDependencyValidationException(
