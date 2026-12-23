@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Markers.Models.Cameras;
 using TerraMap.Markers.Models.Configurations;
 using TerraMap.Markers.Services.Orchestrations.Markers;
 
@@ -22,6 +23,9 @@ namespace TerraMap.Markers.Clients.Markers
     public partial class MarkerClient : IMarkerClient
     {
         private const int MaximumFramesPerSecond = 120;
+        /// <inheritdoc />
+        public event EventHandler FollowingStopped;
+
         private readonly IMarkerOrchestrationService markerOrchestrationService;
         private readonly TimeSpan frameDuration;
         private readonly SemaphoreSlim markerSemaphore = new SemaphoreSlim(initialCount: 1, maxCount: 1);
@@ -70,6 +74,14 @@ namespace TerraMap.Markers.Clients.Markers
             await this.markerOrchestrationService.RemoveMarkerByIdAsync(markerId, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask FollowMarkerAsync(
+            MarkerCamera markerCamera,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public ValueTask StopFollowingAsync(CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         public async ValueTask DisposeAsync()
         {
