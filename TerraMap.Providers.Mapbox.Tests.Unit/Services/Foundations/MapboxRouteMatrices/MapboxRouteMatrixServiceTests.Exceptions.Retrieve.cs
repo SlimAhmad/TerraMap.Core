@@ -138,5 +138,64 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRouteM
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfServerFailsAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRouteMatrixRequest();
+
+            var failedMapboxRouteMatrixDependencyException =
+                new FailedMapboxRouteMatrixDependencyException(
+                    message: "Failed Mapbox route matrix dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedMapboxRouteMatrixDependencyException =
+                new MapboxRouteMatrixDependencyException(
+                    message: "Mapbox route matrix dependency error occurred, contact support.",
+                    innerException: failedMapboxRouteMatrixDependencyException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetTableResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.mapboxRouteMatrixService.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxRouteMatrixDependencyException actualMapboxRouteMatrixDependencyException =
+                await Assert.ThrowsAsync<MapboxRouteMatrixDependencyException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualMapboxRouteMatrixDependencyException.Should().BeEquivalentTo(
+                expectedMapboxRouteMatrixDependencyException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetTableResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxRouteMatrixDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
