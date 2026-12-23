@@ -5,6 +5,7 @@
 
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRouteMatrices.Exceptions;
@@ -50,6 +51,28 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedMapboxRouteMatrixDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxRouteMatrixDependencyException =
+                    new FailedMapboxRouteMatrixDependencyException(
+                        message: "Failed Mapbox route matrix dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxRouteMatrixDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxRouteMatrixDependencyException =
+                    new FailedMapboxRouteMatrixDependencyException(
+                        message: "Failed Mapbox route matrix dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxRouteMatrixDependencyException);
+            }
         }
 
         private async ValueTask<MapboxRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -87,6 +110,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxRouteMatrixDependencyException);
+
+            return mapboxRouteMatrixDependencyException;
+        }
+
+        private async ValueTask<MapboxRouteMatrixDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxRouteMatrixDependencyException =
+                new MapboxRouteMatrixDependencyException(
+                    message: "Mapbox route matrix dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxRouteMatrixDependencyException);
 
             return mapboxRouteMatrixDependencyException;
         }
