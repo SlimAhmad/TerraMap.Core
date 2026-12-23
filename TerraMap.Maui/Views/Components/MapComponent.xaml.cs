@@ -8,6 +8,7 @@ using Microsoft.Maui.Controls;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Maui.Models.Bases;
+using TerraMap.Maui.Views.Bases;
 using TerraMap.Views.Models.Components;
 using TerraMap.Views.Services.Views.MapViews;
 
@@ -58,6 +59,13 @@ namespace TerraMap.Maui.Views.Components
         public static readonly BindableProperty ErrorTextProperty =
             BindableProperty.Create(nameof(ErrorText), typeof(string), typeof(MapComponent),
                 defaultValue: "The map can't be shown right now. Try again later.");
+
+        /// <summary>
+        /// Defines the <see cref="ConnectionErrorText"/> property.
+        /// </summary>
+        public static readonly BindableProperty ConnectionErrorTextProperty =
+            BindableProperty.Create(nameof(ConnectionErrorText), typeof(string), typeof(MapComponent),
+                defaultValue: "The map needs an internet connection. It loads when you are connected again.");
 
         /// <summary>
         /// Defines the <see cref="LoadingText"/> property.
@@ -149,6 +157,16 @@ namespace TerraMap.Maui.Views.Components
         }
 
         /// <summary>
+        /// Gets or sets the text that users see when the map can't be shown because the device has no
+        /// internet. The component loads the map when the connection returns.
+        /// </summary>
+        public string ConnectionErrorText
+        {
+            get => (string)GetValue(ConnectionErrorTextProperty);
+            set => SetValue(ConnectionErrorTextProperty, value);
+        }
+
+        /// <summary>
         /// Gets or sets the text that screen readers say while the map loads.
         /// </summary>
         public string LoadingText
@@ -178,7 +196,9 @@ namespace TerraMap.Maui.Views.Components
             Loading.IsVisible = state is ComponentState.Loading;
             Loading.IsRunning = state is ComponentState.Loading;
             Error.IsVisible = state is ComponentState.Error;
-            Error.Text = ErrorText;
+
+            // A native map that couldn't start is a black area, which would cover or hide the error.
+            MapHost.IsVisible = state is not ComponentState.Error || MapHost.Content is not NativeMapBase;
             OnPropertyChanged(nameof(State));
         }
     }

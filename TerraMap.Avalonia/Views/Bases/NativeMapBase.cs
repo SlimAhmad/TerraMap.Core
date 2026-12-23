@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -12,6 +13,7 @@ using Avalonia.Platform;
 using Avalonia.VisualTree;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Avalonia.Models.Bases;
 
 namespace TerraMap.Avalonia.Views.Bases
@@ -45,6 +47,8 @@ namespace TerraMap.Avalonia.Views.Bases
         private INativeMapRenderer initializedRenderer;
         private MapViewport currentMapViewport;
         private bool isStarted;
+        private bool isConnectionMissing;
+        private bool isWaitingToReconnect;
 
         /// <summary>
         /// Occurs when the map has its first size and camera.
@@ -91,7 +95,12 @@ namespace TerraMap.Avalonia.Views.Bases
             set => SetValue(ConstraintsProperty, value);
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Gets or sets how long the control waits before it starts the map again, when the map couldn't
+        /// start because the device has no internet.
+        /// </summary>
+        public TimeSpan ReconnectInterval { get; set; } = TimeSpan.FromSeconds(5);
+
         /// <summary>
         /// Tells whether another control lies over the map at a point of the map, and takes the
         /// touches there.
@@ -117,6 +126,17 @@ namespace TerraMap.Avalonia.Views.Bases
             base.OnPropertyChanged(change);
 
             if (change.Property == BoundsProperty)
+            {
+                UpdateViewport();
+            }
+        }
+
+        /// <inheritdoc />
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs eventArgs)
+        {
+            base.OnAttachedToVisualTree(eventArgs);
+
+            if (this.isConnectionMissing)
             {
                 UpdateViewport();
             }
@@ -189,6 +209,7 @@ namespace TerraMap.Avalonia.Views.Bases
                 if (nativeMapRenderer == this.initializedRenderer)
                 {
                     this.isStarted = true;
+                    this.isConnectionMissing = false;
 
                     if (this.currentMapViewport != mapViewport)
                     {
@@ -198,9 +219,46 @@ namespace TerraMap.Avalonia.Views.Bases
 
                 Ready?.Invoke(this, EventArgs.Empty);
             }
+            catch (Exception exception) when (exception is IMapRendererConnectionException
+                && nativeMapRenderer == this.initializedRenderer)
+            {
+                ReportMissingConnection(exception);
+                await StartAgainLaterAsync();
+            }
             catch (Exception exception)
             {
                 Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
+        }
+
+        // The app hears of a missing connection once, and not after every attempt.
+        private void ReportMissingConnection(Exception exception)
+        {
+            this.initializedRenderer = null;
+
+            if (this.isConnectionMissing is false)
+            {
+                this.isConnectionMissing = true;
+                Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
+        }
+
+        private async Task StartAgainLaterAsync()
+        {
+            if (this.isWaitingToReconnect)
+            {
+                return;
+            }
+
+            this.isWaitingToReconnect = true;
+            await Task.Delay(ReconnectInterval);
+            this.isWaitingToReconnect = false;
+
+            // A new size can have started the map again in the meantime, and a map that left the screen
+            // waits until it comes back.
+            if (this.initializedRenderer is null && TopLevel.GetTopLevel(this) is not null)
+            {
+                UpdateViewport();
             }
         }
 

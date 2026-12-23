@@ -4,9 +4,11 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Maui.Models.Bases;
 
 namespace TerraMap.Maui.Views.Bases
@@ -39,6 +41,8 @@ namespace TerraMap.Maui.Views.Bases
         private INativeMapRenderer initializedRenderer;
         private MapViewport currentMapViewport;
         private bool isStarted;
+        private bool isConnectionMissing;
+        private bool isWaitingToReconnect;
 
         /// <summary>
         /// Occurs when the map has its first size and camera.
@@ -79,6 +83,12 @@ namespace TerraMap.Maui.Views.Bases
             set => SetValue(ConstraintsProperty, value);
         }
 
+        /// <summary>
+        /// Gets or sets how long the control waits before it starts the map again, when the map couldn't
+        /// start because the device has no internet.
+        /// </summary>
+        public TimeSpan ReconnectInterval { get; set; } = TimeSpan.FromSeconds(5);
+
         /// <inheritdoc />
         protected override void OnHandlerChanged()
         {
@@ -91,6 +101,17 @@ namespace TerraMap.Maui.Views.Bases
         {
             base.OnSizeAllocated(width, height);
             UpdateViewport();
+        }
+
+        /// <inheritdoc />
+        protected override void OnPropertyChanged(string propertyName = null)
+        {
+            base.OnPropertyChanged(propertyName);
+
+            if (propertyName == nameof(Window) && Window is not null && this.isConnectionMissing)
+            {
+                UpdateViewport();
+            }
         }
 
         private async void UpdateViewport()
@@ -138,6 +159,7 @@ namespace TerraMap.Maui.Views.Bases
                 if (nativeMapRenderer == this.initializedRenderer)
                 {
                     this.isStarted = true;
+                    this.isConnectionMissing = false;
 
                     if (this.currentMapViewport != mapViewport)
                     {
@@ -147,9 +169,46 @@ namespace TerraMap.Maui.Views.Bases
 
                 Ready?.Invoke(this, EventArgs.Empty);
             }
+            catch (Exception exception) when (exception is IMapRendererConnectionException
+                && nativeMapRenderer == this.initializedRenderer)
+            {
+                ReportMissingConnection(exception);
+                await StartAgainLaterAsync();
+            }
             catch (Exception exception)
             {
                 Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
+        }
+
+        // The app hears of a missing connection once, and not after every attempt.
+        private void ReportMissingConnection(Exception exception)
+        {
+            this.initializedRenderer = null;
+
+            if (this.isConnectionMissing is false)
+            {
+                this.isConnectionMissing = true;
+                Failed?.Invoke(this, new MapFailedEventArgs(exception));
+            }
+        }
+
+        private async Task StartAgainLaterAsync()
+        {
+            if (this.isWaitingToReconnect)
+            {
+                return;
+            }
+
+            this.isWaitingToReconnect = true;
+            await Task.Delay(ReconnectInterval);
+            this.isWaitingToReconnect = false;
+
+            // A new size can have started the map again in the meantime, and a map that left the screen
+            // waits until it comes back.
+            if (this.initializedRenderer is null && Window is not null)
+            {
+                UpdateViewport();
             }
         }
     }

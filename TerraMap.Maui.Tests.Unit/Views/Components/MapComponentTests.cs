@@ -16,6 +16,7 @@ using Moq;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Maui.Tests.Unit.Dispatchers;
 using TerraMap.Maui.Views.Bases;
 using TerraMap.Maui.Views.Components;
@@ -178,6 +179,55 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
         }
 
         [Fact]
+        public void ShouldExplainMissingConnectionUntilMapStarts()
+        {
+            // given
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+            mapComponent.ConnectionErrorText = "No internet today.";
+
+            this.mapRendererMock.SetupSequence(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(new ConnectionException()))
+                    .Returns(ValueTask.CompletedTask);
+
+            // when
+            ShowMap(mapComponent);
+            string errorOffline = mapComponent.FindByName<Label>("Error").Text;
+            ContentView mapHost = mapComponent.FindByName<ContentView>("MapHost");
+            bool isMapVisibleOffline = mapHost.IsVisible;
+            mapHost.Content.Frame = new Rect(x: 0, y: 0, width: 500, height: 300);
+
+            // then
+            isMapVisibleOffline.Should().BeFalse();
+            errorOffline.Should().Be("No internet today.");
+            mapComponent.State.Should().Be(ComponentState.Content);
+            mapComponent.FindByName<Label>("Error").IsVisible.Should().BeFalse();
+            mapHost.IsVisible.Should().BeTrue();
+        }
+
+        [Fact]
+        public void ShouldShowOtherErrorIfMapFailsOnceConnectionReturns()
+        {
+            // given
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+            mapComponent.ErrorText = "No map today.";
+
+            this.mapRendererMock.SetupSequence(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(new ConnectionException()))
+                    .Returns(ValueTask.FromException(new InvalidOperationException()));
+
+            // when
+            ShowMap(mapComponent);
+            ContentView mapHost = mapComponent.FindByName<ContentView>("MapHost");
+            mapHost.Content.Frame = new Rect(x: 0, y: 0, width: 500, height: 300);
+
+            // then
+            mapComponent.State.Should().Be(ComponentState.Error);
+            mapComponent.FindByName<Label>("Error").Text.Should().Be("No map today.");
+        }
+
+        [Fact]
         public void ShouldShowErrorIfRendererIsNotSupported()
         {
             // given
@@ -278,5 +328,8 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
                     It.IsAny<CancellationToken>()),
                         Times.Once);
         }
+
+        private sealed class ConnectionException : Exception, IMapRendererConnectionException
+        { }
     }
 }
