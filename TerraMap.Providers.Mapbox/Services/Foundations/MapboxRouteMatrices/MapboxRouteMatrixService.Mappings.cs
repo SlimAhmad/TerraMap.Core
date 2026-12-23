@@ -15,6 +15,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
 {
     internal partial class MapboxRouteMatrixService
     {
+        private const string NoRouteCode = "NoRoute";
+
         private static string MapToMapboxCoordinates(IEnumerable<Coordinate> coordinates)
         {
             return string.Join(";", coordinates.Select(coordinate =>

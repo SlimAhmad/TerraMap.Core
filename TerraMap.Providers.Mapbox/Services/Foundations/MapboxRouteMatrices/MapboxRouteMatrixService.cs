@@ -45,6 +45,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
                     destinations: MapToMapboxIndexes(start: originCount, destinationCount),
                     cancellationToken);
 
+            ValidateMapboxTableResponse(mapboxTableResponse);
+
             return MapToRouteMatrix(mapboxTableResponse, originCount, destinationCount);
         });
     }

@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRouteMatrices.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
@@ -30,6 +31,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
 
                 (Rule: IsInvalid(routeMatrixRequest.Destinations),
                     Parameter: nameof(RouteMatrixRequest.Destinations)));
+        }
+
+        private static void ValidateMapboxTableResponse(MapboxTableResponse mapboxTableResponse)
+        {
+            if (mapboxTableResponse.Durations is null && mapboxTableResponse.Code is not NoRouteCode)
+            {
+                throw new RejectedMapboxRouteMatrixException(
+                    message: "Mapbox route matrix request was rejected by the server: " +
+                        $"{mapboxTableResponse.Code} {mapboxTableResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> coordinates) => new
