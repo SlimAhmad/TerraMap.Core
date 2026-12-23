@@ -3,15 +3,18 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Places;
+using TerraMap.Core.Services.Foundations.PlaceSuggestions;
 
 namespace TerraMap.Core.Services.Orchestrations.Places
 {
@@ -19,15 +22,18 @@ namespace TerraMap.Core.Services.Orchestrations.Places
     {
         private readonly IAddressService addressService;
         private readonly IPlaceService placeService;
+        private readonly IPlaceSuggestionService placeSuggestionService;
         private readonly ILoggingBroker loggingBroker;
 
         public PlaceOrchestrationService(
             IAddressService addressService,
             IPlaceService placeService,
+            IPlaceSuggestionService placeSuggestionService,
             ILoggingBroker loggingBroker)
         {
             this.addressService = addressService;
             this.placeService = placeService;
+            this.placeSuggestionService = placeSuggestionService;
             this.loggingBroker = loggingBroker;
         }
 
@@ -73,6 +79,11 @@ namespace TerraMap.Core.Services.Orchestrations.Places
 
             return addresses.Select(MapToPlace).ToList();
         }, cancellationToken);
+
+        public ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+            PlaceSuggestionRequest placeSuggestionRequest,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         private static AddressRequest MapToAddressRequest(PlaceRequest placeRequest)
         {

@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 
 namespace TerraMap.Core.Services.Orchestrations.Places
 {
@@ -23,6 +24,10 @@ namespace TerraMap.Core.Services.Orchestrations.Places
 
         ValueTask<List<Place>> RetrievePlacesOrAddressesAsync(
             PlaceRequest placeRequest,
+            CancellationToken cancellationToken = default);
+
+        ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+            PlaceSuggestionRequest placeSuggestionRequest,
             CancellationToken cancellationToken = default);
     }
 }
