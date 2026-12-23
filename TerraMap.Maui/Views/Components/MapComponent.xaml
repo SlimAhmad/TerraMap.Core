@@ -3,7 +3,8 @@
     x:Class="TerraMap.Maui.Views.Components.MapComponent"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:bases="clr-namespace:TerraMap.Maui.Views.Bases">
+    xmlns:bases="clr-namespace:TerraMap.Maui.Views.Bases"
+    IsClippedToBounds="True">
     <Grid.Resources>
         <ResourceDictionary Source="MapComponentStyles.xaml" />
     </Grid.Resources>
