@@ -7,6 +7,7 @@ using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
@@ -69,6 +70,16 @@ namespace TerraMap.Core.Models.Services.Foundations.Capabilities
         /// Gets or sets what the registered navigation provider can do, or null.
         /// </summary>
         public NavigationCapabilities Navigation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered optimized route provider, or null.
+        /// </summary>
+        public string OptimizedRouteProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered optimized route provider can do, or null.
+        /// </summary>
+        public OptimizedRouteCapabilities OptimizedRoutes { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the registered place provider, or null.
