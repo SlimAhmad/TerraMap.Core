@@ -26,6 +26,11 @@ namespace TerraMap.Abstractions.NavigationSessions
         public RouteProfile Profile { get; set; }
 
         /// <summary>
+        /// Gets or sets the size and the load of the vehicle, or null if they don't matter.
+        /// </summary>
+        public RouteVehicle Vehicle { get; set; }
+
+        /// <summary>
         /// Gets or sets the language of the instructions, for example "en", or null for the
         /// provider's default.
         /// </summary>

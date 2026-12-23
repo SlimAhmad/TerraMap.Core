@@ -24,6 +24,11 @@ namespace TerraMap.Abstractions.Routes
         public RouteProfile Profile { get; set; }
 
         /// <summary>
+        /// Gets or sets the size and the load of the vehicle, or null if they don't matter.
+        /// </summary>
+        public RouteVehicle Vehicle { get; set; }
+
+        /// <summary>
         /// Gets or sets whether the provider may return more than one route.
         /// </summary>
         public bool IsAlternativesIncluded { get; set; }
