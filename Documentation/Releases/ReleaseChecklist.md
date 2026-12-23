@@ -29,4 +29,4 @@ If `publish` fails, fix the cause and choose **Re-run failed jobs**. Packages th
 
 Each package contains its readme, the notices, code documentation and a list of its components (SPDX, in `_manifest`). Symbols are published with it.
 
-The Android packages in `TerraMap.Mobile.slnx` aren't published yet, because they haven't run on a device.
+The Android packages in `TerraMap.Mobile.slnx` aren't published yet, because they have only run on an emulator, not on a phone.

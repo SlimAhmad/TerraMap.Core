@@ -1,6 +1,6 @@
 # What works where
 
-Tested means that the tests or the sample ran there. For version 0.1.0, everything was tested on Linux only.
+Tested means that the tests or the sample ran there. On Linux, that includes all tests. On Windows and Android, the samples ran, and on Android only on an emulator.
 
 ## Platforms
 
@@ -8,16 +8,16 @@ Tested means that the tests or the sample ran there. For version 0.1.0, everythi
 | --- | --- | --- | --- | --- | --- |
 | Engine and providers | Tested | Not tried | Not tried | Builds | Not tried |
 | Navigation (`TerraMap.Navigation`) | Tested | Not tried | Not tried | Not tried | Not tried |
-| Avalonia, raster renderer | Tested | Not tried | Not tried | Builds | Not tried |
-| Avalonia, MapLibre renderer | Tested | Not tried | Not tried | Not tried | Not tried |
-| Avalonia, Mapbox renderer | - | - | - | Builds | Not written |
-| .NET MAUI, raster renderer | - | Not tried | Not tried | Builds | Not tried |
-| .NET MAUI, Mapbox renderer | - | - | - | Builds | Not written |
-| Blazor Server, MapLibre | Tested in Chromium | Not tried | Not tried | Not tried | Not tried |
-| Blazor Server, Mapbox | Loads, drawing not tested | Not tried | Not tried | Not allowed in apps | Not allowed in apps |
+| Avalonia, raster renderer | Tested | Tested | Not tried | Tested | Not tried |
+| Avalonia, MapLibre renderer | Tested | Tested | Not tried | Not tried | Not tried |
+| Avalonia, Mapbox renderer | - | - | - | Tested | Not written |
+| .NET MAUI, raster renderer | - | Not tried | Not tried | Tested | Not tried |
+| .NET MAUI, Mapbox renderer | - | - | - | Tested | Not written |
+| Blazor Server, MapLibre | Tested in Chromium | Tested in Chromium | Not tried | Not tried | Not tried |
+| Blazor Server, Mapbox | Loads, drawing not tested | Tested in Chromium | Not tried | Not allowed in apps | Not allowed in apps |
 | Blazor WebAssembly and Hybrid | Not tried | Not tried | Not tried | Not tried | Not tried |
 
-"Builds" means that it compiles into an app that nobody has run on a device yet.
+"Builds" means that it compiles into an app, but nobody has checked it there yet.
 
 ## Renderers
 

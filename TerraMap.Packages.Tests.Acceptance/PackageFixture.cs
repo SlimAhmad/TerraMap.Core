@@ -39,7 +39,12 @@ namespace TerraMap.Packages.Tests.Acceptance
             };
 
             string[] arguments =
-                ["pack", "TerraMap.slnx", "--no-build", "--configuration", configuration, "--output", this.outputPath];
+                [
+                    "pack", "TerraMap.slnx", "--no-build", "--configuration", configuration, "--output", this.outputPath,
+
+                    // On Windows, reused build processes keep the output open, and reading it would wait for them.
+                    "-nodeReuse:false"
+                ];
 
             foreach (string argument in arguments)
             {
