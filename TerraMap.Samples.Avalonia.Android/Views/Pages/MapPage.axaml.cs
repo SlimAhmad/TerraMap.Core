@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -18,11 +19,16 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
 {
     public partial class MapPage : UserControl
     {
+        private readonly string hint;
         private MapStyle shownMapStyle;
+        private int tileFailureCount;
         private bool isReady;
 
-        public MapPage() =>
+        public MapPage()
+        {
             InitializeComponent();
+            this.hint = Status.Text;
+        }
 
         public MapPage(MapBroker mapBroker)
             : this()
@@ -32,13 +38,18 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
             mapRenderer.FeatureTapped += (_, eventArgs) =>
                 Dispatcher.UIThread.Post(() => Status.Text = $"Tapped: {eventArgs.FeatureId}");
 
+            mapRenderer.TileFailed += (_, eventArgs) =>
+                Dispatcher.UIThread.Post(() => ShowTileFailure(eventArgs.TileFailure));
+
             Map.InitialCamera = CreateStartCamera();
             PickupPin.Chosen += (_, eventArgs) => AskToConfirm(eventArgs.Coordinate);
             Confirm.Click += (_, _) => ConfirmPickup();
             Recenter.Click += OnRecenterClicked;
             Map.Ready += OnMapReady;
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
-            StylePicker.ItemsSource = ((IStyledMapRenderer)mapRenderer).MapStyles;
+            List<MapStyle> mapStyles = ((IStyledMapRenderer)mapRenderer).MapStyles;
+            StylePanel.IsVisible = mapStyles.Count > 0;
+            StylePicker.ItemsSource = mapStyles;
             StylePicker.SelectedIndex = 0;
             StylePicker.SelectionChanged += async (_, _) => await ShowStyleAsync();
             LightPicker.ItemsSource = Enum.GetValues<MapLightType>();
@@ -52,6 +63,7 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
         private async void OnMapReady(object sender, EventArgs eventArgs)
         {
             this.isReady = true;
+            Status.Text = this.hint;
             await ShowStyleAsync();
 
             try
@@ -150,6 +162,31 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
                 Center = new Coordinate { Latitude = 6.5244, Longitude = 3.3792 },
                 Zoom = 11
             };
+        }
+
+        private async void ShowTileFailure(MapTileFailure mapTileFailure)
+        {
+            string text = DescribeTileFailure(mapTileFailure);
+            Status.Text = text;
+            int shownFailureCount = ++this.tileFailureCount;
+
+            // The map asks again after 30 seconds if there was no answer, so silence means that it worked.
+            if (mapTileFailure.StatusCode is null)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(40));
+
+                if (shownFailureCount == this.tileFailureCount && Status.Text == text)
+                {
+                    Status.Text = this.hint;
+                }
+            }
+        }
+
+        private static string DescribeTileFailure(MapTileFailure mapTileFailure)
+        {
+            return mapTileFailure.StatusCode is null
+                ? "Some pictures of this map can't be loaded. Check the internet connection."
+                : $"Some pictures of this map can't be loaded. The server answered {mapTileFailure.StatusCode}.";
         }
 
         private void ShowFailure(Exception exception) =>

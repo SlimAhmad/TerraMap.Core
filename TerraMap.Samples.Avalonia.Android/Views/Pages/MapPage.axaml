@@ -38,6 +38,7 @@
             </components:PopupComponent>
         </components:MapComponent>
         <Border
+            x:Name="StylePanel"
             Margin="12"
             Padding="12"
             HorizontalAlignment="Left"

@@ -19,6 +19,7 @@ The first version. Nothing is published on NuGet yet.
 - Map styles that change while the map is shown: streets, terrain, satellite, light, dark or your own. The camera and everything that the app drew stay.
 - Mapbox's Standard styles can show the light of the day, dawn, dusk or night, detailed buildings, and the lanes of the roads. A route can lie on the ground, with trees and buildings in front of it.
 - Avalonia controls can lie over a native map on Android, such as Mapbox.
+- Without an internet connection, a Mapbox map in Avalonia and .NET MAUI says so, and it loads when the connection returns. A raster map loads its missing tiles then.
 - Every renderer reports taps on the map with their coordinate.
 - Every renderer reports tiles that can't be loaded, for example because the server refuses them.
 - Renderers for raster tiles, MapLibre and Mapbox.
