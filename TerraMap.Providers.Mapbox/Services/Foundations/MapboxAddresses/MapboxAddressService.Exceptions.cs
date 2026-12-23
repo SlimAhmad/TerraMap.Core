@@ -95,6 +95,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedMapboxAddressDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedMapboxAddressServiceException =
+                    new FailedMapboxAddressServiceException(
+                        message: "Failed Mapbox address service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedMapboxAddressServiceException);
+            }
         }
 
         private async ValueTask<MapboxAddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
             await this.loggingBroker.LogErrorAsync(mapboxAddressDependencyException);
 
             return mapboxAddressDependencyException;
+        }
+
+        private async ValueTask<MapboxAddressServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxAddressServiceException =
+                new MapboxAddressServiceException(
+                    message: "Mapbox address service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxAddressServiceException);
+
+            return mapboxAddressServiceException;
         }
     }
 }
