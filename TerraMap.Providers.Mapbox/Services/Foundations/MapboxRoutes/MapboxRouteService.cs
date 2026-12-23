@@ -40,7 +40,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
                     coordinates,
                     IsAlternativesPossible(routeRequest),
                     routeRequest.Language,
-                    routeVehicle: null,
+                    routeRequest.Vehicle,
                     cancellationToken);
 
             ValidateMapboxRouteResponse(mapboxRouteResponse);
