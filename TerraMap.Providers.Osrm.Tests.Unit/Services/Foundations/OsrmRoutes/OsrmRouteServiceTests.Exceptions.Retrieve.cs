@@ -270,5 +270,61 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedOsrmRouteServiceException =
+                new FailedOsrmRouteServiceException(
+                    message: "Failed OSRM route service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedOsrmRouteServiceException =
+                new OsrmRouteServiceException(
+                    message: "OSRM route service error occurred, contact support.",
+                    innerException: failedOsrmRouteServiceException);
+
+            this.osrmBrokerMock.Setup(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.osrmRouteService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmRouteServiceException actualOsrmRouteServiceException =
+                await Assert.ThrowsAsync<OsrmRouteServiceException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualOsrmRouteServiceException.Should().BeEquivalentTo(
+                expectedOsrmRouteServiceException);
+
+            this.osrmBrokerMock.Verify(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOsrmRouteServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
