@@ -119,5 +119,66 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRandomRouteMatrixRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutRouteMatrixException =
+                new TimeoutRouteMatrixException(
+                    message: "Failed route matrix timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedRouteMatrixDependencyException =
+                new RouteMatrixDependencyException(
+                    message: "Route matrix dependency error occurred, contact support.",
+                    innerException: timeoutRouteMatrixException);
+
+            SetupCapabilities(CreateRouteMatrixCapabilities());
+
+            this.routeMatrixBrokerMock.Setup(broker =>
+                broker.GetRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixService.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteMatrixDependencyException actualRouteMatrixDependencyException =
+                await Assert.ThrowsAsync<RouteMatrixDependencyException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualRouteMatrixDependencyException.Should().BeEquivalentTo(
+                expectedRouteMatrixDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteMatrixDependencyException))),
+                        Times.Once);
+
+            this.routeMatrixBrokerMock.Verify(broker =>
+                broker.GetRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
