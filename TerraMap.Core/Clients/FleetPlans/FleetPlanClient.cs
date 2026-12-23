@@ -62,6 +62,14 @@ namespace TerraMap.Core.Clients.FleetPlans
                 throw CreateFleetPlanClientDependencyException(
                     fleetPlanServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateFleetPlanClientServiceException(exception);
+            }
         }
 
         private static FleetPlanClientValidationException CreateFleetPlanClientValidationException(
@@ -80,6 +88,17 @@ namespace TerraMap.Core.Clients.FleetPlans
                 message: "Fleet plan client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static FleetPlanClientServiceException CreateFleetPlanClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new FleetPlanClientServiceException(
+                message: "Fleet plan client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
