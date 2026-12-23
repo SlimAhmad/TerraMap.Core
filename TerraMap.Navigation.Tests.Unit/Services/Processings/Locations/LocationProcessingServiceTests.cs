@@ -46,6 +46,17 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Locations
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new LocationDependencyException(GetRandomString(), innerException),
+                new LocationServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
