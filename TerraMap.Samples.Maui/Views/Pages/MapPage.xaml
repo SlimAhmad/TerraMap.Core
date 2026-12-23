@@ -43,6 +43,7 @@
                     SelectedIndexChanged="ShowStyle"
                     TextColor="#1F1F1F" />
                 <Label x:Name="Status" Text="Tap the map to choose a pickup point, or tap a shape." TextColor="#1F1F1F" />
+                <Label x:Name="TileFailure" IsVisible="False" TextColor="#B3261E" />
             </VerticalStackLayout>
         </Border>
     </components:MapComponent>

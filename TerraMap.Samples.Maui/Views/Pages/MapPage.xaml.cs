@@ -28,6 +28,9 @@ namespace TerraMap.Samples.Maui.Views.Pages
             mapRenderer.FeatureTapped += (_, eventArgs) =>
                 Dispatcher.Dispatch(() => Status.Text = $"Tapped: {eventArgs.FeatureId}");
 
+            mapRenderer.TileFailed += (_, eventArgs) =>
+                Dispatcher.Dispatch(() => ShowTileFailure(eventArgs.TileFailure));
+
             Map.InitialCamera = new MapCamera
             {
                 Center = new Coordinate { Latitude = 6.5244, Longitude = 3.3792 },
@@ -74,6 +77,7 @@ namespace TerraMap.Samples.Maui.Views.Pages
             }
 
             StylePicker.IsEnabled = false;
+            TileFailure.IsVisible = false;
 
             try
             {
@@ -105,6 +109,19 @@ namespace TerraMap.Samples.Maui.Views.Pages
 
         private void ShowPickup(string action, Coordinate coordinate) =>
             Status.Text = $"{action}: {coordinate.Latitude:F5}, {coordinate.Longitude:F5}";
+
+        private void ShowTileFailure(MapTileFailure mapTileFailure)
+        {
+            TileFailure.Text = DescribeTileFailure(mapTileFailure);
+            TileFailure.IsVisible = true;
+        }
+
+        private static string DescribeTileFailure(MapTileFailure mapTileFailure)
+        {
+            return mapTileFailure.StatusCode is null
+                ? "Some pictures of this map can't be loaded."
+                : $"Some pictures of this map can't be loaded. The server answered {mapTileFailure.StatusCode}.";
+        }
 
         private void ShowFailure(Exception exception) =>
             Status.Text = (exception.InnerException ?? exception).Message;

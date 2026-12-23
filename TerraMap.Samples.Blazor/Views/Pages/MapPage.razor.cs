@@ -34,6 +34,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
         private bool isZoneShown = true;
         private bool isTilted;
         private string status = "Tap a shape on the map.";
+        private string tileFailureText;
 
         [Inject]
         public MapBroker MapBroker { get; set; }
@@ -61,6 +62,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             this.webMapRenderer = MapBroker.CreateWebMapRenderer(JSRuntime);
             this.webMapRenderer.CameraChanged += (_, arguments) => this.mapCamera = arguments.Camera;
             this.webMapRenderer.FeatureTapped += OnFeatureTapped;
+            this.webMapRenderer.TileFailed += OnTileFailed;
             MapBroker.TileRequested += OnTileRequested;
             this.styledMapRenderer = (IStyledMapRenderer)this.webMapRenderer;
             this.mapStyles = this.styledMapRenderer.MapStyles;
@@ -93,6 +95,9 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             {
                 return;
             }
+
+            // The old style can have refused pictures, and the new one says so itself.
+            this.tileFailureText = null;
 
             try
             {
@@ -167,6 +172,22 @@ namespace TerraMap.Samples.Blazor.Views.Pages
                 this.status = $"Tapped: {arguments.FeatureId}";
                 StateHasChanged();
             });
+        }
+
+        private void OnTileFailed(object sender, MapTileFailedEventArgs arguments)
+        {
+            InvokeAsync(() =>
+            {
+                this.tileFailureText = DescribeTileFailure(arguments.TileFailure);
+                StateHasChanged();
+            });
+        }
+
+        private static string DescribeTileFailure(MapTileFailure mapTileFailure)
+        {
+            return mapTileFailure.StatusCode is null
+                ? "Some pictures of this map can't be loaded."
+                : $"Some pictures of this map can't be loaded. The server answered {mapTileFailure.StatusCode}.";
         }
 
         private void ShowFailure(Exception exception) =>
