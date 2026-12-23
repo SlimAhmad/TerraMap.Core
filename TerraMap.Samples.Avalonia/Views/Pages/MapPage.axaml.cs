@@ -45,7 +45,6 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Topographic.IsCheckedChanged += (_, _) => ShowTiles();
             Tilt.IsCheckedChanged += (_, _) => Run(TiltAsync);
             MapLibre.IsCheckedChanged += (_, _) => Run(ShowRendererAsync);
-            PickupPin.Moved += (_, _) => PickupPopup.IsOpen = false;
             PickupPin.Chosen += (_, _) => AskToConfirm();
             Confirm.Click += (_, _) => ConfirmPickup();
             Navigation.Click += (_, _) => ShowTripPage();

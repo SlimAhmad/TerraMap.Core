@@ -70,6 +70,34 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
         }
 
         [Fact]
+        public void ShouldKeepPopupAttachedWhileItMoves()
+        {
+            // given
+            PinComponent pinComponent = CreatePinComponent();
+            pinComponent.Coordinate = CreateCoordinate(longitude: 200, latitude: 150);
+            var popupComponent = new PopupComponent();
+            popupComponent.Frame = new Rect(x: 0, y: 0, width: 100, height: 60);
+            popupComponent.Distance = 42;
+            popupComponent.Renderer = this.mapRendererMock.Object;
+
+            popupComponent.SetBinding(
+                PopupComponent.CoordinateProperty,
+                static (PinComponent pin) => pin.Coordinate,
+                source: pinComponent);
+
+            // when
+            RaiseTouch(pinComponent, SKTouchAction.Pressed, x: 16, y: 20);
+            RaiseTouch(pinComponent, SKTouchAction.Moved, x: 66, y: 50);
+
+            // then
+            pinComponent.TranslationX.Should().Be(234);
+            pinComponent.TranslationY.Should().Be(138);
+            popupComponent.IsVisible.Should().BeTrue();
+            popupComponent.TranslationX.Should().Be(200);
+            popupComponent.TranslationY.Should().Be(78);
+        }
+
+        [Fact]
         public void ShouldAppearWhereUserTapsMap()
         {
             // given
