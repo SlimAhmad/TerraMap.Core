@@ -34,6 +34,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxPlaceSuggestionRequestException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxPlaceSuggestionDependencyException =
+                    new FailedMapboxPlaceSuggestionDependencyException(
+                        message: "Failed Mapbox place suggestion dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxPlaceSuggestionDependencyException);
+            }
         }
 
         private async ValueTask<MapboxPlaceSuggestionValidationException> CreateAndLogValidationExceptionAsync(
@@ -47,6 +62,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             await this.loggingBroker.LogErrorAsync(mapboxPlaceSuggestionValidationException);
 
             return mapboxPlaceSuggestionValidationException;
+        }
+
+        private async ValueTask<MapboxPlaceSuggestionDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxPlaceSuggestionDependencyException =
+                new MapboxPlaceSuggestionDependencyException(
+                    message: "Mapbox place suggestion dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxPlaceSuggestionDependencyException);
+
+            return mapboxPlaceSuggestionDependencyException;
         }
     }
 }
