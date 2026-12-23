@@ -22,6 +22,7 @@ namespace TerraMap.Tests.Integration.Brokers
         public const string TownName = "Terraville";
         public const string MuseumName = "Museum of Maps";
         public const string MuseumHouseNumber = "12";
+        public const int LowBridgeStreetRow = 5;
         private const int StreetCount = 6;
         private const double BlockSize = 0.002;
         private const double South = 10;
@@ -94,8 +95,16 @@ namespace TerraMap.Tests.Integration.Brokers
         {
             int[] indexes = Enumerable.Range(0, StreetCount).ToArray();
 
+            // High enough for every car, but not for most trucks.
+            (string Key, string Value)[] lowBridgeTags = [("maxheight", "3"), ("maxweight", "10")];
+
             IEnumerable<byte[]> streets = indexes.Select(row =>
-                CreateWay(strings, 1 + row, GetStreetName(row), indexes.Select(column => GetCrossingId(row, column))));
+                CreateWay(
+                    strings,
+                    1 + row,
+                    GetStreetName(row),
+                    indexes.Select(column => GetCrossingId(row, column)),
+                    row is LowBridgeStreetRow ? lowBridgeTags : []));
 
             IEnumerable<byte[]> avenues = indexes.Select(column =>
                 CreateWay(
@@ -126,7 +135,12 @@ namespace TerraMap.Tests.Integration.Brokers
             ]);
         }
 
-        private static byte[] CreateWay(List<string> strings, long id, string name, IEnumerable<long> nodeIds)
+        private static byte[] CreateWay(
+            List<string> strings,
+            long id,
+            string name,
+            IEnumerable<long> nodeIds,
+            params (string Key, string Value)[] tags)
         {
             long previousId = 0;
             var differences = new List<byte[]>();
@@ -140,7 +154,7 @@ namespace TerraMap.Tests.Integration.Brokers
             return Join(
             [
                 CreateField(1, (ulong)id),
-                CreateTags(strings, ("highway", "residential"), ("name", name)),
+                CreateTags(strings, [("highway", "residential"), ("name", name), .. tags]),
                 CreateField(8, Join(differences))
             ]);
         }

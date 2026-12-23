@@ -65,6 +65,35 @@ namespace TerraMap.Tests.Integration.Providers.Mapboxes
         }
 
         [Fact]
+        public async Task ShouldGetRouteForTruckFromMapboxAsync()
+        {
+            // given
+            using var mapboxRouteProvider = new MapboxRouteProvider(this.mapboxConfiguration);
+
+            var routeRequest = new RouteRequest
+            {
+                Waypoints = [yaba, victoriaIsland],
+                Profile = RouteProfile.Driving,
+
+                Vehicle = new RouteVehicle
+                {
+                    HeightInMeters = 3.8,
+                    WidthInMeters = 2.5,
+                    WeightInTonnes = 18
+                }
+            };
+
+            // when
+            List<Route> actualRoutes = await mapboxRouteProvider.GetRoutesAsync(
+                routeRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRoutes.Should().NotBeEmpty();
+            actualRoutes[0].DistanceInMeters.Should().BeInRange(10_000, 40_000);
+        }
+
+        [Fact]
         public async Task ShouldGetRouteMatrixFromMapboxAsync()
         {
             // given
