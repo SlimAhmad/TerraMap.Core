@@ -60,6 +60,39 @@ namespace TerraMap.Tests.Integration.Providers.Valhallas
         }
 
         [Theory]
+        [InlineData(2.5, 3, true)]
+        [InlineData(3.5, 3, false)]
+        [InlineData(2.5, 12, false)]
+        public async Task ShouldKeepTruckAwayFromLowBridgeAsync(
+            double heightInMeters,
+            double weightInTonnes,
+            bool isBridgeExpected)
+        {
+            // given
+            using var valhallaRouteProvider = new ValhallaRouteProvider(this.valhallaConfiguration);
+            double row = OsmFileBroker.LowBridgeStreetRow - 0.25;
+            string bridgeStreetName = OsmFileBroker.GetStreetName(OsmFileBroker.LowBridgeStreetRow);
+
+            var routeRequest = new RouteRequest
+            {
+                Waypoints = [CreateCoordinate(row, column: 1), CreateCoordinate(row, column: 4)],
+                Profile = RouteProfile.Trucking,
+                Vehicle = new RouteVehicle { HeightInMeters = heightInMeters, WeightInTonnes = weightInTonnes }
+            };
+
+            // when
+            List<Route> actualRoutes = await valhallaRouteProvider.GetRoutesAsync(
+                routeRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            bool isBridgeUsed = actualRoutes.Single().Legs.Single().Steps.Any(step =>
+                step.RoadName == bridgeStreetName);
+
+            isBridgeUsed.Should().Be(isBridgeExpected);
+        }
+
+        [Theory]
         [InlineData(false)]
         [InlineData(true)]
         public async Task ShouldGetOptimizedRouteFromValhallaAsync(bool isRoundTrip)
