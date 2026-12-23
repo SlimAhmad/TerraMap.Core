@@ -13,20 +13,26 @@ namespace TerraMap.Rendering.Skia
 {
     /// <summary>
     /// Turns what a mouse, a pen or fingers do into calls of a renderer. One pointer drags or taps
-    /// the map, two pointers also zoom and turn it. Use one instance for each control, on its UI thread.
+    /// the map, two pointers also zoom and turn it. Two quick taps on one place zoom in, so a tap
+    /// reaches the renderer a moment later. Use one instance for each control, on its UI thread.
     /// </summary>
     public sealed class MapGestures
     {
         private const double TapDistance = 4;
+        private const double DoubleTapDistance = 40;
+        private const double ZoomPerDoubleTap = 1;
         private const double ZoomPerWheelStep = 0.5;
         private const double MinimumTurn = 10;
         private const double DegreesPerPixel = 0.8;
+        private static readonly TimeSpan doubleTapTime = TimeSpan.FromMilliseconds(300);
 
         private readonly Dictionary<long, ScreenPoint> pointers =
             new Dictionary<long, ScreenPoint>();
 
         private ScreenPoint pressedPoint;
         private bool isTapPossible;
+        private MapTap waitingTap;
+        private bool isDoubleTapPossible;
         private double turnedDegrees;
         private bool isTurning;
         private long? turningPointerId;
@@ -41,6 +47,17 @@ namespace TerraMap.Rendering.Skia
         public void Press(long pointerId, ScreenPoint screenPoint)
         {
             this.isTapPossible = this.pointers.Count == 0;
+
+            this.isDoubleTapPossible = this.isTapPossible
+                && this.waitingTap is not null
+                && GetDistance(this.waitingTap.ScreenPoint, screenPoint) <= DoubleTapDistance;
+
+            if (this.isDoubleTapPossible)
+            {
+                this.waitingTap.IsTakenBack = true;
+                this.waitingTap = null;
+            }
+
             this.pointers[pointerId] = screenPoint;
             this.pressedPoint = screenPoint;
             StopTurning(pointerId);
@@ -111,7 +128,8 @@ namespace TerraMap.Rendering.Skia
         }
 
         /// <summary>
-        /// Stops following a pointer that went up, and taps the map if it barely moved.
+        /// Stops following a pointer that went up. If it barely moved, taps the map, or zooms in at
+        /// the second of two quick taps.
         /// </summary>
         /// <param name="canvasMapRenderer">The renderer of the map.</param>
         /// <param name="pointerId">The id of the finger, pen or mouse.</param>
@@ -125,9 +143,13 @@ namespace TerraMap.Rendering.Skia
             this.isTapPossible = false;
             StopTurning(pointerId);
 
-            if (isTap)
+            if (isTap && this.isDoubleTapPossible)
             {
-                await canvasMapRenderer.TapAsync(screenPoint);
+                await canvasMapRenderer.ZoomAsync(screenPoint, ZoomPerDoubleTap);
+            }
+            else if (isTap)
+            {
+                await TapUnlessTappedAgainAsync(canvasMapRenderer, screenPoint);
             }
         }
 
@@ -154,6 +176,22 @@ namespace TerraMap.Rendering.Skia
             double stepCount)
         {
             await canvasMapRenderer.ZoomAsync(screenPoint, zoomDelta: stepCount * ZoomPerWheelStep);
+        }
+
+        private async ValueTask TapUnlessTappedAgainAsync(
+            ICanvasMapRenderer canvasMapRenderer,
+            ScreenPoint screenPoint)
+        {
+            var mapTap = new MapTap(screenPoint);
+            this.waitingTap = mapTap;
+            await Task.Delay(doubleTapTime);
+
+            if (mapTap.IsTakenBack is false)
+            {
+                // A tap somewhere else can be waiting by now.
+                this.waitingTap = this.waitingTap == mapTap ? null : this.waitingTap;
+                await canvasMapRenderer.TapAsync(screenPoint);
+            }
         }
 
         private void StopTurning(long pointerId)
@@ -183,5 +221,14 @@ namespace TerraMap.Rendering.Skia
 
         private static double GetDistance(ScreenPoint firstPoint, ScreenPoint secondPoint) =>
             Math.Sqrt(Math.Pow(firstPoint.X - secondPoint.X, 2) + Math.Pow(firstPoint.Y - secondPoint.Y, 2));
+
+        private sealed class MapTap
+        {
+            public MapTap(ScreenPoint screenPoint) =>
+                ScreenPoint = screenPoint;
+
+            public ScreenPoint ScreenPoint { get; }
+            public bool IsTakenBack { get; set; }
+        }
     }
 }
