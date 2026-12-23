@@ -15,7 +15,48 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
     public sealed partial class TripViewService
     {
         private const double DrivingZoom = 17;
+
+        // Mapbox shows the lanes of a road from zoom 18 and the arrows on them from zoom 19.
+        private const double DrivingZoomIn3D = 19;
+        private const double DrivingPitchIn3D = 60;
         private volatile bool isMapMoved;
+        private bool isDrivingIn3D;
+        private bool isNight;
+
+        public bool Is3DSupported =>
+            this.mapRenderer.Capabilities.IsPitchSupported;
+
+        public bool IsNightSupported =>
+            this.mapRenderer is IAdjustableMapRenderer;
+
+        /// <summary>
+        /// Shows the map in the light of the night, or of the day.
+        /// </summary>
+        public async ValueTask ShowNightAsync(bool isNight)
+        {
+            this.isNight = isNight;
+            await ShowStyleOptionsAsync();
+        }
+
+        private double CurrentDrivingZoom =>
+            this.isDrivingIn3D ? DrivingZoomIn3D : DrivingZoom;
+
+        private async ValueTask ShowStyleOptionsAsync()
+        {
+            if (this.mapRenderer is not IAdjustableMapRenderer adjustableMapRenderer)
+            {
+                return;
+            }
+
+            var mapStyleOptions = new MapStyleOptions
+            {
+                Light = this.isNight ? MapLightType.Night : MapLightType.Day,
+                AreFacadesShown = this.isDrivingIn3D,
+                AreLanesShown = this.isDrivingIn3D
+            };
+
+            await adjustableMapRenderer.SetStyleOptionsAsync(mapStyleOptions);
+        }
 
         /// <summary>
         /// Lets the map follow the car again after the user has moved it.
@@ -33,7 +74,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             var markerCamera = new MarkerCamera
             {
                 MarkerId = CarId,
-                Zoom = DrivingZoom,
+                Zoom = CurrentDrivingZoom,
+                Pitch = this.isDrivingIn3D ? DrivingPitchIn3D : 0,
                 IsHeadingUp = true
             };
 

@@ -143,11 +143,14 @@
                 Grid.ColumnSpan="2"
                 FontSize="16"
                 TextWrapping="Wrap" />
-            <CheckBox
-                x:Name="Simulate"
+            <StackPanel
+                x:Name="Choices"
                 Grid.Row="2"
-                Grid.ColumnSpan="2"
-                Content="Simulate the drive" />
+                Grid.ColumnSpan="2">
+                <CheckBox x:Name="Simulate" Content="Simulate the drive" />
+                <CheckBox x:Name="DriveIn3D" Content="3D view while driving" />
+                <CheckBox x:Name="Night" Content="Night" />
+            </StackPanel>
             <Button
                 x:Name="FollowAgain"
                 Grid.Row="2"

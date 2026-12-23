@@ -1,5 +1,7 @@
 @page "/ride"
 @page "/ride/{Role}"
+@using Microsoft.AspNetCore.Components.Web
+@using TerraMap.Abstractions.Maps
 
 <div class="ride">
     <header>
@@ -9,15 +11,30 @@
             <a href="ride/rider">the rider's map</a> on one and
             <a href="ride/driver">the driver's map</a> on the other.
         </p>
+        <label>
+            <input type="checkbox" @bind="this.isIn3D" /> 3D view
+        </label>
+        @if (MapBroker.IsLightSupported)
+        {
+            <label>
+                Light
+                <select @bind="this.mapLightType">
+                    @foreach (MapLightType lightType in Enum.GetValues<MapLightType>())
+                    {
+                        <option value="@lightType">@lightType</option>
+                    }
+                </select>
+            </label>
+        }
     </header>
     <div class="maps">
         @if (this.Role is not "driver")
         {
-            <RideMap />
+            <RideMap IsIn3D="this.isIn3D" Light="this.mapLightType" />
         }
         @if (this.Role is not "rider")
         {
-            <RideMap IsDriver="true" />
+            <RideMap IsDriver="true" IsIn3D="this.isIn3D" Light="this.mapLightType" />
         }
     </div>
 </div>

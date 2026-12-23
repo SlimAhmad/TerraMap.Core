@@ -27,6 +27,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
         private List<MapStyle> mapStyles;
         private MapStyle shownMapStyle;
         private string mapStyleId;
+        private MapLightType mapLightType;
         private bool isReady;
         private MapCamera mapCamera;
         private bool isMarkerShown = true;
@@ -112,6 +113,22 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             catch (WebMapRendererDependencyException exception)
             {
                 ShowStyleFailure(exception);
+            }
+        }
+
+        private async Task ShowLightAsync()
+        {
+            var mapStyleOptions = new MapStyleOptions();
+            mapStyleOptions.Light = this.mapLightType;
+
+            try
+            {
+                await ((IAdjustableMapRenderer)this.webMapRenderer).SetStyleOptionsAsync(mapStyleOptions);
+                this.status = $"Light: {this.mapLightType}";
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
             }
         }
 

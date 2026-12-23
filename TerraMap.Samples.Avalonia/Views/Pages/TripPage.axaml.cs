@@ -52,6 +52,8 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             this.tripViewService.TripChanged += (_, trip) => ShowTrip(trip);
             ShowTrip(this.tripViewService.Trip);
             Simulate.IsChecked = isSimulationOnly;
+            DriveIn3D.IsVisible = this.tripViewService.Is3DSupported;
+            Night.IsVisible = this.tripViewService.IsNightSupported;
             SetUpSearch();
 
             mapRenderer.MapTapped += (_, eventArgs) =>
@@ -60,6 +62,9 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
 
             StartOrStop.Click += (_, _) => Run(StartOrStopAsync);
             FollowAgain.Click += (_, _) => Run(this.tripViewService.FollowAgainAsync);
+
+            Night.IsCheckedChanged += (_, _) =>
+                Run(() => this.tripViewService.ShowNightAsync(Night.IsChecked is true));
 
             Map.InitialCamera = new MapCamera
             {
@@ -96,7 +101,9 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             else
             {
                 CloseSearch();
-                await this.tripViewService.DriveAsync(isSimulated: Simulate.IsChecked is true);
+                await this.tripViewService.DriveAsync(
+                    isSimulated: Simulate.IsChecked is true,
+                    isIn3D: DriveIn3D.IsChecked is true);
             }
         }
 
@@ -112,9 +119,8 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             StartOrStop.Content = trip.IsRunning ? "Stop" : "Start";
             StartOrStop.IsEnabled = trip.IsRunning || trip.IsStartPossible;
 
-            Simulate.IsVisible =
-                trip.IsRunning is false && this.isSimulationOnly is false && trip.IsSimulationRequired is false;
-
+            Simulate.IsVisible = this.isSimulationOnly is false && trip.IsSimulationRequired is false;
+            Choices.IsVisible = trip.IsRunning is false;
             FollowAgain.IsVisible = trip.IsRunning;
             FollowAgain.IsEnabled = trip.IsMapMoved;
             TripChanged?.Invoke(this, trip);

@@ -42,7 +42,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             if (path.Count > 1)
             {
-                await this.markerClient.AddOrModifyRouteAsync(TripLayers.CreateRoute(CarId, path));
+                await this.markerClient.AddOrModifyRouteAsync(
+                    TripLayers.CreateRoute(CarId, path, this.isDrivingIn3D));
             }
             else
             {

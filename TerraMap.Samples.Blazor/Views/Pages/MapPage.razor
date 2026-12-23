@@ -21,6 +21,18 @@
             }
         </select>
     </label>
+    @if (this.shownMapStyle?.IsAdjustable is true)
+    {
+        <label>
+            Light
+            <select disabled="@(this.isReady is false)" @bind="this.mapLightType" @bind:after="ShowLightAsync">
+                @foreach (MapLightType lightType in Enum.GetValues<MapLightType>())
+                {
+                    <option value="@lightType">@lightType</option>
+                }
+            </select>
+        </label>
+    }
     <label>
         <input type="checkbox" @bind="this.isMarkerShown" @bind:after="ShowMarkerAsync" /> Marker
     </label>

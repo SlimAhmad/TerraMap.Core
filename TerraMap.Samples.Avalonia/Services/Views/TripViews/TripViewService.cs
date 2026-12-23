@@ -83,7 +83,10 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         /// True to drive the route on the screen only, without moving the device. A trip that
         /// doesn't start where the device is always is.
         /// </param>
-        public async ValueTask DriveAsync(bool isSimulated)
+        /// <param name="isIn3D">
+        /// True to look along the road from close by, with buildings and lanes if the map has them.
+        /// </param>
+        public async ValueTask DriveAsync(bool isSimulated, bool isIn3D)
         {
             if (Trip.IsStartPossible is false)
             {
@@ -93,6 +96,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             using var cancellationTokenSource = new CancellationTokenSource();
             this.tripCancellationTokenSource = cancellationTokenSource;
             this.isSimulated = isSimulated || Trip.IsSimulationRequired;
+            this.isDrivingIn3D = isIn3D && Is3DSupported;
 
             try
             {
@@ -111,7 +115,9 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             {
                 this.tripCancellationTokenSource = null;
                 this.isSimulated = false;
+                this.isDrivingIn3D = false;
                 await this.markerClient.StopFollowingAsync();
+                await ShowStyleOptionsAsync();
             }
         }
 
@@ -138,7 +144,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
             // Following the car starts after the map has come close to it.
             Task cameraTask = Task.Delay(locationInterval, cancellationToken);
-            await ShowCameraAsync(StartCoordinate, DrivingZoom);
+            await ShowStyleOptionsAsync();
+            await ShowCameraAsync(StartCoordinate, CurrentDrivingZoom);
 
             NavigationSession trip = await this.navigationBroker.StartTripAsync(
                 this.destination.Coordinate,

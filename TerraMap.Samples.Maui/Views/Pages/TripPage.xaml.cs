@@ -40,6 +40,8 @@ namespace TerraMap.Samples.Maui.Views.Pages
 
             this.tripViewService.TripChanged += (_, trip) => ShowTrip(trip);
             ShowTrip(this.tripViewService.Trip);
+            DriveIn3DChoice.IsVisible = this.tripViewService.Is3DSupported;
+            NightChoice.IsVisible = this.tripViewService.IsNightSupported;
             SetUpSearch();
 
             mapRenderer.MapTapped += (_, eventArgs) =>
@@ -48,6 +50,7 @@ namespace TerraMap.Samples.Maui.Views.Pages
 
             StartOrStop.Clicked += (_, _) => Run(StartOrStopAsync);
             FollowAgain.Clicked += (_, _) => Run(this.tripViewService.FollowAgainAsync);
+            Night.Toggled += (_, eventArgs) => Run(() => this.tripViewService.ShowNightAsync(eventArgs.Value));
 
             Map.InitialCamera = new MapCamera
             {
@@ -71,7 +74,9 @@ namespace TerraMap.Samples.Maui.Views.Pages
             else
             {
                 CloseSearch();
-                await this.tripViewService.DriveAsync(isSimulated: Simulate.IsToggled);
+                await this.tripViewService.DriveAsync(
+                    isSimulated: Simulate.IsToggled,
+                    isIn3D: DriveIn3D.IsToggled);
             }
         }
 
@@ -86,8 +91,8 @@ namespace TerraMap.Samples.Maui.Views.Pages
             ShowPlaceNames(trip);
             StartOrStop.Text = trip.IsRunning ? "Stop" : "Start";
             StartOrStop.IsEnabled = trip.IsRunning || trip.IsStartPossible;
-            Simulate.IsVisible = trip.IsRunning is false && trip.IsSimulationRequired is false;
-            SimulateLabel.IsVisible = Simulate.IsVisible;
+            Choices.IsVisible = trip.IsRunning is false;
+            SimulateChoice.IsVisible = trip.IsSimulationRequired is false;
             FollowAgain.IsVisible = trip.IsRunning;
             FollowAgain.IsEnabled = trip.IsMapMoved;
             DeviceDisplay.Current.KeepScreenOn = trip.IsRunning;
