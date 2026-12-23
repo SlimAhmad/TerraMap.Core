@@ -18,5 +18,9 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
 
         ValueTask<List<OfflineRegion>> RetrieveAllOfflineRegionsAsync(
             CancellationToken cancellationToken = default);
+
+        ValueTask<OfflineRegion> RemoveOfflineRegionAsync(
+            OfflineRegion offlineRegion,
+            CancellationToken cancellationToken = default);
     }
 }
