@@ -85,6 +85,14 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             return await this.tripService.ModifyTripAsync(trip, cancellationToken);
         }, cancellationToken);
 
+        public ValueTask<Trip> RerouteTripAsync(
+            Trip trip,
+            Route route,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
         private async ValueTask FollowRouteAsync(Trip trip, RoutePosition routePosition)
         {
             (_, int nextStepIndex) = await MoveAlongRouteAsync(

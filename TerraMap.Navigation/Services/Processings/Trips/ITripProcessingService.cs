@@ -26,5 +26,10 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             Guid tripId,
             Location location,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Trip> RerouteTripAsync(
+            Trip trip,
+            Route route,
+            CancellationToken cancellationToken = default);
     }
 }
