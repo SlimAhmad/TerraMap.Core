@@ -72,7 +72,6 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Map.MapViewService = mapViewService;
             Map.MapSourceId = mapSourceId;
             Map.Renderer = mapRenderer;
-            PlaceMap(isCoverable: mapRenderer is ICanvasMapRenderer);
         }
 
         /// <summary>
@@ -86,13 +85,6 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             await Map.Renderer.DisposeAsync();
             await this.navigationBroker.DisposeAsync();
             await this.placeBroker.DisposeAsync();
-        }
-
-        // On Android, the view of a native map hides the controls that are on top of it.
-        private void PlaceMap(bool isCoverable)
-        {
-            Grid.SetRow(Map, isCoverable ? 0 : 1);
-            Grid.SetRowSpan(Map, isCoverable ? 2 : 1);
         }
 
         private async ValueTask StartOrStopAsync()

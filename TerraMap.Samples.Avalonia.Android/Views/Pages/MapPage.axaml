@@ -4,12 +4,52 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:components="using:TerraMap.Avalonia.Views.Components">
     <Grid RowDefinitions="*,Auto">
-        <components:MapComponent x:Name="Map" />
+        <components:MapComponent x:Name="Map">
+            <components:PinComponent
+                x:Name="PickupPin"
+                Fill="#10231A"
+                IsMovedByTap="True"
+                Label="Pickup point" />
+            <components:PopupComponent
+                x:Name="PickupPopup"
+                Background="#10231A"
+                Coordinate="{Binding #PickupPin.Coordinate}"
+                Distance="42"
+                Foreground="White"
+                HasCloseButton="False"
+                IsOpen="False">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Pick you up here?" />
+                    <Button
+                        x:Name="Confirm"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#2ECC71"
+                        Content="Confirm"
+                        Foreground="#10231A" />
+                </StackPanel>
+            </components:PopupComponent>
+        </components:MapComponent>
+        <Button
+            x:Name="Recenter"
+            Width="56"
+            Height="56"
+            Margin="16,16,16,40"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            AutomationProperties.Name="Back to the start"
+            Background="#2ECC71"
+            Content="&#8962;"
+            CornerRadius="28"
+            FontSize="26"
+            Foreground="#10231A" />
         <TextBlock
             x:Name="Status"
             Grid.Row="1"
             Margin="12"
-            Text="Tap a shape on the map."
+            Text="Tap the map to choose a pickup point, or tap a shape."
             TextWrapping="Wrap" />
     </Grid>
 </UserControl>
