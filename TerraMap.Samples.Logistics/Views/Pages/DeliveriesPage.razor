@@ -1,0 +1,64 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@using TerraMap.Abstractions.FleetPlans
+@using TerraMap.Blazor.Views.Components
+
+<main>
+    <div class="panel">
+        <h1>Deliveries for tomorrow</h1>
+        <div class="fleet">
+            <label for="van-count">Vans</label>
+            <select id="van-count" @bind="this.vanCount">
+                @for (int count = 1; count <= MaximumVanCount; count++)
+                {
+                    <option value="@count">@count</option>
+                }
+            </select>
+            <button type="button" disabled="@this.isPlanning" @onclick="PlanAsync">Plan</button>
+        </div>
+        <p role="status">@this.status</p>
+        @if (this.fleetPlan is not null)
+        {
+            @foreach (FleetRoute fleetRoute in this.fleetPlan.Routes)
+            {
+                <section>
+                    <h2>
+                        <span class="color" style="background: @GetColor(fleetRoute.VehicleId)"></span>
+                        @fleetRoute.VehicleId
+                    </h2>
+                    <p>@Describe(fleetRoute)</p>
+                    <ol>
+                        @foreach (FleetRouteStop fleetRouteStop in GetDeliveries(fleetRoute))
+                        {
+                            <li>
+                                <span>@fleetRouteStop.JobId</span>
+                                <time>@GetServiceTime(fleetRouteStop)</time>
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+            @if (this.fleetPlan.UnassignedJobIds.Count > 0)
+            {
+                <section class="unassigned">
+                    <h2>No van can bring these</h2>
+                    <ul>
+                        @foreach (string jobId in this.fleetPlan.UnassignedJobIds)
+                        {
+                            <li>@jobId</li>
+                        }
+                    </ul>
+                </section>
+            }
+        }
+    </div>
+    <div class="map">
+        <MapComponent Renderer="this.webMapRenderer"
+                      InitialCamera="this.mapCamera"
+                      MapViewService="this.mapViewService"
+                      MapSourceId="@DeliveryBroker.MapSourceId"
+                      Ready="AddDeliveriesAsync"
+                      Failed="ShowFailure"
+                      aria-label="Map of the deliveries" />
+    </div>
+</main>
