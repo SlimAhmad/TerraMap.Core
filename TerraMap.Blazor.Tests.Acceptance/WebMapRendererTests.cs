@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -243,6 +244,37 @@ namespace TerraMap.Blazor.Tests.Acceptance
             await WaitUntilAsync(() => longitudes.Any(longitude => Math.Abs(longitude - 30) < 0.001));
             longitudes.Should().Contain(longitude => longitude > 1 && longitude < 29);
             longitudes.Should().BeInAscendingOrder();
+        }
+
+        [Fact]
+        public async Task ShouldMoveCameraAtEvenSpeedAsync()
+        {
+            // given
+            var positions = new ConcurrentQueue<(TimeSpan Time, double Longitude)>();
+            var stopwatch = Stopwatch.StartNew();
+
+            this.webMapRenderer.CameraChanged += (_, arguments) =>
+                positions.Enqueue((stopwatch.Elapsed, arguments.Camera.Center.Longitude));
+
+            var cameraTransition = new CameraTransition
+            {
+                Type = CameraTransitionType.Linear,
+                Duration = TimeSpan.FromSeconds(1)
+            };
+
+            // when
+            await this.webMapRenderer.SetCameraAsync(
+                CreateMapCamera(longitude: 30),
+                cameraTransition,
+                TestContext.Current.CancellationToken);
+
+            // then
+            await WaitUntilAsync(() => positions.Any(position => Math.Abs(position.Longitude - 30) < 0.001));
+            TimeSpan startTime = positions.First(position => position.Longitude > 0.001).Time;
+            TimeSpan middleTime = positions.First(position => position.Longitude >= 15).Time;
+            TimeSpan endTime = positions.First(position => Math.Abs(position.Longitude - 30) < 0.001).Time;
+            double middleFraction = (middleTime - startTime) / (endTime - startTime);
+            middleFraction.Should().BeInRange(0.35, 0.65);
         }
 
         [Fact]
