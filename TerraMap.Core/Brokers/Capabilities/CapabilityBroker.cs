@@ -13,6 +13,7 @@ using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Abstractions.VehicleLocations;
 using TerraMap.Core.Models.Services.Foundations.Capabilities;
 
 namespace TerraMap.Core.Brokers.Capabilities
@@ -27,6 +28,7 @@ namespace TerraMap.Core.Brokers.Capabilities
         private readonly IPlaceProvider placeProvider;
         private readonly IRouteMatrixProvider routeMatrixProvider;
         private readonly IRouteProvider routeProvider;
+        private readonly IVehicleLocationProvider vehicleLocationProvider;
 
         public CapabilityBroker(
             ITileProvider tileProvider = null,
@@ -36,7 +38,8 @@ namespace TerraMap.Core.Brokers.Capabilities
             INavigationProvider navigationProvider = null,
             IPlaceProvider placeProvider = null,
             IRouteMatrixProvider routeMatrixProvider = null,
-            IRouteProvider routeProvider = null)
+            IRouteProvider routeProvider = null,
+            IVehicleLocationProvider vehicleLocationProvider = null)
         {
             this.tileProvider = tileProvider;
             this.addressProvider = addressProvider;
@@ -46,6 +49,7 @@ namespace TerraMap.Core.Brokers.Capabilities
             this.placeProvider = placeProvider;
             this.routeMatrixProvider = routeMatrixProvider;
             this.routeProvider = routeProvider;
+            this.vehicleLocationProvider = vehicleLocationProvider;
         }
 
         public async ValueTask<MapCapabilities> GetMapCapabilitiesAsync(
@@ -68,7 +72,9 @@ namespace TerraMap.Core.Brokers.Capabilities
                 RouteMatrixProviderName = this.routeMatrixProvider?.Name,
                 RouteMatrices = this.routeMatrixProvider?.Capabilities,
                 RouteProviderName = this.routeProvider?.Name,
-                Routes = this.routeProvider?.Capabilities
+                Routes = this.routeProvider?.Capabilities,
+                VehicleLocationProviderName = this.vehicleLocationProvider?.Name,
+                VehicleLocations = this.vehicleLocationProvider?.Capabilities
             };
         }
     }

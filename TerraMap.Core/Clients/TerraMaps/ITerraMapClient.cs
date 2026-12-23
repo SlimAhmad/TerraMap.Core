@@ -14,6 +14,7 @@ using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
 using TerraMap.Core.Clients.Tiles;
+using TerraMap.Core.Clients.VehicleLocations;
 
 namespace TerraMap.Core.Clients.TerraMaps
 {
@@ -51,6 +52,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for the location of a device or vehicle.
         /// </summary>
         ILocationClient LocationClient { get; }
+
+        /// <summary>
+        /// Gets the client for the locations of many vehicles.
+        /// </summary>
+        IVehicleLocationClient VehicleLocationClient { get; }
 
         /// <summary>
         /// Gets the client for geofences.
