@@ -30,6 +30,7 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateAddressRequestOnRetrieve(addressRequest);
 
             List<NominatimPlace> nominatimPlaces = addressRequest.Coordinate is null
