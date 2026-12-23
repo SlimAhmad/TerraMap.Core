@@ -119,5 +119,66 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateRandomFleetPlanRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutFleetPlanException =
+                new TimeoutFleetPlanException(
+                    message: "Failed fleet plan timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedFleetPlanDependencyException =
+                new FleetPlanDependencyException(
+                    message: "Fleet plan dependency error occurred, contact support.",
+                    innerException: timeoutFleetPlanException);
+
+            SetupCapabilities(CreateFleetPlanCapabilities());
+
+            this.fleetPlanBrokerMock.Setup(broker =>
+                broker.GetFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanService.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            FleetPlanDependencyException actualFleetPlanDependencyException =
+                await Assert.ThrowsAsync<FleetPlanDependencyException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualFleetPlanDependencyException.Should().BeEquivalentTo(
+                expectedFleetPlanDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedFleetPlanDependencyException))),
+                        Times.Once);
+
+            this.fleetPlanBrokerMock.Verify(broker =>
+                broker.GetFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
