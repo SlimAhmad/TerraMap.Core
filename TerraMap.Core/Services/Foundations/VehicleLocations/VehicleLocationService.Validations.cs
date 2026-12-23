@@ -11,12 +11,46 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
 {
     internal partial class VehicleLocationService
     {
+        private static void ValidateVehicleLocationRequestOnRetrieve(VehicleLocationRequest vehicleLocationRequest)
+        {
+            ValidateVehicleLocationRequestIsNotNull(vehicleLocationRequest);
+
+            Validate(
+                (Rule: IsInvalid(vehicleLocationRequest.ChangedAfterVersion),
+                    Parameter: nameof(VehicleLocationRequest.ChangedAfterVersion)));
+        }
+
         private static void ValidateVehicleLocationRequestIsNotNull(VehicleLocationRequest vehicleLocationRequest)
         {
             if (vehicleLocationRequest is null)
             {
                 throw new NullVehicleLocationRequestException(message: "Vehicle location request is null.");
             }
+        }
+
+        private static dynamic IsInvalid(long? version) => new
+        {
+            Condition = version < 0,
+            Message = "Value can't be below 0"
+        };
+
+        private static void Validate(params (dynamic Rule, string Parameter)[] validations)
+        {
+            var invalidVehicleLocationRequestException =
+                new InvalidVehicleLocationRequestException(
+                    message: "Vehicle location request is invalid, fix the errors and try again.");
+
+            foreach ((dynamic rule, string parameter) in validations)
+            {
+                if (rule.Condition)
+                {
+                    invalidVehicleLocationRequestException.UpsertDataList(
+                        key: parameter,
+                        value: rule.Message);
+                }
+            }
+
+            invalidVehicleLocationRequestException.ThrowIfContainsErrors();
         }
     }
 }

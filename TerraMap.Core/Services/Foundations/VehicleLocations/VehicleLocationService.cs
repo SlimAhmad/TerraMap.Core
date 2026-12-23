@@ -28,7 +28,7 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
-            ValidateVehicleLocationRequestIsNotNull(vehicleLocationRequest);
+            ValidateVehicleLocationRequestOnRetrieve(vehicleLocationRequest);
 
             LocationCapabilities locationCapabilities =
                 await this.vehicleLocationBroker.GetVehicleLocationCapabilitiesAsync(cancellationToken);
