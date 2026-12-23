@@ -1,0 +1,80 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRoutes.Exceptions;
+
+namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRoutes
+{
+    public partial class OsrmRouteServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfServerRejectsAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRouteRequest();
+
+            var osrmRouteResponse = new OsrmRouteResponse
+            {
+                Code = "TooBig",
+                Message = GetRandomString()
+            };
+
+            var rejectedOsrmRouteException =
+                new RejectedOsrmRouteException(
+                    message: "OSRM route request was rejected by the server: " +
+                        $"TooBig {osrmRouteResponse.Message}");
+
+            var expectedOsrmRouteDependencyValidationException =
+                new OsrmRouteDependencyValidationException(
+                    message: "OSRM route dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedOsrmRouteException);
+
+            this.osrmBrokerMock.Setup(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(osrmRouteResponse);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.osrmRouteService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmRouteDependencyValidationException actualOsrmRouteDependencyValidationException =
+                await Assert.ThrowsAsync<OsrmRouteDependencyValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualOsrmRouteDependencyValidationException.Should().BeEquivalentTo(
+                expectedOsrmRouteDependencyValidationException);
+
+            this.osrmBrokerMock.Verify(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOsrmRouteDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
