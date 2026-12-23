@@ -30,6 +30,16 @@ namespace TerraMap.Navigation.Services.Processings.Locations
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     locationDependencyValidationException.InnerException as Xeption);
             }
+            catch (LocationDependencyException locationDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    locationDependencyException.InnerException as Xeption);
+            }
+            catch (LocationServiceException locationServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    locationServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<LocationProcessingDependencyValidationException>
@@ -43,6 +53,19 @@ namespace TerraMap.Navigation.Services.Processings.Locations
             await this.loggingBroker.LogErrorAsync(locationProcessingDependencyValidationException);
 
             return locationProcessingDependencyValidationException;
+        }
+
+        private async ValueTask<LocationProcessingDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var locationProcessingDependencyException =
+                new LocationProcessingDependencyException(
+                    message: "Location processing dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(locationProcessingDependencyException);
+
+            return locationProcessingDependencyException;
         }
     }
 }
