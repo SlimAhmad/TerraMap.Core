@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRouteMatrices.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -70,7 +73,32 @@ namespace TerraMap.Providers.Mapbox
             RouteMatrixRequest routeMatrixRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.mapboxRouteMatrixService.RetrieveRouteMatrixAsync(routeMatrixRequest, cancellationToken);
+            try
+            {
+                return await this.mapboxRouteMatrixService.RetrieveRouteMatrixAsync(
+                    routeMatrixRequest,
+                    cancellationToken);
+            }
+            catch (MapboxRouteMatrixValidationException mapboxRouteMatrixValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxRouteMatrixValidationException.InnerException as Xeption);
+            }
+            catch (MapboxRouteMatrixDependencyValidationException mapboxRouteMatrixDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxRouteMatrixDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxRouteMatrixDependencyException mapboxRouteMatrixDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxRouteMatrixDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxRouteMatrixServiceException mapboxRouteMatrixServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxRouteMatrixServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -87,6 +115,33 @@ namespace TerraMap.Providers.Mapbox
                 MaximumCoordinateCount = mapboxConfiguration.IsTrafficIncluded ? 10 : 25,
                 Attribution = mapboxConfiguration.Attribution
             };
+        }
+
+        private static MapboxRouteMatrixProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxRouteMatrixProviderValidationException(
+                message: "Mapbox route matrix provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxRouteMatrixProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxRouteMatrixProviderDependencyException(
+                message: "Mapbox route matrix provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxRouteMatrixProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxRouteMatrixProviderServiceException(
+                message: "Mapbox route matrix provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
