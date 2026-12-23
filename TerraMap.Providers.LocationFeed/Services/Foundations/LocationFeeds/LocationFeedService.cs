@@ -38,6 +38,6 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             return newestEntry.Location?.RecordedAt >= location.RecordedAt
                 ? newestEntry.Location
                 : await this.locationFeedBroker.InsertOrReplaceLocationAsync(location, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }

@@ -3,6 +3,9 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Providers.LocationFeed.Models.Services.Foundations.LocationFeeds.Exceptions;
 using Xeptions;
@@ -13,11 +16,27 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
     {
         private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutLocationFeedException =
+                    new TimeoutLocationFeedException(
+                        message: "Failed location feed timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutLocationFeedException);
             }
             catch (NullLocationFeedException nullLocationFeedException)
             {
@@ -44,6 +63,19 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             await this.loggingBroker.LogErrorAsync(locationFeedValidationException);
 
             return locationFeedValidationException;
+        }
+
+        private async ValueTask<LocationFeedDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var locationFeedDependencyException =
+                new LocationFeedDependencyException(
+                    message: "Location feed dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(locationFeedDependencyException);
+
+            return locationFeedDependencyException;
         }
     }
 }
