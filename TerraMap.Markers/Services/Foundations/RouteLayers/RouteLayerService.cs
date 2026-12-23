@@ -40,7 +40,28 @@ namespace TerraMap.Markers.Services.Foundations.RouteLayers
         {
             cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteProgress(routeProgress);
-            await this.mapBroker.InsertOrUpdateRouteAsync(routeProgress.Route, cancellationToken);
+            MarkerRoute markerRoute = routeProgress.Route;
+
+            // The remaining part is trimmed before the map draws it, so it never lies behind the marker.
+            if (await this.mapBroker.SelectIsAnimatedAsync())
+            {
+                await this.mapBroker.UpdateRemainingRouteAsync(
+                    markerRoute.MarkerId,
+                    markerRoute.Coordinates,
+                    cancellationToken);
+
+                await this.mapBroker.UpdateRemainingRouteStartAsync(
+                    markerRoute.MarkerId,
+                    routeProgress.TravelledFraction,
+                    TimeSpan.Zero,
+                    cancellationToken);
+            }
+            else
+            {
+                await UpdateRemainingRouteAsync(routeProgress, cancellationToken);
+            }
+
+            await this.mapBroker.InsertOrUpdateRouteAsync(markerRoute, cancellationToken);
         },
         cancellationToken);
 
@@ -69,14 +90,7 @@ namespace TerraMap.Markers.Services.Foundations.RouteLayers
             }
             else
             {
-                List<Coordinate> remainingCoordinates = await this.geometryBroker.GetRemainingCoordinatesAsync(
-                    markerRoute.Coordinates,
-                    routeProgress.TravelledFraction);
-
-                await this.mapBroker.UpdateRemainingRouteAsync(
-                    markerRoute.MarkerId,
-                    remainingCoordinates,
-                    cancellationToken);
+                await UpdateRemainingRouteAsync(routeProgress, cancellationToken);
             }
         },
         cancellationToken);
@@ -95,5 +109,19 @@ namespace TerraMap.Markers.Services.Foundations.RouteLayers
             }
         },
         cancellationToken);
+
+        private async ValueTask UpdateRemainingRouteAsync(
+            RouteProgress routeProgress,
+            CancellationToken cancellationToken)
+        {
+            List<Coordinate> remainingCoordinates = await this.geometryBroker.GetRemainingCoordinatesAsync(
+                routeProgress.Route.Coordinates,
+                routeProgress.TravelledFraction);
+
+            await this.mapBroker.UpdateRemainingRouteAsync(
+                routeProgress.Route.MarkerId,
+                remainingCoordinates,
+                cancellationToken);
+        }
     }
 }
