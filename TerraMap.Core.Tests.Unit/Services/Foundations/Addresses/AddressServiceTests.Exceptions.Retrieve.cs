@@ -120,5 +120,66 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Addresses
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            AddressRequest someAddressRequest = CreateRandomAddressRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutAddressException =
+                new TimeoutAddressException(
+                    message: "Failed address timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedAddressDependencyException =
+                new AddressDependencyException(
+                    message: "Address dependency error occurred, contact support.",
+                    innerException: timeoutAddressException);
+
+            SetupCapabilities(CreateAddressCapabilities());
+
+            this.addressBrokerMock.Setup(broker =>
+                broker.GetAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.addressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            AddressDependencyException actualAddressDependencyException =
+                await Assert.ThrowsAsync<AddressDependencyException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualAddressDependencyException.Should().BeEquivalentTo(
+                expectedAddressDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedAddressDependencyException))),
+                        Times.Once);
+
+            this.addressBrokerMock.Verify(broker =>
+                broker.GetAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
