@@ -4,11 +4,13 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
@@ -93,6 +95,53 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
                     expectedMapboxTripValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnStartIfMapboxHasNoRouteAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateNavigationRequest();
+            MapboxTrip rejectedTrip = CreateMapboxTrip(someNavigationRequest);
+            rejectedTrip.RouteResponse = new MapboxRouteResponse { Code = "NoRoute", Message = GetRandomString() };
+
+            var rejectedMapboxTripException =
+                new RejectedMapboxTripException(
+                    message: $"Mapbox trip has no route: NoRoute {rejectedTrip.RouteResponse.Message}");
+
+            var expectedMapboxTripDependencyValidationException =
+                new MapboxTripDependencyValidationException(
+                    message: "Mapbox trip dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedMapboxTripException);
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(rejectedTrip);
+
+            // when
+            ValueTask<NavigationSession> startTripTask =
+                this.mapboxTripService.StartTripAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTripDependencyValidationException actualMapboxTripDependencyValidationException =
+                await Assert.ThrowsAsync<MapboxTripDependencyValidationException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualMapboxTripDependencyValidationException.Should().BeEquivalentTo(
+                expectedMapboxTripDependencyValidationException);
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTripDependencyValidationException))),
                         Times.Once);
 
             VerifyNoOtherCalls();
