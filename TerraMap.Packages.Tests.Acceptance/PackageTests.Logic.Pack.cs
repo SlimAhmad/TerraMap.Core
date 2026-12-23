@@ -62,5 +62,17 @@ namespace TerraMap.Packages.Tests.Acceptance
             this.packageFixture.PackagePaths.Should().NotBeEmpty();
             packagesWithoutSymbols.Should().BeEmpty();
         }
+
+        [Fact]
+        public void ShouldIncludeSoftwareBillOfMaterialsInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutSoftwareBillOfMaterials =
+                FindPackagesWithoutFile("_manifest/spdx_2.2/manifest.spdx.json");
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutSoftwareBillOfMaterials.Should().BeEmpty();
+        }
     }
 }
