@@ -125,6 +125,64 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
             VerifyNoOtherCalls();
         }
 
+        [Fact]
+        public async Task ShouldRetrieveNextStepOfNextLegByIdAsync()
+        {
+            // given
+            Guid someTripId = Guid.NewGuid();
+            MapboxTripProgress mapboxTripProgress = CreateMapboxTripProgress(legCount: 2);
+            mapboxTripProgress.StepIndex = 2;
+            Route expectedRoute = MapboxRouteMappings.MapToRoute(mapboxTripProgress.Route);
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.GetTripProgressByIdAsync(someTripId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(mapboxTripProgress);
+
+            // when
+            MapboxTripUpdate actualTripUpdate =
+                await this.mapboxTripService.RetrieveTripUpdateByIdAsync(
+                    someTripId,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualTripUpdate.Progress.CurrentStep.Should().BeEquivalentTo(expectedRoute.Legs[0].Steps[2]);
+            actualTripUpdate.Progress.NextStep.Should().BeEquivalentTo(expectedRoute.Legs[1].Steps[0]);
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.GetTripProgressByIdAsync(someTripId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveNoNextStepOnLastStepByIdAsync()
+        {
+            // given
+            Guid someTripId = Guid.NewGuid();
+            MapboxTripProgress mapboxTripProgress = CreateMapboxTripProgress(legCount: 1);
+            mapboxTripProgress.StepIndex = 2;
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.GetTripProgressByIdAsync(someTripId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(mapboxTripProgress);
+
+            // when
+            MapboxTripUpdate actualTripUpdate =
+                await this.mapboxTripService.RetrieveTripUpdateByIdAsync(
+                    someTripId,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualTripUpdate.Progress.NextStep.Should().BeNull();
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.GetTripProgressByIdAsync(someTripId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
         private static MapboxTripProgress CreateMapboxTripProgress(int legCount)
         {
             return new MapboxTripProgress
