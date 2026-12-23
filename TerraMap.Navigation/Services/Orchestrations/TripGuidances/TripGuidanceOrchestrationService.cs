@@ -41,6 +41,8 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.locationProcessingService.RetrieveLocationAsync(
                 locationRequest,
                 cancellationToken);
