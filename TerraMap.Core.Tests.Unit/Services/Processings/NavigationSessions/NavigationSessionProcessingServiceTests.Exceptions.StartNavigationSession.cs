@@ -173,5 +173,53 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedNavigationSessionProcessingServiceException =
+                new FailedNavigationSessionProcessingServiceException(
+                    message: "Failed navigation session processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedNavigationSessionProcessingServiceException =
+                new NavigationSessionProcessingServiceException(
+                    message: "Navigation session processing service error occurred, contact support.",
+                    innerException: failedNavigationSessionProcessingServiceException);
+
+            this.navigationSessionServiceMock.Setup(service =>
+                service.StartNavigationSessionAsync(someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionTask =
+                this.navigationSessionProcessingService.StartNavigationSessionAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationSessionProcessingServiceException actualNavigationSessionProcessingServiceException =
+                await Assert.ThrowsAsync<NavigationSessionProcessingServiceException>(
+                    startNavigationSessionTask.AsTask);
+
+            // then
+            actualNavigationSessionProcessingServiceException.Should().BeEquivalentTo(
+                expectedNavigationSessionProcessingServiceException);
+
+            this.navigationSessionServiceMock.Verify(service =>
+                service.StartNavigationSessionAsync(someNavigationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationSessionProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
