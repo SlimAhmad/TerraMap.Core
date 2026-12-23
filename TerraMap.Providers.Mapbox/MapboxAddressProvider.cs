@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxAddresses.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -70,7 +73,30 @@ namespace TerraMap.Providers.Mapbox
             AddressRequest addressRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.mapboxAddressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
+            try
+            {
+                return await this.mapboxAddressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
+            }
+            catch (MapboxAddressValidationException mapboxAddressValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxAddressValidationException.InnerException as Xeption);
+            }
+            catch (MapboxAddressDependencyValidationException mapboxAddressDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxAddressDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxAddressDependencyException mapboxAddressDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxAddressDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxAddressServiceException mapboxAddressServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxAddressServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -89,6 +115,33 @@ namespace TerraMap.Providers.Mapbox
                 MaximumResultCount = 10,
                 Attribution = mapboxConfiguration.Attribution
             };
+        }
+
+        private static MapboxAddressProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxAddressProviderValidationException(
+                message: "Mapbox address provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxAddressProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxAddressProviderDependencyException(
+                message: "Mapbox address provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxAddressProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxAddressProviderServiceException(
+                message: "Mapbox address provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
