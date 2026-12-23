@@ -39,6 +39,10 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTripPlanningOrchestrationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (RouteProcessingDependencyValidationException routeProcessingDependencyValidationException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(

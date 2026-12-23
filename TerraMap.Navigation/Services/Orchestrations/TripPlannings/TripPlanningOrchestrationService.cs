@@ -37,6 +37,8 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             trip.Route = trip.Request.Route
                 ?? await RetrieveRouteAsync(trip, trip.Request.Waypoints, cancellationToken);
 
