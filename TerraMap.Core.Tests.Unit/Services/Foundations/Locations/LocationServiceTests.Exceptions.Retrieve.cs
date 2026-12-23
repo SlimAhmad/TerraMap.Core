@@ -198,5 +198,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedLocationServiceException =
+                new FailedLocationServiceException(
+                    message: "Failed location service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedLocationServiceException =
+                new LocationServiceException(
+                    message: "Location service error occurred, contact support.",
+                    innerException: failedLocationServiceException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.locationBrokerMock.Setup(broker =>
+                broker.GetLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationServiceException actualLocationServiceException =
+                await Assert.ThrowsAsync<LocationServiceException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationServiceException.Should().BeEquivalentTo(
+                expectedLocationServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationServiceException))),
+                        Times.Once);
+
+            this.locationBrokerMock.Verify(broker =>
+                broker.GetLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
