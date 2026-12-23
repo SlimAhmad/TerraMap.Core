@@ -30,6 +30,9 @@ namespace TerraMap.Core.Brokers.Geometries
         public async ValueTask<bool> ContainsCoordinateAsync(Polygon polygon, Coordinate coordinate) =>
             PolygonArea.Contains(polygon, coordinate);
 
+        public async ValueTask<double> GetDistanceToPolygonInMetersAsync(Polygon polygon, Coordinate coordinate) =>
+            PolygonArea.GetDistanceInMeters(polygon, coordinate);
+
         public async ValueTask<WorldPoint> ProjectCoordinateAsync(
             Coordinate coordinate,
             double zoom,
