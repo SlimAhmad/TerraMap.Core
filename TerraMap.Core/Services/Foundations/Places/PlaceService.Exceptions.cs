@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.Places.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.Places.Exceptions;
 using Xeptions;
 
@@ -34,6 +36,17 @@ namespace TerraMap.Core.Services.Foundations.Places
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedPlaceException);
             }
+            catch (Exception exception)
+                when (exception is IPlaceProviderValidationException)
+            {
+                var rejectedPlaceException =
+                    new RejectedPlaceException(
+                        message: "Place request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedPlaceException);
+            }
         }
 
         private async ValueTask<PlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -47,6 +60,19 @@ namespace TerraMap.Core.Services.Foundations.Places
             await this.loggingBroker.LogErrorAsync(placeValidationException);
 
             return placeValidationException;
+        }
+
+        private async ValueTask<PlaceDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
+            Xeption exception)
+        {
+            var placeDependencyValidationException =
+                new PlaceDependencyValidationException(
+                    message: "Place dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(placeDependencyValidationException);
+
+            return placeDependencyValidationException;
         }
     }
 }
