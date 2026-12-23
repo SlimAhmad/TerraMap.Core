@@ -26,5 +26,9 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
         ValueTask<NavigationProgress> RetrieveNavigationProgressAsync(
             Guid navigationSessionId,
             CancellationToken cancellationToken = default);
+
+        ValueTask<NavigationSession> StopNavigationSessionAsync(
+            Guid navigationSessionId,
+            CancellationToken cancellationToken = default);
     }
 }
