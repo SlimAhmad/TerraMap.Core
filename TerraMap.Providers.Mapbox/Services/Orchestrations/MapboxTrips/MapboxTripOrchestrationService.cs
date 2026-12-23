@@ -60,11 +60,11 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             return mapboxTripUpdate.Progress;
         }, cancellationToken);
 
-        public ValueTask<NavigationSession> StopTripByIdAsync(
+        public async ValueTask<NavigationSession> StopTripByIdAsync(
             Guid tripId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.mapboxTripService.StopTripByIdAsync(tripId, cancellationToken);
         }
 
         // A trip goes on when its voice fails. The voice service has logged the failure by then.
