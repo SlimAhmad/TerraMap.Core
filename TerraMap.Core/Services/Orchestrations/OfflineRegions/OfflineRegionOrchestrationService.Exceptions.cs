@@ -58,6 +58,36 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     tileStorageValidationException.InnerException as Xeption);
             }
+            catch (OfflineRegionDependencyException offlineRegionDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    offlineRegionDependencyException.InnerException as Xeption);
+            }
+            catch (OfflineRegionServiceException offlineRegionServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    offlineRegionServiceException.InnerException as Xeption);
+            }
+            catch (TileDependencyException tileDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tileDependencyException.InnerException as Xeption);
+            }
+            catch (TileServiceException tileServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tileServiceException.InnerException as Xeption);
+            }
+            catch (TileStorageDependencyException tileStorageDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tileStorageDependencyException.InnerException as Xeption);
+            }
+            catch (TileStorageServiceException tileStorageServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tileStorageServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<OfflineRegionOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -84,6 +114,19 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             await this.loggingBroker.LogErrorAsync(offlineRegionOrchestrationDependencyValidationException);
 
             return offlineRegionOrchestrationDependencyValidationException;
+        }
+
+        private async ValueTask<OfflineRegionOrchestrationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var offlineRegionOrchestrationDependencyException =
+                new OfflineRegionOrchestrationDependencyException(
+                    message: "Offline region orchestration dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(offlineRegionOrchestrationDependencyException);
+
+            return offlineRegionOrchestrationDependencyException;
         }
     }
 }
