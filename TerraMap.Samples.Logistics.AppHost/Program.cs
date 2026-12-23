@@ -70,7 +70,11 @@ namespace TerraMap.Samples.Logistics.AppHost
             IDistributedApplicationBuilder builder,
             string osmFilePath)
         {
+            // Docker shows an empty folder in place of a file that it can't see.
             string command =
+                $"if [ ! -f {DataPath}/roads.osm.pbf ] || [ ! -s {DataPath}/roads.osm.pbf ]; then " +
+                "echo \"Docker can't see the road data, or it is empty: $OSM_FILE_PATH. " +
+                "Set OsmFilePath to an .osm.pbf file in a folder that is shared with Docker.\" >&2; exit 1; fi; " +
                 $"cp {DataPath}/roads.osm.pbf /tmp/roads.osm.pbf " +
                 "&& osrm-extract -p /opt/car.lua /tmp/roads.osm.pbf " +
                 "&& osrm-partition /tmp/roads.osrm " +
@@ -79,6 +83,7 @@ namespace TerraMap.Samples.Logistics.AppHost
 
             return builder.AddContainer(name: "osrm", image: "osrm/osrm-backend", tag: "v5.25.0")
                 .WithBindMount(source: osmFilePath, target: $"{DataPath}/roads.osm.pbf", isReadOnly: true)
+                .WithEnvironment("OSM_FILE_PATH", osmFilePath)
                 .WithEntrypoint("sh")
                 .WithArgs("-c", command)
                 .WithHttpEndpoint(targetPort: 5000, name: EndpointName)
