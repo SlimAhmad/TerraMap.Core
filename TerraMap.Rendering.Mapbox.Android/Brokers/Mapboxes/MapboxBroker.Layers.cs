@@ -25,9 +25,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             string nextMapLayerId,
             CancellationToken cancellationToken = default)
         {
-            Value layer = ParseValue(LayerDocument.Create(mapLayer));
-            var layerPosition = new LayerPosition(above: null, below: nextMapLayerId, at: null);
-            await RunAsync(map => Check(map.AddStyleLayer(layer, layerPosition)), cancellationToken);
+            await RunAsync(map => AddLayer(map, mapLayer, nextMapLayerId), cancellationToken);
             this.mapLayers[mapLayer.Id] = mapLayer;
         }
 
@@ -40,6 +38,24 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         {
             await RunAsync(map => Check(map.RemoveStyleLayer(mapLayerId)), cancellationToken);
             this.mapLayers.TryRemove(mapLayerId, out _);
+        }
+
+        private void AddLayer(MapboxMap map, MapLayer mapLayer, string nextMapLayerId)
+        {
+            bool isGroundSlotSupported = map.StyleSlots.Contains(MapboxLayerDocument.GroundSlot);
+            Value layer = ParseValue(MapboxLayerDocument.Create(mapLayer, isGroundSlotSupported));
+
+            // Mapbox only orders layers within the same slot, and the ground lies below the rest anyway.
+            bool isNextLayerInOtherSlot = isGroundSlotSupported
+                && nextMapLayerId is not null
+                && this.mapLayers[nextMapLayerId].IsOnGround != mapLayer.IsOnGround;
+
+            var layerPosition = new LayerPosition(
+                above: null,
+                below: isNextLayerInOtherSlot ? null : nextMapLayerId,
+                at: null);
+
+            Check(map.AddStyleLayer(layer, layerPosition));
         }
     }
 }

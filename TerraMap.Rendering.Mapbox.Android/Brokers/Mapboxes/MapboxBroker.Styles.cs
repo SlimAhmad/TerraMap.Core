@@ -18,6 +18,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
     internal partial class MapboxBroker
     {
         private SceneStyle currentSceneStyle;
+        private JsonObject styleOptions;
 
         public async ValueTask<List<MapStyle>> SelectAllStylesAsync() =>
             this.mapboxMapRendererConfiguration.MapStyles;
@@ -34,6 +35,39 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             this.sceneSources.Clear();
             this.mapLayers.Clear();
             this.mapImages.Clear();
+        }
+
+        public async ValueTask UpdateStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default)
+        {
+            JsonObject newStyleOptions = MapboxStyleOptions.Create(mapStyleOptions);
+            await RunAsync(map => ApplyStyleOptions(map, newStyleOptions), cancellationToken);
+            this.styleOptions = newStyleOptions;
+        }
+
+        // Other styles than the Standard ones of Mapbox don't have these options, or only some of them.
+        private static void ApplyStyleOptions(MapboxMap map, JsonObject styleOptions)
+        {
+            Expected schema = map.GetStyleImportSchema(MapboxStyleOptions.ImportId);
+
+            if (schema.IsError)
+            {
+                return;
+            }
+
+            JsonObject supportedOptions = JsonNode.Parse(((Value)schema.Value).ToJson()) as JsonObject;
+
+            foreach ((string name, JsonNode value) in styleOptions)
+            {
+                if (supportedOptions?.ContainsKey(name) is true)
+                {
+                    Check(map.SetStyleImportConfigProperty(
+                        MapboxStyleOptions.ImportId,
+                        name,
+                        ParseValue(value.ToJsonString())));
+                }
+            }
         }
 
         private string CreateStyleDocument(SceneStyle sceneStyle)

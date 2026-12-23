@@ -30,5 +30,15 @@ namespace TerraMap.Rendering.Mapbox
                 () => this.mapOrchestrationService.ModifyStyleByTypeAsync(mapStyleType, cancellationToken),
                 cancellationToken);
         }
+
+        /// <inheritdoc />
+        public ValueTask SetStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyStyleOptionsAsync(mapStyleOptions, cancellationToken),
+                cancellationToken);
+        }
     }
 }

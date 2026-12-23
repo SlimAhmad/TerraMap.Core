@@ -27,7 +27,7 @@ namespace TerraMap.Rendering.Mapbox
     /// You need a Mapbox account, and Mapbox bills it for the use of the map. Don't hide the Mapbox logo
     /// or the credits on the map.
     /// </remarks>
-    public abstract partial class MapboxMapRenderer : IOverlayMapRenderer, IStyledMapRenderer
+    public abstract partial class MapboxMapRenderer : IOverlayMapRenderer, IAdjustableMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;

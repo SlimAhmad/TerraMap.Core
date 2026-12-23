@@ -42,6 +42,12 @@ namespace TerraMap.Rendering.Mapbox.Models.Renderers
         public List<MapStyle> MapStyles { get; set; } = MapboxStyles.CreateAll();
 
         /// <summary>
+        /// Gets or sets the light and the detail that the map starts with. Only styles that can be
+        /// adjusted use them, such as the Standard style of Mapbox.
+        /// </summary>
+        public MapStyleOptions StyleOptions { get; set; } = new MapStyleOptions();
+
+        /// <summary>
         /// Gets or sets the clients that supply tiles. The key is the id of the tile source that
         /// uses the client. The renderer doesn't dispose the clients.
         /// </summary>

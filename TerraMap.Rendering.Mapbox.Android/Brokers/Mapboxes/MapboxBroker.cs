@@ -47,6 +47,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         {
             this.mapboxMapRendererConfiguration = mapboxMapRendererConfiguration;
             this.currentSceneStyle = CreateSceneStyle(mapboxMapRendererConfiguration);
+            this.styleOptions = MapboxStyleOptions.Create(
+                mapboxMapRendererConfiguration.StyleOptions ?? new MapStyleOptions());
+
             this.density = context.Resources.DisplayMetrics.Density;
             MapboxOptions.AccessToken = mapboxMapRendererConfiguration.AccessToken;
 
@@ -170,7 +173,11 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             }
 
             await RunAsync(
-                map => Check(map.SetStyleProjection(ParseValue("""{"name":"mercator"}"""))),
+                map =>
+                {
+                    Check(map.SetStyleProjection(ParseValue("""{"name":"mercator"}""")));
+                    ApplyStyleOptions(map, this.styleOptions);
+                },
                 cancellationToken);
         }
 

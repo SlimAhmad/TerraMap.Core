@@ -68,5 +68,22 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit
                 service.ModifyStyleByTypeAsync(MapStyleType.Terrain, cancellationToken),
                     Times.Once);
         }
+
+        [Fact]
+        public async Task ShouldSetStyleOptionsAsync()
+        {
+            // given
+            var mapStyleOptions = new MapStyleOptions();
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using MapboxMapRenderer mapboxMapRenderer = CreateRenderer();
+
+            // when
+            await mapboxMapRenderer.SetStyleOptionsAsync(mapStyleOptions, cancellationToken);
+
+            // then
+            this.mapOrchestrationServiceMock.Verify(service =>
+                service.ModifyStyleOptionsAsync(mapStyleOptions, cancellationToken),
+                    Times.Once);
+        }
     }
 }
