@@ -1,0 +1,48 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading.Tasks;
+using TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions;
+using TerraMap.Navigation.Models.Services.Processings.VoiceInstructions.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
+{
+    internal partial class VoiceInstructionProcessingService
+    {
+        private delegate ValueTask<T> ReturningFunction<T>();
+
+        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (VoiceInstructionValidationException voiceInstructionValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    voiceInstructionValidationException.InnerException as Xeption);
+            }
+            catch (VoiceInstructionDependencyValidationException voiceInstructionDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    voiceInstructionDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private async ValueTask<VoiceInstructionProcessingDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var voiceInstructionProcessingDependencyValidationException =
+                new VoiceInstructionProcessingDependencyValidationException(
+                    message: "Voice instruction processing dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(voiceInstructionProcessingDependencyValidationException);
+
+            return voiceInstructionProcessingDependencyValidationException;
+        }
+    }
+}

@@ -23,9 +23,10 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<VoiceInstruction> SpeakVoiceInstructionAsync(
+        public ValueTask<VoiceInstruction> SpeakVoiceInstructionAsync(
             VoiceInstruction voiceInstruction,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             if (voiceInstruction is null)
             {
@@ -35,6 +36,6 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
             return await this.voiceInstructionService.SpeakVoiceInstructionAsync(
                 voiceInstruction,
                 cancellationToken);
-        }
+        });
     }
 }
