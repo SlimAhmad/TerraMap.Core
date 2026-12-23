@@ -237,5 +237,25 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaOp
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateOptimizedRouteRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.valhallaOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveOptimizedRouteTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
