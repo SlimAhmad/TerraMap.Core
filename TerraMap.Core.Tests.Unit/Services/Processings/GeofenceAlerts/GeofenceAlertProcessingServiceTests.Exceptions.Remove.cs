@@ -29,7 +29,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
 
             var expectedGeofenceAlertProcessingDependencyValidationException =
                 new GeofenceAlertProcessingDependencyValidationException(
-                    message: "Geofence alert processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Geofence alert processing dependency validation error occurred, " +
+                        "fix the errors and try again.",
                     innerException: innerException);
 
             this.geofencePresenceServiceMock.Setup(service =>
@@ -38,7 +39,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
 
             // when
             ValueTask<List<string>> removeTask =
-                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(
+                    someVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofenceAlertProcessingDependencyValidationException actualException =
                 await Assert.ThrowsAsync<GeofenceAlertProcessingDependencyValidationException>(removeTask.AsTask);
@@ -77,7 +80,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
 
             // when
             ValueTask<List<string>> removeTask =
-                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(
+                    someVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofenceAlertProcessingDependencyException actualException =
                 await Assert.ThrowsAsync<GeofenceAlertProcessingDependencyException>(removeTask.AsTask);
@@ -122,7 +127,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
 
             // when
             ValueTask<List<string>> removeTask =
-                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(
+                    someVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofenceAlertProcessingDependencyException actualException =
                 await Assert.ThrowsAsync<GeofenceAlertProcessingDependencyException>(removeTask.AsTask);
@@ -166,7 +173,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
 
             // when
             ValueTask<List<string>> removeTask =
-                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+                this.geofenceAlertProcessingService.RemoveVehicleByIdAsync(
+                    someVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofenceAlertProcessingServiceException actualException =
                 await Assert.ThrowsAsync<GeofenceAlertProcessingServiceException>(removeTask.AsTask);

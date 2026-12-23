@@ -95,7 +95,8 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
         {
             var geofenceAlertProcessingDependencyValidationException =
                 new GeofenceAlertProcessingDependencyValidationException(
-                    message: "Geofence alert processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Geofence alert processing dependency validation error occurred, " +
+                        "fix the errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(geofenceAlertProcessingDependencyValidationException);

@@ -35,7 +35,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
 
             var expectedGeofenceAlertProcessingDependencyValidationException =
                 new GeofenceAlertProcessingDependencyValidationException(
-                    message: "Geofence alert processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Geofence alert processing dependency validation error occurred, " +
+                        "fix the errors and try again.",
                     innerException: innerException);
 
             this.geofencePresenceServiceMock.Setup(service =>

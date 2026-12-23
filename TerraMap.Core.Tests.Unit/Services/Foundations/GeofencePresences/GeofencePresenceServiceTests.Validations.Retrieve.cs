@@ -36,7 +36,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.GeofencePresences
 
             // when
             ValueTask<GeofencePresence> geofencePresenceTask =
-                this.geofencePresenceService.RetrieveGeofencePresenceByVehicleIdAsync(invalidVehicleId, TestContext.Current.CancellationToken);
+                this.geofencePresenceService.RetrieveGeofencePresenceByVehicleIdAsync(
+                    invalidVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofencePresenceValidationException actualException =
                 await Assert.ThrowsAsync<GeofencePresenceValidationException>(geofencePresenceTask.AsTask);
