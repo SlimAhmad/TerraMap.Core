@@ -37,6 +37,11 @@ namespace TerraMap.Core.Brokers.TileStorages
             WHERE Source = $source AND Zoom = $zoom AND X = $x AND Y = $y;
             """;
 
+        private const string DeleteTileSql = """
+            DELETE FROM Tiles
+            WHERE Source = $source AND Zoom = $zoom AND X = $x AND Y = $y;
+            """;
+
         private readonly string connectionString;
         private readonly string source;
 
@@ -83,6 +88,18 @@ namespace TerraMap.Core.Brokers.TileStorages
             return await reader.ReadAsync(cancellationToken)
                 ? ReadTile(reader, tileCoordinate)
                 : null;
+        }
+
+        public async ValueTask<Tile> DeleteTileAsync(
+            Tile tile,
+            CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqliteConnection(this.connectionString);
+            await OpenConnectionAsync(connection, cancellationToken);
+            await using SqliteCommand command = CreateTileCommand(connection, DeleteTileSql, tile.Coordinate);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+
+            return tile;
         }
 
         public void Dispose()
