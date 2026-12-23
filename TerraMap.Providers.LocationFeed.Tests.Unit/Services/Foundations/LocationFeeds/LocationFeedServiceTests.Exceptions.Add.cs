@@ -88,5 +88,53 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Locati
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnAddIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            Location someLocation = CreateLocation(DateTimeOffset.UtcNow);
+            var serviceException = new Exception(GetRandomString());
+
+            var failedLocationFeedServiceException =
+                new FailedLocationFeedServiceException(
+                    message: "Failed location feed service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedLocationFeedServiceException =
+                new LocationFeedServiceException(
+                    message: "Location feed service error occurred, contact support.",
+                    innerException: failedLocationFeedServiceException);
+
+            this.locationFeedBrokerMock.Setup(broker =>
+                broker.SelectNewestEntryAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Location> addLocationTask =
+                this.locationFeedService.AddLocationAsync(
+                    someLocation,
+                    TestContext.Current.CancellationToken);
+
+            LocationFeedServiceException actualLocationFeedServiceException =
+                await Assert.ThrowsAsync<LocationFeedServiceException>(
+                    addLocationTask.AsTask);
+
+            // then
+            actualLocationFeedServiceException.Should().BeEquivalentTo(
+                expectedLocationFeedServiceException);
+
+            this.locationFeedBrokerMock.Verify(broker =>
+                broker.SelectNewestEntryAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationFeedServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
