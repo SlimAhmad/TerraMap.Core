@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRouteMatrices.Exceptions;
@@ -33,6 +35,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxRouteMatrixException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxRouteMatrixDependencyException =
+                    new FailedMapboxRouteMatrixDependencyException(
+                        message: "Failed Mapbox route matrix dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxRouteMatrixDependencyException);
+            }
         }
 
         private async ValueTask<MapboxRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -59,6 +76,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
             await this.loggingBroker.LogErrorAsync(mapboxRouteMatrixDependencyValidationException);
 
             return mapboxRouteMatrixDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxRouteMatrixDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxRouteMatrixDependencyException =
+                new MapboxRouteMatrixDependencyException(
+                    message: "Mapbox route matrix dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxRouteMatrixDependencyException);
+
+            return mapboxRouteMatrixDependencyException;
         }
     }
 }
