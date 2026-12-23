@@ -45,6 +45,12 @@ namespace TerraMap.Providers.Osrm.Models.Configurations
         public int MaximumMatrixCoordinateCount { get; set; } = 100;
 
         /// <summary>
+        /// Gets or sets how many points the server allows in a trace.
+        /// The default is OSRM's own default.
+        /// </summary>
+        public int MaximumTracePointCount { get; set; } = 100;
+
+        /// <summary>
         /// Gets or sets the credit that must be visible with the results.
         /// </summary>
         public string Attribution { get; set; } = "© OpenStreetMap contributors";
