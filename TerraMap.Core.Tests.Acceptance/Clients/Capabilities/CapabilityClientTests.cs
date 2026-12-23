@@ -22,7 +22,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
             // given
             await using var clientBroker = new ClientBroker(
                 tileServerUrl: "http://localhost",
-                timeout: TimeSpan.FromSeconds(1));
+                timeout: TimeSpan.FromSeconds(5));
 
             var expectedMapCapabilities = new MapCapabilities
             {

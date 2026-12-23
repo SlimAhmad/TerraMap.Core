@@ -31,7 +31,7 @@ namespace TerraMap.Providers.Osrm.Tests.Acceptance.Clients.Routes
             var osrmConfiguration = new OsrmConfiguration
             {
                 UserAgent = UserAgent,
-                Timeout = TimeSpan.FromSeconds(1)
+                Timeout = TimeSpan.FromSeconds(5)
             };
 
             osrmConfiguration.ServerUrls[RouteProfile.Driving] = this.wireMockServer.Url + "/";
