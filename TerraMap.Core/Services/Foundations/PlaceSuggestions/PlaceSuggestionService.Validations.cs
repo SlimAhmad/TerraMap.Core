@@ -113,6 +113,25 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             invalidPlaceSuggestionRequestException.ThrowIfContainsErrors();
         }
 
+        private static void ValidatePlaceSuggestionOnRetrieve(PlaceSuggestion placeSuggestion)
+        {
+            ValidatePlaceSuggestionIsNotNull(placeSuggestion);
+            dynamic rule = IsInvalid(placeSuggestion.Id);
+
+            var invalidPlaceSuggestionException =
+                new InvalidPlaceSuggestionException(
+                    message: "Place suggestion is invalid, fix the errors and try again.");
+
+            if (rule.Condition)
+            {
+                invalidPlaceSuggestionException.UpsertDataList(
+                    key: nameof(PlaceSuggestion.Id),
+                    value: rule.Message);
+            }
+
+            invalidPlaceSuggestionException.ThrowIfContainsErrors();
+        }
+
         private static void ValidatePlaceSuggestionIsNotNull(PlaceSuggestion placeSuggestion)
         {
             if (placeSuggestion is null)
