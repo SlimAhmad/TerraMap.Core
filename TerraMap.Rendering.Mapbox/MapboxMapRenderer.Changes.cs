@@ -57,6 +57,11 @@ namespace TerraMap.Rendering.Mapbox
             {
                 this.changeSemaphore.Release();
             }
+
+            if (this.isDisposed is false)
+            {
+                PlacesMoved?.Invoke(this, EventArgs.Empty);
+            }
         });
 
         private async ValueTask ChangeAsync(
@@ -84,6 +89,7 @@ namespace TerraMap.Rendering.Mapbox
         {
             this.reportedCameraCount++;
             RaiseCameraChanged(mapCamera);
+            PlacesMoved?.Invoke(this, EventArgs.Empty);
         }
 
         private void RaiseCameraChanged(MapCamera mapCamera)
