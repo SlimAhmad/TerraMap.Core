@@ -10,6 +10,7 @@ using System.Linq.Expressions;
 using Moq;
 using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Navigation.Brokers.Loggings;
+using TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions;
 using TerraMap.Navigation.Services.Foundations.VoiceInstructions;
 using TerraMap.Navigation.Services.Processings.VoiceInstructions;
 using Tynamix.ObjectFiller;
@@ -31,6 +32,17 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.VoiceInstructions
             this.voiceInstructionProcessingService = new VoiceInstructionProcessingService(
                 voiceInstructionService: this.voiceInstructionServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new VoiceInstructionValidationException(GetRandomString(), innerException),
+                new VoiceInstructionDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
