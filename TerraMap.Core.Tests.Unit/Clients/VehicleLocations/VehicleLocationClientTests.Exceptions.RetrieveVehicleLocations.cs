@@ -55,5 +55,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.VehicleLocations
 
             this.vehicleLocationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedVehicleLocationClientDependencyException =
+                new VehicleLocationClientDependencyException(
+                    message: "Vehicle location client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.vehicleLocationServiceMock.Setup(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationClient.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationClientDependencyException actualVehicleLocationClientDependencyException =
+                await Assert.ThrowsAsync<VehicleLocationClientDependencyException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationClientDependencyException.Should().BeEquivalentTo(
+                expectedVehicleLocationClientDependencyException);
+
+            this.vehicleLocationServiceMock.Verify(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.vehicleLocationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
