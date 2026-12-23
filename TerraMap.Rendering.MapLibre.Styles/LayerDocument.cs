@@ -58,7 +58,15 @@ namespace TerraMap.Rendering.MapLibre.Styles
         ];
 
         private static readonly string[] symbolPaintSuffixes =
-            ["-color", "-opacity", "-halo-width", "-halo-blur", "-translate", "-translate-anchor"];
+        [
+            "-color",
+            "-opacity",
+            "-halo-width",
+            "-halo-blur",
+            "-translate",
+            "-translate-anchor",
+            "-emissive-strength"
+        ];
 
         internal static bool IsSupported(MapLayerType mapLayerType, string name) =>
             Array.Exists(prefixes[mapLayerType], prefix => name.StartsWith(prefix, StringComparison.Ordinal));

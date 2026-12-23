@@ -44,6 +44,14 @@ namespace TerraMap.Abstractions.Layers
         public int Order { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the layer lies on the ground, so that the buildings,
+        /// trees and names of a map that has them in 3D stand in front of it. It suits routes. Other maps
+        /// draw the layer like any other. Give the layers on the ground the lowest
+        /// <see cref="Order"/>, because they always lie below the rest on a map in 3D.
+        /// </summary>
+        public bool IsOnGround { get; set; }
+
+        /// <summary>
         /// Gets or sets the lowest zoom level that shows the layer.
         /// </summary>
         public double MinimumZoom { get; set; }
