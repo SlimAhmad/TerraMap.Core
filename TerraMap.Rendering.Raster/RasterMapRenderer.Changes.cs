@@ -124,8 +124,8 @@ namespace TerraMap.Rendering.Raster
             }
         }
 
-        private void ReportTileFailure(MapTileFailure mapTileFailure)
-        { }
+        private void ReportTileFailure(MapTileFailure mapTileFailure) =>
+            TileFailed?.Invoke(this, new MapTileFailedEventArgs(mapTileFailure));
 
         private bool TryStopTileLoader(long seenChangeCount)
         {

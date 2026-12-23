@@ -99,6 +99,9 @@ namespace TerraMap.Rendering.MapLibre
             CameraChanged?.Invoke(this, new MapCameraChangedEventArgs(mapCamera));
         }
 
+        private void ReportTileFailure(MapTileFailure mapTileFailure) =>
+            TileFailed?.Invoke(this, new MapTileFailedEventArgs(mapTileFailure));
+
         private void RequestFrame() =>
             this.redrawSemaphore.Release();
 

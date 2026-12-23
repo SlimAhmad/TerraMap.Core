@@ -100,6 +100,7 @@ namespace TerraMap.Rendering.MapLibre
                 async () =>
                 {
                     await this.mapOrchestrationService.ListenToRedrawsAsync(RequestFrame, cancellationToken);
+                    await this.mapOrchestrationService.ListenToTileFailuresAsync(ReportTileFailure, cancellationToken);
                     await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
 
                     return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);

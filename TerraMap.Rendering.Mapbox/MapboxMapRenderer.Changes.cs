@@ -85,6 +85,9 @@ namespace TerraMap.Rendering.Mapbox
             }
         }
 
+        private void ReportTileFailure(MapTileFailure mapTileFailure) =>
+            TileFailed?.Invoke(this, new MapTileFailedEventArgs(mapTileFailure));
+
         private void ReportGesture() =>
             MapGestured?.Invoke(this, EventArgs.Empty);
 
