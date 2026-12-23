@@ -48,5 +48,19 @@ namespace TerraMap.Packages.Tests.Acceptance
             this.packageFixture.PackagePaths.Should().NotBeEmpty();
             packagesWithoutDocumentation.Should().BeEmpty();
         }
+
+        [Fact]
+        public void ShouldCreateSymbolPackageForEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutSymbols = this.packageFixture.PackagePaths
+                .Where(packagePath => !File.Exists(Path.ChangeExtension(packagePath, ".snupkg")))
+                    .Select(Path.GetFileName)
+                        .ToList();
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutSymbols.Should().BeEmpty();
+        }
     }
 }
