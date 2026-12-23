@@ -25,11 +25,11 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<GeofencePresence> RetrieveGeofencePresenceByVehicleIdAsync(
+        public async ValueTask<GeofencePresence> RetrieveGeofencePresenceByVehicleIdAsync(
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.geofencePresenceBroker.SelectGeofencePresenceByVehicleIdAsync(vehicleId, cancellationToken);
         }
     }
 }
