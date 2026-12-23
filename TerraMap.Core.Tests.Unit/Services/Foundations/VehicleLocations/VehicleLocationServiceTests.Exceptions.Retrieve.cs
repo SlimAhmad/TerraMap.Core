@@ -68,5 +68,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+
+            var failedVehicleLocationDependencyException =
+                new FailedVehicleLocationDependencyException(
+                    message: "Failed vehicle location dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedVehicleLocationDependencyException =
+                new VehicleLocationDependencyException(
+                    message: "Vehicle location dependency error occurred, contact support.",
+                    innerException: failedVehicleLocationDependencyException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.vehicleLocationBrokerMock.Setup(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationDependencyException actualVehicleLocationDependencyException =
+                await Assert.ThrowsAsync<VehicleLocationDependencyException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationDependencyException.Should().BeEquivalentTo(
+                expectedVehicleLocationDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVehicleLocationDependencyException))),
+                        Times.Once);
+
+            this.vehicleLocationBrokerMock.Verify(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
