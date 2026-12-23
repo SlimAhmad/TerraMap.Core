@@ -44,6 +44,6 @@ namespace TerraMap.Navigation.Services.Processings.Locations
             }
 
             return location;
-        });
+        }, cancellationToken);
     }
 }
