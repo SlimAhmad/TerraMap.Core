@@ -51,6 +51,17 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedNavigationSessionException);
             }
+            catch (Exception exception)
+                when (exception is INavigationProviderDependencyException or INavigationProviderServiceException)
+            {
+                var failedNavigationSessionDependencyException =
+                    new FailedNavigationSessionDependencyException(
+                        message: "Failed navigation session dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedNavigationSessionDependencyException);
+            }
         }
 
         private async ValueTask<NavigationSessionValidationException> CreateAndLogValidationExceptionAsync(
@@ -77,6 +88,19 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationSessionDependencyValidationException);
 
             return navigationSessionDependencyValidationException;
+        }
+
+        private async ValueTask<NavigationSessionDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var navigationSessionDependencyException =
+                new NavigationSessionDependencyException(
+                    message: "Navigation session dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationSessionDependencyException);
+
+            return navigationSessionDependencyException;
         }
     }
 }
