@@ -52,6 +52,16 @@ namespace TerraMap.Core.Clients.VehicleLocations
                 throw CreateVehicleLocationClientValidationException(
                     vehicleLocationDependencyValidationException.InnerException as Xeption);
             }
+            catch (VehicleLocationDependencyException vehicleLocationDependencyException)
+            {
+                throw CreateVehicleLocationClientDependencyException(
+                    vehicleLocationDependencyException.InnerException as Xeption);
+            }
+            catch (VehicleLocationServiceException vehicleLocationServiceException)
+            {
+                throw CreateVehicleLocationClientDependencyException(
+                    vehicleLocationServiceException.InnerException as Xeption);
+            }
             catch (OperationCanceledException)
             {
                 throw;
@@ -63,6 +73,15 @@ namespace TerraMap.Core.Clients.VehicleLocations
         {
             return new VehicleLocationClientValidationException(
                 message: "Vehicle location client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static VehicleLocationClientDependencyException CreateVehicleLocationClientDependencyException(
+            Xeption innerException)
+        {
+            return new VehicleLocationClientDependencyException(
+                message: "Vehicle location client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
