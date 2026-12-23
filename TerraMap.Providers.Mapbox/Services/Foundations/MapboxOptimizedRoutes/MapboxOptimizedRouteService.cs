@@ -23,10 +23,13 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
+
             string coordinates = MapboxRouteMappings.MapToMapboxCoordinates(optimizedRouteRequest.Stops);
 
             MapboxTripResponse mapboxTripResponse =
@@ -38,6 +41,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
                     cancellationToken);
 
             return MapToOptimizedRoute(mapboxTripResponse);
-        }
+        });
     }
 }
