@@ -33,7 +33,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
-            ValidatePlaceSuggestionRequestIsNotNull(placeSuggestionRequest);
+            ValidatePlaceSuggestionRequestOnRetrieve(placeSuggestionRequest);
 
             List<MapboxSuggestion> mapboxSuggestions =
                 await this.mapboxSuggestionBroker.GetSuggestionsAsync(
