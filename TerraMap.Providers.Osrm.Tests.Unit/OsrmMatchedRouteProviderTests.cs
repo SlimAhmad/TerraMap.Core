@@ -12,8 +12,10 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.MatchedRoutes.Exceptions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmMatchedRoutes.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -29,6 +31,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
         {
             this.osrmMatchedRouteServiceMock = new Mock<IOsrmMatchedRouteService>();
             this.osrmMatchedRouteProvider = new OsrmMatchedRouteProvider(this.osrmMatchedRouteServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new OsrmMatchedRouteValidationException(GetRandomString(), innerException),
+                    typeof(IMatchedRouteProviderValidationException)
+                },
+                {
+                    new OsrmMatchedRouteDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IMatchedRouteProviderValidationException)
+                },
+                {
+                    new OsrmMatchedRouteDependencyException(GetRandomString(), innerException),
+                    typeof(IMatchedRouteProviderDependencyException)
+                },
+                {
+                    new OsrmMatchedRouteServiceException(GetRandomString(), innerException),
+                    typeof(IMatchedRouteProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -56,6 +84,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
                     Times.Once);
 
             this.osrmMatchedRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = new Filler<MatchedRouteRequest>().WithDates().Create();
+
+            this.osrmMatchedRouteServiceMock.Setup(service =>
+                service.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<MatchedRoute>> getMatchedRoutesTask =
+                this.osrmMatchedRouteProvider.GetMatchedRoutesAsync(someMatchedRouteRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getMatchedRoutesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
