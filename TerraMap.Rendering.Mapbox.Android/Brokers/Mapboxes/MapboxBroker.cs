@@ -7,6 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Android.Content;
+using Android.Net;
 using Android.OS;
 using Com.Mapbox.Bindgen;
 using Com.Mapbox.Common;
@@ -157,7 +158,8 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
 
             await RunAsync(map =>
             {
-                errorSubscription = map.SubscribeMapLoadingError(new MapLoadingErrorCallback(completion));
+                errorSubscription = map.SubscribeMapLoadingError(
+                    new MapLoadingErrorCallback(completion, IsConnected));
 
                 map.LoadStyle(style, new StyleLoadedCallback(completion));
             },
@@ -179,6 +181,18 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                     ApplyStyleOptions(map, this.styleOptions);
                 },
                 cancellationToken);
+        }
+
+        // The Mapbox SDK adds the permission that this needs to the app.
+        private bool IsConnected()
+        {
+            var connectivityManager =
+                (ConnectivityManager)this.MapView.Context.GetSystemService(Context.ConnectivityService);
+
+            NetworkCapabilities networkCapabilities =
+                connectivityManager.GetNetworkCapabilities(connectivityManager.ActiveNetwork);
+
+            return networkCapabilities?.HasCapability(NetCapability.Validated) is true;
         }
 
         private void ReportTap(ScreenCoordinate screenCoordinate)
