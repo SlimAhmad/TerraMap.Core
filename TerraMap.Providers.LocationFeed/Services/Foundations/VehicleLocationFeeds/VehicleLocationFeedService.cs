@@ -34,7 +34,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
-            ValidateVehicleLocationsAreNotNull(vehicleLocations);
+            ValidateVehicleLocationsOnAdd(vehicleLocations);
 
             VehicleLocationState newState = await UpdateStateAsync(
                 currentState => CreateStateWithLocations(currentState, vehicleLocations),
