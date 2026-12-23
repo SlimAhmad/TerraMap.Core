@@ -15,5 +15,9 @@ namespace TerraMap.Core.Services.Processings.Routes
         ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Route> RetrieveFastestRouteAsync(
+            RouteRequest routeRequest,
+            CancellationToken cancellationToken = default);
     }
 }

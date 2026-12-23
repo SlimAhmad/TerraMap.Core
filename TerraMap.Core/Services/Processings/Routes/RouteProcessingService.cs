@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,5 +33,12 @@ namespace TerraMap.Core.Services.Processings.Routes
 
             return await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Route> RetrieveFastestRouteAsync(
+            RouteRequest routeRequest,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
