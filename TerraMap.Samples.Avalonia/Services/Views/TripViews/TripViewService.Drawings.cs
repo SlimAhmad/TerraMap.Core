@@ -18,6 +18,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 {
     public sealed partial class TripViewService
     {
+        private const string CarId = "car";
+        private const int RouteOrder = 1;
         private const double ChoosingZoom = 15;
         private const double WorldSize = 512;
         private const double VisibleWidth = 290;
@@ -30,16 +32,23 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             await this.mapRenderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage());
             await this.mapRenderer.AddOrUpdateImageAsync(TripLayers.CreateCarImage());
-            await ShowRouteAsync(noRoute);
             await ShowStartAsync(noPlace);
             await ShowDestinationAsync(noPlace);
-            await this.mapRenderer.AddOrUpdateLayerAsync(TripLayers.CreateRouteLayer());
             await this.mapRenderer.AddOrUpdateLayerAsync(TripLayers.CreateStartLayer());
             await this.mapRenderer.AddOrUpdateLayerAsync(TripLayers.CreateDestinationLayer());
         }
 
-        private ValueTask ShowRouteAsync(List<Coordinate> path) =>
-            this.mapRenderer.AddOrUpdateSourceAsync(TripLayers.CreateRouteSource(path));
+        private async ValueTask ShowRouteAsync(List<Coordinate> path)
+        {
+            if (path.Count > 1)
+            {
+                await this.markerClient.AddOrModifyRouteAsync(TripLayers.CreateRoute(CarId, path));
+            }
+            else
+            {
+                await this.markerClient.RemoveRouteByMarkerIdAsync(CarId);
+            }
+        }
 
         private ValueTask ShowStartAsync(Coordinate coordinate) =>
             this.mapRenderer.AddOrUpdateSourceAsync(TripLayers.CreateStartSource(coordinate));
@@ -51,7 +60,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             var carMarker = new MarkerAnnotation
             {
-                Id = "car",
+                Id = CarId,
                 Coordinate = coordinate,
                 ImageId = TripLayers.CarImageId
             };
@@ -74,7 +83,6 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 detail: DescribeRemainder(progress));
 
             await ShowCarAsync(coordinate);
-            await FollowCarAsync(coordinate);
         }
 
         // The search card covers the top of the map, so the route goes below it.
@@ -98,7 +106,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 Longitude = ((west + east) / 2 * 360) - 180
             };
 
-            await ShowCameraAsync(center, zoom, bearing: 0);
+            await ShowCameraAsync(center, zoom);
         }
 
         private static double GetWorldX(double longitude) =>

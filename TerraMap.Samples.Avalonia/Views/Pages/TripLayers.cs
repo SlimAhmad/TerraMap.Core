@@ -9,6 +9,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Markers.Models.Routes;
 
 namespace TerraMap.Samples.Avalonia.Views.Pages
 {
@@ -18,22 +19,18 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     internal static class TripLayers
     {
         public const string CarImageId = "car";
-        private const string RouteSourceId = "trip-route";
         private const string StartSourceId = "trip-start";
         private const string DestinationSourceId = "trip-destination";
 
-        public static MapSource CreateRouteSource(List<Coordinate> path)
+        public static MarkerRoute CreateRoute(string markerId, List<Coordinate> path)
         {
-            var mapFeatures = new List<MapFeature>();
-
-            if (path.Count > 1)
+            return new MarkerRoute
             {
-                var route = new LineString();
-                route.Coordinates = path;
-                mapFeatures.Add(new MapFeature { Id = "trip-route", Geometry = route });
-            }
-
-            return CreateFeatureSource(RouteSourceId, mapFeatures);
+                MarkerId = markerId,
+                Coordinates = path,
+                RemainingColor = "#6A1B9A",
+                Width = 7
+            };
         }
 
         /// <param name="coordinate">Where the trip starts, or null to show nothing.</param>
@@ -44,24 +41,6 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
         public static MapSource CreateDestinationSource(Coordinate coordinate) =>
             CreatePlaceSource(DestinationSourceId, coordinate);
 
-        public static MapLayer CreateRouteLayer()
-        {
-            return new MapLayer
-            {
-                Id = RouteSourceId,
-                SourceId = RouteSourceId,
-                Type = MapLayerType.Line,
-                Order = 1,
-                IsVisible = true,
-                MaximumZoom = 22,
-                StyleProperties = new Dictionary<string, object>
-                {
-                    [MapStyleProperties.LineColor] = "#6A1B9A",
-                    [MapStyleProperties.LineWidth] = 7
-                }
-            };
-        }
-
         public static MapLayer CreateStartLayer()
         {
             return new MapLayer
@@ -69,7 +48,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Id = StartSourceId,
                 SourceId = StartSourceId,
                 Type = MapLayerType.Circle,
-                Order = 2,
+                Order = 3,
                 IsVisible = true,
                 MaximumZoom = 22,
                 StyleProperties = new Dictionary<string, object>
@@ -89,7 +68,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Id = DestinationSourceId,
                 SourceId = DestinationSourceId,
                 Type = MapLayerType.Symbol,
-                Order = 3,
+                Order = 4,
                 IsVisible = true,
                 MaximumZoom = 22,
                 StyleProperties = new Dictionary<string, object>

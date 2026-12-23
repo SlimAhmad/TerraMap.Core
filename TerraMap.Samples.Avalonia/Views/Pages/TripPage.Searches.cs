@@ -25,6 +25,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
 
         private void SetUpSearch()
         {
+            SourceCredit.Text = $"{this.tripViewService.SourceCredit} For trying out only: watch the road.";
             SearchCredit.Text = this.tripViewService.SearchCredit;
             SearchCredit.IsVisible = this.tripViewService.SearchCredit is not null;
             UseLocation.Click += (_, _) => Run(() => ChoosePlaceAsync(yourLocation));

@@ -39,6 +39,13 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         public string SearchCredit => this.placeBroker.Credit;
 
         /// <summary>
+        /// Gets where the routes and the places come from.
+        /// </summary>
+        public string SourceCredit => SearchCredit is null
+            ? "Routes: OSRM. Search: Nominatim. © OpenStreetMap contributors."
+            : $"Routes and search: {SearchCredit}.";
+
+        /// <summary>
         /// Finds places by name or address, the ones near the start first. Nominatim's policy asks apps
         /// not to repeat a search, so its results are kept while the page is open. Mapbox's terms forbid
         /// keeping suggestions.
@@ -175,7 +182,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 title: "Where do you want to go?",
                 detail: "Search for a place, or tap the map.");
 
-            await ShowCameraAsync(StartCoordinate, ChoosingZoom, bearing: 0);
+            await ShowCameraAsync(StartCoordinate, ChoosingZoom);
         }
 
         private async ValueTask PreviewRouteAsync(CancellationToken cancellationToken)
