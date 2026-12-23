@@ -35,6 +35,36 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             }
         }
 
+        private static void ValidateRouteRequestIsSupported(
+            RouteRequest routeRequest,
+            RouteCapabilities routeCapabilities)
+        {
+            if (routeCapabilities is null)
+            {
+                throw new NotSupportedRouteException(
+                    message: "Routes are not supported, no route provider is registered.");
+            }
+
+            if (routeCapabilities.Profiles.Contains(routeRequest.Profile) is false)
+            {
+                throw new NotSupportedRouteException(
+                    message: $"Route profile {routeRequest.Profile} is not supported by the provider.");
+            }
+
+            if (routeRequest.Waypoints.Count > routeCapabilities.MaximumWaypointCount)
+            {
+                throw new NotSupportedRouteException(
+                    message: $"{routeRequest.Waypoints.Count} waypoints are not supported, " +
+                        $"the provider supports up to {routeCapabilities.MaximumWaypointCount}.");
+            }
+
+            if (routeRequest.IsAlternativesIncluded && routeCapabilities.IsAlternativesSupported is false)
+            {
+                throw new NotSupportedRouteException(
+                    message: "Alternative routes are not supported by the provider.");
+            }
+        }
+
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new
         {
             Condition = waypoints is null
