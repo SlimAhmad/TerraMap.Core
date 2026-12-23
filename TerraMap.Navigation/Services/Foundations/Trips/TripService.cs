@@ -24,11 +24,15 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Trip> AddTripAsync(
+        public ValueTask<Trip> AddTripAsync(
             Trip trip,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateTrip(trip);
+
+
             return await this.tripStorageBroker.InsertTripAsync(trip, cancellationToken);
-        }
+        });
     }
 }
