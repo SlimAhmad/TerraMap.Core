@@ -257,5 +257,57 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaOp
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateOptimizedRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedValhallaOptimizedRouteServiceException =
+                new FailedValhallaOptimizedRouteServiceException(
+                    message: "Failed Valhalla optimized route service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedValhallaOptimizedRouteServiceException =
+                new ValhallaOptimizedRouteServiceException(
+                    message: "Valhalla optimized route service error occurred, contact support.",
+                    innerException: failedValhallaOptimizedRouteServiceException);
+
+            this.valhallaBrokerMock.Setup(broker =>
+                broker.PostTripRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.valhallaOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            ValhallaOptimizedRouteServiceException actualValhallaOptimizedRouteServiceException =
+                await Assert.ThrowsAsync<ValhallaOptimizedRouteServiceException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualValhallaOptimizedRouteServiceException.Should().BeEquivalentTo(
+                expectedValhallaOptimizedRouteServiceException);
+
+            this.valhallaBrokerMock.Verify(broker =>
+                broker.PostTripRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedValhallaOptimizedRouteServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
