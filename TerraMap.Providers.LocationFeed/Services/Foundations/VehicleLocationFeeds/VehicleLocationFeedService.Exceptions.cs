@@ -49,6 +49,17 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidVehicleLocationFeedException);
             }
+
+            catch (Exception exception)
+            {
+                var failedVehicleLocationFeedServiceException =
+                    new FailedVehicleLocationFeedServiceException(
+                        message: "Failed vehicle location feed service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedVehicleLocationFeedServiceException);
+            }
         }
 
         private async ValueTask<VehicleLocationFeedValidationException> CreateAndLogValidationExceptionAsync(
@@ -75,6 +86,19 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             await this.loggingBroker.LogErrorAsync(vehicleLocationFeedDependencyException);
 
             return vehicleLocationFeedDependencyException;
+        }
+
+        private async ValueTask<VehicleLocationFeedServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var vehicleLocationFeedServiceException =
+                new VehicleLocationFeedServiceException(
+                    message: "Vehicle location feed service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vehicleLocationFeedServiceException);
+
+            return vehicleLocationFeedServiceException;
         }
     }
 }
