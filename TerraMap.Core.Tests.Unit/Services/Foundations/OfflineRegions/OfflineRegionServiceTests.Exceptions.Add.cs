@@ -124,5 +124,25 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OfflineRegions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnAddAsync()
+        {
+            // given
+            OfflineRegion someOfflineRegion = CreateRandomOfflineRegion();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<OfflineRegion> addOfflineRegionTask =
+                this.offlineRegionService.AddOfflineRegionAsync(
+                    someOfflineRegion,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                addOfflineRegionTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
