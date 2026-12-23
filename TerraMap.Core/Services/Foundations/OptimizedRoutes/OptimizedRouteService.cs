@@ -22,10 +22,13 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
+
             OptimizedRouteCapabilities optimizedRouteCapabilities =
                 await this.optimizedRouteBroker.GetOptimizedRouteCapabilitiesAsync(cancellationToken);
 
@@ -33,6 +36,6 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
                 await this.optimizedRouteBroker.GetOptimizedRouteAsync(optimizedRouteRequest, cancellationToken);
 
             return optimizedRoute;
-        }
+        });
     }
 }
