@@ -39,7 +39,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 return;
             }
 
-            double[] worldOffsets = await this.geometryBroker.GetWorldOffsetsAsync(scene.State);
+            ScreenPoint[] worldOffsets = await this.geometryBroker.GetWorldOffsetsAsync(scene.State);
 
             foreach (MapFeature mapFeature in sceneSource.Source.Features)
             {
@@ -131,7 +131,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             IGeometry geometry,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             switch ((mapLayer.Type, geometry))
             {
@@ -166,7 +166,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             Polygon polygon,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             SKColor fillColor = LayerStyle.GetColor(
                 mapLayer,
@@ -187,7 +187,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 rings.Add(await this.geometryBroker.GetScreenPointsAsync(mapState, [.. ring, ring[0]]));
             }
 
-            foreach (double worldOffset in worldOffsets)
+            foreach (ScreenPoint worldOffset in worldOffsets)
             {
                 SKPoint[][] surfaceRings =
                     rings.Select(ring => GetSurfacePoints(ring, worldOffset)).ToArray();
@@ -209,7 +209,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             LineString lineString,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             SKColor color = LayerStyle.GetColor(
                 mapLayer,
@@ -222,7 +222,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             ScreenPoint[] screenPoints =
                 await this.geometryBroker.GetScreenPointsAsync(mapState, lineString.Coordinates);
 
-            foreach (double worldOffset in worldOffsets)
+            foreach (ScreenPoint worldOffset in worldOffsets)
             {
                 await this.surfaceBroker.DrawLineAsync(
                     canvas,
@@ -237,7 +237,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             Coordinate coordinate,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             SKColor color = LayerStyle.GetColor(
                 mapLayer,
@@ -277,7 +277,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             Coordinate coordinate,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             string surfaceImageId =
                 LayerStyle.GetText(mapLayer, MapStyleProperties.IconImage) ?? string.Empty;
@@ -317,17 +317,19 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         private async ValueTask<IEnumerable<SKPoint>> GetCopiesAsync(
             MapState mapState,
             Coordinate coordinate,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             ScreenPoint[] screenPoints = await this.geometryBroker.GetScreenPointsAsync(mapState, [coordinate]);
 
             return worldOffsets.Select(worldOffset => GetSurfacePoints(screenPoints, worldOffset)[0]);
         }
 
-        private static SKPoint[] GetSurfacePoints(ScreenPoint[] screenPoints, double worldOffset)
+        private static SKPoint[] GetSurfacePoints(ScreenPoint[] screenPoints, ScreenPoint worldOffset)
         {
             return Array.ConvertAll(screenPoints, screenPoint =>
-                new SKPoint(x: (float)(screenPoint.X + worldOffset), y: (float)screenPoint.Y));
+                new SKPoint(
+                    x: (float)(screenPoint.X + worldOffset.X),
+                    y: (float)(screenPoint.Y + worldOffset.Y)));
         }
     }
 }

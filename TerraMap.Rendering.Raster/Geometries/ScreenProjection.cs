@@ -47,7 +47,7 @@ namespace TerraMap.Rendering.Raster.Geometries
                 mapState.Camera.Zoom);
         }
 
-        internal static double[] GetWorldOffsets(MapState mapState)
+        internal static ScreenPoint[] GetWorldOffsets(MapState mapState)
         {
             WorldPoint origin = GetOrigin(mapState);
             double worldSize = GetWorldSize(mapState.Camera.Zoom);
@@ -55,7 +55,7 @@ namespace TerraMap.Rendering.Raster.Geometries
             int lastWorld = (int)Math.Ceiling((origin.X + mapState.Viewport.Width) / worldSize) - 1;
 
             return Enumerable.Range(firstWorld, Math.Max(lastWorld - firstWorld + 1, 1))
-                .Select(world => world * worldSize)
+                .Select(world => new ScreenPoint(X: world * worldSize, Y: 0))
                     .ToArray();
         }
 

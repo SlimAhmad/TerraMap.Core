@@ -94,10 +94,10 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
             MapState mapState = CreateMapState(latitude: 0, longitude, zoom);
 
             // when
-            double[] actualOffsets = ScreenProjection.GetWorldOffsets(mapState);
+            ScreenPoint[] actualOffsets = ScreenProjection.GetWorldOffsets(mapState);
 
             // then
-            actualOffsets.Should().Equal(expectedOffsets);
+            actualOffsets.Should().Equal(expectedOffsets.Select(offset => new ScreenPoint(X: offset, Y: 0)));
         }
 
         [Fact]

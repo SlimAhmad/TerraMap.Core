@@ -121,7 +121,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
         {
             this.geometryBrokerMock.Setup(broker =>
                 broker.GetWorldOffsetsAsync(It.IsAny<MapState>()))
-                    .ReturnsAsync([0]);
+                    .ReturnsAsync([new ScreenPoint(X: 0, Y: 0)]);
 
             this.geometryBrokerMock.Setup(broker =>
                 broker.GetScreenPointsAsync(It.IsAny<MapState>(), It.IsAny<IReadOnlyList<Coordinate>>()))

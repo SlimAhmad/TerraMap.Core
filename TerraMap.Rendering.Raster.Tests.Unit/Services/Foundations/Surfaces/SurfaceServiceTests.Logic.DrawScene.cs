@@ -124,7 +124,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
                 (MapStyleProperties.LineColor, "#FF0000"),
                 (MapStyleProperties.LineWidth, 5));
 
-            SetupWorldOffsets(0, 100);
+            SetupWorldOffsets(new ScreenPoint(X: 0, Y: 0), new ScreenPoint(X: 100, Y: 50));
 
             // when
             await this.surfaceService.DrawSceneAsync(
@@ -134,7 +134,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
 
             // then
             VerifyLine(inputCanvas, CreatePoints((1, 2), (3, 4)));
-            VerifyLine(inputCanvas, CreatePoints((101, 2), (103, 4)));
+            VerifyLine(inputCanvas, CreatePoints((101, 52), (103, 54)));
             VerifyDrawingBeginsAndEnds(inputCanvas);
         }
 
@@ -276,7 +276,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
                 Features = [new MapFeature { Id = GetRandomString(), Geometry = geometry }]
             };
 
-            SetupWorldOffsets(0);
+            SetupWorldOffsets(new ScreenPoint(X: 0, Y: 0));
             SetupTileImages();
 
             this.geometryBrokerMock.Setup(broker =>
@@ -288,7 +288,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
             return CreateScene(sceneSource, mapLayerType, styles);
         }
 
-        private void SetupWorldOffsets(params double[] worldOffsets)
+        private void SetupWorldOffsets(params ScreenPoint[] worldOffsets)
         {
             this.geometryBrokerMock.Setup(broker =>
                 broker.GetWorldOffsetsAsync(It.IsAny<MapState>()))

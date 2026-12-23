@@ -25,13 +25,15 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             List<MapFeature> mapFeatures,
             ScreenPoint screenPoint)
         {
-            double[] worldOffsets = await this.geometryBroker.GetWorldOffsetsAsync(mapState);
+            ScreenPoint[] worldOffsets = await this.geometryBroker.GetWorldOffsetsAsync(mapState);
 
             foreach (MapFeature mapFeature in mapFeatures.AsEnumerable().Reverse())
             {
-                foreach (double worldOffset in worldOffsets)
+                foreach (ScreenPoint worldOffset in worldOffsets)
                 {
-                    var worldPoint = new ScreenPoint(X: screenPoint.X - worldOffset, Y: screenPoint.Y);
+                    var worldPoint = new ScreenPoint(
+                        X: screenPoint.X - worldOffset.X,
+                        Y: screenPoint.Y - worldOffset.Y);
 
                     if (await IsHitAsync(mapState, mapLayer, mapFeature.Geometry, worldPoint))
                     {
