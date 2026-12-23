@@ -1,0 +1,228 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Places;
+using TerraMap.Core.Models.Services.Orchestrations.Places.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
+{
+    public partial class PlaceOrchestrationServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task
+            ShouldThrowDependencyValidationExceptionOnRetrievePlacesOrAddressesIfValidationErrorOccursAndLogItAsync(
+                Xeption dependencyValidationException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+
+            var expectedPlaceOrchestrationDependencyValidationException =
+                new PlaceOrchestrationDependencyValidationException(
+                    message: "Place orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationDependencyValidationException actualPlaceOrchestrationDependencyValidationException =
+                await Assert.ThrowsAsync<PlaceOrchestrationDependencyValidationException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationDependencyValidationException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationDependencyValidationException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrievePlacesOrAddressesIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+
+            var expectedPlaceOrchestrationDependencyException =
+                new PlaceOrchestrationDependencyException(
+                    message: "Place orchestration dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationDependencyException actualPlaceOrchestrationDependencyException =
+                await Assert.ThrowsAsync<PlaceOrchestrationDependencyException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationDependencyException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrievePlacesOrAddressesIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutPlaceOrchestrationException =
+                new TimeoutPlaceOrchestrationException(
+                    message: "Failed place orchestration timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedPlaceOrchestrationDependencyException =
+                new PlaceOrchestrationDependencyException(
+                    message: "Place orchestration dependency error occurred, contact support.",
+                    innerException: timeoutPlaceOrchestrationException);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationDependencyException actualPlaceOrchestrationDependencyException =
+                await Assert.ThrowsAsync<PlaceOrchestrationDependencyException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationDependencyException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task
+            ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrievePlacesOrAddressesAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrievePlacesOrAddressesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrievePlacesOrAddressesIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedPlaceOrchestrationServiceException =
+                new FailedPlaceOrchestrationServiceException(
+                    message: "Failed place orchestration service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedPlaceOrchestrationServiceException =
+                new PlaceOrchestrationServiceException(
+                    message: "Place orchestration service error occurred, contact support.",
+                    innerException: failedPlaceOrchestrationServiceException);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationServiceException actualPlaceOrchestrationServiceException =
+                await Assert.ThrowsAsync<PlaceOrchestrationServiceException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationServiceException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationServiceException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
