@@ -139,7 +139,10 @@ namespace TerraMap.Providers.Vroom.Tests.Acceptance.Clients.FleetPlans
             };
         }
 
-        private void SetupResponse(HttpStatusCode statusCode, string json)
+        private void SetupResponse(HttpStatusCode statusCode, string json) =>
+            SetupResponse(RequestJson, statusCode, json);
+
+        private void SetupResponse(string requestJson, HttpStatusCode statusCode, string json)
         {
             IResponseBuilder responseBuilder = Response.Create()
                 .WithStatusCode(statusCode)
@@ -149,7 +152,7 @@ namespace TerraMap.Providers.Vroom.Tests.Acceptance.Clients.FleetPlans
             this.wireMockServer
                 .Given(Request.Create()
                     .WithPath("/")
-                    .WithBody(new JsonMatcher(RequestJson))
+                    .WithBody(new JsonMatcher(requestJson))
                     .UsingPost())
                 .RespondWith(responseBuilder);
         }

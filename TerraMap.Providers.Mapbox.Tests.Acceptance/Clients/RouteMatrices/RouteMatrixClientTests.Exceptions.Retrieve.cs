@@ -10,6 +10,7 @@ using FluentAssertions;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Core.Models.Clients.RouteMatrices.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.RouteMatrices.Exceptions;
 
@@ -62,6 +63,26 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance.Clients.RouteMatrices
 
             // then
             await Assert.ThrowsAsync<RouteMatrixClientDependencyException>(retrieveTask.AsTask);
+        }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfVehicleHasLimitsAsync()
+        {
+            // given
+            RouteMatrixRequest routeMatrixRequest = CreateRouteMatrixRequest();
+            routeMatrixRequest.Vehicle = new RouteVehicle { HeightInMeters = 3.8 };
+
+            // when
+            ValueTask<RouteMatrix> retrieveTask = this.terraMapClient.RouteMatrixClient.RetrieveRouteMatrixAsync(
+                routeMatrixRequest,
+                TestContext.Current.CancellationToken);
+
+            RouteMatrixClientValidationException actualException =
+                await Assert.ThrowsAsync<RouteMatrixClientValidationException>(retrieveTask.AsTask);
+
+            // then
+            actualException.InnerException.Should().BeOfType<NotSupportedRouteMatrixException>();
+            this.wireMockServer.LogEntries.Should().BeEmpty();
         }
     }
 }
