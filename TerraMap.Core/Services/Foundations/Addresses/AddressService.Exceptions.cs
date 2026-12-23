@@ -47,6 +47,17 @@ namespace TerraMap.Core.Services.Foundations.Addresses
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedAddressException);
             }
+            catch (Exception exception)
+                when (exception is IAddressProviderDependencyException or IAddressProviderServiceException)
+            {
+                var failedAddressDependencyException =
+                    new FailedAddressDependencyException(
+                        message: "Failed address dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedAddressDependencyException);
+            }
         }
 
         private async ValueTask<AddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -73,6 +84,19 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             await this.loggingBroker.LogErrorAsync(addressDependencyValidationException);
 
             return addressDependencyValidationException;
+        }
+
+        private async ValueTask<AddressDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var addressDependencyException =
+                new AddressDependencyException(
+                    message: "Address dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(addressDependencyException);
+
+            return addressDependencyException;
         }
     }
 }
