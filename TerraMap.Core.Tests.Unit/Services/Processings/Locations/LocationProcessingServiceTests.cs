@@ -11,6 +11,7 @@ using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.Locations.Exceptions;
 using TerraMap.Core.Services.Foundations.Locations;
 using TerraMap.Core.Services.Processings.Locations;
 using Tynamix.ObjectFiller;
@@ -32,6 +33,17 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Locations
             this.locationProcessingService = new LocationProcessingService(
                 locationService: this.locationServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new LocationValidationException(GetRandomString(), innerException),
+                new LocationDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
