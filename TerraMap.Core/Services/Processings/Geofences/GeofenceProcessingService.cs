@@ -31,16 +31,19 @@ namespace TerraMap.Core.Services.Processings.Geofences
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Geofence>> RetrieveGeofencesByLocationAsync(
+        public ValueTask<List<Geofence>> RetrieveGeofencesByLocationAsync(
             List<Geofence> geofences,
             LocationRequest locationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateGeofences(geofences);
+
             Location location =
                 await this.locationService.RetrieveLocationAsync(locationRequest, cancellationToken);
 
             return await GetGeofencesAtCoordinateAsync(geofences, location.Coordinate);
-        }
+        });
 
         private async ValueTask<List<Geofence>> GetGeofencesAtCoordinateAsync(
             List<Geofence> geofences,
