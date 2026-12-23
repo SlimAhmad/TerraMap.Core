@@ -65,8 +65,11 @@ namespace TerraMap.Providers.Mapbox
         /// <inheritdoc />
         public ValueTask<Place> GetPlaceAsync(
             PlaceSuggestion placeSuggestion,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatch(() =>
+                this.mapboxPlaceSuggestionService.RetrievePlaceAsync(placeSuggestion, cancellationToken));
+        }
 
         private static async ValueTask<T> TryCatch<T>(Func<ValueTask<T>> returningFunction)
         {
