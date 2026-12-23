@@ -61,6 +61,14 @@ namespace TerraMap.Avalonia.Views.Components
                 defaultValue: "The map can't be shown right now. Try again later.");
 
         /// <summary>
+        /// Defines the <see cref="ConnectionErrorText"/> property.
+        /// </summary>
+        public static readonly StyledProperty<string> ConnectionErrorTextProperty =
+            AvaloniaProperty.Register<MapComponent, string>(
+                nameof(ConnectionErrorText),
+                defaultValue: "The map needs an internet connection. It loads when you are connected again.");
+
+        /// <summary>
         /// Defines the <see cref="LoadingText"/> property.
         /// </summary>
         public static readonly StyledProperty<string> LoadingTextProperty =
@@ -151,6 +159,16 @@ namespace TerraMap.Avalonia.Views.Components
         {
             get => GetValue(ErrorTextProperty);
             set => SetValue(ErrorTextProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the text that users see when the map can't be shown because the device has no
+        /// internet. The component loads the map when the connection returns.
+        /// </summary>
+        public string ConnectionErrorText
+        {
+            get => GetValue(ConnectionErrorTextProperty);
+            set => SetValue(ConnectionErrorTextProperty, value);
         }
 
         /// <summary>

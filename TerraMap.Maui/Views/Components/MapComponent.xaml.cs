@@ -60,6 +60,13 @@ namespace TerraMap.Maui.Views.Components
                 defaultValue: "The map can't be shown right now. Try again later.");
 
         /// <summary>
+        /// Defines the <see cref="ConnectionErrorText"/> property.
+        /// </summary>
+        public static readonly BindableProperty ConnectionErrorTextProperty =
+            BindableProperty.Create(nameof(ConnectionErrorText), typeof(string), typeof(MapComponent),
+                defaultValue: "The map needs an internet connection. It loads when you are connected again.");
+
+        /// <summary>
         /// Defines the <see cref="LoadingText"/> property.
         /// </summary>
         public static readonly BindableProperty LoadingTextProperty =
@@ -146,6 +153,16 @@ namespace TerraMap.Maui.Views.Components
         {
             get => (string)GetValue(ErrorTextProperty);
             set => SetValue(ErrorTextProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the text that users see when the map can't be shown because the device has no
+        /// internet. The component loads the map when the connection returns.
+        /// </summary>
+        public string ConnectionErrorText
+        {
+            get => (string)GetValue(ConnectionErrorTextProperty);
+            set => SetValue(ConnectionErrorTextProperty, value);
         }
 
         /// <summary>
