@@ -51,5 +51,41 @@ namespace TerraMap.Core.Tests.Unit.Clients.GeofenceAlerts
 
             this.geofenceAlertProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRemoveIfDependencyErrorOccursAsync(Xeption dependencyException)
+        {
+            // given
+            string someVehicleId = GetRandomString();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedGeofenceAlertClientDependencyException =
+                new GeofenceAlertClientDependencyException(
+                    message: "Geofence alert client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.geofenceAlertProcessingServiceMock.Setup(service =>
+                service.RemoveVehicleByIdAsync(someVehicleId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<string>> removeTask = this.geofenceAlertClient.RemoveVehicleByIdAsync(
+                someVehicleId,
+                TestContext.Current.CancellationToken);
+
+            GeofenceAlertClientDependencyException actualException =
+                await Assert.ThrowsAsync<GeofenceAlertClientDependencyException>(removeTask.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedGeofenceAlertClientDependencyException);
+
+            this.geofenceAlertProcessingServiceMock.Verify(service =>
+                service.RemoveVehicleByIdAsync(someVehicleId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.geofenceAlertProcessingServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
