@@ -29,12 +29,15 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<NavigationSession> StartTripAsync(
+        public ValueTask<NavigationSession> StartTripAsync(
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.mapboxTripService.StartTripAsync(navigationRequest, cancellationToken);
-        }
+        }, cancellationToken);
 
         public ValueTask<NavigationProgress> GuideTripByIdAsync(
             Guid tripId,
