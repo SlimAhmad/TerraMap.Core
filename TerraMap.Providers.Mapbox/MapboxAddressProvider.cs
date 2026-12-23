@@ -26,7 +26,7 @@ namespace TerraMap.Providers.Mapbox
     /// </summary>
     public sealed class MapboxAddressProvider : IAddressProvider, IDisposable
     {
-        private readonly MapboxBroker mapboxBroker;
+        private readonly IDisposable mapboxBroker;
         private readonly IMapboxAddressService mapboxAddressService;
 
         /// <summary>
@@ -40,19 +40,18 @@ namespace TerraMap.Providers.Mapbox
         /// Thrown when a required setting is missing.
         /// </exception>
         public MapboxAddressProvider(MapboxConfiguration mapboxConfiguration)
-        {
-            ArgumentNullException.ThrowIfNull(mapboxConfiguration);
-            ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.AccessToken);
-            ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.BaseUrl);
-            AccessTokenRules.ThrowIfSecret(mapboxConfiguration.AccessToken);
+            : this(mapboxConfiguration, CreateMapboxBroker(mapboxConfiguration))
+        { }
 
+        internal MapboxAddressProvider(MapboxConfiguration mapboxConfiguration, IMapboxBroker mapboxBroker)
+        {
             ILoggerFactory loggerFactory =
                 mapboxConfiguration.LoggerFactory ?? NullLoggerFactory.Instance;
 
-            this.mapboxBroker = new MapboxBroker(mapboxConfiguration);
+            this.mapboxBroker = mapboxBroker as IDisposable;
 
             this.mapboxAddressService = new MapboxAddressService(
-                this.mapboxBroker,
+                mapboxBroker,
                 loggingBroker: new LoggingBroker(loggerFactory.CreateLogger<LoggingBroker>()));
 
             Name = "Mapbox";
@@ -104,6 +103,16 @@ namespace TerraMap.Providers.Mapbox
         /// </summary>
         public void Dispose() =>
             this.mapboxBroker?.Dispose();
+
+        private static MapboxBroker CreateMapboxBroker(MapboxConfiguration mapboxConfiguration)
+        {
+            ArgumentNullException.ThrowIfNull(mapboxConfiguration);
+            ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.AccessToken);
+            ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.BaseUrl);
+            AccessTokenRules.ThrowIfSecret(mapboxConfiguration.AccessToken);
+
+            return new MapboxBroker(mapboxConfiguration);
+        }
 
         private static AddressCapabilities CreateCapabilities(MapboxConfiguration mapboxConfiguration)
         {
