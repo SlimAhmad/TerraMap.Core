@@ -33,6 +33,28 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
             this.vehicleLocationFeedProvider = new VehicleLocationFeedProvider(this.vehicleLocationFeedServiceMock.Object);
         }
 
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new VehicleLocationFeedValidationException(GetRandomString(), innerException),
+                    typeof(IVehicleLocationProviderValidationException)
+                },
+                {
+                    new VehicleLocationFeedDependencyException(GetRandomString(), innerException),
+                    typeof(IVehicleLocationProviderDependencyException)
+                },
+                {
+                    new VehicleLocationFeedServiceException(GetRandomString(), innerException),
+                    typeof(IVehicleLocationProviderServiceException)
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldAddVehicleLocationsAsync()
         {
@@ -112,6 +134,90 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
                     Times.Once);
 
             this.vehicleLocationFeedServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnAddIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            List<VehicleLocation> someValue = [CreateVehicleLocation()];
+
+            this.vehicleLocationFeedServiceMock.Setup(service =>
+                service.AddVehicleLocationsAsync(someValue, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<VehicleLocation>> providerTask =
+                this.vehicleLocationFeedProvider.AddVehicleLocationsAsync(
+                    someValue,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(providerTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnRemoveIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            string someValue = GetRandomString();
+
+            this.vehicleLocationFeedServiceMock.Setup(service =>
+                service.RemoveVehicleLocationByIdAsync(someValue, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<VehicleLocation> providerTask =
+                this.vehicleLocationFeedProvider.RemoveVehicleLocationByIdAsync(
+                    someValue,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(providerTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            var someValue = new VehicleLocationRequest();
+
+            this.vehicleLocationFeedServiceMock.Setup(service =>
+                service.RetrieveVehicleLocationsAsync(someValue, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> providerTask =
+                this.vehicleLocationFeedProvider.GetVehicleLocationsAsync(
+                    someValue,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(providerTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         private static VehicleLocationUpdate CreateVehicleLocationUpdate()
