@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRoutes.Exceptions;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
@@ -26,6 +27,16 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
 
             Validate(
                 (Rule: IsInvalid(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)));
+        }
+
+        private static void ValidateOsrmRouteResponse(OsrmRouteResponse osrmRouteResponse)
+        {
+            if (osrmRouteResponse.Code is not (SuccessCode or NoRouteCode or NoSegmentCode))
+            {
+                throw new RejectedOsrmRouteException(
+                    message: "OSRM route request was rejected by the server: " +
+                        $"{osrmRouteResponse.Code} {osrmRouteResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new

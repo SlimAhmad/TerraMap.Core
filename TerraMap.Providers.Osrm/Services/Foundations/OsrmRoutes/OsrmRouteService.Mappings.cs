@@ -16,6 +16,8 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
     internal partial class OsrmRouteService
     {
         private const string SuccessCode = "Ok";
+        private const string NoRouteCode = "NoRoute";
+        private const string NoSegmentCode = "NoSegment";
 
         private static string MapToOsrmCoordinates(List<Coordinate> waypoints)
         {

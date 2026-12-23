@@ -40,6 +40,8 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
                     routeRequest.IsAlternativesIncluded,
                     cancellationToken);
 
+            ValidateOsrmRouteResponse(osrmRouteResponse);
+
             return MapToRoutes(osrmRouteResponse);
         });
     }
