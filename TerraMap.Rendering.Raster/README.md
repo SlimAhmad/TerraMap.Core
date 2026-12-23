@@ -2,7 +2,7 @@
 
 Draws raster tiles, markers, lines and polygons with SkiaSharp.
 
-It also turns the map to any bearing.
+It also turns the map to any bearing, and switches between tile sets as map styles.
 
 It doesn't support pitch, clustering, vector tiles or camera animations. Use `TerraMap.Rendering.MapLibre` for those.
 

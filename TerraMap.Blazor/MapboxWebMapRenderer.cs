@@ -61,6 +61,7 @@ namespace TerraMap.Blazor
                 AccessToken = mapboxWebMapRendererConfiguration.AccessToken,
                 StyleUrl = mapboxWebMapRendererConfiguration.StyleUrl,
                 StyleJson = mapboxWebMapRendererConfiguration.StyleJson,
+                MapStyles = mapboxWebMapRendererConfiguration.MapStyles,
                 TerraMapClients = mapboxWebMapRendererConfiguration.TerraMapClients
             };
         }

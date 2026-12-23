@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Blazor;
 using TerraMap.Blazor.Models.Renderers;
@@ -74,8 +75,11 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
 
         private MapLibreWebMapRenderer CreateMapLibreWebMapRenderer(IJSRuntime jsRuntime)
         {
-            var mapLibreWebMapRendererConfiguration = new MapLibreWebMapRendererConfiguration();
-            mapLibreWebMapRendererConfiguration.StyleUrl = StyleUrl;
+            var mapLibreWebMapRendererConfiguration = new MapLibreWebMapRendererConfiguration
+            {
+                StyleUrl = StyleUrl,
+                MapStyles = [.. CreateOwnStyles(), .. CreateTileStyles(), .. CreateVectorStyles()]
+            };
 
             foreach ((string mapSourceId, TerraMapClient terraMapClient) in this.terraMapClients)
             {
@@ -87,11 +91,17 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
 
         private MapboxWebMapRenderer CreateMapboxWebMapRenderer(IJSRuntime jsRuntime)
         {
+            // The configuration already lists the usual styles of Mapbox.
             var mapboxWebMapRendererConfiguration = new MapboxWebMapRendererConfiguration
             {
                 AccessToken = mapboxAccessToken,
                 StyleUrl = StyleUrl
             };
+
+            if (mapboxWebMapRendererConfiguration.MapStyles.Exists(style => style.StyleUrl == StyleUrl) is false)
+            {
+                mapboxWebMapRendererConfiguration.MapStyles.InsertRange(index: 0, CreateOwnStyles());
+            }
 
             return new MapboxWebMapRenderer(mapboxWebMapRendererConfiguration, jsRuntime);
         }
@@ -138,6 +148,58 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
             this.tileProviders.Add(tileProvider);
 
             return terraMapClient;
+        }
+
+        private List<MapStyle> CreateOwnStyles()
+        {
+            return StyleUrl is null
+                ? []
+                : [new MapStyle { Id = "own", Name = "Own style", Type = MapStyleType.Custom, StyleUrl = StyleUrl }];
+        }
+
+        private static List<MapStyle> CreateTileStyles()
+        {
+            return
+            [
+                new MapStyle
+                {
+                    Id = StreetSourceId,
+                    Name = "Streets",
+                    Type = MapStyleType.Streets,
+                    TileSourceId = StreetSourceId
+                },
+
+                new MapStyle
+                {
+                    Id = TopographicSourceId,
+                    Name = "Terrain",
+                    Type = MapStyleType.Terrain,
+                    TileSourceId = TopographicSourceId
+                }
+            ];
+        }
+
+        // OpenFreeMap shares these styles without a key. The renderer shows the credits they ask for.
+        private static List<MapStyle> CreateVectorStyles()
+        {
+            return
+            [
+                new MapStyle
+                {
+                    Id = "light",
+                    Name = "Light",
+                    Type = MapStyleType.Light,
+                    StyleUrl = "https://tiles.openfreemap.org/styles/positron"
+                },
+
+                new MapStyle
+                {
+                    Id = "dark",
+                    Name = "Dark",
+                    Type = MapStyleType.Dark,
+                    StyleUrl = "https://tiles.openfreemap.org/styles/dark"
+                }
+            ];
         }
 
         private static string GetTileStorageFilePath()
