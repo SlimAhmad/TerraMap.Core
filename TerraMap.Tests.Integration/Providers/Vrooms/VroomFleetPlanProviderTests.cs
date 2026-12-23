@@ -122,6 +122,61 @@ namespace TerraMap.Tests.Integration.Providers.Vrooms
         }
 
         [Fact]
+        public async Task ShouldPlanBreakInItsTimeWindowAsync()
+        {
+            // given
+            using var vroomFleetPlanProvider = new VroomFleetPlanProvider(this.vroomConfiguration);
+            FleetVehicle van = CreateFleetVehicle(id: "van", capacity: 2);
+            DateTimeOffset noon = morning.AddHours(4);
+            DateTimeOffset latestBreakStart = noon.AddMinutes(15);
+
+            van.Breaks =
+            [
+                new FleetBreak
+                {
+                    Duration = TimeSpan.FromMinutes(30),
+                    TimeWindows = [new TimeWindow { Start = noon, End = latestBreakStart }]
+                }
+            ];
+
+            var fleetPlanRequest = new FleetPlanRequest
+            {
+                Vehicles = [van],
+
+                Jobs =
+                [
+                    CreateDelivery(id: "bread", row: 1, column: 1),
+                    CreateDelivery(id: "books", row: 1, column: 2)
+                ]
+            };
+
+            // The van is still busy with the first delivery just before noon, and has the second one after it.
+            fleetPlanRequest.Jobs[0].Delivery.TimeWindows =
+                [new TimeWindow { Start = noon.AddMinutes(-30), End = noon.AddMinutes(-20) }];
+
+            fleetPlanRequest.Jobs[1].Delivery.TimeWindows =
+                [new TimeWindow { Start = noon.AddMinutes(10), End = noon.AddHours(1) }];
+
+            // when
+            FleetPlan actualFleetPlan = await vroomFleetPlanProvider.GetFleetPlanAsync(
+                fleetPlanRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualFleetPlan.UnassignedJobIds.Should().BeEmpty();
+            List<FleetRouteStop> actualStops = actualFleetPlan.Routes.Single().Stops;
+            FleetRouteStop actualBreak = actualStops.Single(stop => stop.Type is FleetRouteStopType.Break);
+            DateTimeOffset actualBreakStart = actualBreak.ArrivesAt + actualBreak.WaitingDuration;
+            actualBreakStart.Should().BeOnOrAfter(noon).And.BeOnOrBefore(latestBreakStart);
+            actualBreak.ServiceDuration.Should().Be(TimeSpan.FromMinutes(30));
+            actualBreak.Location.Should().BeNull();
+            FleetRouteStop actualLastDelivery = actualStops.Single(stop => stop.JobId == "books");
+
+            (actualLastDelivery.ArrivesAt + actualLastDelivery.WaitingDuration)
+                .Should().BeOnOrAfter(actualBreakStart.AddMinutes(30));
+        }
+
+        [Fact]
         public async Task ShouldThrowValidationExceptionIfVroomRejectsAsync()
         {
             // given
