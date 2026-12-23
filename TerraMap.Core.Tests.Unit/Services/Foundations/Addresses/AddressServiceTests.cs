@@ -34,6 +34,15 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Addresses
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> ProviderFailures()
+        {
+            return new TheoryData<Exception>
+            {
+                new FakeAddressProviderDependencyException(GetRandomString()),
+                new FakeAddressProviderServiceException(GetRandomString())
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
