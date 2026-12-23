@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Providers.Vroom.Models.Services.Foundations.VroomFleetPlans.Exceptions;
@@ -33,6 +35,21 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedVroomFleetPlanException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedVroomFleetPlanDependencyException =
+                    new FailedVroomFleetPlanDependencyException(
+                        message: "Failed VROOM fleet plan dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedVroomFleetPlanDependencyException);
+            }
         }
 
         private async ValueTask<VroomFleetPlanValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             await this.loggingBroker.LogErrorAsync(vroomFleetPlanDependencyValidationException);
 
             return vroomFleetPlanDependencyValidationException;
+        }
+
+        private async ValueTask<VroomFleetPlanDependencyException>
+            CreateAndLogCriticalDependencyExceptionAsync(Xeption exception)
+        {
+            var vroomFleetPlanDependencyException =
+                new VroomFleetPlanDependencyException(
+                    message: "VROOM fleet plan dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(vroomFleetPlanDependencyException);
+
+            return vroomFleetPlanDependencyException;
         }
     }
 }
