@@ -29,11 +29,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
 
             foreach (MapFeature mapFeature in mapFeatures.AsEnumerable().Reverse())
             {
+                MapLayer featureLayer = LayerStyle.CreateFeatureLayer(mapLayer, mapFeature);
+
                 foreach (double worldOffset in worldOffsets)
                 {
                     var worldPoint = new ScreenPoint(X: screenPoint.X - worldOffset, Y: screenPoint.Y);
 
-                    if (await IsHitAsync(mapState, mapLayer, mapFeature.Geometry, worldPoint))
+                    if (await IsHitAsync(mapState, featureLayer, mapFeature.Geometry, worldPoint))
                     {
                         return mapFeature;
                     }
