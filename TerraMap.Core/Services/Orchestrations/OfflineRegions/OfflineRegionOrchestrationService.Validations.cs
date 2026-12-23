@@ -50,6 +50,15 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
                 (Rule: IsInvalid(tileCoordinates), Parameter: nameof(OfflineRegion.MaximumZoom)));
         }
 
+        private static void ValidateOfflineRegionExists(OfflineRegion maybeOfflineRegion, Guid offlineRegionId)
+        {
+            if (maybeOfflineRegion is null)
+            {
+                throw new NotFoundOfflineRegionOrchestrationException(
+                    message: $"Could not find offline region with id: {offlineRegionId}.");
+            }
+        }
+
         private static dynamic IsInvalid(object bounds) => new
         {
             Condition = bounds is null,
