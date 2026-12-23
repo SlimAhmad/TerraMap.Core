@@ -343,6 +343,18 @@ await markerClient.FollowMarkerAsync(
 - The camera lets go when the user moves the map, and `FollowingStopped` occurs. Call `FollowMarkerAsync` again to go back to the vehicle, for example from a button. `StopFollowingAsync` lets go from code.
 - The raster renderer has no pitch, so leave `Pitch` at 0 there.
 
+To show the route of a vehicle, pass its line. The part that the vehicle has driven gets its own color, and it grows while the vehicle moves:
+
+```csharp
+await markerClient.AddOrModifyRouteAsync(
+    new MarkerRoute { MarkerId = "driver-42", Coordinates = route.Path.Coordinates },
+    cancellationToken);
+```
+
+- `RemainingColor`, `TravelledColor` and `Width` change how the route looks.
+- A vehicle that is more than 50 meters from its route keeps its progress until it is back. If it has taken another way, get a new route from your route provider and pass it with the same call.
+- `RemoveRouteByMarkerIdAsync` removes the route. Removing the marker removes it too.
+
 The Blazor sample shows both cases. Open http://localhost:5180/cars for many cars in Lagos, and http://localhost:5180/ride for one ride that the rider and the driver watch at the same time. The positions are simulated.
 
 ## Many drivers and zone alerts

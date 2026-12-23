@@ -27,6 +27,7 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Vector tiles | No | Yes | Yes | Yes |
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
 | Moving markers (`TerraMap.Markers`) | Yes | Yes | Yes | Yes in Blazor, not tried on Android |
+| Route with its travelled part in another color | Yes | Yes | Yes | Yes in Blazor, not tried with a token or on Android |
 | Camera that follows a marker | Yes, without pitch | Yes | Yes | Yes in Blazor, not tried with a token or on Android |
 | Popups and pins | Yes | Yes, not tried on Android | Yes | Yes |
 | Change the map style | Raster tiles only | Yes | Yes | Yes in Blazor, not tried on Android |

@@ -21,7 +21,6 @@ namespace TerraMap.Samples.Blazor.Views.Pages
     {
         public const string CarImageId = "car";
         private const string RideSourceId = "ride";
-        private const string TripId = "trip";
         private const string FeatureSourceId = "shapes";
         private const string GeofenceSourceId = "zones";
         private const string PinImageId = "pin";
@@ -96,35 +95,20 @@ namespace TerraMap.Samples.Blazor.Views.Pages
                 Type = MapSourceType.Features,
                 Features =
                 [
-                    new MapFeature
-                    {
-                        Id = TripId,
-                        Geometry = new LineString { Coordinates = LagosRoutes.Trip }
-                    },
                     new MapFeature { Id = "Pickup", Geometry = LagosRoutes.Trip[0] },
                     new MapFeature { Id = "Destination", Geometry = LagosRoutes.Trip[^1] }
                 ]
             };
         }
 
-        public static MapLayer CreateTripLayer()
-        {
-            return CreateMapLayer(
-                id: TripId,
-                RideSourceId,
-                MapLayerType.Line,
-                order: 1,
-                (MapStyleProperties.LineColor, "#2E7D32"),
-                (MapStyleProperties.LineWidth, 5));
-        }
-
+        // The stops lie above the route of the car, which has the order 900.
         public static MapLayer CreateStopLayer()
         {
             return CreateMapLayer(
                 id: "stops",
                 RideSourceId,
                 MapLayerType.Circle,
-                order: 2,
+                order: 901,
                 (MapStyleProperties.CircleColor, "#2E7D32"),
                 (MapStyleProperties.CircleRadius, 8),
                 (MapStyleProperties.CircleStrokeColor, "#FFFFFF"),
