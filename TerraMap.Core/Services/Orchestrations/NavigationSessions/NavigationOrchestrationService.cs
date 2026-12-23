@@ -72,5 +72,17 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
                 navigationRequest,
                 cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<NavigationProgress> RetrieveNavigationProgressAsync(
+            Guid navigationSessionId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.navigationSessionProcessingService.RetrieveNavigationProgressAsync(
+                navigationSessionId,
+                cancellationToken);
+        }, cancellationToken);
     }
 }
