@@ -178,5 +178,62 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaces
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreatePlaceRequest();
+
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: true));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutMapboxPlaceException =
+                new TimeoutMapboxPlaceException(
+                    message: "Failed Mapbox place timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedMapboxPlaceDependencyException =
+                new MapboxPlaceDependencyException(
+                    message: "Mapbox place dependency error occurred, contact support.",
+                    innerException: timeoutMapboxPlaceException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.mapboxPlaceService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceDependencyException actualMapboxPlaceDependencyException =
+                await Assert.ThrowsAsync<MapboxPlaceDependencyException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualMapboxPlaceDependencyException.Should().BeEquivalentTo(
+                expectedMapboxPlaceDependencyException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
