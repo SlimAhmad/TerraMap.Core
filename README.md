@@ -440,7 +440,22 @@ The list that comes with Mapbox:
 - Terrain means a map with relief and contour lines. TerraMap doesn't raise the ground in 3D itself.
 - Mapbox still offers Outdoors, Satellite, Light and Dark, but no longer develops them. It recommends the two Standard styles.
 
-The samples for Avalonia, Blazor and .NET MAUI have a list of styles.
+A server can also accept the style and refuse its tiles, for example because of your token. The map then stays empty, and `SetStyleAsync` doesn't throw. Every renderer has an event for that:
+
+```csharp
+mapRenderer.TileFailed += (sender, arguments) =>
+    logger.LogWarning(
+        "Tiles of {Source} can't be loaded: {Status}",
+        arguments.TileFailure.SourceId,
+        arguments.TileFailure.StatusCode);
+```
+
+- The event occurs for each tile, and not always on the UI thread.
+- `StatusCode` is the answer of the server, such as 401 or 429. It's null if there was no answer, or if the map engine doesn't tell it. MapLibre in native apps and Mapbox on Android never do.
+- A tile that the server doesn't have (404) isn't a failure, because many tile sets don't cover the whole world.
+- Mapbox can refuse the satellite pictures with 429 if your account has no payment method, even when you've hardly used it.
+
+The samples for Avalonia, Blazor and .NET MAUI have a list of styles, and say when tiles are refused.
 
 ## Popups and pickup points
 
