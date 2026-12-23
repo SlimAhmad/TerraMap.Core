@@ -64,11 +64,11 @@ namespace TerraMap.Providers.Valhalla
         public RouteCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<Route>> GetRoutesAsync(
+        public async ValueTask<List<Route>> GetRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.valhallaRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
         }
 
         /// <summary>
