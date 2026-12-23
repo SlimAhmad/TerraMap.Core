@@ -51,11 +51,8 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             this.mapSourceId = MapBroker.StyleUrl is null ? MapBroker.StreetSourceId : null;
         }
 
-        private void MovePickup(Coordinate coordinate)
-        {
+        private void MovePickup(Coordinate coordinate) =>
             this.pickupCoordinate = coordinate;
-            this.isAsking = false;
-        }
 
         // An app would look up the address of the coordinate here.
         private void AskToConfirm(Coordinate coordinate)

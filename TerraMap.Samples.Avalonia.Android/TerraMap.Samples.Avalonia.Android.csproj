@@ -23,6 +23,7 @@
     <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripStage.cs" Link="Models\Trips\TripStage.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripView.cs" Link="Models\Trips\TripView.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.cs" Link="Services\Views\TripViews\TripViewService.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Cameras.cs" Link="Services\Views\TripViews\TripViewService.Cameras.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Drawings.cs" Link="Services\Views\TripViews\TripViewService.Drawings.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Places.cs" Link="Services\Views\TripViews\TripViewService.Places.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Simulations.cs" Link="Services\Views\TripViews\TripViewService.Simulations.cs" />
