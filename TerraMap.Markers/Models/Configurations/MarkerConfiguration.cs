@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace TerraMap.Markers.Models.Configurations
 {
     /// <summary>
-    /// Represents how a <see cref="MarkerClient"/> shows its markers.
+    /// Represents how a <see cref="TerraMap.Markers.Clients.Markers.MarkerClient"/> shows its markers.
     /// </summary>
     public class MarkerConfiguration
     {
@@ -32,7 +32,7 @@ namespace TerraMap.Markers.Models.Configurations
 
         /// <summary>
         /// Gets or sets how often a second a moving marker is drawn. A renderer that moves markers
-        /// by itself, such as the one for Blazor, doesn't use it.
+        /// by itself, such as the one for Blazor, doesn't use it. Values from 1 to 120 work.
         /// </summary>
         public int FramesPerSecond { get; set; } = 30;
 
