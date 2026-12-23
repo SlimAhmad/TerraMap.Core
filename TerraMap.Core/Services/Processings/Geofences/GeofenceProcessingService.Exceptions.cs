@@ -34,6 +34,16 @@ namespace TerraMap.Core.Services.Processings.Geofences
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     locationDependencyValidationException.InnerException as Xeption);
             }
+            catch (LocationDependencyException locationDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    locationDependencyException.InnerException as Xeption);
+            }
+            catch (LocationServiceException locationServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    locationServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<GeofenceProcessingValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +70,19 @@ namespace TerraMap.Core.Services.Processings.Geofences
             await this.loggingBroker.LogErrorAsync(geofenceProcessingDependencyValidationException);
 
             return geofenceProcessingDependencyValidationException;
+        }
+
+        private async ValueTask<GeofenceProcessingDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var geofenceProcessingDependencyException =
+                new GeofenceProcessingDependencyException(
+                    message: "Geofence processing dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(geofenceProcessingDependencyException);
+
+            return geofenceProcessingDependencyException;
         }
     }
 }
