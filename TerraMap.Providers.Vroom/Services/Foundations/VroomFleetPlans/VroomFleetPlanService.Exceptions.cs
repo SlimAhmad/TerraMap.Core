@@ -25,6 +25,10 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             {
                 throw await CreateAndLogValidationExceptionAsync(nullVroomFleetPlanRequestException);
             }
+            catch (InvalidVroomFleetPlanRequestException invalidVroomFleetPlanRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidVroomFleetPlanRequestException);
+            }
         }
 
         private async ValueTask<VroomFleetPlanValidationException> CreateAndLogValidationExceptionAsync(
