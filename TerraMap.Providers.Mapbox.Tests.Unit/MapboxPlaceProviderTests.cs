@@ -12,7 +12,9 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.Places.Exceptions;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaces.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
         {
             this.mapboxPlaceServiceMock = new Mock<IMapboxPlaceService>();
             this.mapboxPlaceProvider = new MapboxPlaceProvider(this.mapboxPlaceServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new MapboxPlaceValidationException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderValidationException)
+                },
+                {
+                    new MapboxPlaceDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderValidationException)
+                },
+                {
+                    new MapboxPlaceDependencyException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderDependencyException)
+                },
+                {
+                    new MapboxPlaceServiceException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
                     Times.Once);
 
             this.mapboxPlaceServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+
+            this.mapboxPlaceServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> getPlacesTask =
+                this.mapboxPlaceProvider.GetPlacesAsync(somePlaceRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getPlacesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
