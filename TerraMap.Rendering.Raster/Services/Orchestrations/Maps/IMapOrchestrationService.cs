@@ -71,6 +71,7 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         ValueTask<bool> LoadNextTileAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default);
+
         ValueTask DrawMapAsync(SKCanvas canvas, CancellationToken cancellationToken = default);
     }
 }

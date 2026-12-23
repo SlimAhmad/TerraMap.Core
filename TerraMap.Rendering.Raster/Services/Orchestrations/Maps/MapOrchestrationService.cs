@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
@@ -14,6 +15,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Rendering.Raster.Brokers.Loggings;
 using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.RasterTiles.Exceptions;
@@ -222,7 +224,7 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
                 return false;
             }
 
-            await LoadTileImageAsync(tileImage, cancellationToken);
+            await LoadTileImageAsync(tileImage, tileFailureHandler, cancellationToken);
 
             return true;
         },
@@ -249,7 +251,10 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         private static string GetAttribution(SceneSource sceneSource) =>
             sceneSource.Source.Attribution ?? sceneSource.TileCapabilities?.Attribution;
 
-        private async ValueTask LoadTileImageAsync(TileImage tileImage, CancellationToken cancellationToken)
+        private async ValueTask LoadTileImageAsync(
+            TileImage tileImage,
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken)
         {
             try
             {
@@ -269,7 +274,24 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
                     or SurfaceServiceException)
             {
                 await this.surfaceService.ModifyTileImageAsFailedAsync(tileImage, cancellationToken);
+
+                // A server without a tile at this address isn't an error, for example out at sea.
+                if (exception.InnerException is not NotFoundTileException)
+                {
+                    tileFailureHandler(CreateMapTileFailure(tileImage.Key.SourceId, exception));
+                }
             }
+        }
+
+        private static MapTileFailure CreateMapTileFailure(string sourceId, Exception exception)
+        {
+            Exception innermostException = exception.GetBaseException();
+
+            return new MapTileFailure
+            {
+                SourceId = sourceId,
+                StatusCode = (int?)(innermostException as HttpRequestException)?.StatusCode
+            };
         }
     }
 }
