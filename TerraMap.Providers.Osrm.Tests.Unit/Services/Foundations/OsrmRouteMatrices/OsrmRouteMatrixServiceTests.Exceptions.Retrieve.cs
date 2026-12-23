@@ -278,5 +278,63 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRouteMatri
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRouteMatrixRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedOsrmRouteMatrixServiceException =
+                new FailedOsrmRouteMatrixServiceException(
+                    message: "Failed OSRM route matrix service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedOsrmRouteMatrixServiceException =
+                new OsrmRouteMatrixServiceException(
+                    message: "OSRM route matrix service error occurred, contact support.",
+                    innerException: failedOsrmRouteMatrixServiceException);
+
+            this.osrmBrokerMock.Setup(broker =>
+                broker.GetTableResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmRouteMatrixServiceException actualOsrmRouteMatrixServiceException =
+                await Assert.ThrowsAsync<OsrmRouteMatrixServiceException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualOsrmRouteMatrixServiceException.Should().BeEquivalentTo(
+                expectedOsrmRouteMatrixServiceException);
+
+            this.osrmBrokerMock.Verify(broker =>
+                broker.GetTableResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOsrmRouteMatrixServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
