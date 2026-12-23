@@ -53,5 +53,13 @@ namespace TerraMap.Navigation.Services.Processings.Trips
 
             return await this.tripService.AddTripAsync(trip, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Trip> AdvanceTripAsync(
+            Guid tripId,
+            Location location,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

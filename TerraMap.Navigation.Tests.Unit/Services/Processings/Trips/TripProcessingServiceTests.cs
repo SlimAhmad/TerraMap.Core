@@ -87,6 +87,36 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
             };
         }
 
+        private void SetupPosition(Trip trip, double distanceFromStart, double distanceFromRoute)
+        {
+            var routePosition = new RoutePosition
+            {
+                Coordinate = new Coordinate { Latitude = 0, Longitude = 0.002 },
+                DistanceFromStartInMeters = distanceFromStart,
+                DistanceFromRouteInMeters = distanceFromRoute
+            };
+
+            this.tripServiceMock.Setup(service =>
+                service.RetrieveTripByIdAsync(trip.Id, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(trip);
+
+            this.tripServiceMock.Setup(service =>
+                service.ModifyTripAsync(trip, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(trip);
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetLengthInMetersAsync(trip.Route.Path))
+                    .ReturnsAsync(2000);
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetRoutePositionAsync(
+                    trip.Route.Path,
+                    It.IsAny<Coordinate>(),
+                    It.IsAny<double>(),
+                    It.IsAny<double>()))
+                        .ReturnsAsync(routePosition);
+        }
+
         // One leg with 1000 meters straight on, a left turn and another 1000 meters.
         private static Trip CreateRandomTrip()
         {
