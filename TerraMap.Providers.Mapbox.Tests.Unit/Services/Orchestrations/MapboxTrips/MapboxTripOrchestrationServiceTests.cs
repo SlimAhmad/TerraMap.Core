@@ -3,11 +3,16 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+using System.Linq.Expressions;
 using Moq;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips;
 using TerraMap.Providers.Mapbox.Services.Foundations.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips;
+using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Orchestrations.MapboxTrips
 {
@@ -29,6 +34,34 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Orchestrations.MapboxTri
                 voiceInstructionService: this.voiceInstructionServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
         }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new MapboxTripValidationException(GetRandomString(), innerException),
+                new MapboxTripDependencyValidationException(GetRandomString(), innerException)
+            };
+        }
+
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new MapboxTripDependencyException(GetRandomString(), innerException),
+                new MapboxTripServiceException(GetRandomString(), innerException)
+            };
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
+
+        private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
+            actualException => actualException.SameExceptionAs(expectedException);
 
         private void VerifyNoOtherCalls()
         {
