@@ -59,6 +59,11 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         private ValueTask ShowDestinationAsync(Coordinate coordinate) =>
             this.mapRenderer.AddOrUpdateSourceAsync(TripLayers.CreateDestinationSource(coordinate));
 
+        // A car that isn't on the map appears at its next place at once. Otherwise it would glide there,
+        // and the part of a route that it crosses on the way would count as driven.
+        private ValueTask RemoveCarAsync() =>
+            this.markerClient.RemoveMarkerByIdAsync(CarId);
+
         private async ValueTask ShowCarAsync(Coordinate coordinate)
         {
             this.carCoordinate = coordinate;
