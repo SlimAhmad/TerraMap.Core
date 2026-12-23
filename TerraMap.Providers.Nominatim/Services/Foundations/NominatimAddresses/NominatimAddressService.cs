@@ -25,16 +25,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Address>> RetrieveAddressesAsync(
+        public ValueTask<List<Address>> RetrieveAddressesAsync(
             AddressRequest addressRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateAddressRequestOnRetrieve(addressRequest);
+
             List<NominatimPlace> nominatimPlaces = addressRequest.Coordinate is null
                 ? await GetPlacesByQueryAsync(addressRequest, cancellationToken)
                 : await GetPlacesByCoordinateAsync(addressRequest, cancellationToken);
 
             return nominatimPlaces.Select(MapToAddress).ToList();
-        }
+        });
 
         private async ValueTask<List<NominatimPlace>> GetPlacesByQueryAsync(
             AddressRequest addressRequest,
