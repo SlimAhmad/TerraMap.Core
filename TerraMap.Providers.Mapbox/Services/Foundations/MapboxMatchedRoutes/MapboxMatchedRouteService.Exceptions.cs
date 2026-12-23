@@ -95,6 +95,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedMapboxMatchedRouteDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedMapboxMatchedRouteServiceException =
+                    new FailedMapboxMatchedRouteServiceException(
+                        message: "Failed Mapbox matched route service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedMapboxMatchedRouteServiceException);
+            }
         }
 
         private async ValueTask<MapboxMatchedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             await this.loggingBroker.LogErrorAsync(mapboxMatchedRouteDependencyException);
 
             return mapboxMatchedRouteDependencyException;
+        }
+
+        private async ValueTask<MapboxMatchedRouteServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxMatchedRouteServiceException =
+                new MapboxMatchedRouteServiceException(
+                    message: "Mapbox matched route service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxMatchedRouteServiceException);
+
+            return mapboxMatchedRouteServiceException;
         }
     }
 }
