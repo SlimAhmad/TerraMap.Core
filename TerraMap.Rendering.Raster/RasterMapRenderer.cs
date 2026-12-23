@@ -43,6 +43,7 @@ namespace TerraMap.Rendering.Raster
         {
             ArgumentNullException.ThrowIfNull(canvasMapRendererConfiguration);
             this.serviceProvider = ConfigureDependencies(canvasMapRendererConfiguration);
+            MapStyles = canvasMapRendererConfiguration.MapStyles ?? new List<MapStyle>();
             this.maximumTileRequestCount = canvasMapRendererConfiguration.MaximumTileRequestCount;
 
             this.mapOrchestrationService =

@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,14 +13,22 @@ namespace TerraMap.Rendering.MapLibre
     public partial class MapLibreMapRenderer
     {
         /// <inheritdoc />
-        public List<MapStyle> MapStyles => throw new NotImplementedException();
+        public List<MapStyle> MapStyles { get; } = new List<MapStyle>();
 
         /// <inheritdoc />
-        public ValueTask SetStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        public ValueTask SetStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyStyleAsync(mapStyle, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
-        public ValueTask SetStyleAsync(MapStyleType mapStyleType, CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        public ValueTask SetStyleAsync(MapStyleType mapStyleType, CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyStyleByTypeAsync(mapStyleType, cancellationToken),
+                cancellationToken);
+        }
     }
 }

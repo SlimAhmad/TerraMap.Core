@@ -40,6 +40,7 @@ namespace TerraMap.Rendering.MapLibre
         {
             ArgumentNullException.ThrowIfNull(mapLibreMapRendererConfiguration);
             this.serviceProvider = ConfigureDependencies(mapLibreMapRendererConfiguration);
+            MapStyles = mapLibreMapRendererConfiguration.MapStyles ?? new List<MapStyle>();
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();

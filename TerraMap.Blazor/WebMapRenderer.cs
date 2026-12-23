@@ -37,6 +37,7 @@ namespace TerraMap.Blazor
         {
             ArgumentNullException.ThrowIfNull(jsRuntime);
             this.serviceProvider = ConfigureDependencies(webMapConfiguration, loggerFactory, jsRuntime);
+            MapStyles = webMapConfiguration.MapStyles ?? new List<MapStyle>();
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();
