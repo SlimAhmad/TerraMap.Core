@@ -183,13 +183,36 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             List<MapFeature> mapFeatures,
             FeatureTransition featureTransition,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateFeaturesOnModify(mapSourceId, mapFeatures, featureTransition);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
+            ValidateSourceHasFeatures(sceneSources, mapSourceId);
+
+            await this.webMapBroker.UpdateFeaturesAsync(
+                mapSourceId,
+                mapFeatures,
+                featureTransition,
+                cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask RemoveFeaturesByIdsAsync(
             string mapSourceId,
             List<string> mapFeatureIds,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateFeatureIdsOnRemove(mapSourceId, mapFeatureIds);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
+            ValidateSourceHasFeatures(sceneSources, mapSourceId);
+            await this.webMapBroker.DeleteFeaturesByIdsAsync(mapSourceId, mapFeatureIds, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
