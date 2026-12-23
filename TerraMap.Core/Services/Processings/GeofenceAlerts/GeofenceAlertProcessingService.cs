@@ -57,9 +57,10 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             return geofenceAlerts;
         }, cancellationToken);
 
-        public async ValueTask<List<string>> RemoveVehicleByIdAsync(
+        public ValueTask<List<string>> RemoveVehicleByIdAsync(
             string vehicleId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             GeofencePresence geofencePresence =
                 await this.geofencePresenceService.RemoveGeofencePresenceByVehicleIdAsync(
@@ -67,7 +68,7 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
                     cancellationToken);
 
             return geofencePresence?.GeofenceIds ?? [];
-        }
+        }, cancellationToken);
 
         private async ValueTask<List<GeofenceAlert>> TrackVehicleLocationAsync(
             VehicleLocation vehicleLocation,
