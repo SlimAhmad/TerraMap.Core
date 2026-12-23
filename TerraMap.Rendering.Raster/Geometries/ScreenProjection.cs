@@ -134,8 +134,18 @@ namespace TerraMap.Rendering.Raster.Geometries
                 zoom);
         }
 
-        internal static Coordinate GetTurnedCenter(MapState mapState, ScreenPoint screenPoint, double bearing) =>
-            throw new NotImplementedException();
+        internal static Coordinate GetTurnedCenter(MapState mapState, ScreenPoint screenPoint, double bearing)
+        {
+            ScreenPoint anchor = GetAnchor(mapState);
+            WorldPoint origin = GetOrigin(mapState);
+            ScreenPoint northUpPoint = Turn(screenPoint, anchor, mapState.Camera.Bearing);
+            ScreenPoint turnedPoint = Turn(screenPoint, anchor, bearing);
+
+            return GetWrappedCoordinate(
+                x: origin.X + northUpPoint.X - turnedPoint.X + anchor.X,
+                y: origin.Y + northUpPoint.Y - turnedPoint.Y + anchor.Y,
+                mapState.Camera.Zoom);
+        }
 
         private static (ScreenPoint Start, ScreenPoint End) GetNorthUpBounds(MapState mapState)
         {

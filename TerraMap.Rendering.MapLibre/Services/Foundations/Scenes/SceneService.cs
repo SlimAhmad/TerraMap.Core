@@ -146,7 +146,21 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             ScreenPoint screenPoint,
             double bearingDelta,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ValidateNumbers(
+                (screenPoint.X, nameof(ScreenPoint.X)),
+                (screenPoint.Y, nameof(ScreenPoint.Y)),
+                (bearingDelta, nameof(bearingDelta)));
+
+            await ValidateMapIsCreatedAsync();
+            await this.mapLibreBroker.UpdateCameraByRotationAsync(screenPoint, bearingDelta);
+
+            return await this.mapLibreBroker.SelectCameraAsync();
+        },
+        cancellationToken);
 
         public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>

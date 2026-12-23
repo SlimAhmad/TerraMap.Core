@@ -103,7 +103,13 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             ScreenPoint screenPoint,
             double bearingDelta,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.ModifyCameraByRotationAsync(screenPoint, bearingDelta, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask AddOrModifySourceAsync(
             MapSource mapSource,
