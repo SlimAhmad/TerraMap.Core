@@ -23,6 +23,12 @@ namespace TerraMap.Abstractions.Routes
         public int MaximumWaypointCount { get; set; }
 
         /// <summary>
+        /// Gets or sets which limits of roads the provider can respect for each way to travel, or null
+        /// for none.
+        /// </summary>
+        public Dictionary<RouteProfile, List<RouteVehicleLimit>> VehicleLimits { get; set; }
+
+        /// <summary>
         /// Gets or sets whether the provider can return more than one route.
         /// </summary>
         public bool IsAlternativesSupported { get; set; }
