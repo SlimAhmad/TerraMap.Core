@@ -1,0 +1,71 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Core.Models.Services.Foundations.Routes.Exceptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Foundations.Routes
+{
+    public partial class RouteServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfProviderRejectsAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+            var providerException = new FakeRouteProviderValidationException(GetRandomString());
+
+            var rejectedRouteException =
+                new RejectedRouteException(
+                    message: "Route request was rejected by the provider, fix the errors and try again.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedRouteDependencyValidationException =
+                new RouteDependencyValidationException(
+                    message: "Route dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedRouteException);
+
+            SetupCapabilities(CreateRouteCapabilities());
+
+            this.routeBrokerMock.Setup(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteDependencyValidationException actualRouteDependencyValidationException =
+                await Assert.ThrowsAsync<RouteDependencyValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteDependencyValidationException.Should().BeEquivalentTo(
+                expectedRouteDependencyValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteDependencyValidationException))),
+                        Times.Once);
+
+            this.routeBrokerMock.Verify(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
