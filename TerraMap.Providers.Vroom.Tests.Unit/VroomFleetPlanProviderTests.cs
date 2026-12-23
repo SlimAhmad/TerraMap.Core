@@ -11,8 +11,10 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.FleetPlans;
+using TerraMap.Abstractions.FleetPlans.Exceptions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Vroom.Models.Configurations;
+using TerraMap.Providers.Vroom.Models.Services.Foundations.VroomFleetPlans.Exceptions;
 using TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -30,6 +32,32 @@ namespace TerraMap.Providers.Vroom.Tests.Unit
 
             this.vroomFleetPlanProvider =
                 new VroomFleetPlanProvider(this.vroomFleetPlanServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new VroomFleetPlanValidationException(GetRandomString(), innerException),
+                    typeof(IFleetPlanProviderValidationException)
+                },
+                {
+                    new VroomFleetPlanDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IFleetPlanProviderValidationException)
+                },
+                {
+                    new VroomFleetPlanDependencyException(GetRandomString(), innerException),
+                    typeof(IFleetPlanProviderDependencyException)
+                },
+                {
+                    new VroomFleetPlanServiceException(GetRandomString(), innerException),
+                    typeof(IFleetPlanProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -59,6 +87,34 @@ namespace TerraMap.Providers.Vroom.Tests.Unit
                     Times.Once);
 
             this.vroomFleetPlanServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateRandom<FleetPlanRequest>();
+
+            this.vroomFleetPlanServiceMock.Setup(service =>
+                service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<FleetPlan> getFleetPlanTask =
+                this.vroomFleetPlanProvider.GetFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getFleetPlanTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
