@@ -45,6 +45,9 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Foundations.Scenes
         private static double GetRandomNumber() =>
             new IntRange(min: 2, max: 10).GetValue();
 
+        private static ScreenPoint CreateRandomScreenPoint() =>
+            new ScreenPoint(X: GetRandomNumber(), Y: GetRandomNumber());
+
         private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
             actualException => actualException.SameExceptionAs(expectedException);
 
