@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmMatchedRoutes.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOsrmMatchedRouteException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedOsrmMatchedRouteDependencyException =
+                    new FailedOsrmMatchedRouteDependencyException(
+                        message: "Failed OSRM matched route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedOsrmMatchedRouteDependencyException);
+            }
         }
 
         private async ValueTask<OsrmMatchedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             await this.loggingBroker.LogErrorAsync(osrmMatchedRouteDependencyValidationException);
 
             return osrmMatchedRouteDependencyValidationException;
+        }
+
+        private async ValueTask<OsrmMatchedRouteDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var osrmMatchedRouteDependencyException =
+                new OsrmMatchedRouteDependencyException(
+                    message: "OSRM matched route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(osrmMatchedRouteDependencyException);
+
+            return osrmMatchedRouteDependencyException;
         }
     }
 }
