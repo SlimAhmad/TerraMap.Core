@@ -57,5 +57,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.Routes
 
             this.routeProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            RouteRequest someRouteRequest = new Filler<RouteRequest>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedRouteClientDependencyException =
+                new RouteClientDependencyException(
+                    message: "Route client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.routeProcessingServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeClient.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteClientDependencyException actualRouteClientDependencyException =
+                await Assert.ThrowsAsync<RouteClientDependencyException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteClientDependencyException.Should().BeEquivalentTo(
+                expectedRouteClientDependencyException);
+
+            this.routeProcessingServiceMock.Verify(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.routeProcessingServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
