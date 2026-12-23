@@ -162,5 +162,27 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Geofences
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveByLocationAsync()
+        {
+            // given
+            List<Geofence> someGeofences = CreateRandomGeofences();
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceProcessingService.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveGeofencesByLocationTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
