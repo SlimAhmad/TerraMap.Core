@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Abstractions.OptimizedRoutes.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.OptimizedRoutes.Exceptions;
 using Xeptions;
 
@@ -37,6 +39,17 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundOptimizedRouteException);
             }
+            catch (Exception exception)
+                when (exception is IOptimizedRouteProviderValidationException)
+            {
+                var rejectedOptimizedRouteException =
+                    new RejectedOptimizedRouteException(
+                        message: "Optimized route request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOptimizedRouteException);
+            }
         }
 
         private async ValueTask<OptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -50,6 +63,19 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             await this.loggingBroker.LogErrorAsync(optimizedRouteValidationException);
 
             return optimizedRouteValidationException;
+        }
+
+        private async ValueTask<OptimizedRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var optimizedRouteDependencyValidationException =
+                new OptimizedRouteDependencyValidationException(
+                    message: "Optimized route dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(optimizedRouteDependencyValidationException);
+
+            return optimizedRouteDependencyValidationException;
         }
     }
 }
