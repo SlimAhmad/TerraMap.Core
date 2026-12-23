@@ -100,5 +100,70 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartToPlaceIfServiceErrorOccursAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+            NavigationRequest someNavigationRequest = new Filler<NavigationRequest>().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedNavigationClientServiceException =
+                new NavigationClientServiceException(
+                    message: "Navigation client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.navigationCoordinationServiceMock.Setup(service =>
+                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
+                this.navigationClient.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest, someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationClientServiceException actualNavigationClientServiceException =
+                await Assert.ThrowsAsync<NavigationClientServiceException>(
+                    startNavigationSessionToPlaceTask.AsTask);
+
+            // then
+            actualNavigationClientServiceException.Should().BeEquivalentTo(
+                expectedNavigationClientServiceException);
+
+            this.navigationCoordinationServiceMock.Verify(service =>
+                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnStartToPlaceAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+            NavigationRequest someNavigationRequest = new Filler<NavigationRequest>().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.navigationCoordinationServiceMock.Setup(service =>
+                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
+                this.navigationClient.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    startNavigationSessionToPlaceTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
