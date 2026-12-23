@@ -12,7 +12,9 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.Routes.Exceptions;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRoutes.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
         {
             this.mapboxRouteServiceMock = new Mock<IMapboxRouteService>();
             this.mapboxRouteProvider = new MapboxRouteProvider(this.mapboxRouteServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new MapboxRouteValidationException(GetRandomString(), innerException),
+                    typeof(IRouteProviderValidationException)
+                },
+                {
+                    new MapboxRouteDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IRouteProviderValidationException)
+                },
+                {
+                    new MapboxRouteDependencyException(GetRandomString(), innerException),
+                    typeof(IRouteProviderDependencyException)
+                },
+                {
+                    new MapboxRouteServiceException(GetRandomString(), innerException),
+                    typeof(IRouteProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
                     Times.Once);
 
             this.mapboxRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            RouteRequest someRouteRequest = new Filler<RouteRequest>().Create();
+
+            this.mapboxRouteServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> getRoutesTask =
+                this.mapboxRouteProvider.GetRoutesAsync(someRouteRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getRoutesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Theory]
