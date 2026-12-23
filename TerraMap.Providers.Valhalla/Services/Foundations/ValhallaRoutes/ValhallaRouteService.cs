@@ -29,6 +29,7 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteRequestOnRetrieve(routeRequest);
 
             ValhallaRouteResponse valhallaRouteResponse =

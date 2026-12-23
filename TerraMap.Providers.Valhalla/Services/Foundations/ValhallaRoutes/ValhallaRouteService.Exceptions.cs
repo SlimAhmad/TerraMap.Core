@@ -42,6 +42,10 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutValhallaRouteException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullValhallaRouteRequestException nullValhallaRouteRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullValhallaRouteRequestException);
