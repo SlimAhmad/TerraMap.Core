@@ -25,6 +25,11 @@ namespace TerraMap.Markers.Models.Configurations
         public int LayerOrder { get; set; } = 1000;
 
         /// <summary>
+        /// Gets or sets the order of the lines of routes. They lie below the markers.
+        /// </summary>
+        public int RouteLayerOrder { get; set; } = 900;
+
+        /// <summary>
         /// Gets or sets how long a marker takes to reach its new position. The time between two
         /// positions of a vehicle keeps it moving all the time. Zero moves markers at once.
         /// </summary>
