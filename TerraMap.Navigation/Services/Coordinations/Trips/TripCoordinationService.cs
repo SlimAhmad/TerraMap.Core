@@ -62,6 +62,13 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
                 : trip;
         }, cancellationToken);
 
+        public ValueTask<Trip> StopTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
         // Without a new route the trip stays off its route, and the next location tries again.
         private async ValueTask<Trip> RerouteTripAsync(Trip trip, CancellationToken cancellationToken)
         {
