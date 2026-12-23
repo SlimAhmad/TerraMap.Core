@@ -3,13 +3,14 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
 {
@@ -24,11 +25,21 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
+        public async ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            List<TracePoint> tracePoints = matchedRouteRequest.Points;
+
+            OsrmMatchResponse osrmMatchResponse =
+                await this.osrmBroker.GetMatchResponseAsync(
+                    matchedRouteRequest.Profile,
+                    coordinates: MapToOsrmCoordinates(tracePoints.Select(point => point.Coordinate)),
+                    timestamps: MapToOsrmTimestamps(tracePoints),
+                    radiuses: MapToOsrmRadiuses(tracePoints),
+                    cancellationToken);
+
+            return MapToMatchedRoutes(osrmMatchResponse);
         }
     }
 }
