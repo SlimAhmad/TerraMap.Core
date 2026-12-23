@@ -181,5 +181,23 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Addresses
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            AddressRequest someAddressRequest = CreateRandomAddressRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.addressService.RetrieveAddressesAsync(someAddressRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveAddressesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
