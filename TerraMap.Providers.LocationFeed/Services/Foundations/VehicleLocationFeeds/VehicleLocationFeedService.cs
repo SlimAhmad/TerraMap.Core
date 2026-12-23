@@ -51,6 +51,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateVehicleIdOnRemove(vehicleId);
 
             VehicleLocationState newState = await UpdateStateAsync(
