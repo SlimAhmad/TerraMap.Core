@@ -9,9 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Foundations.Scenes
@@ -28,6 +30,10 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 
         ValueTask ListenToTapsAsync(
             Func<ScreenPoint, ValueTask> tapHandler,
+            CancellationToken cancellationToken = default);
+
+        ValueTask ListenToOverlayMovesAsync(
+            Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default);
 
         ValueTask ModifyElementAsync(
@@ -68,6 +74,16 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 
         ValueTask AddOrModifyImageAsync(
             MapImage mapImage,
+            CancellationToken cancellationToken = default);
+
+        ValueTask AddOrModifyOverlayAsync(
+            WebMapOverlay webMapOverlay,
+            CancellationToken cancellationToken = default);
+
+        ValueTask RemoveOverlayByIdAsync(string webMapOverlayId, CancellationToken cancellationToken = default);
+
+        ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
 
         ValueTask<SceneFeature> RetrieveFeatureByPointAsync(

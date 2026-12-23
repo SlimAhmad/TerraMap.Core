@@ -13,6 +13,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Models.Services.Foundations.Scenes.Exceptions;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -225,6 +226,17 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateWebMapOverlayOnAddOrModify(WebMapOverlay webMapOverlay)
+        {
+            ValidateIsNotNull(webMapOverlay, name: "Overlay");
+            ValidateIsNotNull(webMapOverlay.Anchor, name: "Overlay anchor");
+
+            Validate(
+                (Rule: IsInvalid(webMapOverlay.Id), Parameter: nameof(WebMapOverlay.Id)),
+                (Rule: IsInvalid(webMapOverlay.Element.Id), Parameter: nameof(WebMapOverlay.Element)),
+                (Rule: IsInvalid(webMapOverlay.Anchor), Parameter: nameof(WebMapOverlay.Anchor)));
+        }
+
         private static void ValidateSourceExists(Dictionary<string, SceneSource> sceneSources, string mapSourceId)
         {
             if (sceneSources.ContainsKey(mapSourceId) is false)
@@ -296,6 +308,15 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             Condition = IsValidCoordinate(coordinate) is false,
             Message = "Latitude must be between -90 and 90, and longitude between -180 and 180"
+        };
+
+        private static dynamic IsInvalid(MapAnchor mapAnchor) => new
+        {
+            Condition = mapAnchor.Coordinate is null
+                ? string.IsNullOrWhiteSpace(mapAnchor.SourceId) || string.IsNullOrWhiteSpace(mapAnchor.FeatureId)
+                : IsValidCoordinate(mapAnchor.Coordinate) is false,
+
+            Message = "Valid coordinate, or ids of a source and a feature, are required"
         };
 
         private static dynamic IsInvalid(List<MapFeature> mapFeatures) => new
