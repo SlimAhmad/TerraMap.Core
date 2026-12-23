@@ -42,10 +42,13 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             return await this.mapboxTripService.StartTripAsync(navigationRequest, cancellationToken);
         }, cancellationToken);
 
-        public async ValueTask<NavigationProgress> GuideTripByIdAsync(
+        public ValueTask<NavigationProgress> GuideTripByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             MapboxTripUpdate mapboxTripUpdate =
                 await this.mapboxTripService.RetrieveTripUpdateByIdAsync(tripId, cancellationToken);
 
@@ -55,7 +58,7 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             }
 
             return mapboxTripUpdate.Progress;
-        }
+        }, cancellationToken);
 
         public ValueTask<NavigationSession> StopTripByIdAsync(
             Guid tripId,
