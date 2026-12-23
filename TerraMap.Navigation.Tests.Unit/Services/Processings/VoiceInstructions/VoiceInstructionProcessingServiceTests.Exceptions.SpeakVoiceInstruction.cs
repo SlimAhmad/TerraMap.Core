@@ -173,5 +173,53 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.VoiceInstructions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnSpeakIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            VoiceInstruction someVoiceInstruction = CreateRandomVoiceInstruction();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedVoiceInstructionProcessingServiceException =
+                new FailedVoiceInstructionProcessingServiceException(
+                    message: "Failed voice instruction processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedVoiceInstructionProcessingServiceException =
+                new VoiceInstructionProcessingServiceException(
+                    message: "Voice instruction processing service error occurred, contact support.",
+                    innerException: failedVoiceInstructionProcessingServiceException);
+
+            this.voiceInstructionServiceMock.Setup(service =>
+                service.SpeakVoiceInstructionAsync(someVoiceInstruction, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<VoiceInstruction> speakVoiceInstructionTask =
+                this.voiceInstructionProcessingService.SpeakVoiceInstructionAsync(
+                    someVoiceInstruction,
+                    TestContext.Current.CancellationToken);
+
+            VoiceInstructionProcessingServiceException actualVoiceInstructionProcessingServiceException =
+                await Assert.ThrowsAsync<VoiceInstructionProcessingServiceException>(
+                    speakVoiceInstructionTask.AsTask);
+
+            // then
+            actualVoiceInstructionProcessingServiceException.Should().BeEquivalentTo(
+                expectedVoiceInstructionProcessingServiceException);
+
+            this.voiceInstructionServiceMock.Verify(service =>
+                service.SpeakVoiceInstructionAsync(someVoiceInstruction, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVoiceInstructionProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
