@@ -31,7 +31,8 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Camera that follows a marker | Yes, without pitch | Yes | Yes | Yes in Blazor, not tried on Android |
 | Popups and pins | Yes | Yes, not tried on Android | Yes | Yes |
 | Change the map style | Raster tiles only | Yes | Yes | Yes in Blazor, not tried on Android |
-| Night light, detailed buildings and lanes | No | No | No | Yes in Blazor, not tried on Android |
+| Night light | No | No | No | Yes |
+| 3D objects, detailed buildings and lanes | No | No | No | Yes in Blazor, not seen on Android |
 | Clustering | No | Yes | Yes | Yes |
 | Bearing | Yes | Yes | Yes | Yes |
 | Pitch | No | Yes | Yes | Yes |
