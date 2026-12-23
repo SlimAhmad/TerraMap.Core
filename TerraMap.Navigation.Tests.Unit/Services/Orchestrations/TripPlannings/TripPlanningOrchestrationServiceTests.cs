@@ -105,6 +105,14 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
             };
         }
 
+        private static Trip CreateTripOnRoute()
+        {
+            Trip trip = CreateRandomTrip();
+            trip.Route = CreateRoute(legCount: 2);
+
+            return trip;
+        }
+
         private static Route CreateRoute(int legCount)
         {
             var route = new Route();

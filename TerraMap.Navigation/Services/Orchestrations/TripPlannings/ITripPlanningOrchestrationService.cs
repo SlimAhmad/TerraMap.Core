@@ -18,5 +18,9 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
         ValueTask<Trip> StartTripAsync(
             Trip trip,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Trip> RerouteTripAsync(
+            Trip trip,
+            CancellationToken cancellationToken = default);
     }
 }

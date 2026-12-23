@@ -45,6 +45,13 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             return await this.tripProcessingService.StartTripAsync(trip, cancellationToken);
         }, cancellationToken);
 
+        public ValueTask<Trip> RerouteTripAsync(
+            Trip trip,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
         private async ValueTask<Route> RetrieveRouteAsync(
             Trip trip,
             IEnumerable<Coordinate> waypoints,
