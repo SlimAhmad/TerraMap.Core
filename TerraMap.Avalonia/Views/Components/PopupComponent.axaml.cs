@@ -108,6 +108,7 @@ namespace TerraMap.Avalonia.Views.Components
             InitializeComponent();
             AutomationProperties.SetAccessibilityView(this, AccessibilityView.Content);
             AutomationProperties.SetControlTypeOverride(this, AutomationControlType.Group);
+            ShowContent();
         }
 
         /// <summary>
@@ -226,10 +227,60 @@ namespace TerraMap.Avalonia.Views.Components
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+
+            if (change.Property.OwnerType == typeof(PopupComponent))
+            {
+                ShowContent();
+            }
         }
 
-        private void OnCloseButtonClick(object sender, RoutedEventArgs eventArgs)
+        private void ShowContent()
         {
+            Anchor = CreateAnchor();
+            AutomationProperties.SetName(this, Title);
+            TitleText.Text = Title;
+            TitleText.IsVisible = Title is not null;
+            BodyText.Text = Text;
+            BodyText.IsVisible = Text is not null;
+            SimpleContent.IsVisible = PopupContent is null;
+            CustomContent.Child = PopupContent;
+            CloseButton.IsVisible = HasCloseButton;
+            AutomationProperties.SetName(CloseButton, CloseText);
+            ShowFrame();
         }
+
+        private void ShowFrame()
+        {
+            Frame.Classes.Set("map-popup-frame", HasFrame);
+            Frame.Background = HasFrame ? Background : null;
+            Arrow.Fill = Background;
+            Arrow.IsVisible = HasFrame;
+
+            if (HasFrame)
+            {
+                TextElement.SetForeground(Frame, Foreground);
+                TextElement.SetForeground(CloseButton, Foreground);
+            }
+            else
+            {
+                Frame.ClearValue(TextElement.ForegroundProperty);
+                CloseButton.ClearValue(TextElement.ForegroundProperty);
+            }
+        }
+
+        private MapAnchor CreateAnchor()
+        {
+            return IsOpen is false || (Coordinate is null && MarkerId is null)
+                ? null
+                : new MapAnchor
+                {
+                    Coordinate = Coordinate,
+                    SourceId = MarkerSourceId,
+                    FeatureId = MarkerId
+                };
+        }
+
+        private void OnCloseButtonClick(object sender, RoutedEventArgs eventArgs) =>
+            SetCurrentValue(IsOpenProperty, false);
     }
 }
