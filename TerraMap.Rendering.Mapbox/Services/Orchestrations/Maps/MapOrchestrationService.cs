@@ -64,10 +64,15 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask ListenToTileFailuresAsync(
+        public ValueTask ListenToTileFailuresAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.ListenToTileFailuresAsync(tileFailureHandler, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
