@@ -60,6 +60,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.GeofencePresences
         }
 
         [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            string someVehicleId = GetRandomString();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedGeofencePresenceServiceException =
+                new FailedGeofencePresenceServiceException(
+                    message: "Failed geofence presence service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedGeofencePresenceServiceException =
+                new GeofencePresenceServiceException(
+                    message: "Geofence presence service error occurred, contact support.",
+                    innerException: failedGeofencePresenceServiceException);
+
+            this.geofencePresenceBrokerMock.Setup(broker =>
+                broker.SelectGeofencePresenceByVehicleIdAsync(someVehicleId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<GeofencePresence> geofencePresenceTask =
+                this.geofencePresenceService.RetrieveGeofencePresenceByVehicleIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+
+            GeofencePresenceServiceException actualException =
+                await Assert.ThrowsAsync<GeofencePresenceServiceException>(geofencePresenceTask.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedGeofencePresenceServiceException);
+
+            this.geofencePresenceBrokerMock.Verify(broker =>
+                broker.SelectGeofencePresenceByVehicleIdAsync(someVehicleId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(expectedGeofencePresenceServiceException))),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
         {
             // given
