@@ -46,16 +46,19 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
                     .ToList();
         }, cancellationToken);
 
-        public async ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
+        public ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
             string vehicleId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateVehicleIdOnRemove(vehicleId);
+
             VehicleLocationState newState = await UpdateStateAsync(
                 currentState => CreateStateWithoutVehicle(currentState, vehicleId),
                 cancellationToken);
 
             return newState.Entries.GetValueOrDefault(vehicleId)?.VehicleLocation;
-        }
+        }, cancellationToken);
 
         // Starts again from the newest state if another caller changed it in the meantime.
         private async ValueTask<VehicleLocationState> UpdateStateAsync(

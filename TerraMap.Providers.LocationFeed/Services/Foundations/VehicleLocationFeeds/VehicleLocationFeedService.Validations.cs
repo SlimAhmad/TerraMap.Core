@@ -21,6 +21,9 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             Validate(vehicleLocations.SelectMany(GetVehicleLocationValidations).ToArray());
         }
 
+        private static void ValidateVehicleIdOnRemove(string vehicleId) =>
+            Validate((Rule: IsInvalid(vehicleId), Parameter: nameof(vehicleId)));
+
         private static void ValidateVehicleLocationsAreNotNull(List<VehicleLocation> vehicleLocations)
         {
             if (vehicleLocations is null)
