@@ -118,5 +118,42 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
                 East = east
             };
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfPlaceSuggestionRequestIsNullAndLogItAsync()
+        {
+            // given
+            PlaceSuggestionRequest nullPlaceSuggestionRequest = null;
+
+            var nullPlaceSuggestionRequestException =
+                new NullPlaceSuggestionRequestException(
+                    message: "Place suggestion request is null.");
+
+            var expectedPlaceSuggestionValidationException =
+                new PlaceSuggestionValidationException(
+                    message: "Place suggestion validation error occurred, fix the errors and try again.",
+                    innerException: nullPlaceSuggestionRequestException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.placeSuggestionService.RetrievePlaceSuggestionsAsync(
+                    nullPlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionValidationException actualPlaceSuggestionValidationException =
+                await Assert.ThrowsAsync<PlaceSuggestionValidationException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualPlaceSuggestionValidationException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
