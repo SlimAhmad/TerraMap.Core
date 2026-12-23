@@ -41,6 +41,6 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             ValidateMatchedRoutesExist(matchedRoutes);
 
             return matchedRoutes;
-        });
+        }, cancellationToken);
     }
 }

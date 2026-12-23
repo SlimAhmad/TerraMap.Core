@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.MatchedRoutes.Exceptions;
@@ -18,11 +19,26 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
         private delegate ValueTask<List<MatchedRoute>> ReturningMatchedRoutesFunction();
 
         private async ValueTask<List<MatchedRoute>> TryCatch(
-            ReturningMatchedRoutesFunction returningMatchedRoutesFunction)
+            ReturningMatchedRoutesFunction returningMatchedRoutesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningMatchedRoutesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMatchedRouteException =
+                    new TimeoutMatchedRouteException(
+                        message: "Failed matched route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMatchedRouteException);
             }
             catch (NullMatchedRouteRequestException nullMatchedRouteRequestException)
             {
