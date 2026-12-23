@@ -12,7 +12,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Avalonia\TerraMap.Avalonia.csproj" />
+    <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
+    <ProjectReference Include="..\TerraMap.Navigation\TerraMap.Navigation.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.LocationFeed\TerraMap.Providers.LocationFeed.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.MapLibre\TerraMap.Rendering.MapLibre.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
   </ItemGroup>

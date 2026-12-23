@@ -88,6 +88,8 @@ dotnet workload install maui-android
 dotnet build TerraMap.Samples.Maui --target:Run
 ```
 
+Its **Navigation** tab guides you with your phone's GPS and voice: tap the map to choose where to go, and press Start. Switch on **Simulate the drive** to try it without moving. The routes come from the public OSRM demo server, which is only for trying things out.
+
 The sample runs on an Android emulator, but hasn't been tried on a phone yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
 
 ## Show a map in Blazor
@@ -247,7 +249,7 @@ NavigationProgress navigationProgress =
 ```
 
 - The engine asks for a new route when the traveller leaves the old one. Running trips are kept in memory only.
-- To speak the instructions, set a `VoiceProvider` in `NavigationConfiguration`. TerraMap doesn't include one yet.
+- To speak the instructions, set a `VoiceProvider` in `NavigationConfiguration`. TerraMap doesn't include one yet. [PhoneVoiceBroker](TerraMap.Samples.Maui/Brokers/Voices/PhoneVoiceBroker.cs) in the MAUI sample speaks with the phone's voice.
 - Navigation has been tested with generated location traces, not with recorded ones or on the road. Don't rely on it for safety.
 - `CapabilityClient` tells what the providers that you set can do.
 - `OfflineRegionClient` downloads tiles only if the tile provider allows it. The public OpenStreetMap servers and Mapbox don't. If your own tile server does, set `IsOfflineDownloadAllowed` in `OpenStreetMapConfiguration`.
