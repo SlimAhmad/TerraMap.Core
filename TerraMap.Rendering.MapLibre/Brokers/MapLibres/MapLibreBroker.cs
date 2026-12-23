@@ -27,8 +27,11 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
         private Native.MapHandle map;
         private double pixelRatio;
 
-        public MapLibreBroker(MapLibreMapRendererConfiguration mapLibreMapRendererConfiguration) =>
+        public MapLibreBroker(MapLibreMapRendererConfiguration mapLibreMapRendererConfiguration)
+        {
             this.mapLibreMapRendererConfiguration = mapLibreMapRendererConfiguration;
+            this.currentSceneStyle = CreateSceneStyle(mapLibreMapRendererConfiguration);
+        }
 
         public async ValueTask ListenToRedrawsAsync(Action redrawHandler) =>
             this.redrawHandler = redrawHandler;
@@ -73,17 +76,6 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 
             this.map = newMap;
             this.pixelRatio = mapViewport.PixelRatio;
-        }
-
-        public async ValueTask UpdateStyleAsync()
-        {
-            Native.JsonDocument style = this.mapLibreMapRendererConfiguration.StyleUrl is null
-                ? new Native.JsonDocument.Text(this.mapLibreMapRendererConfiguration.StyleJson)
-                : new Native.JsonDocument.Url(this.mapLibreMapRendererConfiguration.StyleUrl);
-
-            await this.map.SetStyleAsync(style);
-            this.sceneSources.Clear();
-            this.mapLayers.Clear();
         }
 
         public async ValueTask UpdateLimitsAsync(CameraConstraints cameraConstraints, MapPadding mapPadding)

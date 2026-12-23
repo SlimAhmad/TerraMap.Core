@@ -31,6 +31,8 @@ namespace TerraMap.Blazor.Brokers.WebMaps
         {
             this.webMapConfiguration = webMapConfiguration;
             this.jsRuntime = jsRuntime;
+            this.styleUrl = webMapConfiguration.StyleUrl;
+            this.styleJson = webMapConfiguration.StyleJson;
         }
 
         public async ValueTask ListenToTileRequestsAsync(
@@ -59,8 +61,8 @@ namespace TerraMap.Blazor.Brokers.WebMaps
             {
                 LibraryUrl = this.webMapConfiguration.LibraryUrl,
                 AccessToken = this.webMapConfiguration.AccessToken,
-                StyleUrl = this.webMapConfiguration.StyleUrl,
-                StyleJson = this.webMapConfiguration.StyleJson,
+                StyleUrl = this.styleUrl,
+                StyleJson = this.styleJson,
                 Camera = CreateWebCamera(mapCamera),
                 MinimumZoom = ZoomScale.ToNative(cameraConstraints.MinimumZoom),
                 MaximumZoom = Math.Min(ZoomScale.ToNative(cameraConstraints.MaximumZoom), MaximumNativeZoom),

@@ -9,18 +9,22 @@ using System.Linq;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.Raster.Models.Renderers;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
 
 namespace TerraMap.Rendering.Raster.Brokers.Scenes
 {
     internal class SceneBroker : ISceneBroker
     {
+        private readonly RasterMapRendererConfiguration rasterMapRendererConfiguration;
         private readonly ConcurrentDictionary<string, SceneSource> sources;
         private readonly ConcurrentDictionary<string, MapLayer> layers;
         private volatile MapState state;
+        private volatile SceneStyle style;
 
-        public SceneBroker()
+        public SceneBroker(RasterMapRendererConfiguration rasterMapRendererConfiguration)
         {
+            this.rasterMapRendererConfiguration = rasterMapRendererConfiguration;
             this.sources = new ConcurrentDictionary<string, SceneSource>();
             this.layers = new ConcurrentDictionary<string, MapLayer>();
         }
@@ -30,6 +34,15 @@ namespace TerraMap.Rendering.Raster.Brokers.Scenes
 
         public async ValueTask<MapState> SelectStateAsync() =>
             this.state;
+
+        public async ValueTask<List<MapStyle>> SelectAllStylesAsync() =>
+            this.rasterMapRendererConfiguration.MapStyles;
+
+        public async ValueTask UpdateStyleAsync(SceneStyle sceneStyle) =>
+            this.style = sceneStyle;
+
+        public async ValueTask<SceneStyle> SelectStyleAsync() =>
+            this.style;
 
         public async ValueTask UpsertSourceAsync(SceneSource sceneSource) =>
             this.sources[sceneSource.Source.Id] = sceneSource;

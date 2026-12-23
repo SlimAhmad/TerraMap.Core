@@ -45,6 +45,7 @@ namespace TerraMap.Blazor
                 BridgePath = BridgePath,
                 StyleUrl = mapLibreWebMapRendererConfiguration.StyleUrl,
                 StyleJson = mapLibreWebMapRendererConfiguration.StyleJson,
+                MapStyles = mapLibreWebMapRendererConfiguration.MapStyles,
                 TerraMapClients = mapLibreWebMapRendererConfiguration.TerraMapClients
             };
         }
