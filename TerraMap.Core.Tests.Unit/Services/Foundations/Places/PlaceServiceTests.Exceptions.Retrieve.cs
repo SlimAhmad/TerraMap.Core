@@ -120,5 +120,66 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Places
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutPlaceException =
+                new TimeoutPlaceException(
+                    message: "Failed place timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedPlaceDependencyException =
+                new PlaceDependencyException(
+                    message: "Place dependency error occurred, contact support.",
+                    innerException: timeoutPlaceException);
+
+            SetupCapabilities(CreatePlaceCapabilities());
+
+            this.placeBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceDependencyException actualPlaceDependencyException =
+                await Assert.ThrowsAsync<PlaceDependencyException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualPlaceDependencyException.Should().BeEquivalentTo(
+                expectedPlaceDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceDependencyException))),
+                        Times.Once);
+
+            this.placeBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
