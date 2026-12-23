@@ -19,6 +19,21 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaces
 {
     public partial class MapboxPlaceServiceTests
     {
+        public static TheoryData<PlaceRequest, string, string> InvalidRequests()
+        {
+            var bounds = new CoordinateBounds { West = 179, East = -179 };
+
+            return new TheoryData<PlaceRequest, string, string>
+            {
+                { new PlaceRequest(), nameof(PlaceRequest.Query), "Text is required" },
+                {
+                    new PlaceRequest { Query = "Suva", Bounds = bounds },
+                    nameof(PlaceRequest.Bounds),
+                    "Mapbox can't search an area that crosses the 180th meridian"
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfRequestIsNullAndLogItAsync()
         {
@@ -38,6 +53,49 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaces
             ValueTask<List<Place>> retrievePlacesTask =
                 this.mapboxPlaceService.RetrievePlacesAsync(
                     nullPlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceValidationException actualMapboxPlaceValidationException =
+                await Assert.ThrowsAsync<MapboxPlaceValidationException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualMapboxPlaceValidationException.Should().BeEquivalentTo(
+                expectedMapboxPlaceValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfRequestIsInvalidAndLogItAsync(
+            PlaceRequest invalidPlaceRequest,
+            string invalidParameter,
+            string expectedMessage)
+        {
+            // given
+            var invalidMapboxPlaceRequestException =
+                new InvalidMapboxPlaceRequestException(
+                    message: "Mapbox place request is invalid, fix the errors and try again.");
+
+            invalidMapboxPlaceRequestException.AddData(
+                key: invalidParameter,
+                values: expectedMessage);
+
+            var expectedMapboxPlaceValidationException =
+                new MapboxPlaceValidationException(
+                    message: "Mapbox place validation error occurred, fix the errors and try again.",
+                    innerException: invalidMapboxPlaceRequestException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.mapboxPlaceService.RetrievePlacesAsync(
+                    invalidPlaceRequest,
                     TestContext.Current.CancellationToken);
 
             MapboxPlaceValidationException actualMapboxPlaceValidationException =
