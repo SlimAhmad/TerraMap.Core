@@ -32,15 +32,16 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Trip> StartTripAsync(
+        public ValueTask<Trip> StartTripAsync(
             Trip trip,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             trip.Route = trip.Request.Route
                 ?? await RetrieveRouteAsync(trip, trip.Request.Waypoints, cancellationToken);
 
             return await this.tripProcessingService.StartTripAsync(trip, cancellationToken);
-        }
+        });
 
         private async ValueTask<Route> RetrieveRouteAsync(
             Trip trip,
