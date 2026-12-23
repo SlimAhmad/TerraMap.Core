@@ -93,10 +93,13 @@ namespace TerraMap.Core.Services.Orchestrations.Places
 
         public ValueTask<Place> RetrievePlaceAsync(
             PlaceSuggestion placeSuggestion,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            return this.placeSuggestionService.RetrievePlaceAsync(placeSuggestion, cancellationToken);
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.placeSuggestionService.RetrievePlaceAsync(placeSuggestion, cancellationToken);
+        }, cancellationToken);
 
         private static AddressRequest MapToAddressRequest(PlaceRequest placeRequest)
         {
