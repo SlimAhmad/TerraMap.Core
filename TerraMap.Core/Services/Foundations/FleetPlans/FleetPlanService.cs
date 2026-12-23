@@ -38,6 +38,6 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
                 await this.fleetPlanBroker.GetFleetPlanAsync(fleetPlanRequest, cancellationToken);
 
             return fleetPlan;
-        });
+        }, cancellationToken);
     }
 }

@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Abstractions.FleetPlans.Exceptions;
@@ -17,11 +18,26 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
         private delegate ValueTask<FleetPlan> ReturningFleetPlanFunction();
 
         private async ValueTask<FleetPlan> TryCatch(
-            ReturningFleetPlanFunction returningFleetPlanFunction)
+            ReturningFleetPlanFunction returningFleetPlanFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFleetPlanFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutFleetPlanException =
+                    new TimeoutFleetPlanException(
+                        message: "Failed fleet plan timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutFleetPlanException);
             }
             catch (NullFleetPlanRequestException nullFleetPlanRequestException)
             {
