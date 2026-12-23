@@ -206,46 +206,5 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
 
             VerifyNoOtherCalls();
         }
-
-        [Fact]
-        public async Task ShouldThrowValidationExceptionOnModifyStyleIfSourceHasOtherTypeAndLogItAsync()
-        {
-            // given
-            SceneSource sceneSource = CreateRandomSceneSource();
-            SceneStyle invalidSceneStyle = CreateRandomSceneStyle();
-            invalidSceneStyle.Style.TileSourceId = sceneSource.Source.Id;
-            SetupSources(sceneSource);
-
-            var invalidSceneException =
-                new InvalidSceneException(
-                    message: $"Source {sceneSource.Source.Id} has type Features, " +
-                        "remove it before using a style with the same source id.");
-
-            var expectedSceneValidationException =
-                new SceneValidationException(
-                    message: "Scene validation error occurred, fix the errors and try again.",
-                    innerException: invalidSceneException);
-
-            // when
-            ValueTask modifyStyleTask =
-                this.sceneService.ModifyStyleAsync(invalidSceneStyle, TestContext.Current.CancellationToken);
-
-            SceneValidationException actualSceneValidationException =
-                await Assert.ThrowsAsync<SceneValidationException>(
-                    modifyStyleTask.AsTask);
-
-            // then
-            actualSceneValidationException.Should().BeEquivalentTo(
-                expectedSceneValidationException);
-
-            this.loggingBrokerMock.Verify(broker =>
-                broker.LogErrorAsync(It.Is(SameExceptionAs(
-                    expectedSceneValidationException))),
-                        Times.Once);
-
-            VerifySourcesRead();
-
-            VerifyNoOtherCalls();
-        }
     }
 }

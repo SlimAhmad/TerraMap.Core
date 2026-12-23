@@ -32,15 +32,14 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
-        public async Task ShouldThrowServiceExceptionOnModifyStyleIfServiceErrorOccursAndLogItAsync(
-            )
+        public async Task ShouldThrowServiceExceptionOnModifyStyleIfServiceErrorOccursAndLogItAsync()
         {
             // given
             SceneStyle someSceneStyle = CreateRandomSceneStyle();
             var serviceException = new Exception(GetRandomString());
 
             this.sceneBrokerMock.Setup(broker =>
-                broker.SelectAllSourcesAsync())
+                broker.UpdateStyleAsync(someSceneStyle))
                     .ThrowsAsync(serviceException);
 
             var failedSceneServiceException =
@@ -71,7 +70,9 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
                     expectedSceneServiceException))),
                         Times.Once);
 
-            VerifySourcesRead();
+            this.sceneBrokerMock.Verify(broker =>
+                broker.UpdateStyleAsync(someSceneStyle),
+                    Times.Once);
 
             VerifyNoOtherCalls();
         }
