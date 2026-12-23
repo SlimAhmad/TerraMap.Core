@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimPlaces.Exceptions;
@@ -59,6 +60,28 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedNominatimPlaceDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedNominatimPlaceDependencyException =
+                    new FailedNominatimPlaceDependencyException(
+                        message: "Failed Nominatim place dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedNominatimPlaceDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedNominatimPlaceDependencyException =
+                    new FailedNominatimPlaceDependencyException(
+                        message: "Failed Nominatim place dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedNominatimPlaceDependencyException);
+            }
         }
 
         private async ValueTask<NominatimPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -96,6 +119,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(nominatimPlaceDependencyException);
+
+            return nominatimPlaceDependencyException;
+        }
+
+        private async ValueTask<NominatimPlaceDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var nominatimPlaceDependencyException =
+                new NominatimPlaceDependencyException(
+                    message: "Nominatim place dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(nominatimPlaceDependencyException);
 
             return nominatimPlaceDependencyException;
         }
