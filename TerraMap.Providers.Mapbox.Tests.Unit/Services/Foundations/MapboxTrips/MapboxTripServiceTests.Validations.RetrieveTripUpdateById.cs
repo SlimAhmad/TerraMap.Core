@@ -56,5 +56,51 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveUpdateByIdIfTripIsNotFoundAndLogItAsync()
+        {
+            // given
+            Guid someTripId = Guid.NewGuid();
+            MapboxTripProgress noMapboxTripProgress = null;
+
+            var notFoundMapboxTripException =
+                new NotFoundMapboxTripException(
+                    message: $"Mapbox trip with id {someTripId} isn't running.");
+
+            var expectedMapboxTripValidationException =
+                new MapboxTripValidationException(
+                    message: "Mapbox trip validation error occurred, fix the errors and try again.",
+                    innerException: notFoundMapboxTripException);
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.GetTripProgressByIdAsync(someTripId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(noMapboxTripProgress);
+
+            // when
+            ValueTask<MapboxTripUpdate> retrieveTripUpdateTask =
+                this.mapboxTripService.RetrieveTripUpdateByIdAsync(
+                    someTripId,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTripValidationException actualMapboxTripValidationException =
+                await Assert.ThrowsAsync<MapboxTripValidationException>(
+                    retrieveTripUpdateTask.AsTask);
+
+            // then
+            actualMapboxTripValidationException.Should().BeEquivalentTo(
+                expectedMapboxTripValidationException);
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.GetTripProgressByIdAsync(someTripId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTripValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
