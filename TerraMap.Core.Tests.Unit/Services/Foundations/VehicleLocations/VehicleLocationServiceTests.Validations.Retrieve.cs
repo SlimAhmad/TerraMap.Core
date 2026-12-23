@@ -135,5 +135,54 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfProviderReturnsNoUpdateAndLogItAsync()
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+
+            var notFoundVehicleLocationException =
+                new NotFoundVehicleLocationException(
+                    message: "Could not find the vehicle locations.");
+
+            var expectedVehicleLocationValidationException =
+                new VehicleLocationValidationException(
+                    message: "Vehicle location validation error occurred, fix the errors and try again.",
+                    innerException: notFoundVehicleLocationException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.vehicleLocationBrokerMock.Setup(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(value: null);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationValidationException actualVehicleLocationValidationException =
+                await Assert.ThrowsAsync<VehicleLocationValidationException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationValidationException.Should().BeEquivalentTo(
+                expectedVehicleLocationValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVehicleLocationValidationException))),
+                        Times.Once);
+
+            this.vehicleLocationBrokerMock.Verify(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
