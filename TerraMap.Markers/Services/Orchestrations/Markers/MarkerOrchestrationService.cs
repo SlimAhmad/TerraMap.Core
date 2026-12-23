@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,14 +33,65 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
         public ValueTask<bool> AddOrModifyMarkersAsync(
             List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            MarkerFrame markerFrame =
+                await this.markerMovementService.AddOrModifyMarkersAsync(markers, cancellationToken);
+
+            if (await this.markerLayerService.RetrieveIsAnimatedAsync(cancellationToken))
+            {
+                await this.markerLayerService.ModifyMarkersAsync(
+                    markerFrame.Markers,
+                    markerFrame.MovementDuration,
+                    cancellationToken);
+
+                return false;
+            }
+
+            await ShowCurrentMarkersAsync(cancellationToken);
+
+            return markerFrame.IsMoving;
+        },
+        cancellationToken);
 
         public ValueTask<bool> RefreshMarkersAsync(CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await ShowCurrentMarkersAsync(cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask RemoveMarkerByIdAsync(
             string markerId,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.markerMovementService.RemoveMarkerByIdAsync(markerId, cancellationToken);
+
+            if (await this.markerLayerService.RetrieveIsAnimatedAsync(cancellationToken))
+            {
+                await this.markerLayerService.RemoveMarkerByIdAsync(markerId, cancellationToken);
+            }
+            else
+            {
+                await ShowCurrentMarkersAsync(cancellationToken);
+            }
+        },
+        cancellationToken);
+
+        private async ValueTask<bool> ShowCurrentMarkersAsync(CancellationToken cancellationToken)
+        {
+            MarkerFrame markerFrame =
+                await this.markerMovementService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
+
+            await this.markerLayerService.ModifyAllMarkersAsync(markerFrame.Markers, cancellationToken);
+
+            return markerFrame.IsMoving;
+        }
     }
 }
