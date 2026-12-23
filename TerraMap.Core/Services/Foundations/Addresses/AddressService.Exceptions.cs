@@ -40,6 +40,10 @@ namespace TerraMap.Core.Services.Foundations.Addresses
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutAddressException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullAddressRequestException nullAddressRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullAddressRequestException);

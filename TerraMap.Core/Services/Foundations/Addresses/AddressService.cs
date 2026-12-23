@@ -28,6 +28,7 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateAddressRequestOnRetrieve(addressRequest);
 
             AddressCapabilities addressCapabilities =
