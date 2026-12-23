@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Core.Clients.TerraMaps;
 
 namespace TerraMap.Blazor.Models.Brokers.WebMaps
@@ -15,6 +16,7 @@ namespace TerraMap.Blazor.Models.Brokers.WebMaps
         public string AccessToken { get; set; }
         public string StyleUrl { get; set; }
         public string StyleJson { get; set; }
+        public List<MapStyle> MapStyles { get; set; }
         public Dictionary<string, ITerraMapClient> TerraMapClients { get; set; }
     }
 }

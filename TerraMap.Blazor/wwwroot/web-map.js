@@ -7,6 +7,7 @@ import { getShortestTurn, OverlayLayer } from "./web-map-overlays.js";
 
 export const tileScheme = "terramap:";
 const idProperty = "terramap:id";
+const styleTimeout = 30_000;
 
 // The function createEngine takes the settings that all libraries share and a function that gets
 // the bytes of a tile. It returns the map, and a function to call once the map is removed.
@@ -134,6 +135,10 @@ class FeatureSource {
 }
 
 class WebMap {
+    #style;
+    #sources = new Map();
+    #layers = [];
+    #images = new Map();
     #featureSources = new Map();
     #frame = null;
     #map;
@@ -145,12 +150,13 @@ class WebMap {
 
     constructor(element, options, listener, createEngine) {
         this.#listener = listener;
+        this.#style = this.#createStyle(options.styleUrl, options.styleJson);
 
         const label = element.getAttribute("aria-label");
 
         const settings = {
             container: element,
-            style: options.styleUrl ?? JSON.parse(options.styleJson),
+            style: this.#style,
             center: [options.camera.longitude, options.camera.latitude],
             zoom: options.camera.zoom,
             bearing: options.camera.bearing,
@@ -194,6 +200,20 @@ class WebMap {
                 resolve();
             });
         });
+    }
+
+    // A new style takes everything off the map, so the parts of the app are put back afterwards.
+    async updateStyle(styleUrl, styleJson) {
+        const style = this.#createStyle(styleUrl, styleJson);
+
+        try {
+            await this.#drawStyle(style);
+        } catch (error) {
+            await this.#drawStyle(this.#style);
+            throw new Error(`Rejected: ${error.message.replace(/^Rejected: /, "")}`);
+        }
+
+        this.#style = style;
     }
 
     updateSize() {
@@ -264,6 +284,7 @@ class WebMap {
         }
 
         this.#change(() => this.#map.addSource(id, options));
+        this.#sources.set(id, options);
 
         if (options.type === "geojson") {
             this.#featureSources.set(id, new FeatureSource(options.data));
@@ -298,16 +319,21 @@ class WebMap {
 
     deleteSource(id) {
         this.#change(() => this.#map.removeSource(id));
+        this.#sources.delete(id);
         this.#featureSources.delete(id);
         this.#overlayLayer.place();
     }
 
     insertLayer(layer, nextLayerId) {
-        this.#change(() => this.#map.addLayer(JSON.parse(layer), nextLayerId ?? undefined));
+        const options = JSON.parse(layer);
+        this.#change(() => this.#map.addLayer(options, nextLayerId ?? undefined));
+        const nextIndex = this.#layers.findIndex(nextLayer => nextLayer.id === nextLayerId);
+        this.#layers.splice(nextIndex < 0 ? this.#layers.length : nextIndex, 0, options);
     }
 
     deleteLayer(id) {
         this.#change(() => this.#map.removeLayer(id));
+        this.#layers = this.#layers.filter(layer => layer.id !== id);
     }
 
     async updateImage(id, content, pixelRatio) {
@@ -319,20 +345,83 @@ class WebMap {
             throw new Error(`Rejected: Image ${id} can't be decoded.`);
         }
 
-        this.#change(() => {
-            if (this.#map.hasImage(id)) {
-                this.#map.removeImage(id);
-            }
-
-            this.#map.addImage(id, image, { pixelRatio });
-        });
+        this.#change(() => this.#drawImage(id, image, pixelRatio));
+        this.#images.set(id, { image, pixelRatio });
     }
 
     selectFeatures(x, y, layerIds) {
-        return this.#map.queryRenderedFeatures([x, y], { layers: layerIds }).map(feature => ({
+        // The layers are away for a moment while the style changes.
+        const layers = layerIds.filter(id => this.#map.getLayer(id));
+
+        return this.#map.queryRenderedFeatures([x, y], { layers }).map(feature => ({
             layerId: feature.layer.id,
             feature: JSON.stringify({ id: feature.id, properties: feature.properties })
         }));
+    }
+
+    #createStyle(styleUrl, styleJson) {
+        return styleUrl ?? JSON.parse(styleJson);
+    }
+
+    async #drawStyle(style) {
+        await this.#loadStyle(style);
+
+        this.#change(() => {
+            for (const [id, { image, pixelRatio }] of this.#images) {
+                this.#drawImage(id, image, pixelRatio);
+            }
+
+            for (const [id, source] of this.#sources) {
+                const featureSource = this.#featureSources.get(id);
+                this.#map.addSource(id, featureSource ? { ...source, data: featureSource.data } : source);
+            }
+
+            for (const layer of this.#layers) {
+                this.#map.addLayer(structuredClone(layer));
+            }
+        });
+    }
+
+    #loadStyle(style) {
+        return new Promise((resolve, reject) => {
+            const finish = complete => {
+                clearTimeout(timeout);
+                this.#map.off("error", onError);
+                this.#map.off("style.load", onLoad);
+                complete();
+            };
+
+            const onLoad = () => finish(resolve);
+
+            const onError = event => {
+                // A tile that fails says nothing about the style.
+                if (event.sourceId === undefined && event.tile === undefined) {
+                    finish(() => reject(event.error));
+                }
+            };
+
+            const timeout = setTimeout(
+                () => finish(() => reject(new Error("The style didn't load in time."))),
+                styleTimeout);
+
+            this.#map.on("error", onError);
+            this.#map.on("style.load", onLoad);
+
+            try {
+                // The library can change a copy of the style, so a later return to it starts afresh.
+                this.#map.setStyle(structuredClone(style), { diff: false });
+            } catch (error) {
+                finish(() => reject(error));
+            }
+        });
+    }
+
+    #drawImage(id, image, pixelRatio) {
+        if (this.#map.hasImage(id)) {
+            this.#map.removeImage(id);
+        }
+
+        this.#map.addImage(id, image, { pixelRatio });
     }
 
     #moveFeatures(time) {
@@ -341,7 +430,7 @@ class WebMap {
         for (const [id, featureSource] of this.#featureSources) {
             if (featureSource.isMoving) {
                 featureSource.advance(time);
-                this.#map.getSource(id).setData(featureSource.data);
+                this.#map.getSource(id)?.setData(featureSource.data);
             }
         }
 

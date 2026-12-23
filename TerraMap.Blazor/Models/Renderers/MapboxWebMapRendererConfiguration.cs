@@ -5,6 +5,8 @@
 
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Core.Clients.TerraMaps;
 
 namespace TerraMap.Blazor.Models.Renderers
@@ -38,6 +40,12 @@ namespace TerraMap.Blazor.Models.Renderers
         /// is empty.
         /// </summary>
         public string StyleJson { get; set; } = """{"version":8,"sources":{},"layers":[]}""";
+
+        /// <summary>
+        /// Gets or sets the styles that the user can choose while the map is shown. The list
+        /// starts with one style of Mapbox for each type.
+        /// </summary>
+        public List<MapStyle> MapStyles { get; set; } = MapboxStyles.CreateAll();
 
         /// <summary>
         /// Gets or sets the clients that supply tiles. The key is the id of the tile source that
