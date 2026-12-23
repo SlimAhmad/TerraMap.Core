@@ -15,9 +15,11 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor;
 using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Cameras;
+using TerraMap.Markers.Models.Routes;
 using TerraMap.Samples.Blazor.Brokers.Maps;
 using TerraMap.Samples.Blazor.Brokers.Rides;
 using TerraMap.Samples.Blazor.Models.Rides;
+using TerraMap.Samples.Blazor.Models.Routes;
 using TerraMap.Samples.Blazor.Views.Pages;
 using TerraMap.Views.Services.Views.MapViews;
 
@@ -85,7 +87,6 @@ namespace TerraMap.Samples.Blazor.Views.Components
             byte[] car = await File.ReadAllBytesAsync(Path.Combine(WebHostEnvironment.WebRootPath, "car.png"));
             await this.webMapRenderer.AddOrUpdateImageAsync(SampleLayers.CreateCarImage(car));
             await this.webMapRenderer.AddOrUpdateSourceAsync(SampleLayers.CreateRideSource());
-            await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateTripLayer());
             await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateStopLayer());
             this.markerClient = new MarkerClient(this.webMapRenderer);
             this.markerClient.FollowingStopped += OnFollowingStopped;
@@ -147,6 +148,11 @@ namespace TerraMap.Samples.Blazor.Views.Components
                     await this.markerClient.RemoveMarkerByIdAsync(CarId);
                 }
 
+                if (ridePosition.Stage != this.rideStage && ridePosition.Stage is not RideStage.Arrived)
+                {
+                    await this.markerClient.AddOrModifyRouteAsync(CreateRoute(ridePosition.Stage));
+                }
+
                 await this.markerClient.AddOrModifyMarkersAsync([car]);
                 ShowStage(ridePosition.Stage);
             }
@@ -156,6 +162,19 @@ namespace TerraMap.Samples.Blazor.Views.Components
             }
 
             StateHasChanged();
+        }
+
+        // A real app gets the route from its route provider, for example OSRM.
+        private static MarkerRoute CreateRoute(RideStage rideStage)
+        {
+            return new MarkerRoute
+            {
+                MarkerId = CarId,
+
+                Coordinates = rideStage is RideStage.DriverOnTheWay
+                    ? LagosRoutes.Pickup
+                    : LagosRoutes.Trip
+            };
         }
 
         private void ShowStage(RideStage newRideStage)
