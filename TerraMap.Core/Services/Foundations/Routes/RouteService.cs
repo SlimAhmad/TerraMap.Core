@@ -33,6 +33,8 @@ namespace TerraMap.Core.Services.Foundations.Routes
             RouteCapabilities routeCapabilities =
                 await this.routeBroker.GetRouteCapabilitiesAsync(cancellationToken);
 
+            ValidateRouteRequestIsSupported(routeRequest, routeCapabilities);
+
             List<Route> routes =
                 await this.routeBroker.GetRoutesAsync(routeRequest, cancellationToken);
 
