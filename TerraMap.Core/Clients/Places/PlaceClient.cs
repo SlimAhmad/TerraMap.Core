@@ -59,8 +59,11 @@ namespace TerraMap.Core.Clients.Places
 
         public ValueTask<Place> RetrievePlaceAsync(
             PlaceSuggestion placeSuggestion,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatchAsync(placeOrchestrationService =>
+                placeOrchestrationService.RetrievePlaceAsync(placeSuggestion, cancellationToken));
+        }
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IPlaceOrchestrationService, ValueTask<T>> returningFunction)
         {
