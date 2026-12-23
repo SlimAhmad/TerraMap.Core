@@ -102,6 +102,12 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
         private static PlaceSuggestionRequest CreateRandomPlaceSuggestionRequest() =>
             new Filler<PlaceSuggestionRequest>().Create();
 
+        private static PlaceSuggestion CreateRandomPlaceSuggestion() =>
+            new Filler<PlaceSuggestion>().Create();
+
+        private static Place CreateRandomPlace() =>
+            new Filler<Place>().Create();
+
         private static List<PlaceSuggestion> CreateRandomPlaceSuggestions() =>
             new Filler<PlaceSuggestion>().Create(count: GetRandomNumber()).ToList();
 
