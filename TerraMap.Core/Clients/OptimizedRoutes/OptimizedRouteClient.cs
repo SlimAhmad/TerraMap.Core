@@ -90,7 +90,8 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
                 data: innerException.Data);
         }
 
-        private static OptimizedRouteClientServiceException CreateOptimizedRouteClientServiceException(Exception exception)
+        private static OptimizedRouteClientServiceException CreateOptimizedRouteClientServiceException(
+            Exception exception)
         {
             Xeption innerException =
                 exception as Xeption ?? new Xeption(exception.Message, exception);
