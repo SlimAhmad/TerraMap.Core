@@ -5,6 +5,7 @@
 
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmOptimizedRoutes.Exceptions;
@@ -50,6 +51,28 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedOsrmOptimizedRouteDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedOsrmOptimizedRouteDependencyException =
+                    new FailedOsrmOptimizedRouteDependencyException(
+                        message: "Failed OSRM optimized route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedOsrmOptimizedRouteDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedOsrmOptimizedRouteDependencyException =
+                    new FailedOsrmOptimizedRouteDependencyException(
+                        message: "Failed OSRM optimized route dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedOsrmOptimizedRouteDependencyException);
+            }
         }
 
         private async ValueTask<OsrmOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(osrmOptimizedRouteDependencyException);
+
+            return osrmOptimizedRouteDependencyException;
+        }
+
+        private async ValueTask<OsrmOptimizedRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var osrmOptimizedRouteDependencyException =
+                new OsrmOptimizedRouteDependencyException(
+                    message: "OSRM optimized route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(osrmOptimizedRouteDependencyException);
 
             return osrmOptimizedRouteDependencyException;
         }
