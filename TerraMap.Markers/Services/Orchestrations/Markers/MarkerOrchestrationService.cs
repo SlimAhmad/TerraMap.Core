@@ -94,10 +94,28 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
             MarkerCamera markerCamera,
             Action gestureHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.markerCameraService.FollowMarkerAsync(markerCamera, gestureHandler, cancellationToken);
+
+            if (await this.markerLayerService.RetrieveIsAnimatedAsync(cancellationToken) is false)
+            {
+                MarkerFrame markerFrame =
+                    await this.markerMovementService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
+
+                await this.markerCameraService.ModifyCameraAsync(markerFrame.Markers, cancellationToken);
+            }
+        },
+        cancellationToken);
 
         public ValueTask StopFollowingAsync(CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.markerCameraService.StopFollowingAsync(cancellationToken);
+        },
+        cancellationToken);
 
         private async ValueTask<bool> ShowCurrentMarkersAsync(CancellationToken cancellationToken)
         {
@@ -105,6 +123,7 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
                 await this.markerMovementService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
 
             await this.markerLayerService.ModifyAllMarkersAsync(markerFrame.Markers, cancellationToken);
+            await this.markerCameraService.ModifyCameraAsync(markerFrame.Markers, cancellationToken);
 
             return markerFrame.IsMoving;
         }
