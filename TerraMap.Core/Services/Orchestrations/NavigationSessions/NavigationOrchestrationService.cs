@@ -53,6 +53,7 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             {
                 Waypoints = [location.Coordinate, .. navigationRequest.Waypoints],
                 Profile = navigationRequest.Profile,
+                Vehicle = navigationRequest.Vehicle,
                 Language = navigationRequest.Language
             };
 
