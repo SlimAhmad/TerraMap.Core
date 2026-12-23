@@ -28,6 +28,8 @@ namespace TerraMap.Core.Services.Processings.Routes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
         }, cancellationToken);
     }
