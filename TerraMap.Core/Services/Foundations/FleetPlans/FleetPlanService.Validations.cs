@@ -47,6 +47,40 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             }
         }
 
+        private static void ValidateFleetPlanRequestIsSupported(
+            FleetPlanRequest fleetPlanRequest,
+            FleetPlanCapabilities fleetPlanCapabilities)
+        {
+            if (fleetPlanCapabilities is null)
+            {
+                throw new NotSupportedFleetPlanException(
+                    message: "Fleet plans are not supported, no fleet plan provider is registered.");
+            }
+
+            FleetVehicle unsupportedVehicle = fleetPlanRequest.Vehicles.Find(vehicle =>
+                fleetPlanCapabilities.Profiles.Contains(vehicle.Profile) is false);
+
+            if (unsupportedVehicle is not null)
+            {
+                throw new NotSupportedFleetPlanException(
+                    message: $"Route profile {unsupportedVehicle.Profile} is not supported by the provider.");
+            }
+
+            if (fleetPlanRequest.Vehicles.Count > fleetPlanCapabilities.MaximumVehicleCount)
+            {
+                throw new NotSupportedFleetPlanException(
+                    message: $"{fleetPlanRequest.Vehicles.Count} vehicles are not supported, " +
+                        $"the provider supports up to {fleetPlanCapabilities.MaximumVehicleCount}.");
+            }
+
+            if (fleetPlanRequest.Jobs.Count > fleetPlanCapabilities.MaximumJobCount)
+            {
+                throw new NotSupportedFleetPlanException(
+                    message: $"{fleetPlanRequest.Jobs.Count} jobs are not supported, " +
+                        $"the provider supports up to {fleetPlanCapabilities.MaximumJobCount}.");
+            }
+        }
+
         private static (dynamic Rule, string Parameter)[] CreateVehicleValidations(
             FleetPlanRequest fleetPlanRequest,
             int index,

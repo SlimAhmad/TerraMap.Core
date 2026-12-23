@@ -32,6 +32,8 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             FleetPlanCapabilities fleetPlanCapabilities =
                 await this.fleetPlanBroker.GetFleetPlanCapabilitiesAsync(cancellationToken);
 
+            ValidateFleetPlanRequestIsSupported(fleetPlanRequest, fleetPlanCapabilities);
+
             FleetPlan fleetPlan =
                 await this.fleetPlanBroker.GetFleetPlanAsync(fleetPlanRequest, cancellationToken);
 
