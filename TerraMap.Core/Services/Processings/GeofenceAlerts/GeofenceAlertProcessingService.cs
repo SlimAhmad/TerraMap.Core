@@ -56,6 +56,11 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
                 await this.geofencePresenceService.RetrieveGeofencePresenceByVehicleIdAsync(
                     vehicleLocation.VehicleId);
 
+            if (previousGeofencePresence?.RecordedAt >= vehicleLocation.Location.RecordedAt)
+            {
+                return [];
+            }
+
             List<string> previousGeofenceIds = previousGeofencePresence?.GeofenceIds ?? [];
 
             List<string> geofenceIds =
