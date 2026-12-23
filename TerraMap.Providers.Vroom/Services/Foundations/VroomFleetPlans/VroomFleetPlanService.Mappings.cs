@@ -63,7 +63,7 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             return new VroomVehicle
             {
                 Id = index,
-                Profile = fleetVehicle.Profile,
+                Profile = new VroomProfile { RouteProfile = fleetVehicle.Profile },
                 Start = MapToPosition(fleetVehicle.Start),
                 End = MapToPosition(fleetVehicle.End),
                 Capacity = fleetVehicle.Capacities,

@@ -72,7 +72,7 @@ namespace TerraMap.Providers.Vroom.Brokers.Vrooms
 
             return new JsonSerializerOptions
             {
-                Converters = { new RouteProfileConverter(profileNames) },
+                Converters = { new VroomProfileConverter(profileNames) },
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
             };
