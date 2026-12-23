@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmOptimizedRoutes.Exceptions;
@@ -18,11 +20,26 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
         private delegate ValueTask<OptimizedRoute> ReturningOptimizedRouteFunction();
 
         private async ValueTask<OptimizedRoute> TryCatch(
-            ReturningOptimizedRouteFunction returningOptimizedRouteFunction)
+            ReturningOptimizedRouteFunction returningOptimizedRouteFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningOptimizedRouteFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutOsrmOptimizedRouteException =
+                    new TimeoutOsrmOptimizedRouteException(
+                        message: "Failed OSRM optimized route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutOsrmOptimizedRouteException);
             }
             catch (NullOsrmOptimizedRouteRequestException nullOsrmOptimizedRouteRequestException)
             {

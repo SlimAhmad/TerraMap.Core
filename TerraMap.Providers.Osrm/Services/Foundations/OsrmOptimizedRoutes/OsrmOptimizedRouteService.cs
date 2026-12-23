@@ -42,6 +42,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             ValidateOsrmTripResponse(osrmTripResponse);
 
             return MapToOptimizedRoute(osrmTripResponse);
-        });
+        }, cancellationToken);
     }
 }
