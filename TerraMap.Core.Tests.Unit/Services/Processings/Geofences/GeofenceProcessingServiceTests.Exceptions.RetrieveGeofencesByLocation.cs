@@ -1,0 +1,68 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geofences;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Core.Models.Services.Processings.Geofences.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Processings.Geofences
+{
+    public partial class GeofenceProcessingServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task
+            ShouldThrowDependencyValidationExceptionOnRetrieveByLocationIfValidationErrorOccursAndLogItAsync(
+                Xeption dependencyValidationException)
+        {
+            // given
+            List<Geofence> someGeofences = CreateRandomGeofences();
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+
+            var expectedGeofenceProcessingDependencyValidationException =
+                new GeofenceProcessingDependencyValidationException(
+                    message: "Geofence processing dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceProcessingService.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceProcessingDependencyValidationException actualGeofenceProcessingDependencyValidationException =
+                await Assert.ThrowsAsync<GeofenceProcessingDependencyValidationException>(
+                    retrieveGeofencesByLocationTask.AsTask);
+
+            // then
+            actualGeofenceProcessingDependencyValidationException.Should().BeEquivalentTo(
+                expectedGeofenceProcessingDependencyValidationException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedGeofenceProcessingDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
