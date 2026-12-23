@@ -33,6 +33,15 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.NavigationSessions
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> ProviderExceptions()
+        {
+            return
+            [
+                new FakeNavigationProviderDependencyException(GetRandomString()),
+                new FakeNavigationProviderServiceException(GetRandomString())
+            ];
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
