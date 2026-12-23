@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxOptimizedRoutes.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -72,9 +75,33 @@ namespace TerraMap.Providers.Mapbox
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.mapboxOptimizedRouteService.RetrieveOptimizedRouteAsync(
+            try
+            {
+                return await this.mapboxOptimizedRouteService.RetrieveOptimizedRouteAsync(
                     optimizedRouteRequest,
                     cancellationToken);
+            }
+            catch (MapboxOptimizedRouteValidationException mapboxOptimizedRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxOptimizedRouteValidationException.InnerException as Xeption);
+            }
+            catch (MapboxOptimizedRouteDependencyValidationException
+                mapboxOptimizedRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxOptimizedRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxOptimizedRouteDependencyException mapboxOptimizedRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxOptimizedRouteDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxOptimizedRouteServiceException mapboxOptimizedRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxOptimizedRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -91,6 +118,34 @@ namespace TerraMap.Providers.Mapbox
                 MaximumStopCount = MaximumStopCount,
                 Attribution = mapboxConfiguration.Attribution
             };
+        }
+
+        private static MapboxOptimizedRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxOptimizedRouteProviderValidationException(
+                message: "Mapbox optimized route provider validation error occurred, " +
+                    "fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxOptimizedRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxOptimizedRouteProviderDependencyException(
+                message: "Mapbox optimized route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxOptimizedRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxOptimizedRouteProviderServiceException(
+                message: "Mapbox optimized route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
