@@ -33,6 +33,7 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
             inputTrip.TravelledDistanceInMeters = travelledDistance;
             inputTrip.RemainingDistanceInMeters = 4000 - travelledDistance;
             Route retrievedRoute = CreateRoute(legCount: 1);
+            inputTrip.Request.Vehicle = new RouteVehicle { HeightInMeters = 3.8 };
             RouteRequest actualRouteRequest = null;
 
             var expectedRouteRequest = new RouteRequest
@@ -44,6 +45,7 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
                 ],
 
                 Profile = inputTrip.Request.Profile,
+                Vehicle = inputTrip.Request.Vehicle,
                 Language = inputTrip.Request.Language
             };
 
