@@ -1,0 +1,16 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using Xeptions;
+
+namespace TerraMap.Markers.Models.Services.Foundations.MarkerMovements.Exceptions
+{
+    internal class MarkerMovementValidationException : Xeption
+    {
+        public MarkerMovementValidationException(string message, Xeption innerException)
+            : base(message, innerException)
+        { }
+    }
+}

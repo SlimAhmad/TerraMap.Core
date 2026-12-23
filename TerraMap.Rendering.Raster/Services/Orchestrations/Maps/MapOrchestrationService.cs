@@ -99,6 +99,18 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraByRotationAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.ModifyCameraByRotationAsync(screenPoint, bearingDelta, cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask AddOrModifySourceAsync(
             MapSource mapSource,
             CancellationToken cancellationToken = default) =>

@@ -17,6 +17,7 @@ using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Brokers.MatchedRoutes;
 using TerraMap.Core.Brokers.Navigations;
 using TerraMap.Core.Brokers.OfflineRegionStorages;
+using TerraMap.Core.Brokers.OptimizedRoutes;
 using TerraMap.Core.Brokers.Places;
 using TerraMap.Core.Brokers.RouteMatrices;
 using TerraMap.Core.Brokers.Routes;
@@ -30,6 +31,7 @@ using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.NavigationSessions;
 using TerraMap.Core.Clients.OfflineRegions;
+using TerraMap.Core.Clients.OptimizedRoutes;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
@@ -43,6 +45,7 @@ using TerraMap.Core.Services.Foundations.Locations;
 using TerraMap.Core.Services.Foundations.MatchedRoutes;
 using TerraMap.Core.Services.Foundations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.OfflineRegions;
+using TerraMap.Core.Services.Foundations.OptimizedRoutes;
 using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
 using TerraMap.Core.Services.Foundations.Routes;
@@ -85,6 +88,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             this.serviceProvider = ConfigureDependencies(terraMapConfiguration);
             CapabilityClient = this.serviceProvider.GetRequiredService<ICapabilityClient>();
             RouteClient = this.serviceProvider.GetRequiredService<IRouteClient>();
+            OptimizedRouteClient = this.serviceProvider.GetRequiredService<IOptimizedRouteClient>();
             PlaceClient = this.serviceProvider.GetRequiredService<IPlaceClient>();
             RouteMatrixClient = this.serviceProvider.GetRequiredService<IRouteMatrixClient>();
             MatchedRouteClient = this.serviceProvider.GetRequiredService<IMatchedRouteClient>();
@@ -101,6 +105,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public IRouteClient RouteClient { get; }
+
+        /// <inheritdoc />
+        public IOptimizedRouteClient OptimizedRouteClient { get; }
 
         /// <inheritdoc />
         public IPlaceClient PlaceClient { get; }
@@ -179,6 +186,11 @@ namespace TerraMap.Core.Clients.TerraMaps
                 services.AddSingleton(terraMapConfiguration.AddressProvider);
             }
 
+            if (terraMapConfiguration.OptimizedRouteProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.OptimizedRouteProvider);
+            }
+
             if (terraMapConfiguration.PlaceProvider is not null)
             {
                 services.AddSingleton(terraMapConfiguration.PlaceProvider);
@@ -219,6 +231,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<ILocationBroker, LocationBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
             services.AddTransient<IMatchedRouteBroker, MatchedRouteBroker>();
+            services.AddTransient<IOptimizedRouteBroker, OptimizedRouteBroker>();
             services.AddTransient<IPlaceBroker, PlaceBroker>();
             services.AddTransient<IRouteBroker, RouteBroker>();
             services.AddTransient<IRouteMatrixBroker, RouteMatrixBroker>();
@@ -266,6 +279,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IMatchedRouteService, MatchedRouteService>();
             services.AddTransient<INavigationSessionService, NavigationSessionService>();
             services.AddTransient<IOfflineRegionService, OfflineRegionService>();
+            services.AddTransient<IOptimizedRouteService, OptimizedRouteService>();
             services.AddTransient<IPlaceService, PlaceService>();
             services.AddTransient<IRouteMatrixService, RouteMatrixService>();
             services.AddTransient<IRouteService, RouteService>();
@@ -302,6 +316,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
             services.AddSingleton<INavigationClient, NavigationClient>();
             services.AddSingleton<IOfflineRegionClient, OfflineRegionClient>();
+            services.AddSingleton<IOptimizedRouteClient, OptimizedRouteClient>();
             services.AddSingleton<IPlaceClient, PlaceClient>();
             services.AddSingleton<IRouteClient, RouteClient>();
             services.AddSingleton<IRouteMatrixClient, RouteMatrixClient>();

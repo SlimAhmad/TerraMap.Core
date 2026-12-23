@@ -28,12 +28,13 @@ namespace TerraMap.Abstractions.Annotations
         public string ImageId { get; set; }
 
         /// <summary>
-        /// Gets or sets the rotation in degrees clockwise.
+        /// Gets or sets the rotation in degrees clockwise from north, or null to face the direction
+        /// in which the marker moves.
         /// </summary>
-        public double Rotation { get; set; }
+        public double? Rotation { get; set; }
 
         /// <summary>
-        /// Gets or sets the text next to the marker, or null.
+        /// Gets or sets the text next to the marker, or null. <c>TerraMap.Markers</c> doesn't draw it yet.
         /// </summary>
         public string Label { get; set; }
     }

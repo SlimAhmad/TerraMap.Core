@@ -83,6 +83,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
             var setMapCamera = new MapCamera();
             var pannedMapCamera = new MapCamera();
             var zoomedMapCamera = new MapCamera();
+            var turnedMapCamera = new MapCamera();
             var screenPoint = new ScreenPoint(X: 1, Y: 2);
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var actualMapCameras = new List<MapCamera>();
@@ -101,16 +102,22 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
                 service.ModifyCameraByZoomAsync(screenPoint, 0.5, cancellationToken))
                     .ReturnsAsync(zoomedMapCamera);
 
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ModifyCameraByRotationAsync(screenPoint, 15, cancellationToken))
+                    .ReturnsAsync(turnedMapCamera);
+
             // when
             await rasterMapRenderer.SetCameraAsync(inputMapCamera, cancellationToken: cancellationToken);
             await rasterMapRenderer.PanAsync(deltaX: 3, deltaY: 4, cancellationToken);
             await rasterMapRenderer.ZoomAsync(screenPoint, zoomDelta: 0.5, cancellationToken);
+            await rasterMapRenderer.RotateAsync(screenPoint, bearingDelta: 15, cancellationToken);
 
             // then
-            actualMapCameras.Should().HaveCount(3);
+            actualMapCameras.Should().HaveCount(4);
             actualMapCameras[0].Should().BeSameAs(setMapCamera);
             actualMapCameras[1].Should().BeSameAs(pannedMapCamera);
             actualMapCameras[2].Should().BeSameAs(zoomedMapCamera);
+            actualMapCameras[3].Should().BeSameAs(turnedMapCamera);
         }
 
         [Fact]

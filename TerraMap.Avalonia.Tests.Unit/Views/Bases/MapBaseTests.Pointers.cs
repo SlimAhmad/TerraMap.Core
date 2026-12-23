@@ -44,6 +44,27 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         }
 
         [AvaloniaFact]
+        public void ShouldTurnMapWhenDraggedWithRightButton()
+        {
+            // given
+            Window window = ShowMapWindow();
+
+            // when
+            window.MouseDown(new Point(x: 100, y: 100), MouseButton.Right);
+            window.MouseMove(new Point(x: 130, y: 80));
+            window.MouseUp(new Point(x: 130, y: 80), MouseButton.Right);
+            window.MouseMove(new Point(x: 200, y: 200));
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.RotateAsync(new ScreenPoint(100, 100), 24, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyPan(Times.Never());
+            VerifyTap(Times.Never());
+        }
+
+        [AvaloniaFact]
         public void ShouldTapMapWhenPointerBarelyMoves()
         {
             // given

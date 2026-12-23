@@ -41,6 +41,10 @@ namespace TerraMap.Maui.Views.Bases
                     this.mapGestures.Press(eventArgs.Id, screenPoint);
                     break;
 
+                case SKTouchAction.Pressed when eventArgs.MouseButton is SKMouseButton.Right:
+                    this.mapGestures.PressToTurn(eventArgs.Id, screenPoint);
+                    break;
+
                 case SKTouchAction.Moved:
                     await this.mapGestures.MoveAsync(canvasMapRenderer, eventArgs.Id, screenPoint);
                     break;
