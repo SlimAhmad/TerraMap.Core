@@ -23,13 +23,17 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<NavigationSession> StartNavigationSessionAsync(
+        public ValueTask<NavigationSession> StartNavigationSessionAsync(
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateNavigationRequestOnStart(navigationRequest);
+
+
             return await this.navigationBroker.StartNavigationSessionAsync(
                 navigationRequest,
                 cancellationToken);
-        }
+        });
     }
 }
