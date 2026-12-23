@@ -42,6 +42,7 @@ namespace TerraMap.Maui.Views.Components
             var mapBase = new MapBase();
             BindToComponent(mapBase, MapBase.InitialCameraProperty, nameof(InitialCamera));
             BindToComponent(mapBase, MapBase.ConstraintsProperty, nameof(Constraints));
+            BindToComponent(mapBase, SemanticProperties.DescriptionProperty, nameof(MapDescription));
             mapBase.Ready += OnMapBaseReady;
             mapBase.Failed += OnMapBaseFailed;
             mapBase.Renderer = canvasMapRenderer;
@@ -54,6 +55,7 @@ namespace TerraMap.Maui.Views.Components
             var nativeMapBase = new NativeMapBase();
             BindToComponent(nativeMapBase, NativeMapBase.InitialCameraProperty, nameof(InitialCamera));
             BindToComponent(nativeMapBase, NativeMapBase.ConstraintsProperty, nameof(Constraints));
+            BindToComponent(nativeMapBase, SemanticProperties.DescriptionProperty, nameof(MapDescription));
             nativeMapBase.Ready += OnMapBaseReady;
             nativeMapBase.Failed += OnMapBaseFailed;
             nativeMapBase.Renderer = nativeMapRenderer;

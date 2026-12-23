@@ -73,8 +73,11 @@ namespace TerraMap.Maui.Views.Components
             BindableProperty.Create(nameof(MapDescription), typeof(string), typeof(MapComponent),
                 defaultValue: "Map");
 
-        public MapComponent() =>
+        public MapComponent()
+        {
             InitializeComponent();
+            BindToComponent(Loading, SemanticProperties.DescriptionProperty, nameof(LoadingText));
+        }
 
         /// <summary>
         /// Occurs when the map and its tiles are there, and the app can add its own layers.
