@@ -38,5 +38,26 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 
             VerifyPan(Times.Once());
         }
+
+        [AvaloniaTheory]
+        [InlineData(Key.OemPlus, 1)]
+        [InlineData(Key.Add, 1)]
+        [InlineData(Key.OemMinus, -1)]
+        [InlineData(Key.Subtract, -1)]
+        public void ShouldZoomMapAtItsCenterWhenPlusOrMinusIsPressed(Key zoomKey, double expectedZoomChange)
+        {
+            // given
+            var center = new ScreenPoint(Width / 2, Height / 2);
+            Window window = ShowMapWindow();
+            ((MapBase)window.Content).Focus();
+
+            // when
+            window.KeyPress(zoomKey, RawInputModifiers.None, PhysicalKey.None, keySymbol: null);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.ZoomAsync(center, expectedZoomChange, It.IsAny<CancellationToken>()),
+                    Times.Once);
+        }
     }
 }
