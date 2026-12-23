@@ -12,7 +12,10 @@ using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Providers.Vroom.Brokers.Loggings;
 using TerraMap.Providers.Vroom.Brokers.Vrooms;
 using TerraMap.Providers.Vroom.Models.Configurations;
+using TerraMap.Providers.Vroom.Models.Providers.Exceptions;
+using TerraMap.Providers.Vroom.Models.Services.Foundations.VroomFleetPlans.Exceptions;
 using TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans;
+using Xeptions;
 
 namespace TerraMap.Providers.Vroom
 {
@@ -75,9 +78,33 @@ namespace TerraMap.Providers.Vroom
             FleetPlanRequest fleetPlanRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.vroomFleetPlanService.RetrieveFleetPlanAsync(
+            try
+            {
+                return await this.vroomFleetPlanService.RetrieveFleetPlanAsync(
                     fleetPlanRequest,
                     cancellationToken);
+            }
+            catch (VroomFleetPlanValidationException vroomFleetPlanValidationException)
+            {
+                throw CreateProviderValidationException(
+                    vroomFleetPlanValidationException.InnerException as Xeption);
+            }
+            catch (VroomFleetPlanDependencyValidationException
+                vroomFleetPlanDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    vroomFleetPlanDependencyValidationException.InnerException as Xeption);
+            }
+            catch (VroomFleetPlanDependencyException vroomFleetPlanDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    vroomFleetPlanDependencyException.InnerException as Xeption);
+            }
+            catch (VroomFleetPlanServiceException vroomFleetPlanServiceException)
+            {
+                throw CreateProviderServiceException(
+                    vroomFleetPlanServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -95,6 +122,34 @@ namespace TerraMap.Providers.Vroom
                 MaximumJobCount = vroomConfiguration.MaximumJobCount,
                 Attribution = vroomConfiguration.Attribution
             };
+        }
+
+        private static VroomFleetPlanProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new VroomFleetPlanProviderValidationException(
+                message: "VROOM fleet plan provider validation error occurred, " +
+                    "fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static VroomFleetPlanProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new VroomFleetPlanProviderDependencyException(
+                message: "VROOM fleet plan provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static VroomFleetPlanProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new VroomFleetPlanProviderServiceException(
+                message: "VROOM fleet plan provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
