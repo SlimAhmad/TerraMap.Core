@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+import { getShortestTurn, OverlayLayer } from "./web-map-overlays.js";
+
 export const tileScheme = "terramap:";
 const idProperty = "terramap:id";
 
@@ -36,11 +38,6 @@ function encodeHtml(text) {
     element.textContent = text;
 
     return element.innerHTML;
-}
-
-// The part of a turn or of the way around the world that is shortest, between -180 and 180.
-function getShortestTurn(start, end) {
-    return ((end - start) % 360 + 540) % 360 - 180;
 }
 
 function getRotation(feature, rotationProperty) {
@@ -93,6 +90,10 @@ class FeatureSource {
         return { type: "FeatureCollection", features: [...this.#features.values()] };
     }
 
+    findFeature(id) {
+        return this.#features.get(id);
+    }
+
     updateFeatures(featureCollection, duration, rotationProperty, time) {
         this.advance(time);
 
@@ -136,6 +137,7 @@ class WebMap {
     #featureSources = new Map();
     #frame = null;
     #map;
+    #overlayLayer;
     #release;
     #listener;
     #isReportingCamera = false;
@@ -165,7 +167,18 @@ class WebMap {
         this.#map = engine.map;
         this.#release = engine.release;
         this.#map.setPadding(options.padding);
-        this.#map.on("move", () => this.#reportCamera());
+
+        this.#overlayLayer = new OverlayLayer(
+            this.#map,
+            (sourceId, featureId) => this.#featureSources.get(sourceId)?.findFeature(featureId),
+            listener);
+
+        this.#map.on("move", () => {
+            this.#overlayLayer.place();
+            this.#reportCamera();
+        });
+
+        this.#map.on("resize", () => this.#overlayLayer.place());
 
         this.#map.on("click", event =>
             this.#listener.invokeMethodAsync("OnTappedAsync", event.point.x, event.point.y));
@@ -188,6 +201,7 @@ class WebMap {
     }
 
     remove() {
+        this.#overlayLayer.clear();
         this.#featureSources.clear();
         cancelAnimationFrame(this.#frame);
         this.#map.remove();
@@ -234,6 +248,14 @@ class WebMap {
         return { latitude: coordinate.lat, longitude: coordinate.lng };
     }
 
+    updateOverlay(id, element, anchor, isDraggable) {
+        this.#overlayLayer.updateOverlay(id, element, anchor, isDraggable);
+    }
+
+    deleteOverlay(id) {
+        this.#overlayLayer.deleteOverlay(id);
+    }
+
     insertSource(id, source, attribution) {
         const options = JSON.parse(source);
 
@@ -245,6 +267,7 @@ class WebMap {
 
         if (options.type === "geojson") {
             this.#featureSources.set(id, new FeatureSource(options.data));
+            this.#overlayLayer.place();
         }
     }
 
@@ -252,12 +275,14 @@ class WebMap {
         const featureCollection = JSON.parse(features);
         this.#change(() => this.#map.getSource(id).setData(featureCollection));
         this.#featureSources.set(id, new FeatureSource(featureCollection));
+        this.#overlayLayer.place();
     }
 
     updateFeatures(id, features, duration, rotationProperty) {
         const featureSource = this.#featureSources.get(id);
         featureSource.updateFeatures(JSON.parse(features), duration, rotationProperty, performance.now());
         this.#change(() => this.#map.getSource(id).setData(featureSource.data));
+        this.#overlayLayer.place();
 
         if (featureSource.isMoving) {
             this.#frame ??= requestAnimationFrame(time => this.#moveFeatures(time));
@@ -268,11 +293,13 @@ class WebMap {
         const featureSource = this.#featureSources.get(id);
         featureSource.deleteFeatures(featureIds);
         this.#change(() => this.#map.getSource(id).setData(featureSource.data));
+        this.#overlayLayer.place();
     }
 
     deleteSource(id) {
         this.#change(() => this.#map.removeSource(id));
         this.#featureSources.delete(id);
+        this.#overlayLayer.place();
     }
 
     insertLayer(layer, nextLayerId) {
@@ -317,6 +344,8 @@ class WebMap {
                 this.#map.getSource(id).setData(featureSource.data);
             }
         }
+
+        this.#overlayLayer.place();
 
         if ([...this.#featureSources.values()].some(featureSource => featureSource.isMoving)) {
             this.#frame = requestAnimationFrame(nextTime => this.#moveFeatures(nextTime));
