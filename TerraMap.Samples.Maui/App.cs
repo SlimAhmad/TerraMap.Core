@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using Microsoft.Maui;
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 using TerraMap.Samples.Maui.Views.Pages;
 
@@ -11,6 +12,10 @@ namespace TerraMap.Samples.Maui
 {
     public class App : Application
     {
+        // The pages have light colors only. In dark mode, the buttons would be black on black.
+        public App() =>
+            UserAppTheme = AppTheme.Light;
+
         protected override Window CreateWindow(IActivationState activationState)
         {
             var tabBar = new TabBar();
