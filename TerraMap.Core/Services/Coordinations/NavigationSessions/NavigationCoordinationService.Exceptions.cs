@@ -45,6 +45,26 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     placeOrchestrationDependencyValidationException.InnerException as Xeption);
             }
+            catch (NavigationOrchestrationDependencyException navigationOrchestrationDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    navigationOrchestrationDependencyException.InnerException as Xeption);
+            }
+            catch (NavigationOrchestrationServiceException navigationOrchestrationServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    navigationOrchestrationServiceException.InnerException as Xeption);
+            }
+            catch (PlaceOrchestrationDependencyException placeOrchestrationDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    placeOrchestrationDependencyException.InnerException as Xeption);
+            }
+            catch (PlaceOrchestrationServiceException placeOrchestrationServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    placeOrchestrationServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<NavigationCoordinationValidationException> CreateAndLogValidationExceptionAsync(
@@ -71,6 +91,19 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationCoordinationDependencyValidationException);
 
             return navigationCoordinationDependencyValidationException;
+        }
+
+        private async ValueTask<NavigationCoordinationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var navigationCoordinationDependencyException =
+                new NavigationCoordinationDependencyException(
+                    message: "Navigation coordination dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationCoordinationDependencyException);
+
+            return navigationCoordinationDependencyException;
         }
     }
 }
