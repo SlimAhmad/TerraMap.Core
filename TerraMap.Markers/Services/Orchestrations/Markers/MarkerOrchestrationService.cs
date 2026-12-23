@@ -53,6 +53,9 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
                     markerFrame.MovementDuration,
                     cancellationToken);
 
+                // The map moves the markers itself, so nothing has to refresh them.
+                markerFrame.IsMoving = false;
+
                 return markerFrame;
             }
 
@@ -71,7 +74,13 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
 
         public ValueTask<MarkerFrame> RetrieveCurrentMarkerFrameAsync(
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.markerMovementService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask RemoveMarkerByIdAsync(
             string markerId,
