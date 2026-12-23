@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
@@ -23,11 +22,17 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<RouteMatrix> RetrieveRouteMatrixAsync(
+        public async ValueTask<RouteMatrix> RetrieveRouteMatrixAsync(
             RouteMatrixRequest routeMatrixRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            RouteMatrixCapabilities routeMatrixCapabilities =
+                await this.routeMatrixBroker.GetRouteMatrixCapabilitiesAsync(cancellationToken);
+
+            RouteMatrix routeMatrix =
+                await this.routeMatrixBroker.GetRouteMatrixAsync(routeMatrixRequest, cancellationToken);
+
+            return routeMatrix;
         }
     }
 }
