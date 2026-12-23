@@ -113,5 +113,53 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateNavigationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapboxTripServiceException =
+                new FailedMapboxTripServiceException(
+                    message: "Failed Mapbox trip service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapboxTripServiceException =
+                new MapboxTripServiceException(
+                    message: "Mapbox trip service error occurred, contact support.",
+                    innerException: failedMapboxTripServiceException);
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationSession> startTripTask =
+                this.mapboxTripService.StartTripAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTripServiceException actualMapboxTripServiceException =
+                await Assert.ThrowsAsync<MapboxTripServiceException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualMapboxTripServiceException.Should().BeEquivalentTo(
+                expectedMapboxTripServiceException);
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTripServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
