@@ -32,6 +32,16 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             }
         }
 
+        private static void ValidateVehicleLocationRequestIsNotNull(
+            VehicleLocationRequest vehicleLocationRequest)
+        {
+            if (vehicleLocationRequest is null)
+            {
+                throw new NullVehicleLocationFeedRequestException(
+                    message: "Vehicle location request is null.");
+            }
+        }
+
         // Names the position in the list, so that the app can tell which vehicle is wrong.
         private static IEnumerable<(dynamic Rule, string Parameter)> GetVehicleLocationValidations(
             VehicleLocation vehicleLocation,

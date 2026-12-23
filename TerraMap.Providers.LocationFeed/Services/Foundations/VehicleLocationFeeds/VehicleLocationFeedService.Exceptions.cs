@@ -45,6 +45,10 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             {
                 throw await CreateAndLogValidationExceptionAsync(nullVehicleLocationFeedException);
             }
+            catch (NullVehicleLocationFeedRequestException nullVehicleLocationFeedRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullVehicleLocationFeedRequestException);
+            }
             catch (InvalidVehicleLocationFeedException invalidVehicleLocationFeedException)
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidVehicleLocationFeedException);
