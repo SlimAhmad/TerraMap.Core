@@ -207,13 +207,21 @@ namespace TerraMap.Blazor
         /// <inheritdoc />
         public ValueTask AddOrUpdateOverlayAsync(
             WebMapOverlay webMapOverlay,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.AddOrModifyOverlayAsync(webMapOverlay, cancellationToken),
+                cancellationToken);
+        }
 
         /// <inheritdoc />
         public ValueTask RemoveOverlayByIdAsync(
             string webMapOverlayId,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.RemoveOverlayByIdAsync(webMapOverlayId, cancellationToken),
+                cancellationToken);
+        }
     }
 }
