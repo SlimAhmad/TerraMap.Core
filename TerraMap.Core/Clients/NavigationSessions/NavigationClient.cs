@@ -10,7 +10,10 @@ using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Core.Models.Clients.NavigationSessions.Exceptions;
+using TerraMap.Core.Models.Services.Coordinations.NavigationSessions.Exceptions;
 using TerraMap.Core.Services.Coordinations.NavigationSessions;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.NavigationSessions
 {
@@ -64,13 +67,36 @@ namespace TerraMap.Core.Clients.NavigationSessions
 
         private async ValueTask<T> TryCatchAsync<T>(Func<INavigationCoordinationService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            INavigationCoordinationService navigationCoordinationService =
-                serviceScope.ServiceProvider.GetRequiredService<INavigationCoordinationService>();
+                INavigationCoordinationService navigationCoordinationService =
+                    serviceScope.ServiceProvider.GetRequiredService<INavigationCoordinationService>();
 
-            return await returningFunction(navigationCoordinationService);
+                return await returningFunction(navigationCoordinationService);
+            }
+            catch (NavigationCoordinationValidationException navigationCoordinationValidationException)
+            {
+                throw CreateNavigationClientValidationException(
+                    navigationCoordinationValidationException.InnerException as Xeption);
+            }
+            catch (NavigationCoordinationDependencyValidationException
+                navigationCoordinationDependencyValidationException)
+            {
+                throw CreateNavigationClientValidationException(
+                    navigationCoordinationDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static NavigationClientValidationException CreateNavigationClientValidationException(
+            Xeption innerException)
+        {
+            return new NavigationClientValidationException(
+                message: "Navigation client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
