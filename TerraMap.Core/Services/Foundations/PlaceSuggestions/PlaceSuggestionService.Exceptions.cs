@@ -26,6 +26,20 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             {
                 return await returningFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutPlaceSuggestionException =
+                    new TimeoutPlaceSuggestionException(
+                        message: "Failed place suggestion timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutPlaceSuggestionException);
+            }
             catch (NullPlaceSuggestionRequestException nullPlaceSuggestionRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullPlaceSuggestionRequestException);
