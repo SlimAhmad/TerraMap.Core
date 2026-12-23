@@ -24,16 +24,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Route>> RetrieveRoutesAsync(
+        public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateRouteRequestOnRetrieve(routeRequest);
+
             ValhallaRouteResponse valhallaRouteResponse =
                 await this.valhallaBroker.PostRouteRequestAsync(
                     MapToValhallaRouteRequest(routeRequest),
                     cancellationToken);
 
             return MapToRoutes(valhallaRouteResponse);
-        }
+        });
     }
 }
