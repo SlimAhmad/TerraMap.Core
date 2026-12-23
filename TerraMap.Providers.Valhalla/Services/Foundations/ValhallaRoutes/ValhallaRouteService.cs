@@ -39,6 +39,6 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             ValidateValhallaRouteResponse(valhallaRouteResponse);
 
             return MapToRoutes(valhallaRouteResponse);
-        });
+        }, cancellationToken);
     }
 }

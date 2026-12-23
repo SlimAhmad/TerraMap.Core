@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaRoutes.Exceptions;
@@ -19,11 +21,26 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
         private delegate ValueTask<List<Route>> ReturningRoutesFunction();
 
         private async ValueTask<List<Route>> TryCatch(
-            ReturningRoutesFunction returningRoutesFunction)
+            ReturningRoutesFunction returningRoutesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningRoutesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutValhallaRouteException =
+                    new TimeoutValhallaRouteException(
+                        message: "Failed Valhalla route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutValhallaRouteException);
             }
             catch (NullValhallaRouteRequestException nullValhallaRouteRequestException)
             {
