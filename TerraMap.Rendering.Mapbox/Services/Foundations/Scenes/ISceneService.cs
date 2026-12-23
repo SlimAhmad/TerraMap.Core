@@ -32,6 +32,10 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
             Action gestureHandler,
             CancellationToken cancellationToken = default);
 
+        ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default);
+
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
 
         ValueTask<MapCamera> ModifyCameraAsync(

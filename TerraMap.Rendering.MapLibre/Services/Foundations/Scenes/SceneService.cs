@@ -43,6 +43,11 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
             CancellationToken cancellationToken = default) =>

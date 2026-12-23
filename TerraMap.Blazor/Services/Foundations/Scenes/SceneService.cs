@@ -80,6 +80,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default) =>
