@@ -11,8 +11,10 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Abstractions.OptimizedRoutes.Exceptions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxOptimizedRoutes.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -30,6 +32,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxOptimizedRouteProvider =
                 new MapboxOptimizedRouteProvider(this.mapboxOptimizedRouteServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new MapboxOptimizedRouteValidationException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderValidationException)
+                },
+                {
+                    new MapboxOptimizedRouteDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderValidationException)
+                },
+                {
+                    new MapboxOptimizedRouteDependencyException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderDependencyException)
+                },
+                {
+                    new MapboxOptimizedRouteServiceException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -59,6 +87,34 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
                     Times.Once);
 
             this.mapboxOptimizedRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = new Filler<OptimizedRouteRequest>().Create();
+
+            this.mapboxOptimizedRouteServiceMock.Setup(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OptimizedRoute> getOptimizedRouteTask =
+                this.mapboxOptimizedRouteProvider.GetOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getOptimizedRouteTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Theory]
