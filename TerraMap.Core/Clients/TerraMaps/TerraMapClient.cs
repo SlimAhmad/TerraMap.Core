@@ -13,6 +13,7 @@ using TerraMap.Core.Brokers.Capabilities;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Brokers.MatchedRoutes;
 using TerraMap.Core.Brokers.Places;
 using TerraMap.Core.Brokers.RouteMatrices;
 using TerraMap.Core.Brokers.Routes;
@@ -20,6 +21,7 @@ using TerraMap.Core.Brokers.TileMemoryCaches;
 using TerraMap.Core.Brokers.Tiles;
 using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
@@ -27,6 +29,7 @@ using TerraMap.Core.Clients.Tiles;
 using TerraMap.Core.Models.Configurations;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using TerraMap.Core.Services.Foundations.MatchedRoutes;
 using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
 using TerraMap.Core.Services.Foundations.Routes;
@@ -65,6 +68,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             RouteClient = this.serviceProvider.GetRequiredService<IRouteClient>();
             PlaceClient = this.serviceProvider.GetRequiredService<IPlaceClient>();
             RouteMatrixClient = this.serviceProvider.GetRequiredService<IRouteMatrixClient>();
+            MatchedRouteClient = this.serviceProvider.GetRequiredService<IMatchedRouteClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
         }
 
@@ -79,6 +83,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public IRouteMatrixClient RouteMatrixClient { get; }
+
+        /// <inheritdoc />
+        public IMatchedRouteClient MatchedRouteClient { get; }
 
         /// <inheritdoc />
         public ITileClient TileClient { get; }
@@ -140,6 +147,11 @@ namespace TerraMap.Core.Clients.TerraMaps
             {
                 services.AddSingleton(terraMapConfiguration.RouteMatrixProvider);
             }
+
+            if (terraMapConfiguration.MatchedRouteProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.MatchedRouteProvider);
+            }
         }
 
         private static void RegisterBrokers(IServiceCollection services)
@@ -149,6 +161,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
+            services.AddTransient<IMatchedRouteBroker, MatchedRouteBroker>();
             services.AddTransient<IPlaceBroker, PlaceBroker>();
             services.AddTransient<IRouteBroker, RouteBroker>();
             services.AddTransient<IRouteMatrixBroker, RouteMatrixBroker>();
@@ -175,6 +188,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddTransient<IAddressService, AddressService>();
             services.AddTransient<ICapabilityService, CapabilityService>();
+            services.AddTransient<IMatchedRouteService, MatchedRouteService>();
             services.AddTransient<IPlaceService, PlaceService>();
             services.AddTransient<IRouteMatrixService, RouteMatrixService>();
             services.AddTransient<IRouteService, RouteService>();
@@ -195,6 +209,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         private static void RegisterClients(IServiceCollection services)
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
+            services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
             services.AddSingleton<IPlaceClient, PlaceClient>();
             services.AddSingleton<IRouteClient, RouteClient>();
             services.AddSingleton<IRouteMatrixClient, RouteMatrixClient>();

@@ -5,6 +5,7 @@
 
 using Microsoft.Extensions.Logging;
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
@@ -41,6 +42,11 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of route matrices, or null if the app doesn't use them.
         /// </summary>
         public IRouteMatrixProvider RouteMatrixProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets what matches recorded traces to roads, or null if the app doesn't use it.
+        /// </summary>
+        public IMatchedRouteProvider MatchedRouteProvider { get; set; }
 
         /// <summary>
         /// Gets or sets how many bytes of tiles may be kept in memory. The default is 64 MiB.
