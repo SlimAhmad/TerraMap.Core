@@ -104,6 +104,18 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Coordinations.Trips
             };
         }
 
+        public static TheoryData<Xeption> RerouteExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new TripPlanningOrchestrationDependencyValidationException(GetRandomString(), innerException),
+                new TripPlanningOrchestrationDependencyException(GetRandomString(), innerException),
+                new TripPlanningOrchestrationServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private void VerifyNoOtherCalls()
         {
             this.tripGuidanceOrchestrationServiceMock.VerifyNoOtherCalls();

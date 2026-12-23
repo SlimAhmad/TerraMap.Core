@@ -11,6 +11,7 @@ using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Navigation.Brokers.Loggings;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Orchestrations.TripPlannings.Exceptions;
 using TerraMap.Navigation.Services.Orchestrations.TripGuidances;
 using TerraMap.Navigation.Services.Orchestrations.TripPlannings;
 
@@ -45,5 +46,12 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
 
             return await this.tripPlanningOrchestrationService.StartTripAsync(trip, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Trip> AdvanceTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
