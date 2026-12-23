@@ -67,11 +67,13 @@ namespace TerraMap.Providers.Mapbox
         public MatchedRouteCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<MatchedRoute>> GetMatchedRoutesAsync(
+        public async ValueTask<List<MatchedRoute>> GetMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.mapboxMatchedRouteService.RetrieveMatchedRoutesAsync(
+                matchedRouteRequest,
+                cancellationToken);
         }
 
         /// <summary>
