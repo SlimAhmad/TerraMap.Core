@@ -83,7 +83,20 @@ namespace TerraMap.Blazor.Views.Bases
         /// <inheritdoc />
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            await Task.CompletedTask;
+            if (Renderer != this.usedRenderer)
+            {
+                await LeaveRendererAsync();
+                UseRenderer();
+            }
+
+            if (HasPlace() is false)
+            {
+                await HideAsync(this.usedRenderer);
+            }
+            else if (this.usedRenderer is not null && this.isMoving is false && IsShown() is false)
+            {
+                await ShowAsync(this.usedRenderer);
+            }
         }
 
         private void UseRenderer()

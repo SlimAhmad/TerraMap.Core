@@ -81,20 +81,26 @@ namespace TerraMap.Blazor.Tests.Unit.Views.Bases
         {
             // given
             IRenderedComponent<CascadingValue<IWebMapRenderer>> renderedRenderer =
-                Render<CascadingValue<IWebMapRenderer>>(parameters => parameters
-                    .Add(cascadingValue => cascadingValue.Value, null)
-                    .AddChildContent<OverlayBase>(overlayParameters => overlayParameters
-                        .Add(overlayBase => overlayBase.Anchor, CreateMapAnchor(latitude: 6.5))));
+                Render<CascadingValue<IWebMapRenderer>>(parameters => SetRenderer(parameters, webMapRenderer: null));
 
             int earlyOverlayCount = this.webMapOverlays.Count;
 
             // when
-            renderedRenderer.Render(parameters => parameters
-                .Add(cascadingValue => cascadingValue.Value, this.webMapRendererMock.Object));
+            renderedRenderer.Render(parameters => SetRenderer(parameters, this.webMapRendererMock.Object));
 
             // then
             earlyOverlayCount.Should().Be(0);
             this.webMapOverlays.Should().ContainSingle();
+
+            static void SetRenderer(
+                ComponentParameterCollectionBuilder<CascadingValue<IWebMapRenderer>> parameters,
+                IWebMapRenderer webMapRenderer)
+            {
+                parameters
+                    .Add(cascadingValue => cascadingValue.Value, webMapRenderer)
+                    .AddChildContent<OverlayBase>(overlayParameters => overlayParameters
+                        .Add(overlayBase => overlayBase.Anchor, CreateMapAnchor(latitude: 6.5)));
+            }
         }
 
         [Fact]
