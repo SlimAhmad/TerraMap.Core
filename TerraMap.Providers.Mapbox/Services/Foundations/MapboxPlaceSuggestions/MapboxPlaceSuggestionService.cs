@@ -46,16 +46,18 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                     .ToList();
         }, cancellationToken);
 
-        public async ValueTask<Place> RetrievePlaceAsync(
+        public ValueTask<Place> RetrievePlaceAsync(
             PlaceSuggestion placeSuggestion,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             MapboxFeatureResponse mapboxFeatureResponse =
                 await this.mapboxSuggestionBroker.GetFeaturesBySuggestionIdAsync(
                     placeSuggestion.Id,
                     cancellationToken);
 
             return MapboxFeatureMappings.MapToPlace(mapboxFeatureResponse.Features[0]);
-        }
+        }, cancellationToken);
     }
 }
