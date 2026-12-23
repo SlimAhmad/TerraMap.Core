@@ -7,6 +7,7 @@ using System;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Core.Clients.RouteMatrices;
+using TerraMap.Core.Models.Services.Foundations.RouteMatrices.Exceptions;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -27,6 +28,18 @@ namespace TerraMap.Core.Tests.Unit.Clients.RouteMatrices
                     .BuildServiceProvider();
 
             this.routeMatrixClient = new RouteMatrixClient(serviceProvider);
+        }
+
+        public static TheoryData<Xeption> ValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new RouteMatrixValidationException(GetRandomString(), innerException),
+                new RouteMatrixDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
