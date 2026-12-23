@@ -134,5 +134,62 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfServerFailsAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRouteRequest();
+
+            var failedOsrmRouteDependencyException =
+                new FailedOsrmRouteDependencyException(
+                    message: "Failed OSRM route dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedOsrmRouteDependencyException =
+                new OsrmRouteDependencyException(
+                    message: "OSRM route dependency error occurred, contact support.",
+                    innerException: failedOsrmRouteDependencyException);
+
+            this.osrmBrokerMock.Setup(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.osrmRouteService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmRouteDependencyException actualOsrmRouteDependencyException =
+                await Assert.ThrowsAsync<OsrmRouteDependencyException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualOsrmRouteDependencyException.Should().BeEquivalentTo(
+                expectedOsrmRouteDependencyException);
+
+            this.osrmBrokerMock.Verify(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOsrmRouteDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }

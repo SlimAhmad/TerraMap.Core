@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using Moq;
 using TerraMap.Abstractions.Geometries;
@@ -44,6 +45,17 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRoutes
                 CreateHttpRequestException(HttpStatusCode.Unauthorized),
                 CreateHttpRequestException(HttpStatusCode.Forbidden),
                 CreateHttpRequestException(HttpStatusCode.NotFound)
+            };
+        }
+
+        public static TheoryData<Exception> DependencyExceptions()
+        {
+            return new TheoryData<Exception>
+            {
+                CreateHttpRequestException(HttpStatusCode.TooManyRequests),
+                CreateHttpRequestException(HttpStatusCode.InternalServerError),
+                CreateHttpRequestException(HttpStatusCode.ServiceUnavailable),
+                new JsonException(GetRandomString())
             };
         }
 
