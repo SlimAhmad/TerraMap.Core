@@ -11,6 +11,7 @@ using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Navigation.Brokers.Loggings;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Processings.VoiceInstructions.Exceptions;
 using TerraMap.Navigation.Services.Processings.Locations;
 using TerraMap.Navigation.Services.Processings.Trips;
 using TerraMap.Navigation.Services.Processings.VoiceInstructions;
@@ -47,5 +48,12 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
                 locationRequest,
                 cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Trip> GuideTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
