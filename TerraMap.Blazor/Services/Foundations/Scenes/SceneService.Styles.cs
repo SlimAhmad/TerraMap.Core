@@ -26,13 +26,18 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+        public ValueTask<MapStyle> RetrieveStyleByTypeAsync(
             MapStyleType mapStyleType,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             List<MapStyle> mapStyles = await this.webMapBroker.SelectAllStylesAsync();
+            MapStyle maybeMapStyle = mapStyles?.Find(style => style.Type == mapStyleType);
+            ValidateStyleIsFound(maybeMapStyle, mapStyleType);
 
-            return mapStyles.Find(style => style.Type == mapStyleType);
-        }
+            return maybeMapStyle;
+        },
+        cancellationToken);
     }
 }

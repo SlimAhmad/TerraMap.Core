@@ -46,6 +46,15 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateStyleIsFound(MapStyle maybeMapStyle, MapStyleType mapStyleType)
+        {
+            if (maybeMapStyle is null)
+            {
+                throw new NotSupportedSceneException(
+                    message: $"Style type {mapStyleType} is not supported, no style of the renderer has it.");
+            }
+        }
+
         private static dynamic IsInvalid(MapStyle mapStyle) => new
         {
             Condition = CountContents(mapStyle) != 1,

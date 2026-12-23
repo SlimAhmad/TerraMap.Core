@@ -41,14 +41,19 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+        public ValueTask<MapStyle> RetrieveStyleByTypeAsync(
             MapStyleType mapStyleType,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             List<MapStyle> mapStyles = await this.mapLibreBroker.SelectAllStylesAsync();
+            MapStyle maybeMapStyle = mapStyles?.Find(style => style.Type == mapStyleType);
+            ValidateStyleIsFound(maybeMapStyle, mapStyleType);
 
-            return mapStyles.Find(style => style.Type == mapStyleType);
-        }
+            return maybeMapStyle;
+        },
+        cancellationToken);
 
         // A new style takes everything off the map, so the parts of the app are put back afterwards.
         private async ValueTask ReplaceStyleAsync(

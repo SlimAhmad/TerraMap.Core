@@ -35,6 +35,15 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         private static bool IsMapboxStyle(MapStyle mapStyle) =>
             mapStyle.StyleUrl?.StartsWith(MapboxStyles.Scheme, StringComparison.OrdinalIgnoreCase) is true;
 
+        private static void ValidateStyleIsFound(MapStyle maybeMapStyle, MapStyleType mapStyleType)
+        {
+            if (maybeMapStyle is null)
+            {
+                throw new NotSupportedSceneException(
+                    message: $"Style type {mapStyleType} is not supported, no style of the renderer has it.");
+            }
+        }
+
         private static dynamic IsInvalid(MapStyle mapStyle) => new
         {
             Condition = CountContents(mapStyle) != 1,
