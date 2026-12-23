@@ -60,5 +60,46 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
 
             this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveByCoordinateIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            List<Geofence> someGeofences = [new Filler<Geofence>().Create()];
+            Coordinate someCoordinate = new Filler<Coordinate>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedGeofenceClientDependencyException =
+                new GeofenceClientDependencyException(
+                    message: "Geofence client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.geofenceProcessingServiceMock.Setup(service =>
+                service.RetrieveGeofencesByCoordinateAsync(someGeofences, someCoordinate, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByCoordinateTask =
+                this.geofenceClient.RetrieveGeofencesByCoordinateAsync(
+                    someGeofences, someCoordinate,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceClientDependencyException actualGeofenceClientDependencyException =
+                await Assert.ThrowsAsync<GeofenceClientDependencyException>(
+                    retrieveGeofencesByCoordinateTask.AsTask);
+
+            // then
+            actualGeofenceClientDependencyException.Should().BeEquivalentTo(
+                expectedGeofenceClientDependencyException);
+
+            this.geofenceProcessingServiceMock.Verify(service =>
+                service.RetrieveGeofencesByCoordinateAsync(someGeofences, someCoordinate, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
