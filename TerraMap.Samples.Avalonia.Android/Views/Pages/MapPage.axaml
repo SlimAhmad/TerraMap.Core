@@ -2,7 +2,14 @@
     x:Class="TerraMap.Samples.Avalonia.Android.Views.Pages.MapPage"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:components="using:TerraMap.Avalonia.Views.Components">
+    xmlns:components="using:TerraMap.Avalonia.Views.Components"
+    xmlns:maps="using:TerraMap.Abstractions.Maps">
+    <UserControl.Styles>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
     <Grid RowDefinitions="*,Auto">
         <components:MapComponent x:Name="Map">
             <components:PinComponent
@@ -30,6 +37,30 @@
                 </StackPanel>
             </components:PopupComponent>
         </components:MapComponent>
+        <Border
+            Margin="12"
+            Padding="12"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Background="White"
+            BoxShadow="0 1 6 0 #40000000"
+            CornerRadius="8">
+            <StackPanel Width="180" Spacing="8">
+                <TextBlock Foreground="#1F1F1F" Text="Map style" />
+                <ComboBox
+                    x:Name="StylePicker"
+                    MinHeight="48"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Map style"
+                    DisplayMemberBinding="{Binding Name, DataType=maps:MapStyle}" />
+                <ComboBox
+                    x:Name="LightPicker"
+                    MinHeight="48"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Light"
+                    IsVisible="False" />
+            </StackPanel>
+        </Border>
         <Button
             x:Name="Recenter"
             Width="56"
