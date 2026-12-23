@@ -33,6 +33,32 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             }
         }
 
+        private static void ValidateRouteMatrixRequestIsSupported(
+            RouteMatrixRequest routeMatrixRequest,
+            RouteMatrixCapabilities routeMatrixCapabilities)
+        {
+            if (routeMatrixCapabilities is null)
+            {
+                throw new NotSupportedRouteMatrixException(
+                    message: "Route matrices are not supported, no route matrix provider is registered.");
+            }
+
+            if (routeMatrixCapabilities.Profiles.Contains(routeMatrixRequest.Profile) is false)
+            {
+                throw new NotSupportedRouteMatrixException(
+                    message: $"Route profile {routeMatrixRequest.Profile} is not supported by the provider.");
+            }
+
+            int coordinateCount = routeMatrixRequest.Origins.Count + routeMatrixRequest.Destinations.Count;
+
+            if (coordinateCount > routeMatrixCapabilities.MaximumCoordinateCount)
+            {
+                throw new NotSupportedRouteMatrixException(
+                    message: $"{coordinateCount} coordinates are not supported, " +
+                        $"the provider supports up to {routeMatrixCapabilities.MaximumCoordinateCount}.");
+            }
+        }
+
         private static dynamic IsInvalid(List<Coordinate> coordinates) => new
         {
             Condition = coordinates is not { Count: > 0 } || coordinates.All(IsInWorld) is false,

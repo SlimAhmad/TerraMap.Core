@@ -32,6 +32,8 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             RouteMatrixCapabilities routeMatrixCapabilities =
                 await this.routeMatrixBroker.GetRouteMatrixCapabilitiesAsync(cancellationToken);
 
+            ValidateRouteMatrixRequestIsSupported(routeMatrixRequest, routeMatrixCapabilities);
+
             RouteMatrix routeMatrix =
                 await this.routeMatrixBroker.GetRouteMatrixAsync(routeMatrixRequest, cancellationToken);
 

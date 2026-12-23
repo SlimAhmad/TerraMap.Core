@@ -29,6 +29,10 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidRouteMatrixRequestException);
             }
+            catch (NotSupportedRouteMatrixException notSupportedRouteMatrixException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedRouteMatrixException);
+            }
         }
 
         private async ValueTask<RouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
