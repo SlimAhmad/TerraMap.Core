@@ -23,10 +23,13 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Address>> RetrieveAddressesAsync(
+        public ValueTask<List<Address>> RetrieveAddressesAsync(
             AddressRequest addressRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateAddressRequestOnRetrieve(addressRequest);
+
             AddressCapabilities addressCapabilities =
                 await this.addressBroker.GetAddressCapabilitiesAsync(cancellationToken);
 
@@ -34,6 +37,6 @@ namespace TerraMap.Core.Services.Foundations.Addresses
                 await this.addressBroker.GetAddressesAsync(addressRequest, cancellationToken);
 
             return addresses;
-        }
+        });
     }
 }
