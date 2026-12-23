@@ -18,5 +18,9 @@ namespace TerraMap.Core.Brokers.OfflineRegionStorages
 
         ValueTask<List<OfflineRegion>> SelectAllOfflineRegionsAsync(
             CancellationToken cancellationToken = default);
+
+        ValueTask<OfflineRegion> DeleteOfflineRegionAsync(
+            OfflineRegion offlineRegion,
+            CancellationToken cancellationToken = default);
     }
 }
