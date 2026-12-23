@@ -33,6 +33,26 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     tripPlanningOrchestrationDependencyValidationException.InnerException as Xeption);
             }
+            catch (TripGuidanceOrchestrationDependencyException tripGuidanceOrchestrationDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripGuidanceOrchestrationDependencyException.InnerException as Xeption);
+            }
+            catch (TripGuidanceOrchestrationServiceException tripGuidanceOrchestrationServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripGuidanceOrchestrationServiceException.InnerException as Xeption);
+            }
+            catch (TripPlanningOrchestrationDependencyException tripPlanningOrchestrationDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripPlanningOrchestrationDependencyException.InnerException as Xeption);
+            }
+            catch (TripPlanningOrchestrationServiceException tripPlanningOrchestrationServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripPlanningOrchestrationServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<TripCoordinationDependencyValidationException>
@@ -46,6 +66,19 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
             await this.loggingBroker.LogErrorAsync(tripCoordinationDependencyValidationException);
 
             return tripCoordinationDependencyValidationException;
+        }
+
+        private async ValueTask<TripCoordinationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tripCoordinationDependencyException =
+                new TripCoordinationDependencyException(
+                    message: "Trip coordination dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripCoordinationDependencyException);
+
+            return tripCoordinationDependencyException;
         }
     }
 }
