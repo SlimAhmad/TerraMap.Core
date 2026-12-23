@@ -48,6 +48,10 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
 
+        ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default);
+
         ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);

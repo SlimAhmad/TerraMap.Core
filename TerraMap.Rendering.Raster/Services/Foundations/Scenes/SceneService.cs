@@ -235,6 +235,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
