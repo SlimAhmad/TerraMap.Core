@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -74,6 +75,65 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRouteMatri
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
                     expectedOsrmRouteMatrixDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(CriticalDependencyExceptions))]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerCannotBeUsedAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRouteMatrixRequest();
+
+            var failedOsrmRouteMatrixDependencyException =
+                new FailedOsrmRouteMatrixDependencyException(
+                    message: "Failed OSRM route matrix dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedOsrmRouteMatrixDependencyException =
+                new OsrmRouteMatrixDependencyException(
+                    message: "OSRM route matrix dependency error occurred, contact support.",
+                    innerException: failedOsrmRouteMatrixDependencyException);
+
+            this.osrmBrokerMock.Setup(broker =>
+                broker.GetTableResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmRouteMatrixDependencyException actualOsrmRouteMatrixDependencyException =
+                await Assert.ThrowsAsync<OsrmRouteMatrixDependencyException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualOsrmRouteMatrixDependencyException.Should().BeEquivalentTo(
+                expectedOsrmRouteMatrixDependencyException);
+
+            this.osrmBrokerMock.Verify(broker =>
+                broker.GetTableResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedOsrmRouteMatrixDependencyException))),
                         Times.Once);
 
             VerifyNoOtherCalls();
