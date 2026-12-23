@@ -18,6 +18,23 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaRo
 {
     public partial class ValhallaRouteServiceTests
     {
+        public static TheoryData<RouteRequest, string, string> InvalidRequests()
+        {
+            return new TheoryData<RouteRequest, string, string>
+            {
+                {
+                    new RouteRequest(),
+                    nameof(RouteRequest.Waypoints),
+                    "Coordinates are required"
+                },
+                {
+                    new RouteRequest { Waypoints = [null] },
+                    nameof(RouteRequest.Waypoints),
+                    "Coordinates are required"
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfRequestIsNullAndLogItAsync()
         {
@@ -37,6 +54,49 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaRo
             ValueTask<List<Route>> retrieveRoutesTask =
                 this.valhallaRouteService.RetrieveRoutesAsync(
                     nullRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            ValhallaRouteValidationException actualValhallaRouteValidationException =
+                await Assert.ThrowsAsync<ValhallaRouteValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualValhallaRouteValidationException.Should().BeEquivalentTo(
+                expectedValhallaRouteValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedValhallaRouteValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfRequestIsInvalidAndLogItAsync(
+            RouteRequest invalidRouteRequest,
+            string invalidParameter,
+            string expectedMessage)
+        {
+            // given
+            var invalidValhallaRouteRequestException =
+                new InvalidValhallaRouteRequestException(
+                    message: "Valhalla route request is invalid, fix the errors and try again.");
+
+            invalidValhallaRouteRequestException.AddData(
+                key: invalidParameter,
+                values: expectedMessage);
+
+            var expectedValhallaRouteValidationException =
+                new ValhallaRouteValidationException(
+                    message: "Valhalla route validation error occurred, fix the errors and try again.",
+                    innerException: invalidValhallaRouteRequestException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.valhallaRouteService.RetrieveRoutesAsync(
+                    invalidRouteRequest,
                     TestContext.Current.CancellationToken);
 
             ValhallaRouteValidationException actualValhallaRouteValidationException =
