@@ -28,6 +28,7 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateMatchedRouteRequestOnRetrieve(matchedRouteRequest);
 
             MatchedRouteCapabilities matchedRouteCapabilities =

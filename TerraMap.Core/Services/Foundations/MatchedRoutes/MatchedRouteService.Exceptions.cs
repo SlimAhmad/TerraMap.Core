@@ -40,6 +40,10 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMatchedRouteException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullMatchedRouteRequestException nullMatchedRouteRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMatchedRouteRequestException);
