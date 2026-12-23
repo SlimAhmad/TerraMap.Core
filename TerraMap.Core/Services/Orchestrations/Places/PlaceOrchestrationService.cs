@@ -3,8 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
@@ -53,9 +53,46 @@ namespace TerraMap.Core.Services.Orchestrations.Places
 
         public ValueTask<List<Place>> RetrievePlacesOrAddressesAsync(
             PlaceRequest placeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            List<Place> places =
+                await this.placeService.RetrievePlacesAsync(placeRequest, cancellationToken);
+
+            if (places.Count > 0)
+            {
+                return places;
+            }
+
+            AddressRequest addressRequest = MapToAddressRequest(placeRequest);
+
+            List<Address> addresses =
+                await this.addressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
+
+            return addresses.Select(MapToPlace).ToList();
+        }, cancellationToken);
+
+        private static AddressRequest MapToAddressRequest(PlaceRequest placeRequest)
+        {
+            return new AddressRequest
+            {
+                Query = placeRequest.Query,
+                Bounds = placeRequest.Bounds,
+                Language = placeRequest.Language,
+                MaximumResultCount = placeRequest.MaximumResultCount
+            };
+        }
+
+        private static Place MapToPlace(Address address)
+        {
+            return new Place
+            {
+                Name = address.Text,
+                Coordinate = address.Coordinate,
+                Address = address
+            };
         }
     }
 }
