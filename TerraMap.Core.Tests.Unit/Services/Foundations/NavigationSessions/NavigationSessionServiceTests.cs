@@ -59,6 +59,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.NavigationSessions
         private static NavigationSession CreateRandomNavigationSession() =>
             new Filler<NavigationSession>().WithDates().Create();
 
+        private static NavigationProgress CreateRandomNavigationProgress() =>
+            new Filler<NavigationProgress>().WithDates().Create();
+
         private void VerifyNoOtherCalls()
         {
             this.navigationBrokerMock.VerifyNoOtherCalls();
