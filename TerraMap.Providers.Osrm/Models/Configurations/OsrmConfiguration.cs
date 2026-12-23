@@ -39,6 +39,12 @@ namespace TerraMap.Providers.Osrm.Models.Configurations
         public int MaximumWaypointCount { get; set; } = 500;
 
         /// <summary>
+        /// Gets or sets how many origins and destinations the server allows in a route matrix.
+        /// The default is OSRM's own default.
+        /// </summary>
+        public int MaximumMatrixCoordinateCount { get; set; } = 100;
+
+        /// <summary>
         /// Gets or sets the credit that must be visible with the results.
         /// </summary>
         public string Attribution { get; set; } = "© OpenStreetMap contributors";
