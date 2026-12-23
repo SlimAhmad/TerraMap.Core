@@ -23,10 +23,13 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
+
             string coordinates = OsrmRouteMappings.MapToOsrmCoordinates(optimizedRouteRequest.Stops);
 
             OsrmTripResponse osrmTripResponse =
@@ -37,6 +40,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
                     cancellationToken);
 
             return MapToOptimizedRoute(osrmTripResponse);
-        }
+        });
     }
 }
