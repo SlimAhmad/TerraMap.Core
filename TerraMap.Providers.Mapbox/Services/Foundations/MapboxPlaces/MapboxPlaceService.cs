@@ -3,13 +3,14 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
 {
@@ -24,11 +25,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Place>> RetrievePlacesAsync(
+        public async ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            MapboxFeatureResponse mapboxFeatureResponse =
+                await this.mapboxBroker.GetPlacesAsync(
+                    MapToMapboxSearch(placeRequest),
+                    cancellationToken);
+
+            return mapboxFeatureResponse.Features.Select(MapToPlace).ToList();
         }
     }
 }
