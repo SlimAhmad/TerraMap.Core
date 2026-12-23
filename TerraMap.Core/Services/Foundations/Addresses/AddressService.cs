@@ -39,6 +39,6 @@ namespace TerraMap.Core.Services.Foundations.Addresses
                 await this.addressBroker.GetAddressesAsync(addressRequest, cancellationToken);
 
             return addresses;
-        });
+        }, cancellationToken);
     }
 }

@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Addresses.Exceptions;
@@ -18,11 +19,26 @@ namespace TerraMap.Core.Services.Foundations.Addresses
         private delegate ValueTask<List<Address>> ReturningAddressesFunction();
 
         private async ValueTask<List<Address>> TryCatch(
-            ReturningAddressesFunction returningAddressesFunction)
+            ReturningAddressesFunction returningAddressesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningAddressesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutAddressException =
+                    new TimeoutAddressException(
+                        message: "Failed address timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutAddressException);
             }
             catch (NullAddressRequestException nullAddressRequestException)
             {
