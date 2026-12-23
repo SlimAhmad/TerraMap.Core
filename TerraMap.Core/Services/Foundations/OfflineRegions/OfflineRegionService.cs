@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,5 +46,12 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
 
             return await this.offlineRegionStorageBroker.SelectAllOfflineRegionsAsync(cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<OfflineRegion> RemoveOfflineRegionAsync(
+            OfflineRegion offlineRegion,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
