@@ -53,11 +53,11 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
                     cancellationToken);
         }, cancellationToken);
 
-        public ValueTask<GeofencePresence> RemoveGeofencePresenceByVehicleIdAsync(
+        public async ValueTask<GeofencePresence> RemoveGeofencePresenceByVehicleIdAsync(
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.geofencePresenceBroker.DeleteGeofencePresenceByVehicleIdAsync(vehicleId, cancellationToken);
         }
     }
 }
