@@ -108,5 +108,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Coordinations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnStartToPlaceIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutNavigationCoordinationException =
+                new TimeoutNavigationCoordinationException(
+                    message: "Failed navigation coordination timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedNavigationCoordinationDependencyException =
+                new NavigationCoordinationDependencyException(
+                    message: "Navigation coordination dependency error occurred, contact support.",
+                    innerException: timeoutNavigationCoordinationException);
+
+            this.placeOrchestrationServiceMock.Setup(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
+                this.navigationCoordinationService.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationCoordinationDependencyException actualNavigationCoordinationDependencyException =
+                await Assert.ThrowsAsync<NavigationCoordinationDependencyException>(
+                    startNavigationSessionToPlaceTask.AsTask);
+
+            // then
+            actualNavigationCoordinationDependencyException.Should().BeEquivalentTo(
+                expectedNavigationCoordinationDependencyException);
+
+            this.placeOrchestrationServiceMock.Verify(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationCoordinationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
