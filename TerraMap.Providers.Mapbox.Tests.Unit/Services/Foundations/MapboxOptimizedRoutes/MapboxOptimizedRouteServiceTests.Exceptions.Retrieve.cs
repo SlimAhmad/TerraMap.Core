@@ -279,5 +279,63 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxOptimi
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateOptimizedRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapboxOptimizedRouteServiceException =
+                new FailedMapboxOptimizedRouteServiceException(
+                    message: "Failed Mapbox optimized route service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapboxOptimizedRouteServiceException =
+                new MapboxOptimizedRouteServiceException(
+                    message: "Mapbox optimized route service error occurred, contact support.",
+                    innerException: failedMapboxOptimizedRouteServiceException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetTripResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.mapboxOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxOptimizedRouteServiceException actualMapboxOptimizedRouteServiceException =
+                await Assert.ThrowsAsync<MapboxOptimizedRouteServiceException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualMapboxOptimizedRouteServiceException.Should().BeEquivalentTo(
+                expectedMapboxOptimizedRouteServiceException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetTripResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxOptimizedRouteServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
