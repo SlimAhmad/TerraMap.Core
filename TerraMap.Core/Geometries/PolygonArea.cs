@@ -25,6 +25,9 @@ namespace TerraMap.Core.Geometries
                 && holes.All(hole => !IsInsideRing(hole, coordinate));
         }
 
+        internal static double GetDistanceInMeters(Polygon polygon, Coordinate coordinate) =>
+            throw new NotImplementedException();
+
         private static bool IsInsideRing(List<Coordinate> ring, Coordinate coordinate)
         {
             double[] longitudes = UnwrapLongitudes(ring);
