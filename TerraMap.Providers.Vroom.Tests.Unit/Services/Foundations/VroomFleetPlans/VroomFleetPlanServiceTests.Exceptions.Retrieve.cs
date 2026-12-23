@@ -232,5 +232,25 @@ namespace TerraMap.Providers.Vroom.Tests.Unit.Services.Foundations.VroomFleetPla
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateFleetPlanRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.vroomFleetPlanService.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveFleetPlanTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
