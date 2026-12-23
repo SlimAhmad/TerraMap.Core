@@ -166,7 +166,8 @@ await renderer.InitializeAsync(mapState);
 ```
 
 - To show it in a `MapComponent`, reference `TerraMap.Maui.Android` or `TerraMap.Avalonia.Android`, call `UseTerraMapAndroid()` on the app builder, and set the renderer as usual. The component then calls `InitializeAsync` itself.
-- Android draws the map above Avalonia controls, so in Avalonia put buttons next to the map, not over it. MAUI controls can lie over it.
+- In Avalonia and MAUI, put your own controls over the map as usual, such as a floating button that comes after the `MapComponent` in a `Grid`. A touch goes to the control that is on top, and to the map elsewhere.
+- In Avalonia, the map lies under everything that Avalonia draws. Other Android views with a surface of their own, such as a video player, then also lie under Avalonia on that screen.
 - [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. The token becomes part of the app.
 - It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
@@ -386,8 +387,6 @@ This is Avalonia. .NET MAUI looks the same, except for the names of the colors:
 | The box of the popup | `Background` | `--terramap-popup-background` | `FrameColor` |
 | The text of the popup | `Foreground` | `--terramap-popup-color` | `TextColor`, not for your own view |
 | The default pin | `Fill` | `--terramap-pin-color` | `PinColor` |
-
-With the Mapbox renderer in Avalonia on Android, popups and pins don't show, because Android draws the map above the controls of Avalonia. Use the raster renderer there, or .NET MAUI.
 
 The samples for Avalonia and .NET MAUI let you choose a pickup point. The Blazor sample has a popup that follows a car at http://localhost:5180/cars, and a pickup point at http://localhost:5180/pickup.
 
