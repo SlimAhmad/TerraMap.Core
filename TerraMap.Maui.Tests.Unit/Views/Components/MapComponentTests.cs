@@ -206,6 +206,28 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
         }
 
         [Fact]
+        public void ShouldShowOtherErrorIfMapFailsOnceConnectionReturns()
+        {
+            // given
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+            mapComponent.ErrorText = "No map today.";
+
+            this.mapRendererMock.SetupSequence(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(new ConnectionException()))
+                    .Returns(ValueTask.FromException(new InvalidOperationException()));
+
+            // when
+            ShowMap(mapComponent);
+            ContentView mapHost = mapComponent.FindByName<ContentView>("MapHost");
+            mapHost.Content.Frame = new Rect(x: 0, y: 0, width: 500, height: 300);
+
+            // then
+            mapComponent.State.Should().Be(ComponentState.Error);
+            mapComponent.FindByName<Label>("Error").Text.Should().Be("No map today.");
+        }
+
+        [Fact]
         public void ShouldShowErrorIfRendererIsNotSupported()
         {
             // given

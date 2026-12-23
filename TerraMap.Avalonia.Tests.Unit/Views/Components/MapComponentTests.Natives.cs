@@ -92,6 +92,32 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
             mapComponent.FindControl<Border>("MapHost").IsVisible.Should().BeTrue();
         }
 
+        [AvaloniaFact]
+        public void ShouldShowOtherErrorIfMapFailsOnceConnectionReturns()
+        {
+            // given
+            var nativeMapRendererMock = new Mock<INativeMapRenderer>();
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: "streets");
+            mapComponent.Renderer = nativeMapRendererMock.Object;
+            mapComponent.ErrorText = "No map today.";
+
+            nativeMapRendererMock.SetupSequence(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(new ConnectionException()))
+                    .Returns(ValueTask.FromException(new InvalidOperationException()));
+
+            // when
+            ShowWindow(mapComponent);
+            var window = (Window)TopLevel.GetTopLevel(mapComponent);
+            window.Content = null;
+            window.Content = mapComponent;
+            Dispatcher.UIThread.RunJobs();
+
+            // then
+            mapComponent.State.Should().Be(ComponentState.Error);
+            mapComponent.FindControl<TextBlock>("Error").Text.Should().Be("No map today.");
+        }
+
         private sealed class ConnectionException : Exception, IMapRendererConnectionException
         { }
     }
