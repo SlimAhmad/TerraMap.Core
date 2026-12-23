@@ -59,6 +59,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                     placeSuggestion.Id,
                     cancellationToken);
 
+            ValidateMapboxFeatureResponse(mapboxFeatureResponse);
+
             return MapboxFeatureMappings.MapToPlace(mapboxFeatureResponse.Features[0]);
         }, cancellationToken);
     }

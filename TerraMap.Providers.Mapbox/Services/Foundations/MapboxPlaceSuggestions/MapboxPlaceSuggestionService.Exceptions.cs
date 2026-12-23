@@ -60,6 +60,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxPlaceSuggestionException);
             }
+            catch (RejectedMapboxPlaceSuggestionException rejectedMapboxPlaceSuggestionException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxPlaceSuggestionException);
+            }
             catch (HttpRequestException httpRequestException)
                 when (httpRequestException.StatusCode is null
                     or HttpStatusCode.Unauthorized
@@ -118,6 +122,20 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             await this.loggingBroker.LogErrorAsync(mapboxPlaceSuggestionValidationException);
 
             return mapboxPlaceSuggestionValidationException;
+        }
+
+        private async ValueTask<MapboxPlaceSuggestionDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var mapboxPlaceSuggestionDependencyValidationException =
+                new MapboxPlaceSuggestionDependencyValidationException(
+                    message: "Mapbox place suggestion dependency validation error occurred, fix the " +
+                        "errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxPlaceSuggestionDependencyValidationException);
+
+            return mapboxPlaceSuggestionDependencyValidationException;
         }
 
         private async ValueTask<MapboxPlaceSuggestionDependencyException> CreateAndLogCriticalDependencyExceptionAsync(

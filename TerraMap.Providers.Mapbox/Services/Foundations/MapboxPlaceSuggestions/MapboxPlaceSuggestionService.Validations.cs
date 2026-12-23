@@ -58,6 +58,15 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                 (Rule: IsInvalid(placeSuggestion.Id), Parameter: nameof(PlaceSuggestion.Id)));
         }
 
+        private static void ValidateMapboxFeatureResponse(MapboxFeatureResponse mapboxFeatureResponse)
+        {
+            if (mapboxFeatureResponse.Features is null)
+            {
+                throw new RejectedMapboxPlaceSuggestionException(
+                    message: "Mapbox place suggestion was rejected: " + mapboxFeatureResponse.Message);
+            }
+        }
+
         private static dynamic IsInvalid(string text) => new
         {
             Condition = string.IsNullOrWhiteSpace(text),
