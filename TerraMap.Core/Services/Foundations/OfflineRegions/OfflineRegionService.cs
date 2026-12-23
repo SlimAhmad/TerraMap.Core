@@ -23,13 +23,17 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<OfflineRegion> AddOfflineRegionAsync(
+        public ValueTask<OfflineRegion> AddOfflineRegionAsync(
             OfflineRegion offlineRegion,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateOfflineRegionOnAdd(offlineRegion);
+
+
             return await this.offlineRegionStorageBroker.InsertOrReplaceOfflineRegionAsync(
                 offlineRegion,
                 cancellationToken);
-        }
+        });
     }
 }
