@@ -12,6 +12,7 @@ using TerraMap.Core.Brokers.Addresses;
 using TerraMap.Core.Brokers.Capabilities;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Geometries;
+using TerraMap.Core.Brokers.FleetPlans;
 using TerraMap.Core.Brokers.Locations;
 using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Brokers.MatchedRoutes;
@@ -27,6 +28,7 @@ using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Brokers.VehicleLocations;
 using TerraMap.Core.Clients.Capabilities;
 using TerraMap.Core.Clients.Geofences;
+using TerraMap.Core.Clients.FleetPlans;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.NavigationSessions;
@@ -41,6 +43,7 @@ using TerraMap.Core.Models.Configurations;
 using TerraMap.Core.Services.Coordinations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using TerraMap.Core.Services.Foundations.FleetPlans;
 using TerraMap.Core.Services.Foundations.Locations;
 using TerraMap.Core.Services.Foundations.MatchedRoutes;
 using TerraMap.Core.Services.Foundations.NavigationSessions;
@@ -92,6 +95,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             PlaceClient = this.serviceProvider.GetRequiredService<IPlaceClient>();
             RouteMatrixClient = this.serviceProvider.GetRequiredService<IRouteMatrixClient>();
             MatchedRouteClient = this.serviceProvider.GetRequiredService<IMatchedRouteClient>();
+            FleetPlanClient = this.serviceProvider.GetRequiredService<IFleetPlanClient>();
             LocationClient = this.serviceProvider.GetRequiredService<ILocationClient>();
             VehicleLocationClient = this.serviceProvider.GetRequiredService<IVehicleLocationClient>();
             GeofenceClient = this.serviceProvider.GetRequiredService<IGeofenceClient>();
@@ -117,6 +121,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public IMatchedRouteClient MatchedRouteClient { get; }
+
+        /// <inheritdoc />
+        public IFleetPlanClient FleetPlanClient { get; }
 
         /// <inheritdoc />
         public ILocationClient LocationClient { get; }
@@ -206,6 +213,11 @@ namespace TerraMap.Core.Clients.TerraMaps
                 services.AddSingleton(terraMapConfiguration.MatchedRouteProvider);
             }
 
+            if (terraMapConfiguration.FleetPlanProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.FleetPlanProvider);
+            }
+
             if (terraMapConfiguration.LocationProvider is not null)
             {
                 services.AddSingleton(terraMapConfiguration.LocationProvider);
@@ -228,6 +240,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<ICapabilityBroker, CapabilityBroker>();
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
+            services.AddTransient<IFleetPlanBroker, FleetPlanBroker>();
             services.AddTransient<ILocationBroker, LocationBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
             services.AddTransient<IMatchedRouteBroker, MatchedRouteBroker>();
@@ -275,6 +288,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddTransient<IAddressService, AddressService>();
             services.AddTransient<ICapabilityService, CapabilityService>();
+            services.AddTransient<IFleetPlanService, FleetPlanService>();
             services.AddTransient<ILocationService, LocationService>();
             services.AddTransient<IMatchedRouteService, MatchedRouteService>();
             services.AddTransient<INavigationSessionService, NavigationSessionService>();
@@ -312,6 +326,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
             services.AddSingleton<IGeofenceClient, GeofenceClient>();
+            services.AddSingleton<IFleetPlanClient, FleetPlanClient>();
             services.AddSingleton<ILocationClient, LocationClient>();
             services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
             services.AddSingleton<INavigationClient, NavigationClient>();
