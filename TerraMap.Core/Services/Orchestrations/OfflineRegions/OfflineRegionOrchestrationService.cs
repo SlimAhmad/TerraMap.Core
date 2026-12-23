@@ -112,10 +112,25 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
 
         public ValueTask<OfflineRegion> RemoveOfflineRegionByIdAsync(
             Guid offlineRegionId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            List<OfflineRegion> offlineRegions =
+                await this.offlineRegionService.RetrieveAllOfflineRegionsAsync(cancellationToken);
+
+            OfflineRegion maybeOfflineRegion =
+                offlineRegions.Find(offlineRegion => offlineRegion.Id == offlineRegionId);
+
+            ValidateOfflineRegionExists(maybeOfflineRegion, offlineRegionId);
+            offlineRegions.Remove(maybeOfflineRegion);
+            await RemoveUnsharedTilesAsync(maybeOfflineRegion, offlineRegions, cancellationToken);
+
+            return await this.offlineRegionService.RemoveOfflineRegionAsync(
+                maybeOfflineRegion,
+                cancellationToken);
+        }, cancellationToken);
 
         private async ValueTask<List<TileCoordinate>> GetTileCoordinatesAsync(OfflineRegion offlineRegion)
         {
@@ -184,6 +199,33 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
                 CreatedDate = offlineRegion.CreatedDate,
                 UpdatedDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync()
             };
+        }
+
+        private async ValueTask RemoveUnsharedTilesAsync(
+            OfflineRegion offlineRegion,
+            List<OfflineRegion> otherOfflineRegions,
+            CancellationToken cancellationToken)
+        {
+            var sharedTiles = new HashSet<(int Zoom, long X, long Y)>();
+
+            foreach (OfflineRegion otherOfflineRegion in otherOfflineRegions)
+            {
+                List<TileCoordinate> otherTileCoordinates =
+                    await GetTileCoordinatesAsync(otherOfflineRegion);
+
+                sharedTiles.UnionWith(otherTileCoordinates.Select(tileCoordinate =>
+                    (tileCoordinate.Zoom, tileCoordinate.X, tileCoordinate.Y)));
+            }
+
+            foreach (TileCoordinate tileCoordinate in await GetTileCoordinatesAsync(offlineRegion))
+            {
+                if (sharedTiles.Contains((tileCoordinate.Zoom, tileCoordinate.X, tileCoordinate.Y)) is false)
+                {
+                    await this.tileStorageService.RemoveTileByCoordinateAsync(
+                        tileCoordinate,
+                        cancellationToken);
+                }
+            }
         }
     }
 }
