@@ -71,11 +71,13 @@ namespace TerraMap.Providers.Vroom
         public FleetPlanCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<FleetPlan> GetFleetPlanAsync(
+        public async ValueTask<FleetPlan> GetFleetPlanAsync(
             FleetPlanRequest fleetPlanRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.vroomFleetPlanService.RetrieveFleetPlanAsync(
+                    fleetPlanRequest,
+                    cancellationToken);
         }
 
         /// <summary>
