@@ -182,7 +182,8 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
 
             var invalidSceneException =
                 new InvalidSceneException(
-                    message: $"Source {someId} has type RasterTiles, only sources of type Features have features to change.");
+                    message: $"Source {someId} has type RasterTiles, "
+                        + "only sources of type Features have features to change.");
 
             var expectedSceneValidationException =
                 new SceneValidationException(
