@@ -29,6 +29,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteRequestOnRetrieve(routeRequest);
 
             string coordinates = MapToMapboxCoordinates(routeRequest.Waypoints);
