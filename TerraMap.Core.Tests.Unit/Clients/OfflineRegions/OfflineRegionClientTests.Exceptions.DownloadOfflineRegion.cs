@@ -1,0 +1,62 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.OfflineRegions;
+using TerraMap.Core.Models.Clients.OfflineRegions.Exceptions;
+using Tynamix.ObjectFiller;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
+{
+    public partial class OfflineRegionClientTests
+    {
+        [Theory]
+        [MemberData(nameof(ValidationExceptions))]
+        public async Task ShouldThrowValidationExceptionOnDownloadIfValidationErrorOccursAsync(
+            Xeption validationException)
+        {
+            // given
+            OfflineRegion someOfflineRegion = new Filler<OfflineRegion>().WithDates().Create();
+            IProgress<OfflineRegion> someProgress = new Progress<OfflineRegion>();
+            var innerException = validationException.InnerException as Xeption;
+
+            var expectedOfflineRegionClientValidationException =
+                new OfflineRegionClientValidationException(
+                    message: "Offline region client validation error occurred, fix the errors and try again.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.offlineRegionOrchestrationServiceMock.Setup(service =>
+                service.DownloadOfflineRegionAsync(someOfflineRegion, someProgress, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(validationException);
+
+            // when
+            ValueTask<OfflineRegion> downloadOfflineRegionTask =
+                this.offlineRegionClient.DownloadOfflineRegionAsync(
+                    someOfflineRegion, someProgress,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionClientValidationException actualOfflineRegionClientValidationException =
+                await Assert.ThrowsAsync<OfflineRegionClientValidationException>(
+                    downloadOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionClientValidationException.Should().BeEquivalentTo(
+                expectedOfflineRegionClientValidationException);
+
+            this.offlineRegionOrchestrationServiceMock.Verify(service =>
+                service.DownloadOfflineRegionAsync(someOfflineRegion, someProgress, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
+    }
+}

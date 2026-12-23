@@ -7,6 +7,7 @@ using System;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Core.Clients.OfflineRegions;
+using TerraMap.Core.Models.Services.Orchestrations.OfflineRegions.Exceptions;
 using TerraMap.Core.Services.Orchestrations.OfflineRegions;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -27,6 +28,18 @@ namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
                     .BuildServiceProvider();
 
             this.offlineRegionClient = new OfflineRegionClient(serviceProvider);
+        }
+
+        public static TheoryData<Xeption> ValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new OfflineRegionOrchestrationValidationException(GetRandomString(), innerException),
+                new OfflineRegionOrchestrationDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
