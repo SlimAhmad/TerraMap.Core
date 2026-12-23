@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Providers.Valhalla.Models.Brokers.Valhallas;
 using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaOptimizedRoutes.Exceptions;
 
 namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRoutes
@@ -28,6 +29,16 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             Validate(
                 (Rule: IsInvalid(optimizedRouteRequest.Stops),
                     Parameter: nameof(OptimizedRouteRequest.Stops)));
+        }
+
+        private static void ValidateValhallaTripResponse(ValhallaTripResponse valhallaTripResponse)
+        {
+            if (valhallaTripResponse.Code is not (SuccessCode or NoTripsCode or NoRouteCode or NoSegmentCode))
+            {
+                throw new RejectedValhallaOptimizedRouteException(
+                    message: "Valhalla optimized route request was rejected by the server: " +
+                        $"{valhallaTripResponse.Code} {valhallaTripResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> stops) => new

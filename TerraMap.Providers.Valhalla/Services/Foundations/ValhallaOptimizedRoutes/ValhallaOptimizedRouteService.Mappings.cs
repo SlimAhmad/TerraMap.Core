@@ -14,6 +14,9 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
     internal partial class ValhallaOptimizedRouteService
     {
         private const string SuccessCode = "Ok";
+        private const string NoTripsCode = "NoTrips";
+        private const string NoRouteCode = "NoRoute";
+        private const string NoSegmentCode = "NoSegment";
         private const string ResponseFormat = "osrm";
         private const string ResponseShapeFormat = "geojson";
 

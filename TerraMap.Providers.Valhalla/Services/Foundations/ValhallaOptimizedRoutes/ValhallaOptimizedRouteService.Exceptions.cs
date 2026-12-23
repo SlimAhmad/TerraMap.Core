@@ -29,6 +29,10 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidValhallaOptimizedRouteRequestException);
             }
+            catch (RejectedValhallaOptimizedRouteException rejectedValhallaOptimizedRouteException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedValhallaOptimizedRouteException);
+            }
         }
 
         private async ValueTask<ValhallaOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -42,6 +46,20 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             await this.loggingBroker.LogErrorAsync(valhallaOptimizedRouteValidationException);
 
             return valhallaOptimizedRouteValidationException;
+        }
+
+        private async ValueTask<ValhallaOptimizedRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var valhallaOptimizedRouteDependencyValidationException =
+                new ValhallaOptimizedRouteDependencyValidationException(
+                    message: "Valhalla optimized route dependency validation error occurred, " +
+                        "fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(valhallaOptimizedRouteDependencyValidationException);
+
+            return valhallaOptimizedRouteDependencyValidationException;
         }
     }
 }
