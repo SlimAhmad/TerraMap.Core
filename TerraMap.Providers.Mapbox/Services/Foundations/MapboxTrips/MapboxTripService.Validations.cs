@@ -54,6 +54,15 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
                 (Rule: IsInvalid(tripId), Parameter: nameof(MapboxTrip.Id)));
         }
 
+        private static void ValidateTripIsFound(object maybeTrip, Guid tripId)
+        {
+            if (maybeTrip is null)
+            {
+                throw new NotFoundMapboxTripException(
+                    message: $"Mapbox trip with id {tripId} isn't running.");
+            }
+        }
+
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new
         {
             Condition = waypoints is not { Count: > 0 } || waypoints.Contains(null),

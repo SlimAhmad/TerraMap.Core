@@ -54,6 +54,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             MapboxTripProgress mapboxTripProgress =
                 await this.mapboxTripBroker.GetTripProgressByIdAsync(tripId, cancellationToken);
 
+            ValidateTripIsFound(mapboxTripProgress, tripId);
+
             return MapToMapboxTripUpdate(tripId, mapboxTripProgress);
         }, cancellationToken);
 

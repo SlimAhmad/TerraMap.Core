@@ -56,6 +56,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxTripException);
             }
+            catch (NotFoundMapboxTripException notFoundMapboxTripException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notFoundMapboxTripException);
+            }
             catch (RejectedMapboxTripException rejectedMapboxTripException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxTripException);
