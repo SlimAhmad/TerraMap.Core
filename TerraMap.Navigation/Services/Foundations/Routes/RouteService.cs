@@ -23,10 +23,13 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Route>> RetrieveRoutesAsync(
+        public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateRouteRequestOnRetrieve(routeRequest);
+
             RouteCapabilities routeCapabilities =
                 await this.routeBroker.GetRouteCapabilitiesAsync(cancellationToken);
 
@@ -34,6 +37,6 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
                 await this.routeBroker.GetRoutesAsync(routeRequest, cancellationToken);
 
             return routes;
-        }
+        });
     }
 }
