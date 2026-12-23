@@ -8,7 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Locations;
+using TerraMap.Core.Models.Clients.Locations.Exceptions;
+using TerraMap.Core.Models.Services.Processings.Locations.Exceptions;
 using TerraMap.Core.Services.Processings.Locations;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.Locations
 {
@@ -29,13 +32,30 @@ namespace TerraMap.Core.Clients.Locations
 
         private async ValueTask<T> TryCatchAsync<T>(Func<ILocationProcessingService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            ILocationProcessingService locationProcessingService =
-                serviceScope.ServiceProvider.GetRequiredService<ILocationProcessingService>();
+                ILocationProcessingService locationProcessingService =
+                    serviceScope.ServiceProvider.GetRequiredService<ILocationProcessingService>();
 
-            return await returningFunction(locationProcessingService);
+                return await returningFunction(locationProcessingService);
+            }
+            catch (LocationProcessingDependencyValidationException locationProcessingDependencyValidationException)
+            {
+                throw CreateLocationClientValidationException(
+                    locationProcessingDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static LocationClientValidationException CreateLocationClientValidationException(
+            Xeption innerException)
+        {
+            return new LocationClientValidationException(
+                message: "Location client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
