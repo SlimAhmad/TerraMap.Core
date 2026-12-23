@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using Microsoft.Extensions.Logging;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
 
 namespace TerraMap.Core.Models.Configurations
@@ -17,6 +18,11 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of map tiles, or null if the app doesn't use tiles.
         /// </summary>
         public ITileProvider TileProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of routes, or null if the app doesn't use routes.
+        /// </summary>
+        public IRouteProvider RouteProvider { get; set; }
 
         /// <summary>
         /// Gets or sets how many bytes of tiles may be kept in memory. The default is 64 MiB.

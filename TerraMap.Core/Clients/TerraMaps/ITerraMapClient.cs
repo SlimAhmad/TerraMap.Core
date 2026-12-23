@@ -5,6 +5,7 @@
 
 using System;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Routes;
 using TerraMap.Core.Clients.Tiles;
 
 namespace TerraMap.Core.Clients.TerraMaps
@@ -18,6 +19,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for what the registered providers can do.
         /// </summary>
         ICapabilityClient CapabilityClient { get; }
+
+        /// <summary>
+        /// Gets the client for routes.
+        /// </summary>
+        IRouteClient RouteClient { get; }
 
         /// <summary>
         /// Gets the client for map tiles.
