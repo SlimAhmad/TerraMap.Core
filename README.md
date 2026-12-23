@@ -295,7 +295,7 @@ The Blazor sample shows both cases. Open http://localhost:5180/cars for many car
 
 ## Build and test
 
-You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
+You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. With `TERRAMAP_MAPBOX_TOKEN` set, they also ask Mapbox for routes, travel times, addresses and places. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
 
 ```bash
 dotnet build
