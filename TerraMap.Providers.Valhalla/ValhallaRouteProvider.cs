@@ -117,6 +117,22 @@ namespace TerraMap.Providers.Valhalla
                 ],
 
                 MaximumWaypointCount = valhallaConfiguration.MaximumWaypointCount,
+
+                VehicleLimits = new Dictionary<RouteProfile, List<RouteVehicleLimit>>
+                {
+                    [RouteProfile.Driving] = [RouteVehicleLimit.Height, RouteVehicleLimit.Width],
+
+                    [RouteProfile.Trucking] =
+                    [
+                        RouteVehicleLimit.Height,
+                        RouteVehicleLimit.Width,
+                        RouteVehicleLimit.Length,
+                        RouteVehicleLimit.Weight,
+                        RouteVehicleLimit.AxleLoad,
+                        RouteVehicleLimit.HazardousGoods
+                    ]
+                },
+
                 IsAlternativesSupported = true,
                 Attribution = valhallaConfiguration.Attribution
             };
