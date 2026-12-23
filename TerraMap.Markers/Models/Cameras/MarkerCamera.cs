@@ -24,7 +24,8 @@ namespace TerraMap.Markers.Models.Cameras
         public double Zoom { get; set; } = 16;
 
         /// <summary>
-        /// Gets or sets the tilt in degrees. Zero looks straight down.
+        /// Gets or sets the tilt in degrees. Zero looks straight down, and is the only value that the
+        /// raster renderer takes.
         /// </summary>
         public double Pitch { get; set; }
 
