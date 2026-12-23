@@ -126,6 +126,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     "3.4,6.5;-0.0000001,-6.25",
                     true,
                     inputRouteRequest.Language,
+                    It.IsAny<RouteVehicle>(),
                     cancellationToken))
                         .ReturnsAsync(mapboxRouteResponse);
 
@@ -142,6 +143,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     "3.4,6.5;-0.0000001,-6.25",
                     true,
                     inputRouteRequest.Language,
+                    It.IsAny<RouteVehicle>(),
                     cancellationToken),
                         Times.Once);
 
@@ -163,6 +165,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                         .ReturnsAsync(mapboxRouteResponse);
 
@@ -190,6 +193,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                         .ReturnsAsync(new MapboxRouteResponse { Code = "NoRoute" });
 
@@ -205,6 +209,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     false,
                     null,
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()),
                         Times.Once);
         }

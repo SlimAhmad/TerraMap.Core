@@ -17,6 +17,7 @@ namespace TerraMap.Providers.Mapbox.Brokers.Mapboxes
             string coordinates,
             bool isAlternativesIncluded,
             string language,
+            RouteVehicle routeVehicle,
             CancellationToken cancellationToken = default);
     }
 }
