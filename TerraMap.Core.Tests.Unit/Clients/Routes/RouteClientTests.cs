@@ -1,0 +1,35 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using TerraMap.Core.Clients.Routes;
+using TerraMap.Core.Services.Processings.Routes;
+using Tynamix.ObjectFiller;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Clients.Routes
+{
+    public partial class RouteClientTests
+    {
+        private readonly Mock<IRouteProcessingService> routeProcessingServiceMock;
+        private readonly IRouteClient routeClient;
+
+        public RouteClientTests()
+        {
+            this.routeProcessingServiceMock = new Mock<IRouteProcessingService>();
+
+            ServiceProvider serviceProvider = new ServiceCollection()
+                .AddTransient(_ => this.routeProcessingServiceMock.Object)
+                    .BuildServiceProvider();
+
+            this.routeClient = new RouteClient(serviceProvider);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
+    }
+}
