@@ -12,6 +12,7 @@ using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Abstractions.VehicleLocations;
 
 namespace TerraMap.Core.Models.Configurations
 {
@@ -54,6 +55,12 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of locations, or null if the app doesn't use locations.
         /// </summary>
         public ILocationProvider LocationProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of the locations of many vehicles, or null if the app doesn't track
+        /// them.
+        /// </summary>
+        public IVehicleLocationProvider VehicleLocationProvider { get; set; }
 
         /// <summary>
         /// Gets or sets the source of turn-by-turn navigation, or null if the app doesn't navigate.
