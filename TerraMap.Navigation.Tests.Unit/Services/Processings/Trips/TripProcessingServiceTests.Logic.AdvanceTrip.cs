@@ -189,6 +189,33 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
                     Times.Once);
         }
 
+        [Theory]
+        [InlineData(RouteManeuverDirection.Straight)]
+        [InlineData(RouteManeuverDirection.None)]
+        public async Task ShouldSayContinueOnAdvanceIfTurnGoesStraightAsync(RouteManeuverDirection direction)
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Trip storedTrip = CreateRandomTrip();
+            storedTrip.Route.Legs[0].Steps[1].ManeuverDirection = direction;
+            Location inputLocation = CreateRandomLocation();
+            SetupPosition(storedTrip, distanceFromStart: 970, distanceFromRoute: 0);
+
+            // when
+            Trip actualTrip =
+                await this.tripProcessingService.AdvanceTripAsync(
+                    storedTrip.Id,
+                    inputLocation,
+                    cancellationToken);
+
+            // then
+            actualTrip.VoiceInstruction.Text.Should().Be("Continue straight onto Main Street.");
+
+            this.tripServiceMock.Verify(service =>
+                service.ModifyTripAsync(storedTrip, cancellationToken),
+                    Times.Once);
+        }
+
         [Fact]
         public async Task ShouldArriveOnAdvanceAsync()
         {
