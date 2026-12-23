@@ -63,9 +63,14 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
 
         public ValueTask<NavigationSession> StartNavigationSessionAsync(
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.navigationSessionProcessingService.StartNavigationSessionAsync(
+                navigationRequest,
+                cancellationToken);
+        }, cancellationToken);
     }
 }
