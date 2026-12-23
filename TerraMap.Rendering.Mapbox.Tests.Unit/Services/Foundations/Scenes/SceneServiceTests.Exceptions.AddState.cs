@@ -122,6 +122,50 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
+        public async Task ShouldThrowDependencyExceptionOnAddStateIfConnectionIsMissingAndLogItAsync()
+        {
+            // given
+            var mapboxConnectionException = new MapboxConnectionException(GetRandomString());
+            MapState someMapState = CreateRandomMapState();
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.SelectIsMapCreatedAsync())
+                    .ThrowsAsync(mapboxConnectionException);
+
+            var disconnectedSceneException =
+                new DisconnectedSceneException(
+                    message: "The map can't load without an internet connection.",
+                    innerException: mapboxConnectionException,
+                    data: mapboxConnectionException.Data);
+
+            var expectedSceneDependencyException =
+                new SceneDependencyException(
+                    message: "Scene dependency error occurred, contact support.",
+                    innerException: disconnectedSceneException);
+
+            // when
+            ValueTask addStateTask =
+                this.sceneService.AddStateAsync(someMapState, TestContext.Current.CancellationToken);
+
+            SceneDependencyException actualSceneDependencyException =
+                await Assert.ThrowsAsync<SceneDependencyException>(
+                    addStateTask.AsTask);
+
+            // then
+            actualSceneDependencyException.Should().BeEquivalentTo(
+                expectedSceneDependencyException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedSceneDependencyException))),
+                        Times.Once);
+
+            VerifyMapIsCreatedRead();
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task ShouldThrowDependencyExceptionOnAddStateIfTimeoutOccursAndLogItAsync()
         {
             // given
