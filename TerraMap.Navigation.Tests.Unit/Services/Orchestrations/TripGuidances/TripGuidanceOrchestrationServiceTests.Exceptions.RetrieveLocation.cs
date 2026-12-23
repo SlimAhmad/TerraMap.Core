@@ -155,5 +155,25 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripGuidances
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = new LocationRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.tripGuidanceOrchestrationService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveLocationTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
