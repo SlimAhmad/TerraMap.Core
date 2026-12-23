@@ -97,5 +97,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
 
             this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRemoveByIdIfServiceErrorOccursAsync()
+        {
+            // given
+            Guid someOfflineRegionId = Guid.NewGuid();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedOfflineRegionClientServiceException =
+                new OfflineRegionClientServiceException(
+                    message: "Offline region client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.offlineRegionOrchestrationServiceMock.Setup(service =>
+                service.RemoveOfflineRegionByIdAsync(someOfflineRegionId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OfflineRegion> removeOfflineRegionByIdTask =
+                this.offlineRegionClient.RemoveOfflineRegionByIdAsync(
+                    someOfflineRegionId,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionClientServiceException actualOfflineRegionClientServiceException =
+                await Assert.ThrowsAsync<OfflineRegionClientServiceException>(
+                    removeOfflineRegionByIdTask.AsTask);
+
+            // then
+            actualOfflineRegionClientServiceException.Should().BeEquivalentTo(
+                expectedOfflineRegionClientServiceException);
+
+            this.offlineRegionOrchestrationServiceMock.Verify(service =>
+                service.RemoveOfflineRegionByIdAsync(someOfflineRegionId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRemoveByIdAsync()
+        {
+            // given
+            Guid someOfflineRegionId = Guid.NewGuid();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.offlineRegionOrchestrationServiceMock.Setup(service =>
+                service.RemoveOfflineRegionByIdAsync(someOfflineRegionId, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<OfflineRegion> removeOfflineRegionByIdTask =
+                this.offlineRegionClient.RemoveOfflineRegionByIdAsync(someOfflineRegionId, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    removeOfflineRegionByIdTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
