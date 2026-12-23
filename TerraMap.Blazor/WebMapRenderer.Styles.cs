@@ -30,5 +30,14 @@ namespace TerraMap.Blazor
                 () => this.mapOrchestrationService.ModifyStyleByTypeAsync(mapStyleType, cancellationToken),
                 cancellationToken);
         }
+
+        private protected ValueTask ChangeStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyStyleOptionsAsync(mapStyleOptions, cancellationToken),
+                cancellationToken);
+        }
     }
 }

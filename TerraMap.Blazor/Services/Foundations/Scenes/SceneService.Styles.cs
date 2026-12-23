@@ -39,5 +39,17 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             return maybeMapStyle;
         },
         cancellationToken);
+
+        public ValueTask ModifyStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStyleOptionsOnModify(mapStyleOptions);
+            await ValidateMapIsCreatedAsync();
+            await this.webMapBroker.UpdateStyleOptionsAsync(mapStyleOptions, cancellationToken);
+        },
+        cancellationToken);
     }
 }

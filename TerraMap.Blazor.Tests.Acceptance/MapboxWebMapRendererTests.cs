@@ -11,7 +11,9 @@ using Microsoft.JSInterop;
 using Microsoft.Playwright;
 using SkiaSharp;
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Models.Renderers.Exceptions;
 using TerraMap.Blazor.Tests.Acceptance.Brokers.Browsers;
@@ -104,6 +106,66 @@ namespace TerraMap.Blazor.Tests.Acceptance
             await WaitForColorsAsync(SKColors.White, center);
         }
 
+        [Fact]
+        public async Task ShouldChangeLightAndKeepColorsOfAppAsync()
+        {
+            RequireDrawing();
+
+            // given
+            await AddFeaturesAsync();
+            var zonePoint = new ScreenPoint(X: 220, Y: 150);
+            var stylePoint = new ScreenPoint(X: 5, Y: 5);
+            await StyledMapRenderer.SetStyleAsync(MapStyleType.Streets, TestContext.Current.CancellationToken);
+            await WaitUntilAsync(async () => GetBrightness(await GetColorAsync(stylePoint)) is > 100 and < 250);
+
+            // when
+            await SetLightAsync(MapLightType.Night);
+
+            // then
+            await WaitUntilAsync(async () => GetBrightness(await GetColorAsync(stylePoint)) < 80);
+            await WaitForColorsAsync(SKColors.Red, zonePoint);
+            await SetLightAsync(MapLightType.Day);
+            await WaitUntilAsync(async () => GetBrightness(await GetColorAsync(stylePoint)) > 100);
+        }
+
+        [Fact]
+        public async Task ShouldKeepLightWhenStyleChangesAsync()
+        {
+            RequireDrawing();
+
+            // given
+            var stylePoint = new ScreenPoint(X: 5, Y: 5);
+
+            // when
+            await SetLightAsync(MapLightType.Night);
+            await StyledMapRenderer.SetStyleAsync(MapStyleType.Light, TestContext.Current.CancellationToken);
+            await WaitUntilAsync(async () => GetBrightness(await GetColorAsync(stylePoint)) is > 100 and < 250);
+            await StyledMapRenderer.SetStyleAsync(MapStyleType.Streets, TestContext.Current.CancellationToken);
+
+            // then
+            await WaitUntilAsync(async () => GetBrightness(await GetColorAsync(stylePoint)) < 80);
+        }
+
+        [Fact]
+        public async Task ShouldKeepLayerOnGroundBelowOtherLayersAsync()
+        {
+            RequireDrawing();
+
+            // given
+            var zonePoint = new ScreenPoint(X: 220, Y: 150);
+            await AddFeaturesAsync();
+            await StyledMapRenderer.SetStyleAsync(MapStyleType.Streets, TestContext.Current.CancellationToken);
+            await WaitForColorsAsync(SKColors.Red, zonePoint);
+
+            // when
+            await AddGroundLayerAsync();
+
+            // then
+            await WaitForColorsAsync(SKColors.Red, zonePoint);
+            await StyledMapRenderer.RemoveLayerByIdAsync("zones", TestContext.Current.CancellationToken);
+            await WaitForColorsAsync(SKColors.Blue, zonePoint);
+        }
+
         protected override IWebMapRenderer CreateRenderer(
             Dictionary<string, ITerraMapClient> terraMapClients,
             IJSRuntime jsRuntime)
@@ -127,6 +189,40 @@ namespace TerraMap.Blazor.Tests.Acceptance
 
             return bitmap.GetPixel((int)screenPoint.X, (int)screenPoint.Y);
         }
+
+        private async ValueTask AddGroundLayerAsync()
+        {
+            var groundLayer = new MapLayer
+            {
+                Id = "ground",
+                SourceId = "features",
+                Type = MapLayerType.Fill,
+                Order = 3,
+                IsOnGround = true,
+                IsVisible = true,
+                MaximumZoom = 22,
+
+                StyleProperties = new Dictionary<string, object>
+                {
+                    [MapStyleProperties.FillColor] = "#0000FF"
+                }
+            };
+
+            await StyledMapRenderer.AddOrUpdateLayerAsync(groundLayer, TestContext.Current.CancellationToken);
+        }
+
+        private async ValueTask SetLightAsync(MapLightType mapLightType)
+        {
+            var mapStyleOptions = new MapStyleOptions();
+            mapStyleOptions.Light = mapLightType;
+
+            await ((IAdjustableMapRenderer)StyledMapRenderer).SetStyleOptionsAsync(
+                mapStyleOptions,
+                TestContext.Current.CancellationToken);
+        }
+
+        private static int GetBrightness(SKColor color) =>
+            (color.Red + color.Green + color.Blue) / 3;
 
         /// <summary>
         /// Some styles of Mapbox light the map, which changes the colors of the app a little.
