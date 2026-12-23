@@ -65,6 +65,16 @@ namespace TerraMap.Core.Clients.Places
                 throw CreatePlaceClientValidationException(
                     placeOrchestrationDependencyValidationException.InnerException as Xeption);
             }
+            catch (PlaceOrchestrationDependencyException placeOrchestrationDependencyException)
+            {
+                throw CreatePlaceClientDependencyException(
+                    placeOrchestrationDependencyException.InnerException as Xeption);
+            }
+            catch (PlaceOrchestrationServiceException placeOrchestrationServiceException)
+            {
+                throw CreatePlaceClientDependencyException(
+                    placeOrchestrationServiceException.InnerException as Xeption);
+            }
         }
 
         private static PlaceClientValidationException CreatePlaceClientValidationException(
@@ -72,6 +82,15 @@ namespace TerraMap.Core.Clients.Places
         {
             return new PlaceClientValidationException(
                 message: "Place client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static PlaceClientDependencyException CreatePlaceClientDependencyException(
+            Xeption innerException)
+        {
+            return new PlaceClientDependencyException(
+                message: "Place client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
