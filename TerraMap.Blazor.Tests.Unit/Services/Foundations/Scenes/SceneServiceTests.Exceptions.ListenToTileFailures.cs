@@ -33,7 +33,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfMapLibreRejectsItAndLogItAsync()
+        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfRejectedAndLogItAsync()
         {
             // given
             Action<MapTileFailure> someTileFailureHandler = _ => { };

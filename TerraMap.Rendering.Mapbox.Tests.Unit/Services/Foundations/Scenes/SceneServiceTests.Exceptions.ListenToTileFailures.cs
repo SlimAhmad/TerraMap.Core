@@ -33,7 +33,7 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfMapboxRejectsChangeAndLogItAsync()
+        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfRejectedAndLogItAsync()
         {
             // given
             Action<MapTileFailure> someTileFailureHandler = _ => { };
