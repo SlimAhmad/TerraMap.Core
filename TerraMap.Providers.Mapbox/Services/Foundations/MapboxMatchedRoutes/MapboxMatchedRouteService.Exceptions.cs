@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxMatchedRoutes.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxMatchedRouteException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxMatchedRouteDependencyException =
+                    new FailedMapboxMatchedRouteDependencyException(
+                        message: "Failed Mapbox matched route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxMatchedRouteDependencyException);
+            }
         }
 
         private async ValueTask<MapboxMatchedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             await this.loggingBroker.LogErrorAsync(mapboxMatchedRouteDependencyValidationException);
 
             return mapboxMatchedRouteDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxMatchedRouteDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxMatchedRouteDependencyException =
+                new MapboxMatchedRouteDependencyException(
+                    message: "Mapbox matched route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxMatchedRouteDependencyException);
+
+            return mapboxMatchedRouteDependencyException;
         }
     }
 }
