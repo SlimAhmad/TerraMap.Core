@@ -22,5 +22,16 @@ namespace TerraMap.Packages.Tests.Acceptance
             this.packageFixture.PackagePaths.Should().NotBeEmpty();
             packagesWithoutNotices.Should().BeEmpty();
         }
+
+        [Fact]
+        public void ShouldIncludeReadmeInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutReadme = FindPackagesWithoutFile("README.md");
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutReadme.Should().BeEmpty();
+        }
     }
 }
