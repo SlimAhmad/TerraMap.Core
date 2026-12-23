@@ -1,0 +1,77 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using KellermanSoftware.CompareNetObjects;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Valhalla.Models.Brokers.Valhallas;
+using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaRoutes.Exceptions;
+
+namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaRoutes
+{
+    public partial class ValhallaRouteServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfServerRejectsAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRouteRequest();
+
+            var valhallaRouteResponse = new ValhallaRouteResponse
+            {
+                Code = "DistanceExceeded",
+                Message = GetRandomString()
+            };
+
+            var rejectedValhallaRouteException =
+                new RejectedValhallaRouteException(
+                    message: "Valhalla route request was rejected by the server: " +
+                        $"DistanceExceeded {valhallaRouteResponse.Message}");
+
+            var expectedValhallaRouteDependencyValidationException =
+                new ValhallaRouteDependencyValidationException(
+                    message: "Valhalla route dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedValhallaRouteException);
+
+            this.valhallaBrokerMock.Setup(broker =>
+                broker.PostRouteRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(valhallaRouteResponse);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.valhallaRouteService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            ValhallaRouteDependencyValidationException actualValhallaRouteDependencyValidationException =
+                await Assert.ThrowsAsync<ValhallaRouteDependencyValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualValhallaRouteDependencyValidationException.Should().BeEquivalentTo(
+                expectedValhallaRouteDependencyValidationException);
+
+            this.valhallaBrokerMock.Verify(broker =>
+                broker.PostRouteRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedValhallaRouteDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
