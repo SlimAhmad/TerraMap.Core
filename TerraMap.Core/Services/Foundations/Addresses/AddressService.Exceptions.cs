@@ -78,6 +78,16 @@ namespace TerraMap.Core.Services.Foundations.Addresses
 
                 throw await CreateAndLogDependencyExceptionAsync(failedAddressDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedAddressServiceException =
+                    new FailedAddressServiceException(
+                        message: "Failed address service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedAddressServiceException);
+            }
         }
 
         private async ValueTask<AddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -117,6 +127,19 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             await this.loggingBroker.LogErrorAsync(addressDependencyException);
 
             return addressDependencyException;
+        }
+
+        private async ValueTask<AddressServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var addressServiceException =
+                new AddressServiceException(
+                    message: "Address service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(addressServiceException);
+
+            return addressServiceException;
         }
     }
 }
