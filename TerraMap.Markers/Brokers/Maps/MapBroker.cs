@@ -14,7 +14,7 @@ using TerraMap.Markers.Models.Services.Foundations.MarkerLayers;
 
 namespace TerraMap.Markers.Brokers.Maps
 {
-    internal class MapBroker : IMapBroker
+    internal partial class MapBroker : IMapBroker
     {
         private const double MaximumZoom = 30;
         private readonly IMapRenderer mapRenderer;

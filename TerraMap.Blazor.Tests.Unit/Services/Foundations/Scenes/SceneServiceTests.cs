@@ -211,6 +211,16 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
         private static Expression<Func<T, bool>> SameAs<T>(T expected) =>
             actual => new CompareLogic().Compare(expected, actual).AreEqual;
 
+        private static FeatureCamera CreateRandomFeatureCamera()
+        {
+            return new FeatureCamera
+            {
+                Zoom = new IntRange(min: 1, max: 20).GetValue(),
+                Pitch = new IntRange(min: 0, max: 60).GetValue(),
+                BearingPropertyName = GetRandomString()
+            };
+        }
+
         private void VerifyNoOtherCalls()
         {
             this.webMapBrokerMock.VerifyNoOtherCalls();

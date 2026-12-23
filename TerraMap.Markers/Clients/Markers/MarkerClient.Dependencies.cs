@@ -13,6 +13,7 @@ using TerraMap.Markers.Brokers.Loggings;
 using TerraMap.Markers.Brokers.Maps;
 using TerraMap.Markers.Brokers.MarkerMovements;
 using TerraMap.Markers.Models.Configurations;
+using TerraMap.Markers.Services.Foundations.MarkerCameras;
 using TerraMap.Markers.Services.Foundations.MarkerLayers;
 using TerraMap.Markers.Services.Foundations.MarkerMovements;
 using TerraMap.Markers.Services.Orchestrations.Markers;
@@ -49,6 +50,7 @@ namespace TerraMap.Markers.Clients.Markers
         {
             services.AddTransient<IMarkerMovementService, MarkerMovementService>();
             services.AddTransient<IMarkerLayerService, MarkerLayerService>();
+            services.AddTransient<IMarkerCameraService, MarkerCameraService>();
             services.AddTransient<IMarkerOrchestrationService, MarkerOrchestrationService>();
         }
     }

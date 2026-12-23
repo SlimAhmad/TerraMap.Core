@@ -10,9 +10,11 @@ using Moq;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Markers.Brokers.Loggings;
+using TerraMap.Markers.Models.Services.Foundations.MarkerCameras.Exceptions;
 using TerraMap.Markers.Models.Services.Foundations.MarkerLayers.Exceptions;
 using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
 using TerraMap.Markers.Models.Services.Foundations.MarkerMovements.Exceptions;
+using TerraMap.Markers.Services.Foundations.MarkerCameras;
 using TerraMap.Markers.Services.Foundations.MarkerLayers;
 using TerraMap.Markers.Services.Foundations.MarkerMovements;
 using TerraMap.Markers.Services.Orchestrations.Markers;
@@ -25,6 +27,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
     {
         private readonly Mock<IMarkerMovementService> markerMovementServiceMock;
         private readonly Mock<IMarkerLayerService> markerLayerServiceMock;
+        private readonly Mock<IMarkerCameraService> markerCameraServiceMock;
         private readonly Mock<ILoggingBroker> loggingBrokerMock;
         private readonly IMarkerOrchestrationService markerOrchestrationService;
 
@@ -32,11 +35,13 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
         {
             this.markerMovementServiceMock = new Mock<IMarkerMovementService>();
             this.markerLayerServiceMock = new Mock<IMarkerLayerService>();
+            this.markerCameraServiceMock = new Mock<IMarkerCameraService>();
             this.loggingBrokerMock = new Mock<ILoggingBroker>();
 
             this.markerOrchestrationService = new MarkerOrchestrationService(
                 markerMovementService: this.markerMovementServiceMock.Object,
                 markerLayerService: this.markerLayerServiceMock.Object,
+                markerCameraService: this.markerCameraServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
@@ -48,7 +53,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
             {
                 new MarkerMovementValidationException(GetRandomString(), innerException),
                 new MarkerLayerValidationException(GetRandomString(), innerException),
-                new MarkerLayerDependencyValidationException(GetRandomString(), innerException)
+                new MarkerLayerDependencyValidationException(GetRandomString(), innerException),
+                new MarkerCameraValidationException(GetRandomString(), innerException),
+                new MarkerCameraDependencyValidationException(GetRandomString(), innerException)
             };
         }
 
@@ -61,7 +68,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                 new MarkerMovementDependencyException(GetRandomString(), innerException),
                 new MarkerMovementServiceException(GetRandomString(), innerException),
                 new MarkerLayerDependencyException(GetRandomString(), innerException),
-                new MarkerLayerServiceException(GetRandomString(), innerException)
+                new MarkerLayerServiceException(GetRandomString(), innerException),
+                new MarkerCameraDependencyException(GetRandomString(), innerException),
+                new MarkerCameraServiceException(GetRandomString(), innerException)
             };
         }
 
@@ -105,6 +114,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
             this.markerLayerServiceMock.Verify(service =>
                 service.ModifyAllMarkersAsync(markerFrame.Markers, TestContext.Current.CancellationToken),
                     Times.Once);
+
+            this.markerCameraServiceMock.Verify(service =>
+                service.ModifyCameraAsync(markerFrame.Markers, TestContext.Current.CancellationToken),
+                    Times.Once);
         }
 
         private static string GetRandomString() =>
@@ -137,6 +150,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
         {
             this.markerMovementServiceMock.VerifyNoOtherCalls();
             this.markerLayerServiceMock.VerifyNoOtherCalls();
+            this.markerCameraServiceMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
     }

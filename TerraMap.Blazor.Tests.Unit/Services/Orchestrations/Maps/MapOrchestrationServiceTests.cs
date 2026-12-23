@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Components;
 using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Models.Services.Foundations.MapTiles.Exceptions;
@@ -99,6 +100,16 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Orchestrations.Maps
 
         private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
             actualException => actualException.SameExceptionAs(expectedException);
+
+        private static FeatureCamera CreateRandomFeatureCamera()
+        {
+            return new FeatureCamera
+            {
+                Zoom = new IntRange(min: 1, max: 20).GetValue(),
+                Pitch = new IntRange(min: 0, max: 60).GetValue(),
+                BearingPropertyName = GetRandomString()
+            };
+        }
 
         private void VerifyNoOtherCalls()
         {

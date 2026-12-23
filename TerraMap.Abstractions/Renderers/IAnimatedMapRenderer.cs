@@ -33,5 +33,20 @@ namespace TerraMap.Abstractions.Renderers
             string mapSourceId,
             List<string> mapFeatureIds,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Keeps a feature in the middle of the map while it moves, until the user moves the map or
+        /// <see cref="StopFollowingAsync"/> is called. The feature may be added later.
+        /// </summary>
+        ValueTask FollowFeatureAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            FeatureCamera featureCamera,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Leaves the camera where it is, whatever the feature that it followed does next.
+        /// </summary>
+        ValueTask StopFollowingAsync(CancellationToken cancellationToken = default);
     }
 }

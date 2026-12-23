@@ -47,6 +47,7 @@ namespace TerraMap.Blazor.Tests.Unit
             var mapSource = new MapSource();
             var mapFeatures = new List<MapFeature>();
             var featureTransition = new FeatureTransition();
+            var featureCamera = new FeatureCamera();
             var mapFeatureIds = new List<string>();
             var mapLayer = new MapLayer();
             var mapImage = new MapImage();
@@ -63,6 +64,8 @@ namespace TerraMap.Blazor.Tests.Unit
             await webMapRenderer.AddOrUpdateImageAsync(mapImage, cancellationToken);
             await webMapRenderer.MoveFeaturesAsync(id, mapFeatures, featureTransition, cancellationToken);
             await webMapRenderer.RemoveFeaturesByIdsAsync(id, mapFeatureIds, cancellationToken);
+            await webMapRenderer.FollowFeatureAsync(id, id, featureCamera, cancellationToken);
+            await webMapRenderer.StopFollowingAsync(cancellationToken);
             await webMapRenderer.RemoveLayerByIdAsync(id, cancellationToken);
             await webMapRenderer.RemoveSourceByIdAsync(id, cancellationToken);
 
@@ -88,6 +91,11 @@ namespace TerraMap.Blazor.Tests.Unit
 
             this.mapOrchestrationServiceMock.Verify(service =>
                 service.RemoveFeaturesByIdsAsync(id, mapFeatureIds, cancellationToken));
+
+            this.mapOrchestrationServiceMock.Verify(service =>
+                service.FollowFeatureAsync(id, id, featureCamera, cancellationToken));
+
+            this.mapOrchestrationServiceMock.Verify(service => service.StopFollowingAsync(cancellationToken));
 
             this.mapOrchestrationServiceMock.Verify(service => service.RemoveLayerByIdAsync(id, cancellationToken));
             this.mapOrchestrationServiceMock.Verify(service => service.RemoveSourceByIdAsync(id, cancellationToken));
