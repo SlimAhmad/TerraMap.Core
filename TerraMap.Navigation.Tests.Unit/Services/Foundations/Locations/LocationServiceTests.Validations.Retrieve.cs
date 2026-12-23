@@ -29,6 +29,18 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Locations
             };
         }
 
+        public static TheoryData<LocationRequest, LocationCapabilities, string> UnsupportedLocationRequests()
+        {
+            return new TheoryData<LocationRequest, LocationCapabilities, string>
+            {
+                {
+                    CreateRandomLocationRequest(),
+                    null,
+                    "Locations are not supported, no location provider is registered."
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfLocationRequestIsNullAndLogItAsync()
         {
@@ -100,6 +112,49 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Locations
             // then
             actualLocationValidationException.Should().BeEquivalentTo(
                 expectedLocationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedLocationRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfLocationRequestIsNotSupportedAndLogItAsync(
+            LocationRequest unsupportedLocationRequest,
+            LocationCapabilities locationCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedLocationException =
+                new NotSupportedLocationException(
+                    message: expectedMessage);
+
+            var expectedLocationValidationException =
+                new LocationValidationException(
+                    message: "Location validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedLocationException);
+
+            SetupCapabilities(locationCapabilities);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationService.RetrieveLocationAsync(
+                    unsupportedLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationValidationException actualLocationValidationException =
+                await Assert.ThrowsAsync<LocationValidationException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationValidationException.Should().BeEquivalentTo(
+                expectedLocationValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
