@@ -56,5 +56,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
 
             this.fleetPlanServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = new Filler<FleetPlanRequest>().WithDates().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedFleetPlanClientDependencyException =
+                new FleetPlanClientDependencyException(
+                    message: "Fleet plan client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.fleetPlanServiceMock.Setup(service =>
+                service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanClient.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            FleetPlanClientDependencyException actualFleetPlanClientDependencyException =
+                await Assert.ThrowsAsync<FleetPlanClientDependencyException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualFleetPlanClientDependencyException.Should().BeEquivalentTo(
+                expectedFleetPlanClientDependencyException);
+
+            this.fleetPlanServiceMock.Verify(service =>
+                service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.fleetPlanServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
