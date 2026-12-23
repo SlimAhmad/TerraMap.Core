@@ -180,5 +180,23 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateRandomOptimizedRouteRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteService.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveOptimizedRouteTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
