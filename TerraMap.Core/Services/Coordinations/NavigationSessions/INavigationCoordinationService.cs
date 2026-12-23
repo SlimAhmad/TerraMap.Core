@@ -19,5 +19,9 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             PlaceRequest placeRequest,
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Route> RetrieveNavigationRouteAsync(
+            NavigationRequest navigationRequest,
+            CancellationToken cancellationToken = default);
     }
 }
