@@ -129,7 +129,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddOrModifyMarkersIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnAddMarkersIfValidationErrorOccursAndLogItAsync(
             Xeption dependencyException)
         {
             // given
