@@ -3,8 +3,14 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
 {
@@ -28,6 +34,67 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
                 Route = MapboxRouteMappings.MapToRoute(mapboxTrip.RouteResponse.Routes[0]),
                 StartedDate = mapboxTrip.StartedDate
             };
+        }
+
+        private static MapboxTripUpdate MapToMapboxTripUpdate(
+            Guid tripId,
+            MapboxTripProgress mapboxTripProgress)
+        {
+            return new MapboxTripUpdate
+            {
+                Progress = MapToNavigationProgress(tripId, mapboxTripProgress),
+                VoiceInstruction = MapToVoiceInstruction(mapboxTripProgress)
+            };
+        }
+
+        private static NavigationProgress MapToNavigationProgress(
+            Guid tripId,
+            MapboxTripProgress mapboxTripProgress)
+        {
+            Route route = MapboxRouteMappings.MapToRoute(mapboxTripProgress.Route);
+
+            return new NavigationProgress
+            {
+                NavigationSessionId = tripId,
+                Status = NavigationStatus.OnRoute,
+                Route = route,
+                Location = MapToLocation(mapboxTripProgress.RawLocation),
+
+                RouteCoordinate = MapToCoordinate(mapboxTripProgress.EnhancedLocation),
+
+                CurrentStep = route.Legs[mapboxTripProgress.LegIndex].Steps[mapboxTripProgress.StepIndex],
+                NextStep = route.Legs[mapboxTripProgress.LegIndex].Steps[mapboxTripProgress.StepIndex + 1],
+                DistanceToNextStepInMeters = mapboxTripProgress.StepDistanceRemaining,
+                RemainingDistanceInMeters = mapboxTripProgress.DistanceRemaining,
+                RemainingDuration = TimeSpan.FromSeconds(mapboxTripProgress.DurationRemaining)
+            };
+        }
+
+        private static Location MapToLocation(MapboxLocation mapboxLocation)
+        {
+            return new Location
+            {
+                Coordinate = MapToCoordinate(mapboxLocation),
+                RecordedAt = mapboxLocation.Time,
+                AccuracyInMeters = mapboxLocation.Accuracy,
+                HeadingInDegrees = mapboxLocation.Bearing,
+                SpeedInMetersPerSecond = mapboxLocation.Speed,
+                AltitudeInMeters = mapboxLocation.Altitude
+            };
+        }
+
+        private static Coordinate MapToCoordinate(MapboxLocation mapboxLocation) =>
+            new Coordinate { Latitude = mapboxLocation.Latitude, Longitude = mapboxLocation.Longitude };
+
+        private static VoiceInstruction MapToVoiceInstruction(MapboxTripProgress mapboxTripProgress)
+        {
+            return mapboxTripProgress.VoiceAnnouncement is null
+                ? null
+                : new VoiceInstruction
+                {
+                    Text = mapboxTripProgress.VoiceAnnouncement,
+                    Language = mapboxTripProgress.VoiceLanguage
+                };
         }
     }
 }
