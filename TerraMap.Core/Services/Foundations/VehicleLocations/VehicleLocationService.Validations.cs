@@ -37,6 +37,14 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             }
         }
 
+        private static void ValidateVehicleLocationUpdateExists(VehicleLocationUpdate vehicleLocationUpdate)
+        {
+            if (vehicleLocationUpdate is null)
+            {
+                throw new NotFoundVehicleLocationException(message: "Could not find the vehicle locations.");
+            }
+        }
+
         private static dynamic IsInvalid(long? version) => new
         {
             Condition = version < 0,

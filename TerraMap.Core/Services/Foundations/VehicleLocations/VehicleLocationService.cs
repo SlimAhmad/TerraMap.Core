@@ -38,6 +38,8 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             VehicleLocationUpdate vehicleLocationUpdate =
                 await this.vehicleLocationBroker.GetVehicleLocationsAsync(vehicleLocationRequest, cancellationToken);
 
+            ValidateVehicleLocationUpdateExists(vehicleLocationUpdate);
+
             return vehicleLocationUpdate;
         }, cancellationToken);
     }
