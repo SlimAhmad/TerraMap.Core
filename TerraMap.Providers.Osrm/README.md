@@ -1,6 +1,6 @@
 # TerraMap.Providers.Osrm
 
-Routes, travel-time tables and road matching from your own OSRM server.
+Routes, stop ordering, travel-time tables and road matching from your own OSRM server.
 
 OSRM serves one way to travel for each server, so set an address in `ServerUrls` for each one that you use.
 
