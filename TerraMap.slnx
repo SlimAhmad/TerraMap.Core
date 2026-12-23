@@ -43,6 +43,9 @@
   <Folder Name="/TerraMap.Packages/">
     <Project Path="TerraMap.Packages.Tests.Acceptance/TerraMap.Packages.Tests.Acceptance.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Performance/">
+    <Project Path="TerraMap.Performance/TerraMap.Performance.csproj" />
+  </Folder>
   <Folder Name="/TerraMap.Providers/">
     <Project Path="TerraMap.Navigation.Tests.Acceptance/TerraMap.Navigation.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Navigation.Tests.Unit/TerraMap.Navigation.Tests.Unit.csproj" />
