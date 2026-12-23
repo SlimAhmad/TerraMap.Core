@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.Places.Exceptions;
@@ -18,11 +19,26 @@ namespace TerraMap.Core.Services.Foundations.Places
         private delegate ValueTask<List<Place>> ReturningPlacesFunction();
 
         private async ValueTask<List<Place>> TryCatch(
-            ReturningPlacesFunction returningPlacesFunction)
+            ReturningPlacesFunction returningPlacesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningPlacesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutPlaceException =
+                    new TimeoutPlaceException(
+                        message: "Failed place timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutPlaceException);
             }
             catch (NullPlaceRequestException nullPlaceRequestException)
             {

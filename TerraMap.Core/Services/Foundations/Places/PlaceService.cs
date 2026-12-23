@@ -39,6 +39,6 @@ namespace TerraMap.Core.Services.Foundations.Places
                 await this.placeBroker.GetPlacesAsync(placeRequest, cancellationToken);
 
             return places;
-        });
+        }, cancellationToken);
     }
 }
