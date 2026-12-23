@@ -9,7 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.OfflineRegions;
+using TerraMap.Core.Models.Clients.OfflineRegions.Exceptions;
+using TerraMap.Core.Models.Services.Orchestrations.OfflineRegions.Exceptions;
 using TerraMap.Core.Services.Orchestrations.OfflineRegions;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.OfflineRegions
 {
@@ -46,13 +49,36 @@ namespace TerraMap.Core.Clients.OfflineRegions
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IOfflineRegionOrchestrationService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IOfflineRegionOrchestrationService offlineRegionOrchestrationService =
-                serviceScope.ServiceProvider.GetRequiredService<IOfflineRegionOrchestrationService>();
+                IOfflineRegionOrchestrationService offlineRegionOrchestrationService =
+                    serviceScope.ServiceProvider.GetRequiredService<IOfflineRegionOrchestrationService>();
 
-            return await returningFunction(offlineRegionOrchestrationService);
+                return await returningFunction(offlineRegionOrchestrationService);
+            }
+            catch (OfflineRegionOrchestrationValidationException offlineRegionOrchestrationValidationException)
+            {
+                throw CreateOfflineRegionClientValidationException(
+                    offlineRegionOrchestrationValidationException.InnerException as Xeption);
+            }
+            catch (OfflineRegionOrchestrationDependencyValidationException
+                offlineRegionOrchestrationDependencyValidationException)
+            {
+                throw CreateOfflineRegionClientValidationException(
+                    offlineRegionOrchestrationDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static OfflineRegionClientValidationException CreateOfflineRegionClientValidationException(
+            Xeption innerException)
+        {
+            return new OfflineRegionClientValidationException(
+                message: "Offline region client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
