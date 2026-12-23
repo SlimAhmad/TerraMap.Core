@@ -86,5 +86,65 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
             // then
             actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(expectedException);
         }
+
+        [Fact]
+        public void ShouldReportOnlyFailureOfStartIfSizeChanges()
+        {
+            // given
+            var start = new TaskCompletionSource();
+            var expectedException = new InvalidOperationException();
+            var actualExceptions = new List<Exception>();
+            var nativeMapBase = new NativeMapBase();
+            nativeMapBase.Renderer = this.nativeMapRendererMock.Object;
+            nativeMapBase.Frame = new Rect(x: 0, y: 0, width: 400, height: 300);
+            nativeMapBase.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask(start.Task));
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.ResizeAsync(It.IsAny<MapViewport>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(new NotSupportedException()));
+
+            // when
+            nativeMapBase.Handler = new Mock<IViewHandler>().Object;
+            nativeMapBase.Frame = new Rect(x: 0, y: 0, width: 500, height: 300);
+            start.SetException(expectedException);
+            nativeMapBase.Frame = new Rect(x: 0, y: 0, width: 600, height: 300);
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(expectedException);
+        }
+
+        [Fact]
+        public void ShouldResizeRendererOnceItHasStarted()
+        {
+            // given
+            var start = new TaskCompletionSource();
+            var actualWidths = new List<double>();
+            var nativeMapBase = new NativeMapBase();
+            nativeMapBase.Renderer = this.nativeMapRendererMock.Object;
+            nativeMapBase.Frame = new Rect(x: 0, y: 0, width: 400, height: 300);
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask(start.Task));
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.ResizeAsync(It.IsAny<MapViewport>(), It.IsAny<CancellationToken>()))
+                    .Callback<MapViewport, CancellationToken>((mapViewport, _) =>
+                        actualWidths.Add(mapViewport.Width));
+
+            // when
+            nativeMapBase.Handler = new Mock<IViewHandler>().Object;
+            nativeMapBase.Frame = new Rect(x: 0, y: 0, width: 500, height: 300);
+            int resizeCountWhileStarting = actualWidths.Count;
+            start.SetResult();
+
+            // then
+            resizeCountWhileStarting.Should().Be(0);
+            actualWidths.Should().Equal(500);
+        }
     }
 }

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -112,6 +113,66 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             // then
             actualExceptions.Should().ContainSingle().Which.Should().BeOfType<NotSupportedException>();
             this.nativeMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [AvaloniaFact]
+        public void ShouldReportOnlyFailureOfStartIfSizeChanges()
+        {
+            // given
+            var start = new TaskCompletionSource();
+            var expectedException = new InvalidOperationException();
+            var actualExceptions = new List<Exception>();
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+            nativeMapBase.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask(start.Task));
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.ResizeAsync(It.IsAny<MapViewport>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(new NotSupportedException()));
+
+            // when
+            Window window = ShowWindow(nativeMapBase);
+            window.Width = 500;
+            Dispatcher.UIThread.RunJobs();
+            start.SetException(expectedException);
+            window.Width = 600;
+            Dispatcher.UIThread.RunJobs();
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(expectedException);
+        }
+
+        [AvaloniaFact]
+        public void ShouldResizeRendererOnceItHasStarted()
+        {
+            // given
+            var start = new TaskCompletionSource();
+            var actualWidths = new List<double>();
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(new ValueTask(start.Task));
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.ResizeAsync(It.IsAny<MapViewport>(), It.IsAny<CancellationToken>()))
+                    .Callback<MapViewport, CancellationToken>((mapViewport, _) =>
+                        actualWidths.Add(mapViewport.Width));
+
+            // when
+            Window window = ShowWindow(nativeMapBase);
+            window.Width = 500;
+            Dispatcher.UIThread.RunJobs();
+            int resizeCountWhileStarting = actualWidths.Count;
+            start.SetResult();
+            Dispatcher.UIThread.RunJobs();
+
+            // then
+            resizeCountWhileStarting.Should().Be(0);
+            actualWidths.Should().Equal(500);
         }
 
         [AvaloniaFact]
