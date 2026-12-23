@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace TerraMap.Providers.Mapbox.Models.Configurations
 {
     /// <summary>
-    /// Represents the settings of the Mapbox tile provider.
+    /// Represents the settings of the Mapbox providers.
     /// </summary>
     public class MapboxConfiguration
     {
@@ -47,7 +47,13 @@ namespace TerraMap.Providers.Mapbox.Models.Configurations
         public bool IsPersistentCachingAllowed { get; set; }
 
         /// <summary>
-        /// Gets or sets the credit that must be visible on the map.
+        /// Gets or sets a value indicating whether driving routes and times take the traffic into
+        /// account. Mapbox then allows 10 instead of 25 coordinates in a route matrix.
+        /// </summary>
+        public bool IsTrafficIncluded { get; set; }
+
+        /// <summary>
+        /// Gets or sets the credit that must be visible on the map or with the results.
         /// </summary>
         public string Attribution { get; set; } = "© Mapbox © OpenStreetMap";
 
