@@ -53,7 +53,8 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaOp
                     someOptimizedRouteRequest,
                     TestContext.Current.CancellationToken);
 
-            ValhallaOptimizedRouteDependencyValidationException actualValhallaOptimizedRouteDependencyValidationException =
+            ValhallaOptimizedRouteDependencyValidationException
+                actualValhallaOptimizedRouteDependencyValidationException =
                 await Assert.ThrowsAsync<ValhallaOptimizedRouteDependencyValidationException>(
                     retrieveOptimizedRouteTask.AsTask);
 
