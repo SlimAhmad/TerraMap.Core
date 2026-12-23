@@ -51,6 +51,17 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMatchedRouteException);
             }
+            catch (Exception exception)
+                when (exception is IMatchedRouteProviderDependencyException or IMatchedRouteProviderServiceException)
+            {
+                var failedMatchedRouteDependencyException =
+                    new FailedMatchedRouteDependencyException(
+                        message: "Failed matched route dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedMatchedRouteDependencyException);
+            }
         }
 
         private async ValueTask<MatchedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -77,6 +88,19 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             await this.loggingBroker.LogErrorAsync(matchedRouteDependencyValidationException);
 
             return matchedRouteDependencyValidationException;
+        }
+
+        private async ValueTask<MatchedRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var matchedRouteDependencyException =
+                new MatchedRouteDependencyException(
+                    message: "Matched route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(matchedRouteDependencyException);
+
+            return matchedRouteDependencyException;
         }
     }
 }
