@@ -257,5 +257,57 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreatePlaceRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedNominatimPlaceServiceException =
+                new FailedNominatimPlaceServiceException(
+                    message: "Failed Nominatim place service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedNominatimPlaceServiceException =
+                new NominatimPlaceServiceException(
+                    message: "Nominatim place service error occurred, contact support.",
+                    innerException: failedNominatimPlaceServiceException);
+
+            this.nominatimBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.nominatimPlaceService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            NominatimPlaceServiceException actualNominatimPlaceServiceException =
+                await Assert.ThrowsAsync<NominatimPlaceServiceException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualNominatimPlaceServiceException.Should().BeEquivalentTo(
+                expectedNominatimPlaceServiceException);
+
+            this.nominatimBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNominatimPlaceServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
