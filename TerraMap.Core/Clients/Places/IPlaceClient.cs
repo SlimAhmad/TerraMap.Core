@@ -118,5 +118,29 @@ namespace TerraMap.Core.Clients.Places
         ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
             PlaceSuggestionRequest placeSuggestionRequest,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Retrieves the place that a suggestion stands for.
+        /// </summary>
+        /// <param name="placeSuggestion">One of the latest suggestions, as it was returned.</param>
+        /// <param name="cancellationToken">
+        /// A token that can be used to cancel the asynchronous operation.
+        /// </param>
+        /// <returns>The place, with its coordinate.</returns>
+        /// <exception cref="PlaceClientValidationException">
+        /// Thrown when the request is invalid, not supported or rejected, or when nothing is found.
+        /// </exception>
+        /// <exception cref="PlaceClientDependencyException">
+        /// Thrown when a provider fails, times out or can't be reached.
+        /// </exception>
+        /// <exception cref="PlaceClientServiceException">
+        /// Thrown when an unexpected fault occurs in the client.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// Thrown when <paramref name="cancellationToken"/> is cancelled.
+        /// </exception>
+        ValueTask<Place> RetrievePlaceAsync(
+            PlaceSuggestion placeSuggestion,
+            CancellationToken cancellationToken = default);
     }
 }
