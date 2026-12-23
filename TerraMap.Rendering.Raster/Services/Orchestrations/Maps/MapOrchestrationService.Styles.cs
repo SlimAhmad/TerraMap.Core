@@ -21,15 +21,19 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public async ValueTask ModifyStyleByTypeAsync(
+        public ValueTask ModifyStyleByTypeAsync(
             MapStyleType mapStyleType,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             MapStyle mapStyle =
                 await this.sceneService.RetrieveStyleByTypeAsync(mapStyleType, cancellationToken);
 
             await ModifySceneStyleAsync(mapStyle, cancellationToken);
-        }
+        },
+        cancellationToken);
 
         private async ValueTask ModifySceneStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken)
         {
