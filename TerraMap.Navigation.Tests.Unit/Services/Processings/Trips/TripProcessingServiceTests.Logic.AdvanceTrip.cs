@@ -155,6 +155,40 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
                     Times.Exactly(5));
         }
 
+        [Theory]
+        [InlineData(null, "Turn left onto Marina.", "In 470 meters, turn left onto Marina.")]
+        [InlineData("en-GB", "Turn left onto Marina.", "In 470 meters, turn left onto Marina.")]
+        [InlineData("en", "A1 begins here.", "In 470 meters, A1 begins here.")]
+        [InlineData("fr", "Tournez à gauche.", "Tournez à gauche.")]
+        public async Task ShouldSayDistanceToProviderInstructionOnAdvanceIfStepIsFarAsync(
+            string language,
+            string instruction,
+            string expectedText)
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Trip storedTrip = CreateRandomTrip();
+            storedTrip.Request.Language = language;
+            storedTrip.Route.Legs[0].Steps[1].Instruction = instruction;
+            Location inputLocation = CreateRandomLocation();
+            SetupPosition(storedTrip, distanceFromStart: 526, distanceFromRoute: 0);
+
+            // when
+            Trip actualTrip =
+                await this.tripProcessingService.AdvanceTripAsync(
+                    storedTrip.Id,
+                    inputLocation,
+                    cancellationToken);
+
+            // then
+            actualTrip.VoiceInstruction.Text.Should().Be(expectedText);
+            actualTrip.VoiceInstruction.Language.Should().Be(language);
+
+            this.tripServiceMock.Verify(service =>
+                service.ModifyTripAsync(storedTrip, cancellationToken),
+                    Times.Once);
+        }
+
         [Fact]
         public async Task ShouldArriveOnAdvanceAsync()
         {
