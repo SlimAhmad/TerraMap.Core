@@ -58,6 +58,11 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask ListenToGesturesAsync(
+            Action gestureHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default) =>

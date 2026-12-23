@@ -66,6 +66,11 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask ListenToGesturesAsync(
+            Action gestureHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {

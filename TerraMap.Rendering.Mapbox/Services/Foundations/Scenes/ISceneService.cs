@@ -28,6 +28,10 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
             Func<ScreenPoint, ValueTask> tapHandler,
             CancellationToken cancellationToken = default);
 
+        ValueTask ListenToGesturesAsync(
+            Action gestureHandler,
+            CancellationToken cancellationToken = default);
+
         ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default);
 
         ValueTask<MapCamera> ModifyCameraAsync(
