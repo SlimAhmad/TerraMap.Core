@@ -33,15 +33,38 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             List<VehicleLocation> vehicleLocations,
             CancellationToken cancellationToken = default)
         {
-            VehicleLocationState currentState =
-                await this.vehicleLocationFeedBroker.SelectStateAsync(cancellationToken);
-
-            VehicleLocationState newState = CreateStateWithLocations(currentState, vehicleLocations);
-            await this.vehicleLocationFeedBroker.TryUpdateStateAsync(newState, currentState, cancellationToken);
+            VehicleLocationState newState = await UpdateStateAsync(
+                currentState => CreateStateWithLocations(currentState, vehicleLocations),
+                cancellationToken);
 
             return vehicleLocations.Select(vehicleLocation =>
                 newState.Entries[vehicleLocation.VehicleId].VehicleLocation)
                     .ToList();
+        }
+
+        // Starts again from the newest state if another caller changed it in the meantime.
+        private async ValueTask<VehicleLocationState> UpdateStateAsync(
+            Func<VehicleLocationState, VehicleLocationState> createState,
+            CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                VehicleLocationState currentState =
+                    await this.vehicleLocationFeedBroker.SelectStateAsync(cancellationToken);
+
+                VehicleLocationState newState = createState(currentState);
+
+                bool isUpdated = ReferenceEquals(newState, currentState)
+                    || await this.vehicleLocationFeedBroker.TryUpdateStateAsync(
+                        newState,
+                        currentState,
+                        cancellationToken);
+
+                if (isUpdated)
+                {
+                    return newState;
+                }
+            }
         }
 
         private static VehicleLocationState CreateStateWithLocations(
