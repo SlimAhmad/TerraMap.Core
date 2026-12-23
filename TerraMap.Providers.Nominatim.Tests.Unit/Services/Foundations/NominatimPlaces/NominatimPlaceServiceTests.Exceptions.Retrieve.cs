@@ -239,5 +239,23 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreatePlaceRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.nominatimPlaceService.RetrievePlacesAsync(somePlaceRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrievePlacesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
