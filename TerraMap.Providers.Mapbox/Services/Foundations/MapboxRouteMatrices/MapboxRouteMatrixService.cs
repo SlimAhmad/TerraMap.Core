@@ -48,6 +48,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
             ValidateMapboxTableResponse(mapboxTableResponse);
 
             return MapToRouteMatrix(mapboxTableResponse, originCount, destinationCount);
-        });
+        }, cancellationToken);
     }
 }

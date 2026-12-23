@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRouteMatrices.Exceptions;
@@ -18,11 +20,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
         private delegate ValueTask<RouteMatrix> ReturningRouteMatrixFunction();
 
         private async ValueTask<RouteMatrix> TryCatch(
-            ReturningRouteMatrixFunction returningRouteMatrixFunction)
+            ReturningRouteMatrixFunction returningRouteMatrixFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningRouteMatrixFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxRouteMatrixException =
+                    new TimeoutMapboxRouteMatrixException(
+                        message: "Failed Mapbox route matrix timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxRouteMatrixException);
             }
             catch (NullMapboxRouteMatrixRequestException nullMapboxRouteMatrixRequestException)
             {
