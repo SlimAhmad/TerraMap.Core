@@ -49,15 +49,20 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<OfflineRegion> DownloadOfflineRegionAsync(
+        public ValueTask<OfflineRegion> DownloadOfflineRegionAsync(
             OfflineRegion offlineRegion,
             IProgress<OfflineRegion> progress,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateOfflineRegionOnDownload(offlineRegion);
+
             TileCapabilities tileCapabilities =
                 await this.tileService.RetrieveTileCapabilitiesAsync(cancellationToken);
 
+            ValidateOfflineDownloadIsAllowed(tileCapabilities);
             List<TileCoordinate> tileCoordinates = await GetTileCoordinatesAsync(offlineRegion);
+            ValidateTileCount(tileCoordinates);
             DateTimeOffset createdDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
 
             var downloadedOfflineRegion = new OfflineRegion
@@ -93,7 +98,7 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             }
 
             return downloadedOfflineRegion;
-        }
+        });
 
         private async ValueTask<List<TileCoordinate>> GetTileCoordinatesAsync(OfflineRegion offlineRegion)
         {
