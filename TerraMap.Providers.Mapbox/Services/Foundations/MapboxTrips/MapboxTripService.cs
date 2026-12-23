@@ -43,15 +43,17 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             return MapToNavigationSession(startedTrip);
         }, cancellationToken);
 
-        public async ValueTask<MapboxTripUpdate> RetrieveTripUpdateByIdAsync(
+        public ValueTask<MapboxTripUpdate> RetrieveTripUpdateByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             MapboxTripProgress mapboxTripProgress =
                 await this.mapboxTripBroker.GetTripProgressByIdAsync(tripId, cancellationToken);
 
             return MapToMapboxTripUpdate(tripId, mapboxTripProgress);
-        }
+        }, cancellationToken);
 
         public ValueTask<NavigationSession> StopTripByIdAsync(
             Guid tripId,
