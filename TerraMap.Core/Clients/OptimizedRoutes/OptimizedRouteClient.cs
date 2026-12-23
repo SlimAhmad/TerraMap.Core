@@ -62,6 +62,14 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
                 throw CreateOptimizedRouteClientDependencyException(
                     optimizedRouteServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateOptimizedRouteClientServiceException(exception);
+            }
         }
 
         private static OptimizedRouteClientValidationException CreateOptimizedRouteClientValidationException(
@@ -80,6 +88,17 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
                 message: "Optimized route client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static OptimizedRouteClientServiceException CreateOptimizedRouteClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new OptimizedRouteClientServiceException(
+                message: "Optimized route client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
