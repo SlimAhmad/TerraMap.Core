@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using KellermanSoftware.CompareNetObjects;
 using Moq;
@@ -47,6 +48,17 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
                 CreateHttpRequestException(HttpStatusCode.Unauthorized),
                 CreateHttpRequestException(HttpStatusCode.Forbidden),
                 CreateHttpRequestException(HttpStatusCode.NotFound)
+            };
+        }
+
+        public static TheoryData<Exception> DependencyExceptions()
+        {
+            return new TheoryData<Exception>
+            {
+                CreateHttpRequestException(HttpStatusCode.TooManyRequests),
+                CreateHttpRequestException(HttpStatusCode.InternalServerError),
+                CreateHttpRequestException(HttpStatusCode.ServiceUnavailable),
+                new JsonException(GetRandomString())
             };
         }
 
