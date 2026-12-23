@@ -58,6 +58,6 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             return await this.routeProcessingService.RetrieveFastestRouteAsync(
                 routeRequest,
                 cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
