@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRouteMatrices.Exceptions;
@@ -33,6 +35,21 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOsrmRouteMatrixException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedOsrmRouteMatrixDependencyException =
+                    new FailedOsrmRouteMatrixDependencyException(
+                        message: "Failed OSRM route matrix dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedOsrmRouteMatrixDependencyException);
+            }
         }
 
         private async ValueTask<OsrmRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -59,6 +76,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             await this.loggingBroker.LogErrorAsync(osrmRouteMatrixDependencyValidationException);
 
             return osrmRouteMatrixDependencyValidationException;
+        }
+
+        private async ValueTask<OsrmRouteMatrixDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var osrmRouteMatrixDependencyException =
+                new OsrmRouteMatrixDependencyException(
+                    message: "OSRM route matrix dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(osrmRouteMatrixDependencyException);
+
+            return osrmRouteMatrixDependencyException;
         }
     }
 }
