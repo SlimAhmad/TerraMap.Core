@@ -98,5 +98,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.Places
 
             this.placeOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrievePlacesOrAddressesIfServiceErrorOccursAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedPlaceClientServiceException =
+                new PlaceClientServiceException(
+                    message: "Place client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.placeOrchestrationServiceMock.Setup(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeClient.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceClientServiceException actualPlaceClientServiceException =
+                await Assert.ThrowsAsync<PlaceClientServiceException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualPlaceClientServiceException.Should().BeEquivalentTo(
+                expectedPlaceClientServiceException);
+
+            this.placeOrchestrationServiceMock.Verify(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.placeOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrievePlacesOrAddressesAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.placeOrchestrationServiceMock.Setup(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeClient.RetrievePlacesOrAddressesAsync(somePlaceRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
