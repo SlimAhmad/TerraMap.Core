@@ -36,10 +36,13 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Route> RetrieveNavigationRouteAsync(
+        public ValueTask<Route> RetrieveNavigationRouteAsync(
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateNavigationRequest(navigationRequest);
+
             Location location =
                 await this.locationProcessingService.RetrieveLocationAsync(
                     new LocationRequest(),
@@ -55,6 +58,6 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             return await this.routeProcessingService.RetrieveFastestRouteAsync(
                 routeRequest,
                 cancellationToken);
-        }
+        });
     }
 }
