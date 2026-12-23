@@ -96,5 +96,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.Locations
 
             this.locationProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = new Filler<LocationRequest>().WithDates().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedLocationClientServiceException =
+                new LocationClientServiceException(
+                    message: "Location client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationClient.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationClientServiceException actualLocationClientServiceException =
+                await Assert.ThrowsAsync<LocationClientServiceException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationClientServiceException.Should().BeEquivalentTo(
+                expectedLocationClientServiceException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.locationProcessingServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = new Filler<LocationRequest>().WithDates().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationClient.RetrieveLocationAsync(someLocationRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
