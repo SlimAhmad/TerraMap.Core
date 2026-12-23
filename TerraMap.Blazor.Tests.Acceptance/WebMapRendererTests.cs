@@ -276,6 +276,8 @@ namespace TerraMap.Blazor.Tests.Acceptance
             RequireDrawing();
 
             // given
+            // Four tiles meet in the center, and Mapbox GL JS finds no feature on the edge of its tile.
+            var screenPointInTile = new ScreenPoint(X: 20, Y: 20);
             var tappedFeatureIds = new ConcurrentQueue<string>();
 
             this.webMapRenderer.FeatureTapped += (_, arguments) =>
@@ -304,8 +306,8 @@ namespace TerraMap.Blazor.Tests.Acceptance
             await this.webMapRenderer.AddOrUpdateLayerAsync(mapLayer, TestContext.Current.CancellationToken);
 
             // then
-            await WaitForColorsAsync(secondColor, center, new ScreenPoint(X: 20, Y: 20));
-            await TapAsync(center);
+            await WaitForColorsAsync(secondColor, center, screenPointInTile);
+            await TapAsync(screenPointInTile);
             await WaitUntilAsync(() => tappedFeatureIds.Count == 1);
             tappedFeatureIds.Should().Equal("7");
         }
