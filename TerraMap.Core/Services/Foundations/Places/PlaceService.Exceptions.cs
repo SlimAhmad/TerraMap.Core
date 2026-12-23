@@ -40,6 +40,10 @@ namespace TerraMap.Core.Services.Foundations.Places
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutPlaceException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullPlaceRequestException nullPlaceRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullPlaceRequestException);
