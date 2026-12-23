@@ -22,10 +22,13 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<FleetPlan> RetrieveFleetPlanAsync(
+        public ValueTask<FleetPlan> RetrieveFleetPlanAsync(
             FleetPlanRequest fleetPlanRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateFleetPlanRequestOnRetrieve(fleetPlanRequest);
+
             FleetPlanCapabilities fleetPlanCapabilities =
                 await this.fleetPlanBroker.GetFleetPlanCapabilitiesAsync(cancellationToken);
 
@@ -33,6 +36,6 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
                 await this.fleetPlanBroker.GetFleetPlanAsync(fleetPlanRequest, cancellationToken);
 
             return fleetPlan;
-        }
+        });
     }
 }
