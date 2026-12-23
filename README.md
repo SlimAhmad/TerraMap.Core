@@ -42,6 +42,7 @@ Map.Renderer = rasterMapRenderer;
 
 `MapSourceId` is the key of the client in `TerraMapClients`. The component adds its tiles below your layers, and shows progress, an error text and the credits. Add your own sources and layers when it raises `Ready`, with an `Order` of 1 or more.
 
+- Drag the map to move it, and pinch it or turn the mouse wheel to zoom. To turn it, turn two fingers on it, or drag left or right with the right mouse button.
 - With the focus on the map, the arrow keys move it, and + and - zoom.
 - Screen readers call it "Map". Set `AutomationProperties.Name` on the `MapComponent` to say what it shows.
 - Don't cover the credits in the corner of the map. OpenStreetMap requires them to be visible.
