@@ -175,5 +175,53 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveRouteIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedNavigationOrchestrationServiceException =
+                new FailedNavigationOrchestrationServiceException(
+                    message: "Failed navigation orchestration service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedNavigationOrchestrationServiceException =
+                new NavigationOrchestrationServiceException(
+                    message: "Navigation orchestration service error occurred, contact support.",
+                    innerException: failedNavigationOrchestrationServiceException);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Route> retrieveNavigationRouteTask =
+                this.navigationOrchestrationService.RetrieveNavigationRouteAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationOrchestrationServiceException actualNavigationOrchestrationServiceException =
+                await Assert.ThrowsAsync<NavigationOrchestrationServiceException>(
+                    retrieveNavigationRouteTask.AsTask);
+
+            // then
+            actualNavigationOrchestrationServiceException.Should().BeEquivalentTo(
+                expectedNavigationOrchestrationServiceException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationOrchestrationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
