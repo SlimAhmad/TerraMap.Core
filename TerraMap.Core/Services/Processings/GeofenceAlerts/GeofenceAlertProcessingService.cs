@@ -52,36 +52,40 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             VehicleLocation vehicleLocation,
             GeofenceAlertRequest geofenceAlertRequest)
         {
-            GeofencePresence previousGeofencePresence =
-                await this.geofencePresenceService.RetrieveGeofencePresenceByVehicleIdAsync(
-                    vehicleLocation.VehicleId);
+            GeofencePresence previousGeofencePresence;
+            GeofencePresence geofencePresence;
 
-            if (previousGeofencePresence?.RecordedAt >= vehicleLocation.Location.RecordedAt)
+            do
             {
-                return [];
+                previousGeofencePresence =
+                    await this.geofencePresenceService.RetrieveGeofencePresenceByVehicleIdAsync(
+                        vehicleLocation.VehicleId);
+
+                if (previousGeofencePresence?.RecordedAt >= vehicleLocation.Location.RecordedAt)
+                {
+                    return [];
+                }
+
+                geofencePresence = new GeofencePresence
+                {
+                    VehicleId = vehicleLocation.VehicleId,
+                    RecordedAt = vehicleLocation.Location.RecordedAt,
+
+                    GeofenceIds = await GetGeofenceIdsAsync(
+                        vehicleLocation,
+                        geofenceAlertRequest,
+                        previousGeofenceIds: previousGeofencePresence?.GeofenceIds ?? [])
+                };
             }
-
-            List<string> previousGeofenceIds = previousGeofencePresence?.GeofenceIds ?? [];
-
-            List<string> geofenceIds =
-                await GetGeofenceIdsAsync(vehicleLocation, geofenceAlertRequest, previousGeofenceIds);
-
-            var geofencePresence = new GeofencePresence
-            {
-                VehicleId = vehicleLocation.VehicleId,
-                RecordedAt = vehicleLocation.Location.RecordedAt,
-                GeofenceIds = geofenceIds
-            };
-
-            await this.geofencePresenceService.TryModifyGeofencePresenceAsync(
+            while (await this.geofencePresenceService.TryModifyGeofencePresenceAsync(
                 geofencePresence,
-                previousGeofencePresence);
+                previousGeofencePresence) is false);
 
             return CreateGeofenceAlerts(
                 vehicleLocation,
                 geofenceAlertRequest.Geofences,
-                previousGeofenceIds,
-                geofenceIds);
+                previousGeofenceIds: previousGeofencePresence?.GeofenceIds ?? [],
+                geofencePresence.GeofenceIds);
         }
 
         private async ValueTask<List<string>> GetGeofenceIdsAsync(
