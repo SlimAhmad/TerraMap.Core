@@ -11,6 +11,7 @@ using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Navigation.Brokers.Loggings;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Orchestrations.TripPlannings.Exceptions;
 using TerraMap.Navigation.Services.Orchestrations.TripGuidances;
 using TerraMap.Navigation.Services.Orchestrations.TripPlannings;
 
@@ -45,5 +46,38 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
 
             return await this.tripPlanningOrchestrationService.StartTripAsync(trip, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Trip> AdvanceTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Trip trip =
+                await this.tripGuidanceOrchestrationService.GuideTripByIdAsync(tripId, cancellationToken);
+
+            return trip.Status is NavigationStatus.OffRoute
+                ? await RerouteTripAsync(trip, cancellationToken)
+                : trip;
+        }, cancellationToken);
+
+        // Without a new route the trip stays off its route, and the next location tries again.
+        private async ValueTask<Trip> RerouteTripAsync(Trip trip, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await this.tripPlanningOrchestrationService.RerouteTripAsync(
+                    trip,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is TripPlanningOrchestrationDependencyValidationException
+                    or TripPlanningOrchestrationDependencyException
+                    or TripPlanningOrchestrationServiceException)
+            {
+                return trip;
+            }
+        }
     }
 }

@@ -18,5 +18,9 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
         ValueTask<Trip> StartTripAsync(
             Trip trip,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Trip> AdvanceTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default);
     }
 }
