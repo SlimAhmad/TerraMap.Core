@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Addresses.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.Addresses.Exceptions;
 using Xeptions;
 
@@ -34,6 +36,17 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedAddressException);
             }
+            catch (Exception exception)
+                when (exception is IAddressProviderValidationException)
+            {
+                var rejectedAddressException =
+                    new RejectedAddressException(
+                        message: "Address request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedAddressException);
+            }
         }
 
         private async ValueTask<AddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -47,6 +60,19 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             await this.loggingBroker.LogErrorAsync(addressValidationException);
 
             return addressValidationException;
+        }
+
+        private async ValueTask<AddressDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
+            Xeption exception)
+        {
+            var addressDependencyValidationException =
+                new AddressDependencyValidationException(
+                    message: "Address dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(addressDependencyValidationException);
+
+            return addressDependencyValidationException;
         }
     }
 }
