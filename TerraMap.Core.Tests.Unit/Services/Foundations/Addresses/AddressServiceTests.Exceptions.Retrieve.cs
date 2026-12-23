@@ -1,0 +1,71 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Core.Models.Services.Foundations.Addresses.Exceptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Foundations.Addresses
+{
+    public partial class AddressServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfProviderRejectsAndLogItAsync()
+        {
+            // given
+            AddressRequest someAddressRequest = CreateRandomAddressRequest();
+            var providerException = new FakeAddressProviderValidationException(GetRandomString());
+
+            var rejectedAddressException =
+                new RejectedAddressException(
+                    message: "Address request was rejected by the provider, fix the errors and try again.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedAddressDependencyValidationException =
+                new AddressDependencyValidationException(
+                    message: "Address dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedAddressException);
+
+            SetupCapabilities(CreateAddressCapabilities());
+
+            this.addressBrokerMock.Setup(broker =>
+                broker.GetAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.addressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            AddressDependencyValidationException actualAddressDependencyValidationException =
+                await Assert.ThrowsAsync<AddressDependencyValidationException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualAddressDependencyValidationException.Should().BeEquivalentTo(
+                expectedAddressDependencyValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedAddressDependencyValidationException))),
+                        Times.Once);
+
+            this.addressBrokerMock.Verify(broker =>
+                broker.GetAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
