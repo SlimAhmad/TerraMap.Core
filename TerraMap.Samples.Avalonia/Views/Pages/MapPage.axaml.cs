@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -23,6 +24,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     {
         private readonly MapBroker mapBroker;
         private MapCamera mapCamera;
+        private MapStyle shownMapStyle;
         private bool isReady;
 
         public MapPage()
@@ -43,7 +45,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Connect(Marker, SampleLayers.CreateMarkerLayer());
             Connect(Route, SampleLayers.CreateRouteLayer());
             Connect(Zone, SampleLayers.CreateZoneLayer());
-            Topographic.IsCheckedChanged += (_, _) => ShowTiles();
+            StylePicker.SelectionChanged += (_, _) => Run(ShowStyleAsync);
             Tilt.IsCheckedChanged += (_, _) => Run(TiltAsync);
             MapLibre.IsCheckedChanged += (_, _) => Run(ShowRendererAsync);
             PickupPin.Chosen += (_, _) => AskToConfirm();
@@ -73,7 +75,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Tilt.IsChecked = false;
             MapLibre.IsEnabled = false;
             Map.InitialCamera = CreateCamera(bearing: 0, pitch: 0);
-            ShowTiles();
+            ListStyles(((IStyledMapRenderer)canvasMapRenderer).MapStyles);
             Map.Renderer = canvasMapRenderer;
 
             if (previousRenderer is not null)
@@ -87,6 +89,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             await Map.Renderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
             await Map.Renderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage());
             this.isReady = true;
+            await ShowStyleAsync();
             await ShowLayerAsync(Marker, SampleLayers.CreateMarkerLayer());
             await ShowLayerAsync(Route, SampleLayers.CreateRouteLayer());
             await ShowLayerAsync(Zone, SampleLayers.CreateZoneLayer());
@@ -113,17 +116,41 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             }
         }
 
-        private void ShowTiles()
+        // The other renderer keeps the chosen style if it has it.
+        private void ListStyles(List<MapStyle> mapStyles)
         {
-            bool isStyleShown = MapLibre.IsChecked is true && this.mapBroker.StyleUrl is not null;
-            Topographic.IsEnabled = isStyleShown is false;
+            string selectedStyleId = (StylePicker.SelectedItem as MapStyle)?.Id;
+            StylePicker.ItemsSource = mapStyles;
+            StylePicker.SelectedItem = mapStyles.Find(style => style.Id == selectedStyleId) ?? mapStyles[0];
+            this.shownMapStyle = null;
+        }
 
-            string mapSourceId = Topographic.IsChecked is true
-                ? MapBroker.TopographicSourceId
-                : MapBroker.StreetSourceId;
+        private async ValueTask ShowStyleAsync()
+        {
+            var selectedMapStyle = StylePicker.SelectedItem as MapStyle;
 
-            Map.MapViewService = this.mapBroker.CreateMapViewService(mapSourceId);
-            Map.MapSourceId = isStyleShown ? null : mapSourceId;
+            if (this.isReady is false || selectedMapStyle is null || selectedMapStyle == this.shownMapStyle)
+            {
+                return;
+            }
+
+            StylePicker.IsEnabled = false;
+
+            try
+            {
+                await ((IStyledMapRenderer)Map.Renderer).SetStyleAsync(selectedMapStyle);
+                this.shownMapStyle = selectedMapStyle;
+            }
+            catch (Exception exception)
+            {
+                // The map keeps its style when a change fails, so the list goes back to it.
+                StylePicker.SelectedItem = this.shownMapStyle;
+                ShowFailure(exception);
+            }
+            finally
+            {
+                StylePicker.IsEnabled = true;
+            }
         }
 
         private async ValueTask TiltAsync()

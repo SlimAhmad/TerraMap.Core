@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Core.Models.Configurations;
@@ -64,6 +65,7 @@ namespace TerraMap.Samples.Avalonia.Brokers.Maps
         public ICanvasMapRenderer CreateRasterMapRenderer()
         {
             var rasterMapRendererConfiguration = new RasterMapRendererConfiguration();
+            rasterMapRendererConfiguration.MapStyles = CreateTileStyles();
 
             foreach ((string mapSourceId, TerraMapClient terraMapClient) in this.terraMapClients)
             {
@@ -78,7 +80,8 @@ namespace TerraMap.Samples.Avalonia.Brokers.Maps
             var mapLibreMapRendererConfiguration = new MapLibreMapRendererConfiguration
             {
                 StyleUrl = StyleUrl,
-                UserAgent = UserAgent
+                UserAgent = UserAgent,
+                MapStyles = [.. CreateOwnStyles(), .. CreateTileStyles(), .. CreateVectorStyles()]
             };
 
             foreach ((string mapSourceId, TerraMapClient terraMapClient) in this.terraMapClients)
@@ -131,6 +134,58 @@ namespace TerraMap.Samples.Avalonia.Brokers.Maps
             this.tileProviders.Add(tileProvider);
 
             return terraMapClient;
+        }
+
+        private List<MapStyle> CreateOwnStyles()
+        {
+            return StyleUrl is null
+                ? []
+                : [new MapStyle { Id = "own", Name = "Own style", Type = MapStyleType.Custom, StyleUrl = StyleUrl }];
+        }
+
+        private static List<MapStyle> CreateTileStyles()
+        {
+            return
+            [
+                new MapStyle
+                {
+                    Id = StreetSourceId,
+                    Name = "Streets",
+                    Type = MapStyleType.Streets,
+                    TileSourceId = StreetSourceId
+                },
+
+                new MapStyle
+                {
+                    Id = TopographicSourceId,
+                    Name = "Terrain",
+                    Type = MapStyleType.Terrain,
+                    TileSourceId = TopographicSourceId
+                }
+            ];
+        }
+
+        // OpenFreeMap shares these styles without a key. The renderer shows the credits they ask for.
+        private static List<MapStyle> CreateVectorStyles()
+        {
+            return
+            [
+                new MapStyle
+                {
+                    Id = "light",
+                    Name = "Light",
+                    Type = MapStyleType.Light,
+                    StyleUrl = "https://tiles.openfreemap.org/styles/positron"
+                },
+
+                new MapStyle
+                {
+                    Id = "dark",
+                    Name = "Dark",
+                    Type = MapStyleType.Dark,
+                    StyleUrl = "https://tiles.openfreemap.org/styles/dark"
+                }
+            ];
         }
 
         private static string GetTileStorageFilePath()
