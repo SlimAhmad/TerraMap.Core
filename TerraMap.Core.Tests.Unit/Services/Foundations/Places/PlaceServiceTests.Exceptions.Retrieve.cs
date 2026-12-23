@@ -181,5 +181,23 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Places
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeService.RetrievePlacesAsync(somePlaceRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrievePlacesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
