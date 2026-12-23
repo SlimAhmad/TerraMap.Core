@@ -7,6 +7,7 @@ using System;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Core.Clients.Routes;
+using TerraMap.Core.Models.Services.Processings.Routes.Exceptions;
 using TerraMap.Core.Services.Processings.Routes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -27,6 +28,17 @@ namespace TerraMap.Core.Tests.Unit.Clients.Routes
                     .BuildServiceProvider();
 
             this.routeClient = new RouteClient(serviceProvider);
+        }
+
+        public static TheoryData<Xeption> ValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new RouteProcessingDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
