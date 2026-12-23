@@ -65,6 +65,12 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                 throw new RejectedMapboxPlaceSuggestionException(
                     message: "Mapbox place suggestion was rejected: " + mapboxFeatureResponse.Message);
             }
+
+            if (mapboxFeatureResponse.Features.Count is 0)
+            {
+                throw new RejectedMapboxPlaceSuggestionException(
+                    message: "Mapbox place suggestion has no place.");
+            }
         }
 
         private static dynamic IsInvalid(string text) => new
