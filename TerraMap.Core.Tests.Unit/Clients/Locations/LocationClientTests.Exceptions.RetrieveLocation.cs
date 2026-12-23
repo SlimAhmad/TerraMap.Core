@@ -56,5 +56,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.Locations
 
             this.locationProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            LocationRequest someLocationRequest = new Filler<LocationRequest>().WithDates().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedLocationClientDependencyException =
+                new LocationClientDependencyException(
+                    message: "Location client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationClient.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationClientDependencyException actualLocationClientDependencyException =
+                await Assert.ThrowsAsync<LocationClientDependencyException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationClientDependencyException.Should().BeEquivalentTo(
+                expectedLocationClientDependencyException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.locationProcessingServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
