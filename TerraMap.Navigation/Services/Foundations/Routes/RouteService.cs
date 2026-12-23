@@ -38,6 +38,8 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             List<Route> routes =
                 await this.routeBroker.GetRoutesAsync(routeRequest, cancellationToken);
 
+            ValidateRoutesExist(routes);
+
             return routes;
         });
     }

@@ -65,6 +65,15 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             }
         }
 
+        private static void ValidateRoutesExist(List<Route> routes)
+        {
+            if (routes is null || routes.Count == 0)
+            {
+                throw new NotFoundRouteException(
+                    message: "Could not find a route through the waypoints.");
+            }
+        }
+
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new
         {
             Condition = waypoints is null
