@@ -5,6 +5,7 @@
 
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxOptimizedRoutes.Exceptions;
@@ -50,6 +51,28 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedMapboxOptimizedRouteDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxOptimizedRouteDependencyException =
+                    new FailedMapboxOptimizedRouteDependencyException(
+                        message: "Failed Mapbox optimized route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxOptimizedRouteDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxOptimizedRouteDependencyException =
+                    new FailedMapboxOptimizedRouteDependencyException(
+                        message: "Failed Mapbox optimized route dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxOptimizedRouteDependencyException);
+            }
         }
 
         private async ValueTask<MapboxOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxOptimizedRouteDependencyException);
+
+            return mapboxOptimizedRouteDependencyException;
+        }
+
+        private async ValueTask<MapboxOptimizedRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxOptimizedRouteDependencyException =
+                new MapboxOptimizedRouteDependencyException(
+                    message: "Mapbox optimized route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxOptimizedRouteDependencyException);
 
             return mapboxOptimizedRouteDependencyException;
         }
