@@ -94,6 +94,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedMapboxRouteMatrixDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedMapboxRouteMatrixServiceException =
+                    new FailedMapboxRouteMatrixServiceException(
+                        message: "Failed Mapbox route matrix service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedMapboxRouteMatrixServiceException);
+            }
         }
 
         private async ValueTask<MapboxRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -146,6 +156,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
             await this.loggingBroker.LogErrorAsync(mapboxRouteMatrixDependencyException);
 
             return mapboxRouteMatrixDependencyException;
+        }
+
+        private async ValueTask<MapboxRouteMatrixServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxRouteMatrixServiceException =
+                new MapboxRouteMatrixServiceException(
+                    message: "Mapbox route matrix service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxRouteMatrixServiceException);
+
+            return mapboxRouteMatrixServiceException;
         }
     }
 }
