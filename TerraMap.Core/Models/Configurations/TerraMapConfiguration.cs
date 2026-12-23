@@ -11,6 +11,7 @@ using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
@@ -42,6 +43,12 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of places, or null if the app doesn't use places.
         /// </summary>
         public IPlaceProvider PlaceProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of suggestions while someone types, or null if the app doesn't use
+        /// them.
+        /// </summary>
+        public IPlaceSuggestionProvider PlaceSuggestionProvider { get; set; }
 
         /// <summary>
         /// Gets or sets the source of optimized routes, or null if the app doesn't use them.
