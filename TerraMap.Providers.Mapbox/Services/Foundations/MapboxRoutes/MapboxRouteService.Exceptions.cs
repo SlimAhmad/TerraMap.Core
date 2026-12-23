@@ -26,6 +26,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxRouteRequestException);
             }
+            catch (InvalidMapboxRouteRequestException invalidMapboxRouteRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidMapboxRouteRequestException);
+            }
         }
 
         private async ValueTask<MapboxRouteValidationException> CreateAndLogValidationExceptionAsync(
