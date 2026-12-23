@@ -97,5 +97,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.Routes
 
             this.routeProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = new Filler<RouteRequest>().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedRouteClientServiceException =
+                new RouteClientServiceException(
+                    message: "Route client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.routeProcessingServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeClient.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteClientServiceException actualRouteClientServiceException =
+                await Assert.ThrowsAsync<RouteClientServiceException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteClientServiceException.Should().BeEquivalentTo(
+                expectedRouteClientServiceException);
+
+            this.routeProcessingServiceMock.Verify(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.routeProcessingServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = new Filler<RouteRequest>().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.routeProcessingServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeClient.RetrieveRoutesAsync(someRouteRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
