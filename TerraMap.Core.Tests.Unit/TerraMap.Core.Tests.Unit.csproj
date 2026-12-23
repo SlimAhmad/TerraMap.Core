@@ -26,6 +26,7 @@
     <ProjectReference Include="..\TerraMap.Blazor\TerraMap.Blazor.csproj" />
     <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Mapbox\TerraMap.Providers.Mapbox.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Nominatim\TerraMap.Providers.Nominatim.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Mapbox\TerraMap.Rendering.Mapbox.csproj" />
