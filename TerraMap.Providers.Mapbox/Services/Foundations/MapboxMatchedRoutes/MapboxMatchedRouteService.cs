@@ -25,10 +25,13 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
+        public ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateMatchedRouteRequestOnRetrieve(matchedRouteRequest);
+
             List<TracePoint> tracePoints = matchedRouteRequest.Points;
 
             MapboxMatchResponse mapboxMatchResponse =
@@ -40,6 +43,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
                     cancellationToken);
 
             return MapToMatchedRoutes(mapboxMatchResponse);
-        }
+        });
     }
 }
