@@ -191,6 +191,28 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
         }
 
         [Fact]
+        public void ShouldTurnMapWhenDraggedWithRightButton()
+        {
+            // given
+            TestMapBase mapBase = CreateMapBase();
+            mapBase.Paint();
+
+            // when
+            mapBase.RaiseTouch(SKTouchAction.Pressed, x: 200, y: 200, mouseButton: SKMouseButton.Right);
+            mapBase.RaiseTouch(SKTouchAction.Moved, x: 260, y: 160, mouseButton: SKMouseButton.Right);
+            mapBase.RaiseTouch(SKTouchAction.Released, x: 260, y: 160, mouseButton: SKMouseButton.Right);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.RotateAsync(new ScreenPoint(100, 100), 24, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.TapAsync(It.IsAny<ScreenPoint>(), It.IsAny<CancellationToken>()),
+                    Times.Never);
+        }
+
+        [Fact]
         public void ShouldZoomMapWhenWheelTurns()
         {
             // given
@@ -241,12 +263,17 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
                 return bitmap.GetPixel(imageInfo.Width - 1, imageInfo.Height - 1);
             }
 
-            public void RaiseTouch(SKTouchAction touchAction, float x, float y, int wheelDelta = 0)
+            public void RaiseTouch(
+                SKTouchAction touchAction,
+                float x,
+                float y,
+                int wheelDelta = 0,
+                SKMouseButton mouseButton = SKMouseButton.Left)
             {
                 OnTouch(new SKTouchEventArgs(
                     id: 1,
                     touchAction,
-                    SKMouseButton.Left,
+                    mouseButton,
                     SKTouchDeviceType.Touch,
                     new SKPoint(x, y),
                     inContact: true,
