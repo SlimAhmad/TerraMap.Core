@@ -100,7 +100,9 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit
 
             // when
             ValueTask<List<Address>> getAddressesTask =
-                this.nominatimAddressProvider.GetAddressesAsync(someAddressRequest, TestContext.Current.CancellationToken);
+                this.nominatimAddressProvider.GetAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
 
             Xeption actualException =
                 await Assert.ThrowsAnyAsync<Xeption>(getAddressesTask.AsTask);

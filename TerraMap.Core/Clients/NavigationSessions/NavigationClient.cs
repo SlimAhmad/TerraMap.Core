@@ -46,7 +46,10 @@ namespace TerraMap.Core.Clients.NavigationSessions
             CancellationToken cancellationToken = default)
         {
             return TryCatchAsync(navigationCoordinationService =>
-                navigationCoordinationService.StartNavigationSessionToPlaceAsync(placeRequest, navigationRequest, cancellationToken));
+                navigationCoordinationService.StartNavigationSessionToPlaceAsync(
+                    placeRequest,
+                    navigationRequest,
+                    cancellationToken));
         }
 
         public ValueTask<NavigationProgress> RetrieveNavigationProgressAsync(
@@ -65,7 +68,8 @@ namespace TerraMap.Core.Clients.NavigationSessions
                 navigationCoordinationService.StopNavigationSessionAsync(navigationSessionId, cancellationToken));
         }
 
-        private async ValueTask<T> TryCatchAsync<T>(Func<INavigationCoordinationService, ValueTask<T>> returningFunction)
+        private async ValueTask<T> TryCatchAsync<T>(
+            Func<INavigationCoordinationService, ValueTask<T>> returningFunction)
         {
             try
             {

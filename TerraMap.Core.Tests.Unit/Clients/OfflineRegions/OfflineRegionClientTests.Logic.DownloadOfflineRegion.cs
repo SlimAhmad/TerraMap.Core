@@ -34,7 +34,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
 
             // when
             OfflineRegion actualValue =
-                await this.offlineRegionClient.DownloadOfflineRegionAsync(inputOfflineRegion, inputProgress, cancellationToken);
+                await this.offlineRegionClient.DownloadOfflineRegionAsync(
+                    inputOfflineRegion,
+                    inputProgress,
+                    cancellationToken);
 
             // then
             actualValue.Should().BeEquivalentTo(expectedValue);

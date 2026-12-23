@@ -100,7 +100,9 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
 
             // when
             ValueTask<RouteMatrix> getRouteMatrixTask =
-                this.osrmRouteMatrixProvider.GetRouteMatrixAsync(someRouteMatrixRequest, TestContext.Current.CancellationToken);
+                this.osrmRouteMatrixProvider.GetRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
 
             Xeption actualException =
                 await Assert.ThrowsAnyAsync<Xeption>(getRouteMatrixTask.AsTask);

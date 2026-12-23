@@ -37,7 +37,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
                     data: innerException.Data);
 
             this.geofenceProcessingServiceMock.Setup(service =>
-                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()))
+                service.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    It.IsAny<CancellationToken>()))
                     .ThrowsAsync(validationException);
 
             // when
@@ -55,7 +58,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
                 expectedGeofenceClientValidationException);
 
             this.geofenceProcessingServiceMock.Verify(service =>
-                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()),
+                service.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    It.IsAny<CancellationToken>()),
                     Times.Once);
 
             this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
@@ -78,7 +84,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
                     data: innerException.Data);
 
             this.geofenceProcessingServiceMock.Setup(service =>
-                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()))
+                service.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
             // when
@@ -96,7 +105,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
                 expectedGeofenceClientDependencyException);
 
             this.geofenceProcessingServiceMock.Verify(service =>
-                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()),
+                service.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    It.IsAny<CancellationToken>()),
                     Times.Once);
 
             this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
@@ -118,7 +130,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
                     data: serviceException.Data);
 
             this.geofenceProcessingServiceMock.Setup(service =>
-                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()))
+                service.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
             // when
@@ -136,7 +151,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
                 expectedGeofenceClientServiceException);
 
             this.geofenceProcessingServiceMock.Verify(service =>
-                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()),
+                service.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    It.IsAny<CancellationToken>()),
                     Times.Once);
 
             this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
@@ -157,7 +175,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
 
             // when
             ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
-                this.geofenceClient.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, cancelledToken);
+                this.geofenceClient.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    cancelledToken);
 
             OperationCanceledException actualException =
                 await Assert.ThrowsAsync<OperationCanceledException>(

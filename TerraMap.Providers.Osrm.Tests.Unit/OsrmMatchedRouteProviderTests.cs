@@ -101,7 +101,9 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
 
             // when
             ValueTask<List<MatchedRoute>> getMatchedRoutesTask =
-                this.osrmMatchedRouteProvider.GetMatchedRoutesAsync(someMatchedRouteRequest, TestContext.Current.CancellationToken);
+                this.osrmMatchedRouteProvider.GetMatchedRoutesAsync(
+                    someMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
 
             Xeption actualException =
                 await Assert.ThrowsAnyAsync<Xeption>(getMatchedRoutesTask.AsTask);

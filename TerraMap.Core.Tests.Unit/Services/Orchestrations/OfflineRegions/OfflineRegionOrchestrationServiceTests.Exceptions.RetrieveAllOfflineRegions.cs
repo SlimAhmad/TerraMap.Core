@@ -28,7 +28,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
 
             var expectedOfflineRegionOrchestrationDependencyValidationException =
                 new OfflineRegionOrchestrationDependencyValidationException(
-                    message: "Offline region orchestration dependency validation error occurred, fix the errors and try again.",
+                    message: "Offline region orchestration dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: dependencyValidationException.InnerException as Xeption);
 
             this.offlineRegionServiceMock.Setup(service =>
@@ -40,7 +41,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
                 this.offlineRegionOrchestrationService.RetrieveAllOfflineRegionsAsync(
                     TestContext.Current.CancellationToken);
 
-            OfflineRegionOrchestrationDependencyValidationException actualOfflineRegionOrchestrationDependencyValidationException =
+            OfflineRegionOrchestrationDependencyValidationException
+                actualOfflineRegionOrchestrationDependencyValidationException =
                 await Assert.ThrowsAsync<OfflineRegionOrchestrationDependencyValidationException>(
                     retrieveAllOfflineRegionsTask.AsTask);
 

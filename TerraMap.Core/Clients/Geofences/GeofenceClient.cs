@@ -31,7 +31,10 @@ namespace TerraMap.Core.Clients.Geofences
             CancellationToken cancellationToken = default)
         {
             return TryCatchAsync(geofenceProcessingService =>
-                geofenceProcessingService.RetrieveGeofencesByLocationAsync(geofences, locationRequest, cancellationToken));
+                geofenceProcessingService.RetrieveGeofencesByLocationAsync(
+                    geofences,
+                    locationRequest,
+                    cancellationToken));
         }
 
         public ValueTask<List<Geofence>> RetrieveGeofencesByCoordinateAsync(

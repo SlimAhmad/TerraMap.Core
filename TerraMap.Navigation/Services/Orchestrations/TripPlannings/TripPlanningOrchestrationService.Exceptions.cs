@@ -95,7 +95,8 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
         {
             var tripPlanningOrchestrationDependencyValidationException =
                 new TripPlanningOrchestrationDependencyValidationException(
-                    message: "Trip planning orchestration dependency validation error occurred, fix the errors and try again.",
+                    message: "Trip planning orchestration dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(tripPlanningOrchestrationDependencyValidationException);

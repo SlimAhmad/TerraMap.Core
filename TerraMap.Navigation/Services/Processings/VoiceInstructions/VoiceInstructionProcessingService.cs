@@ -17,7 +17,9 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
         private readonly IVoiceInstructionService voiceInstructionService;
         private readonly ILoggingBroker loggingBroker;
 
-        public VoiceInstructionProcessingService(IVoiceInstructionService voiceInstructionService, ILoggingBroker loggingBroker)
+        public VoiceInstructionProcessingService(
+            IVoiceInstructionService voiceInstructionService,
+            ILoggingBroker loggingBroker)
         {
             this.voiceInstructionService = voiceInstructionService;
             this.loggingBroker = loggingBroker;

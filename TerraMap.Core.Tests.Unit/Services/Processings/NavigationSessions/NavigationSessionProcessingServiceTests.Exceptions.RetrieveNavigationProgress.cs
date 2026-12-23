@@ -28,7 +28,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
 
             var expectedNavigationSessionProcessingDependencyValidationException =
                 new NavigationSessionProcessingDependencyValidationException(
-                    message: "Navigation session processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Navigation session processing dependency validation error occurred, fix " +
+                        "the errors and try again.",
                     innerException: dependencyValidationException.InnerException as Xeption);
 
             this.navigationSessionServiceMock.Setup(service =>
@@ -41,7 +42,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
                     someNavigationSessionId,
                     TestContext.Current.CancellationToken);
 
-            NavigationSessionProcessingDependencyValidationException actualNavigationSessionProcessingDependencyValidationException =
+            NavigationSessionProcessingDependencyValidationException
+                actualNavigationSessionProcessingDependencyValidationException =
                 await Assert.ThrowsAsync<NavigationSessionProcessingDependencyValidationException>(
                     retrieveNavigationProgressTask.AsTask);
 

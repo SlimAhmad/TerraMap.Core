@@ -11,7 +11,10 @@ namespace TerraMap.Navigation.Models.Services.Orchestrations.TripGuidances.Excep
 {
     public class FailedTripGuidanceOrchestrationServiceException : Xeption
     {
-        public FailedTripGuidanceOrchestrationServiceException(string message, Exception innerException, IDictionary data)
+        public FailedTripGuidanceOrchestrationServiceException(
+            string message,
+            Exception innerException,
+            IDictionary data)
             : base(message, innerException, data)
         { }
     }

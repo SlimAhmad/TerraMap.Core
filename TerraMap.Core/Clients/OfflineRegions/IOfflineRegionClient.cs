@@ -21,7 +21,9 @@ namespace TerraMap.Core.Clients.OfflineRegions
         /// Downloads the tiles of a region, so that the map works there without a network. A download
         /// that failed or was cancelled continues where it stopped when it is started again.
         /// </summary>
-        /// <param name="offlineRegion">The region to download. Its id, name, bounds and zoom levels must be set.</param>
+        /// <param name="offlineRegion">
+        /// The region to download. Its id, name, bounds and zoom levels must be set.
+        /// </param>
         /// <param name="progress">Where to report the region after every 100 tiles, or null.</param>
         /// <param name="cancellationToken">
         /// A token that can be used to cancel the asynchronous operation.

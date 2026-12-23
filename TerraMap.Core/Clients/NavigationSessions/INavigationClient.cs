@@ -70,7 +70,9 @@ namespace TerraMap.Core.Clients.NavigationSessions
         /// Starts turn-by-turn navigation to a place that matches a text.
         /// </summary>
         /// <param name="placeRequest">What to look for. The best match becomes the destination.</param>
-        /// <param name="navigationRequest">How to travel, and the coordinates to visit before the place, if any.</param>
+        /// <param name="navigationRequest">
+        /// How to travel, and the coordinates to visit before the place, if any.
+        /// </param>
         /// <param name="cancellationToken">
         /// A token that can be used to cancel the asynchronous operation.
         /// </param>

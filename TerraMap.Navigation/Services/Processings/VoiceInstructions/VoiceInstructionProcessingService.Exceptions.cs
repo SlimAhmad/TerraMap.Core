@@ -79,7 +79,8 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
         {
             var voiceInstructionProcessingDependencyValidationException =
                 new VoiceInstructionProcessingDependencyValidationException(
-                    message: "Voice instruction processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Voice instruction processing dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(voiceInstructionProcessingDependencyValidationException);

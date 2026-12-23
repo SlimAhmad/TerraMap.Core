@@ -11,7 +11,10 @@ namespace TerraMap.Navigation.Models.Services.Processings.VoiceInstructions.Exce
 {
     public class FailedVoiceInstructionProcessingServiceException : Xeption
     {
-        public FailedVoiceInstructionProcessingServiceException(string message, Exception innerException, IDictionary data)
+        public FailedVoiceInstructionProcessingServiceException(
+            string message,
+            Exception innerException,
+            IDictionary data)
             : base(message, innerException, data)
         { }
     }

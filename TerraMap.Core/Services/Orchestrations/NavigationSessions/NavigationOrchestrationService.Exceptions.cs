@@ -124,7 +124,8 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
         {
             var navigationOrchestrationDependencyValidationException =
                 new NavigationOrchestrationDependencyValidationException(
-                    message: "Navigation orchestration dependency validation error occurred, fix the errors and try again.",
+                    message: "Navigation orchestration dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(navigationOrchestrationDependencyValidationException);

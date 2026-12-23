@@ -36,7 +36,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
                     data: innerException.Data);
 
             this.navigationCoordinationServiceMock.Setup(service =>
-                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()))
+                service.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    It.IsAny<CancellationToken>()))
                     .ThrowsAsync(validationException);
 
             // when
@@ -54,7 +57,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
                 expectedNavigationClientValidationException);
 
             this.navigationCoordinationServiceMock.Verify(service =>
-                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()),
+                service.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    It.IsAny<CancellationToken>()),
                     Times.Once);
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
@@ -77,7 +83,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
                     data: innerException.Data);
 
             this.navigationCoordinationServiceMock.Setup(service =>
-                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()))
+                service.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
             // when
@@ -95,7 +104,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
                 expectedNavigationClientDependencyException);
 
             this.navigationCoordinationServiceMock.Verify(service =>
-                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()),
+                service.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    It.IsAny<CancellationToken>()),
                     Times.Once);
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
@@ -117,7 +129,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
                     data: serviceException.Data);
 
             this.navigationCoordinationServiceMock.Setup(service =>
-                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()))
+                service.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
             // when
@@ -135,7 +150,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
                 expectedNavigationClientServiceException);
 
             this.navigationCoordinationServiceMock.Verify(service =>
-                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()),
+                service.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    It.IsAny<CancellationToken>()),
                     Times.Once);
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
@@ -156,7 +174,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
 
             // when
             ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
-                this.navigationClient.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, cancelledToken);
+                this.navigationClient.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    cancelledToken);
 
             OperationCanceledException actualException =
                 await Assert.ThrowsAsync<OperationCanceledException>(

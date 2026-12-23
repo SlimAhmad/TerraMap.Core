@@ -17,7 +17,9 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
         private readonly IOfflineRegionStorageBroker offlineRegionStorageBroker;
         private readonly ILoggingBroker loggingBroker;
 
-        public OfflineRegionService(IOfflineRegionStorageBroker offlineRegionStorageBroker, ILoggingBroker loggingBroker)
+        public OfflineRegionService(
+            IOfflineRegionStorageBroker offlineRegionStorageBroker,
+            ILoggingBroker loggingBroker)
         {
             this.offlineRegionStorageBroker = offlineRegionStorageBroker;
             this.loggingBroker = loggingBroker;

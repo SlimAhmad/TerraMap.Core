@@ -18,7 +18,9 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
         private readonly INavigationSessionService navigationSessionService;
         private readonly ILoggingBroker loggingBroker;
 
-        public NavigationSessionProcessingService(INavigationSessionService navigationSessionService, ILoggingBroker loggingBroker)
+        public NavigationSessionProcessingService(
+            INavigationSessionService navigationSessionService,
+            ILoggingBroker loggingBroker)
         {
             this.navigationSessionService = navigationSessionService;
             this.loggingBroker = loggingBroker;
