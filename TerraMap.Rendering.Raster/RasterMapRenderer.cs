@@ -124,6 +124,8 @@ namespace TerraMap.Rendering.Raster
         /// <inheritdoc />
         public ValueTask PanAsync(double deltaX, double deltaY, CancellationToken cancellationToken = default)
         {
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
             return ChangeCameraAsync(
                 () => this.mapOrchestrationService.ModifyCameraByPanAsync(deltaX, deltaY, cancellationToken),
                 cancellationToken);
@@ -135,6 +137,8 @@ namespace TerraMap.Rendering.Raster
             double zoomDelta,
             CancellationToken cancellationToken = default)
         {
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
             return ChangeCameraAsync(
                 () => this.mapOrchestrationService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken),
                 cancellationToken);
@@ -146,6 +150,8 @@ namespace TerraMap.Rendering.Raster
             double bearingDelta,
             CancellationToken cancellationToken = default)
         {
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
             return ChangeCameraAsync(
                 () => this.mapOrchestrationService.ModifyCameraByRotationAsync(
                     screenPoint,
