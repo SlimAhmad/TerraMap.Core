@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using Moq;
 using TerraMap.Abstractions.Geometries;
@@ -34,6 +36,20 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxMatche
                 mapboxBroker: this.mapboxBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
         }
+
+        public static TheoryData<Exception> CriticalDependencyExceptions()
+        {
+            return new TheoryData<Exception>
+            {
+                CreateHttpRequestException(statusCode: null),
+                CreateHttpRequestException(HttpStatusCode.Unauthorized),
+                CreateHttpRequestException(HttpStatusCode.Forbidden),
+                CreateHttpRequestException(HttpStatusCode.NotFound)
+            };
+        }
+
+        private static HttpRequestException CreateHttpRequestException(HttpStatusCode? statusCode) =>
+            new HttpRequestException(GetRandomString(), inner: null, statusCode);
 
         private static string GetRandomString() =>
             new MnemonicString().GetValue();

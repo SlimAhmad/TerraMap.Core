@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -75,6 +76,65 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxMatche
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
                     expectedMapboxMatchedRouteDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(CriticalDependencyExceptions))]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerCannotBeUsedAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = CreateMatchedRouteRequest();
+
+            var failedMapboxMatchedRouteDependencyException =
+                new FailedMapboxMatchedRouteDependencyException(
+                    message: "Failed Mapbox matched route dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedMapboxMatchedRouteDependencyException =
+                new MapboxMatchedRouteDependencyException(
+                    message: "Mapbox matched route dependency error occurred, contact support.",
+                    innerException: failedMapboxMatchedRouteDependencyException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetMatchResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.mapboxMatchedRouteService.RetrieveMatchedRoutesAsync(
+                    someMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxMatchedRouteDependencyException actualMapboxMatchedRouteDependencyException =
+                await Assert.ThrowsAsync<MapboxMatchedRouteDependencyException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualMapboxMatchedRouteDependencyException.Should().BeEquivalentTo(
+                expectedMapboxMatchedRouteDependencyException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetMatchResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedMapboxMatchedRouteDependencyException))),
                         Times.Once);
 
             VerifyNoOtherCalls();
