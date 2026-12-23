@@ -38,6 +38,7 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateNavigationRequestIsNotNull(navigationRequest);
 
             List<Place> places =

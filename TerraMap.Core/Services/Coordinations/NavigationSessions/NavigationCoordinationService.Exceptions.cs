@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutNavigationCoordinationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullNavigationCoordinationException nullNavigationCoordinationException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullNavigationCoordinationException);
