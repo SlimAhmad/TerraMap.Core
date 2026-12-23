@@ -39,6 +39,17 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> CriticalDependencyExceptions()
+        {
+            return new TheoryData<Exception>
+            {
+                CreateHttpRequestException(statusCode: null),
+                CreateHttpRequestException(HttpStatusCode.Unauthorized),
+                CreateHttpRequestException(HttpStatusCode.Forbidden),
+                CreateHttpRequestException(HttpStatusCode.NotFound)
+            };
+        }
+
         private static HttpRequestException CreateHttpRequestException(HttpStatusCode? statusCode) =>
             new HttpRequestException(GetRandomString(), inner: null, statusCode);
 
