@@ -36,11 +36,25 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Route> RetrieveNavigationRouteAsync(
+        public async ValueTask<Route> RetrieveNavigationRouteAsync(
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            Location location =
+                await this.locationProcessingService.RetrieveLocationAsync(
+                    new LocationRequest(),
+                    cancellationToken);
+
+            var routeRequest = new RouteRequest
+            {
+                Waypoints = [location.Coordinate, .. navigationRequest.Waypoints],
+                Profile = navigationRequest.Profile,
+                Language = navigationRequest.Language
+            };
+
+            return await this.routeProcessingService.RetrieveFastestRouteAsync(
+                routeRequest,
+                cancellationToken);
         }
     }
 }
