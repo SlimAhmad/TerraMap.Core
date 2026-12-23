@@ -72,5 +72,56 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnStartIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+
+            var expectedTripProcessingDependencyException =
+                new TripProcessingDependencyException(
+                    message: "Trip processing dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.tripServiceMock.Setup(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripProcessingService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripProcessingDependencyException actualTripProcessingDependencyException =
+                await Assert.ThrowsAsync<TripProcessingDependencyException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripProcessingDependencyException.Should().BeEquivalentTo(
+                expectedTripProcessingDependencyException);
+
+            this.dateTimeBrokerMock.Verify(broker =>
+                broker.GetCurrentDateTimeOffsetAsync(),
+                    Times.Once);
+
+            this.geometryBrokerMock.Verify(broker =>
+                broker.GetLengthInMetersAsync(someTrip.Route.Path),
+                    Times.Once);
+
+            this.tripServiceMock.Verify(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
