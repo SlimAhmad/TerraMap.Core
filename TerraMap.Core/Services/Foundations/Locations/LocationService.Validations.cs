@@ -27,6 +27,17 @@ namespace TerraMap.Core.Services.Foundations.Locations
             }
         }
 
+        private static void ValidateLocationRequestIsSupported(
+            LocationRequest locationRequest,
+            LocationCapabilities locationCapabilities)
+        {
+            if (locationCapabilities is null)
+            {
+                throw new NotSupportedLocationException(
+                    message: "Locations are not supported, no location provider is registered.");
+            }
+        }
+
         private static dynamic IsInvalid(double? maximumErrorInMeters) => new
         {
             Condition = maximumErrorInMeters is not (null or > 0),
