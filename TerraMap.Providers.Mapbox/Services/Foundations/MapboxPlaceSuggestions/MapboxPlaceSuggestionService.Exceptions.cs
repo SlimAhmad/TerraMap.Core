@@ -1,0 +1,48 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaceSuggestions.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
+{
+    internal partial class MapboxPlaceSuggestionService
+    {
+        private delegate ValueTask<T> ReturningFunction<T>();
+
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (NullMapboxPlaceSuggestionRequestException nullMapboxPlaceSuggestionRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullMapboxPlaceSuggestionRequestException);
+            }
+        }
+
+        private async ValueTask<MapboxPlaceSuggestionValidationException> CreateAndLogValidationExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxPlaceSuggestionValidationException =
+                new MapboxPlaceSuggestionValidationException(
+                    message: "Mapbox place suggestion validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxPlaceSuggestionValidationException);
+
+            return mapboxPlaceSuggestionValidationException;
+        }
+    }
+}
