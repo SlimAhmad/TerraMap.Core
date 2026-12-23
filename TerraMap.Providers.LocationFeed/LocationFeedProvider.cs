@@ -12,7 +12,10 @@ using TerraMap.Abstractions.Locations;
 using TerraMap.Providers.LocationFeed.Brokers.LocationFeeds;
 using TerraMap.Providers.LocationFeed.Brokers.Loggings;
 using TerraMap.Providers.LocationFeed.Models.Configurations;
+using TerraMap.Providers.LocationFeed.Models.Providers.Exceptions;
+using TerraMap.Providers.LocationFeed.Models.Services.Foundations.LocationFeeds.Exceptions;
 using TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds;
+using Xeptions;
 
 namespace TerraMap.Providers.LocationFeed
 {
@@ -23,6 +26,8 @@ namespace TerraMap.Providers.LocationFeed
     public sealed class LocationFeedProvider : ILocationProvider
     {
         private readonly ILocationFeedService locationFeedService;
+
+        private delegate ValueTask<Location> ReturningLocationFunction();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LocationFeedProvider"/> class.
@@ -76,19 +81,47 @@ namespace TerraMap.Providers.LocationFeed
         /// <exception cref="TerraMap.Abstractions.Locations.Exceptions.ILocationProviderValidationException">
         /// Thrown when the location is invalid.
         /// </exception>
-        public async ValueTask<Location> AddLocationAsync(
+        public ValueTask<Location> AddLocationAsync(
             Location location,
-            CancellationToken cancellationToken = default)
-        {
-            return await this.locationFeedService.AddLocationAsync(location, cancellationToken);
-        }
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+            await this.locationFeedService.AddLocationAsync(location, cancellationToken));
 
         /// <inheritdoc />
-        public async ValueTask<Location> GetLocationAsync(
+        public ValueTask<Location> GetLocationAsync(
             LocationRequest locationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+            await this.locationFeedService.RetrieveLocationAsync(locationRequest, cancellationToken));
+
+        private static async ValueTask<Location> TryCatch(
+            ReturningLocationFunction returningLocationFunction)
         {
-            return await this.locationFeedService.RetrieveLocationAsync(locationRequest, cancellationToken);
+            try
+            {
+                return await returningLocationFunction();
+            }
+            catch (LocationFeedValidationException locationFeedValidationException)
+            {
+                throw new LocationFeedProviderValidationException(
+                    message: "Location feed provider validation error occurred, fix the errors and try again.",
+                    innerException: locationFeedValidationException.InnerException as Xeption,
+                    data: locationFeedValidationException.InnerException.Data);
+            }
+            catch (LocationFeedDependencyException locationFeedDependencyException)
+            {
+                throw new LocationFeedProviderDependencyException(
+                    message: "Location feed provider dependency error occurred, contact support.",
+                    innerException: locationFeedDependencyException.InnerException as Xeption,
+                    data: locationFeedDependencyException.InnerException.Data);
+            }
+            catch (LocationFeedServiceException locationFeedServiceException)
+            {
+                throw new LocationFeedProviderServiceException(
+                    message: "Location feed provider service error occurred, contact support.",
+                    innerException: locationFeedServiceException.InnerException as Xeption,
+                    data: locationFeedServiceException.InnerException.Data);
+            }
         }
     }
 }
