@@ -119,5 +119,66 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutLocationException =
+                new TimeoutLocationException(
+                    message: "Failed location timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedLocationDependencyException =
+                new LocationDependencyException(
+                    message: "Location dependency error occurred, contact support.",
+                    innerException: timeoutLocationException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.locationBrokerMock.Setup(broker =>
+                broker.GetLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationDependencyException actualLocationDependencyException =
+                await Assert.ThrowsAsync<LocationDependencyException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationDependencyException.Should().BeEquivalentTo(
+                expectedLocationDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationDependencyException))),
+                        Times.Once);
+
+            this.locationBrokerMock.Verify(broker =>
+                broker.GetLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
