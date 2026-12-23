@@ -74,12 +74,13 @@ namespace TerraMap.Avalonia.Views.Components
             InitializeComponent();
             AutomationProperties.SetAccessibilityView(Pin, AccessibilityView.Content);
             AutomationProperties.SetControlTypeOverride(Pin, AutomationControlType.Custom);
+            ShowPin();
         }
 
         /// <summary>
         /// Occurs only when the user has chosen a place, so it's the time to look up its address.
         /// </summary>
-        public event EventHandler<PlaceChosenEventArgs> Chosen { add { } remove { } }
+        public event EventHandler<PlaceChosenEventArgs> Chosen;
 
         /// <summary>
         /// Gets or sets where the pin is. It changes while the user moves the pin. Without a
@@ -136,6 +137,89 @@ namespace TerraMap.Avalonia.Views.Components
         {
             get => GetValue(FillProperty);
             set => SetValue(FillProperty, value);
+        }
+
+        /// <inheritdoc />
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+
+            if (change.Property == CoordinateProperty)
+            {
+                Anchor = CreateAnchor();
+            }
+            else if (change.Property.OwnerType == typeof(PinComponent)
+                || (change.Property == IsDraggableProperty && Pin is not null))
+            {
+                ShowPin();
+            }
+        }
+
+        /// <inheritdoc />
+        protected override void OnMoved(OverlayMovedEventArgs eventArgs)
+        {
+            base.OnMoved(eventArgs);
+            MoveTo(eventArgs.Coordinate, eventArgs.IsFinished);
+        }
+
+        /// <inheritdoc />
+        protected override void OnRendererChanged(IOverlayMapRenderer oldRenderer, IOverlayMapRenderer newRenderer)
+        {
+            base.OnRendererChanged(oldRenderer, newRenderer);
+
+            if (oldRenderer is not null)
+            {
+                oldRenderer.MapTapped -= OnMapTapped;
+            }
+
+            if (newRenderer is not null)
+            {
+                newRenderer.MapTapped += OnMapTapped;
+            }
+        }
+
+        private void ShowPin()
+        {
+            Pin.Classes.Set("map-pin-draggable", IsDraggable);
+            Shape.Fill = Fill;
+            DefaultPin.IsVisible = PinContent is null;
+            CustomPin.Child = PinContent;
+            AutomationProperties.SetName(Pin, Label);
+            AutomationProperties.SetHelpText(Pin, IsDraggable ? MovableText : null);
+        }
+
+        private MapAnchor CreateAnchor()
+        {
+            if (Coordinate is null)
+            {
+                return null;
+            }
+
+            var mapAnchor = new MapAnchor();
+            mapAnchor.Coordinate = Coordinate;
+
+            return mapAnchor;
+        }
+
+        private void OnMapTapped(object sender, MapTappedEventArgs eventArgs) =>
+            Dispatcher.UIThread.Post(() => MoveToTap(eventArgs.Coordinate));
+
+        private void MoveToTap(Coordinate coordinate)
+        {
+            if (IsMovedByTap)
+            {
+                MoveTo(coordinate, isChosen: true);
+            }
+        }
+
+        private void MoveTo(Coordinate coordinate, bool isChosen)
+        {
+            SetCurrentValue(CoordinateProperty, coordinate);
+
+            if (isChosen)
+            {
+                Chosen?.Invoke(this, new PlaceChosenEventArgs(coordinate));
+            }
         }
     }
 }
