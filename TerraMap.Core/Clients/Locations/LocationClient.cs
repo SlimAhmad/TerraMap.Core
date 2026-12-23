@@ -57,6 +57,14 @@ namespace TerraMap.Core.Clients.Locations
                 throw CreateLocationClientDependencyException(
                     locationProcessingServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateLocationClientServiceException(exception);
+            }
         }
 
         private static LocationClientValidationException CreateLocationClientValidationException(
@@ -75,6 +83,17 @@ namespace TerraMap.Core.Clients.Locations
                 message: "Location client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static LocationClientServiceException CreateLocationClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new LocationClientServiceException(
+                message: "Location client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
