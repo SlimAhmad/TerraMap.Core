@@ -28,6 +28,7 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
 
             string coordinates = OsrmRouteMappings.MapToOsrmCoordinates(optimizedRouteRequest.Stops);
