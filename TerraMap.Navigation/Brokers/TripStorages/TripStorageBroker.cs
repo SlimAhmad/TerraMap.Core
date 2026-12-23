@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
@@ -23,5 +24,8 @@ namespace TerraMap.Navigation.Brokers.TripStorages
 
             return trip;
         }
+
+        public async ValueTask<Trip> SelectTripByIdAsync(Guid tripId, CancellationToken cancellationToken = default) =>
+            this.trips.GetValueOrDefault(tripId);
     }
 }
