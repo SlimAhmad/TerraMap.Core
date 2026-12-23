@@ -35,5 +35,13 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
 
             return await this.geofencePresenceBroker.SelectGeofencePresenceByVehicleIdAsync(vehicleId, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<bool> TryModifyGeofencePresenceAsync(
+            GeofencePresence geofencePresence,
+            GeofencePresence previousGeofencePresence,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

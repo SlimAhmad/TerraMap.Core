@@ -14,5 +14,10 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
         ValueTask<GeofencePresence> RetrieveGeofencePresenceByVehicleIdAsync(
             string vehicleId,
             CancellationToken cancellationToken = default);
+
+        ValueTask<bool> TryModifyGeofencePresenceAsync(
+            GeofencePresence geofencePresence,
+            GeofencePresence previousGeofencePresence,
+            CancellationToken cancellationToken = default);
     }
 }
