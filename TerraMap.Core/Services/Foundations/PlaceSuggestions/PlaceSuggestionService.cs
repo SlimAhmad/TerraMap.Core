@@ -42,11 +42,13 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
                 cancellationToken);
         }, cancellationToken);
 
-        public ValueTask<Place> RetrievePlaceAsync(
+        public async ValueTask<Place> RetrievePlaceAsync(
             PlaceSuggestion placeSuggestion,
             CancellationToken cancellationToken = default)
         {
-            throw new System.NotImplementedException();
+            await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
+
+            return await this.placeSuggestionBroker.GetPlaceAsync(placeSuggestion, cancellationToken);
         }
     }
 }
