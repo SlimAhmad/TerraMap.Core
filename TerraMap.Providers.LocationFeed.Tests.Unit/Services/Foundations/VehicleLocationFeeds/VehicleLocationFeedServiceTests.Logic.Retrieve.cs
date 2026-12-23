@@ -48,5 +48,46 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Vehicl
             VerifyStateSelected(Times.Once());
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldRetrieveOnlyVehiclesThatChangedAfterVersionAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            DateTimeOffset time = DateTimeOffset.UtcNow;
+            VehicleLocation movedLocation = CreateVehicleLocation("moved", time);
+
+            VehicleLocationState state = CreateState(
+                CreateVehicleLocation("parked", time),
+                CreateVehicleLocation("removed before", time),
+                CreateVehicleLocation("removed", time),
+                movedLocation);
+
+            var vehicleLocationRequest = new VehicleLocationRequest();
+            vehicleLocationRequest.ChangedAfterVersion = state.Version - 1;
+            state.Entries["parked"].Version = state.Version - 1;
+            state.Entries["removed before"].Version = state.Version - 1;
+            state.Entries["removed before"].IsRemoved = true;
+            state.Entries["removed"].IsRemoved = true;
+            SetupState(state);
+
+            var expectedUpdate = new VehicleLocationUpdate
+            {
+                Version = state.Version,
+                VehicleLocations = [movedLocation],
+                RemovedVehicleIds = ["removed"]
+            };
+
+            // when
+            VehicleLocationUpdate actualUpdate =
+                await this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(
+                    vehicleLocationRequest,
+                    cancellationToken);
+
+            // then
+            actualUpdate.Should().BeEquivalentTo(expectedUpdate);
+            VerifyStateSelected(Times.Once());
+            VerifyNoOtherCalls();
+        }
     }
 }
