@@ -9,7 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Core.Models.Clients.Routes.Exceptions;
+using TerraMap.Core.Models.Services.Processings.Routes.Exceptions;
 using TerraMap.Core.Services.Processings.Routes;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.Routes
 {
@@ -38,13 +41,30 @@ namespace TerraMap.Core.Clients.Routes
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IRouteProcessingService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IRouteProcessingService routeProcessingService =
-                serviceScope.ServiceProvider.GetRequiredService<IRouteProcessingService>();
+                IRouteProcessingService routeProcessingService =
+                    serviceScope.ServiceProvider.GetRequiredService<IRouteProcessingService>();
 
-            return await returningFunction(routeProcessingService);
+                return await returningFunction(routeProcessingService);
+            }
+            catch (RouteProcessingDependencyValidationException routeProcessingDependencyValidationException)
+            {
+                throw CreateRouteClientValidationException(
+                    routeProcessingDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static RouteClientValidationException CreateRouteClientValidationException(
+            Xeption innerException)
+        {
+            return new RouteClientValidationException(
+                message: "Route client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
