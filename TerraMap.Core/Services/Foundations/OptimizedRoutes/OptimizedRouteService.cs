@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
@@ -23,11 +22,17 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            OptimizedRouteCapabilities optimizedRouteCapabilities =
+                await this.optimizedRouteBroker.GetOptimizedRouteCapabilitiesAsync(cancellationToken);
+
+            OptimizedRoute optimizedRoute =
+                await this.optimizedRouteBroker.GetOptimizedRouteAsync(optimizedRouteRequest, cancellationToken);
+
+            return optimizedRoute;
         }
     }
 }
