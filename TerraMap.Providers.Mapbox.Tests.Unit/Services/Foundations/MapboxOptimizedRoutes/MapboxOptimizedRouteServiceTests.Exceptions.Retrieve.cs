@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -75,6 +76,65 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxOptimi
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
                     expectedMapboxOptimizedRouteDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(CriticalDependencyExceptions))]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerCannotBeUsedAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateOptimizedRouteRequest();
+
+            var failedMapboxOptimizedRouteDependencyException =
+                new FailedMapboxOptimizedRouteDependencyException(
+                    message: "Failed Mapbox optimized route dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedMapboxOptimizedRouteDependencyException =
+                new MapboxOptimizedRouteDependencyException(
+                    message: "Mapbox optimized route dependency error occurred, contact support.",
+                    innerException: failedMapboxOptimizedRouteDependencyException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetTripResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.mapboxOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxOptimizedRouteDependencyException actualMapboxOptimizedRouteDependencyException =
+                await Assert.ThrowsAsync<MapboxOptimizedRouteDependencyException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualMapboxOptimizedRouteDependencyException.Should().BeEquivalentTo(
+                expectedMapboxOptimizedRouteDependencyException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetTripResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedMapboxOptimizedRouteDependencyException))),
                         Times.Once);
 
             VerifyNoOtherCalls();
