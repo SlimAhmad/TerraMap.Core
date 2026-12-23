@@ -77,10 +77,10 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask ListenToTileFailuresAsync(
+        public async ValueTask ListenToTileFailuresAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            await this.mapboxBroker.ListenToTileFailuresAsync(tileFailureHandler);
 
         public ValueTask AddStateAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
