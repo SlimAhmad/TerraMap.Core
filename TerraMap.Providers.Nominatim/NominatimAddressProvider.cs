@@ -65,11 +65,11 @@ namespace TerraMap.Providers.Nominatim
         public AddressCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<Address>> GetAddressesAsync(
+        public async ValueTask<List<Address>> GetAddressesAsync(
             AddressRequest addressRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.nominatimAddressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
         }
 
         /// <summary>
