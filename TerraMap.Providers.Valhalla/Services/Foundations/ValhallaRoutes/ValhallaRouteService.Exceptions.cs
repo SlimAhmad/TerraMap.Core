@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaRoutes.Exceptions;
@@ -51,6 +52,28 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedValhallaRouteDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedValhallaRouteDependencyException =
+                    new FailedValhallaRouteDependencyException(
+                        message: "Failed Valhalla route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedValhallaRouteDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedValhallaRouteDependencyException =
+                    new FailedValhallaRouteDependencyException(
+                        message: "Failed Valhalla route dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedValhallaRouteDependencyException);
+            }
         }
 
         private async ValueTask<ValhallaRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(valhallaRouteDependencyException);
+
+            return valhallaRouteDependencyException;
+        }
+
+        private async ValueTask<ValhallaRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var valhallaRouteDependencyException =
+                new ValhallaRouteDependencyException(
+                    message: "Valhalla route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(valhallaRouteDependencyException);
 
             return valhallaRouteDependencyException;
         }
