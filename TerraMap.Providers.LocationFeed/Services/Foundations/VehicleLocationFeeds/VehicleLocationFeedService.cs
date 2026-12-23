@@ -29,10 +29,13 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<VehicleLocation>> AddVehicleLocationsAsync(
+        public ValueTask<List<VehicleLocation>> AddVehicleLocationsAsync(
             List<VehicleLocation> vehicleLocations,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateVehicleLocationsAreNotNull(vehicleLocations);
+
             VehicleLocationState newState = await UpdateStateAsync(
                 currentState => CreateStateWithLocations(currentState, vehicleLocations),
                 cancellationToken);
@@ -40,7 +43,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             return vehicleLocations.Select(vehicleLocation =>
                 newState.Entries[vehicleLocation.VehicleId].VehicleLocation)
                     .ToList();
-        }
+        }, cancellationToken);
 
         // Starts again from the newest state if another caller changed it in the meantime.
         private async ValueTask<VehicleLocationState> UpdateStateAsync(
