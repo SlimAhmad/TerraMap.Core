@@ -61,6 +61,41 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldTapMapTwiceWhenPointerTapsTwoPlacesAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            ValueTask firstTapTask = ReleaseAsync(FirstPointerId, x: 100, y: 100);
+
+            // when
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(200, 100));
+            await ReleaseAsync(FirstPointerId, x: 200, y: 100);
+            await firstTapTask;
+
+            // then
+            VerifyTap(x: 100, y: 100);
+            VerifyTap(x: 200, y: 100);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldTapMapTwiceWhenSecondTapComesLaterAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            await ReleaseAsync(FirstPointerId, x: 100, y: 100);
+
+            // when
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(101, 100));
+            await ReleaseAsync(FirstPointerId, x: 101, y: 100);
+
+            // then
+            VerifyTap(x: 100, y: 100);
+            VerifyTap(x: 101, y: 100);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task ShouldNotTapMapWhenPointerIsCancelledAsync()
         {
             // given
@@ -234,6 +269,13 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
             this.canvasMapRendererMock.Verify(renderer =>
                 renderer.RotateAsync(It.IsAny<ScreenPoint>(), It.IsAny<double>(), It.IsAny<CancellationToken>()),
                     Times.Exactly(expectedCount));
+        }
+
+        private void VerifyTap(double x, double y)
+        {
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.TapAsync(new ScreenPoint(x, y), It.IsAny<CancellationToken>()),
+                    Times.Once);
         }
 
         private void VerifyZoom(double x, double y, double zoomDelta)
