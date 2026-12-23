@@ -5,6 +5,7 @@
 
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Providers.Vroom.Models.Services.Foundations.VroomFleetPlans.Exceptions;
@@ -50,6 +51,28 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedVroomFleetPlanDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedVroomFleetPlanDependencyException =
+                    new FailedVroomFleetPlanDependencyException(
+                        message: "Failed VROOM fleet plan dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedVroomFleetPlanDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedVroomFleetPlanDependencyException =
+                    new FailedVroomFleetPlanDependencyException(
+                        message: "Failed VROOM fleet plan dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedVroomFleetPlanDependencyException);
+            }
         }
 
         private async ValueTask<VroomFleetPlanValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(vroomFleetPlanDependencyException);
+
+            return vroomFleetPlanDependencyException;
+        }
+
+        private async ValueTask<VroomFleetPlanDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var vroomFleetPlanDependencyException =
+                new VroomFleetPlanDependencyException(
+                    message: "VROOM fleet plan dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vroomFleetPlanDependencyException);
 
             return vroomFleetPlanDependencyException;
         }
