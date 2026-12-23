@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Core.Models.Clients.FleetPlans.Exceptions;
-using TerraMap.Core.Models.Services.Foundations.FleetPlans.Exceptions;
-using TerraMap.Core.Services.Foundations.FleetPlans;
+using TerraMap.Core.Models.Services.Orchestrations.FleetPlans.Exceptions;
+using TerraMap.Core.Services.Orchestrations.FleetPlans;
 using Xeptions;
 
 namespace TerraMap.Core.Clients.FleetPlans
@@ -26,41 +26,38 @@ namespace TerraMap.Core.Clients.FleetPlans
             FleetPlanRequest fleetPlanRequest,
             CancellationToken cancellationToken = default)
         {
-            return TryCatchAsync(fleetPlanService =>
-                fleetPlanService.RetrieveFleetPlanAsync(fleetPlanRequest, cancellationToken));
+            return TryCatchAsync(fleetPlanOrchestrationService =>
+                fleetPlanOrchestrationService.RetrieveFleetPlanAsync(fleetPlanRequest, cancellationToken));
         }
 
-        private async ValueTask<T> TryCatchAsync<T>(Func<IFleetPlanService, ValueTask<T>> returningFunction)
+        private async ValueTask<T> TryCatchAsync<T>(
+            Func<IFleetPlanOrchestrationService, ValueTask<T>> returningFunction)
         {
             try
             {
                 await using AsyncServiceScope serviceScope =
                     this.serviceScopeFactory.CreateAsyncScope();
 
-                IFleetPlanService fleetPlanService =
-                    serviceScope.ServiceProvider.GetRequiredService<IFleetPlanService>();
+                IFleetPlanOrchestrationService fleetPlanOrchestrationService =
+                    serviceScope.ServiceProvider.GetRequiredService<IFleetPlanOrchestrationService>();
 
-                return await returningFunction(fleetPlanService);
+                return await returningFunction(fleetPlanOrchestrationService);
             }
-            catch (FleetPlanValidationException fleetPlanValidationException)
+            catch (FleetPlanOrchestrationDependencyValidationException
+                fleetPlanOrchestrationDependencyValidationException)
             {
                 throw CreateFleetPlanClientValidationException(
-                    fleetPlanValidationException.InnerException as Xeption);
+                    fleetPlanOrchestrationDependencyValidationException.InnerException as Xeption);
             }
-            catch (FleetPlanDependencyValidationException fleetPlanDependencyValidationException)
-            {
-                throw CreateFleetPlanClientValidationException(
-                    fleetPlanDependencyValidationException.InnerException as Xeption);
-            }
-            catch (FleetPlanDependencyException fleetPlanDependencyException)
+            catch (FleetPlanOrchestrationDependencyException fleetPlanOrchestrationDependencyException)
             {
                 throw CreateFleetPlanClientDependencyException(
-                    fleetPlanDependencyException.InnerException as Xeption);
+                    fleetPlanOrchestrationDependencyException.InnerException as Xeption);
             }
-            catch (FleetPlanServiceException fleetPlanServiceException)
+            catch (FleetPlanOrchestrationServiceException fleetPlanOrchestrationServiceException)
             {
                 throw CreateFleetPlanClientDependencyException(
-                    fleetPlanServiceException.InnerException as Xeption);
+                    fleetPlanOrchestrationServiceException.InnerException as Xeption);
             }
             catch (OperationCanceledException)
             {

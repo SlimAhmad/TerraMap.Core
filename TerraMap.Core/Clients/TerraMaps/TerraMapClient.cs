@@ -61,6 +61,7 @@ using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
 using TerraMap.Core.Services.Foundations.VehicleLocations;
+using TerraMap.Core.Services.Orchestrations.FleetPlans;
 using TerraMap.Core.Services.Orchestrations.NavigationSessions;
 using TerraMap.Core.Services.Orchestrations.OfflineRegions;
 using TerraMap.Core.Services.Orchestrations.Places;
@@ -326,6 +327,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddTransient<INavigationOrchestrationService, NavigationOrchestrationService>();
             services.AddTransient<IOfflineRegionOrchestrationService, OfflineRegionOrchestrationService>();
+            services.AddTransient<IFleetPlanOrchestrationService, FleetPlanOrchestrationService>();
             services.AddTransient<IPlaceOrchestrationService, PlaceOrchestrationService>();
             services.AddTransient<ITileOrchestrationService, TileOrchestrationService>();
         }
