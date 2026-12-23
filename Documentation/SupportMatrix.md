@@ -49,8 +49,9 @@ A renderer throws an exception if you ask for something that it can't do. `Capab
 | Routes | - | Yes | Yes, also for trucks | - | - | Yes |
 | Vehicle limits in routes | - | No | All for trucks, height and width for cars | - | - | Height, width and weight |
 | Stop ordering for one vehicle | - | Yes | Yes | - | - | Yes, up to 12 stops |
-| Fleet plans | - | - | - | Yes | - | No |
-| Travel-time tables | - | Yes | No | - | - | Yes |
+| Fleet plans | - | - | - | Yes, with breaks | - | No |
+| Travel-time tables | - | Yes | Yes, also for trucks | - | - | Yes |
+| Vehicle limits in travel-time tables and fleet plans | - | No | All for trucks, height and width for cars | With the tables of Valhalla | - | No |
 | Matching traces to roads | - | Yes | No | - | - | Yes |
 | Addresses and places | - | - | - | - | Yes | Yes |
 
@@ -58,8 +59,8 @@ The OSRM, Valhalla, VROOM and Nominatim providers are tested against real server
 
 ## Known limits
 
-- Vehicle limits apply to routes and navigation, not to stop ordering or fleet plans.
-- Fleet plans have no breaks for drivers.
+- Vehicle limits apply to routes, navigation, travel-time tables and fleet plans, not to stop ordering.
+- Breaks in fleet plans go by the time of day, not by how long a driver has driven.
 - Valhalla 3.3.0 can order stops badly if they are exactly on a crossing.
 - Navigation has been tested with generated location traces, not with recorded ones or on the road.
 - The .NET bindings of MapLibre are an early version, so an update can break them. TerraMap pins the exact version.

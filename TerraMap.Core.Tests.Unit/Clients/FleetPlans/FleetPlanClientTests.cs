@@ -7,8 +7,8 @@ using System;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Core.Clients.FleetPlans;
-using TerraMap.Core.Models.Services.Foundations.FleetPlans.Exceptions;
-using TerraMap.Core.Services.Foundations.FleetPlans;
+using TerraMap.Core.Models.Services.Orchestrations.FleetPlans.Exceptions;
+using TerraMap.Core.Services.Orchestrations.FleetPlans;
 using Tynamix.ObjectFiller;
 using Xeptions;
 
@@ -16,15 +16,15 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
 {
     public partial class FleetPlanClientTests
     {
-        private readonly Mock<IFleetPlanService> fleetPlanServiceMock;
+        private readonly Mock<IFleetPlanOrchestrationService> fleetPlanOrchestrationServiceMock;
         private readonly IFleetPlanClient fleetPlanClient;
 
         public FleetPlanClientTests()
         {
-            this.fleetPlanServiceMock = new Mock<IFleetPlanService>();
+            this.fleetPlanOrchestrationServiceMock = new Mock<IFleetPlanOrchestrationService>();
 
             ServiceProvider serviceProvider = new ServiceCollection()
-                .AddTransient(_ => this.fleetPlanServiceMock.Object)
+                .AddTransient(_ => this.fleetPlanOrchestrationServiceMock.Object)
                     .BuildServiceProvider();
 
             this.fleetPlanClient = new FleetPlanClient(serviceProvider);
@@ -37,8 +37,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
 
             return new TheoryData<Xeption>
             {
-                new FleetPlanValidationException(GetRandomString(), innerException),
-                new FleetPlanDependencyValidationException(GetRandomString(), innerException)
+                new FleetPlanOrchestrationDependencyValidationException(GetRandomString(), innerException)
             };
         }
 
@@ -49,8 +48,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
 
             return new TheoryData<Xeption>
             {
-                new FleetPlanDependencyException(GetRandomString(), innerException),
-                new FleetPlanServiceException(GetRandomString(), innerException)
+                new FleetPlanOrchestrationDependencyException(GetRandomString(), innerException),
+                new FleetPlanOrchestrationServiceException(GetRandomString(), innerException)
             };
         }
 

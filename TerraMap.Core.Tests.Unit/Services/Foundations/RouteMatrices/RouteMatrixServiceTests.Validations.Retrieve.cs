@@ -3,7 +3,9 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -62,7 +64,32 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
                 nameof(RouteMatrixRequest.Profile),
                 "Value is not recognized");
 
+            foreach ((RouteVehicle routeVehicle, string measure) in CreateInvalidRouteVehicles())
+            {
+                invalidRouteMatrixRequests.Add(
+                    new RouteMatrixRequest
+                    {
+                        Origins = [somewhere],
+                        Destinations = [somewhere],
+                        Vehicle = routeVehicle
+                    },
+                    $"{nameof(RouteMatrixRequest.Vehicle)}.{measure}",
+                    "Value must be more than 0");
+            }
+
             return invalidRouteMatrixRequests;
+        }
+
+        private static List<(RouteVehicle RouteVehicle, string Measure)> CreateInvalidRouteVehicles()
+        {
+            return
+            [
+                (new RouteVehicle { HeightInMeters = 0 }, nameof(RouteVehicle.HeightInMeters)),
+                (new RouteVehicle { WidthInMeters = -1 }, nameof(RouteVehicle.WidthInMeters)),
+                (new RouteVehicle { LengthInMeters = double.NaN }, nameof(RouteVehicle.LengthInMeters)),
+                (new RouteVehicle { WeightInTonnes = double.PositiveInfinity }, nameof(RouteVehicle.WeightInTonnes)),
+                (new RouteVehicle { AxleLoadInTonnes = -0.5 }, nameof(RouteVehicle.AxleLoadInTonnes))
+            ];
         }
 
         public static TheoryData<RouteMatrixRequest, RouteMatrixCapabilities, string>
@@ -74,7 +101,7 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
             RouteMatrixCapabilities smallCapabilities = CreateRouteMatrixCapabilities();
             smallCapabilities.MaximumCoordinateCount = 3;
 
-            return new TheoryData<RouteMatrixRequest, RouteMatrixCapabilities, string>
+            var unsupportedRouteMatrixRequests = new TheoryData<RouteMatrixRequest, RouteMatrixCapabilities, string>
             {
                 {
                     routeMatrixRequest,
@@ -92,6 +119,44 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
                     "4 coordinates are not supported, the provider supports up to 3."
                 }
             };
+
+            foreach ((RouteVehicle routeVehicle, RouteVehicleLimit limit) in CreateLimitedRouteVehicles())
+            {
+                RouteMatrixRequest vehicleRouteMatrixRequest = CreateRandomRouteMatrixRequest();
+                vehicleRouteMatrixRequest.Vehicle = routeVehicle;
+                RouteMatrixCapabilities otherLimitCapabilities = CreateRouteMatrixCapabilities();
+
+                otherLimitCapabilities.VehicleLimits = new Dictionary<RouteProfile, List<RouteVehicleLimit>>
+                {
+                    [RouteProfile.Driving] = [.. Enum.GetValues<RouteVehicleLimit>().Except([limit])],
+                    [RouteProfile.Trucking] = [limit]
+                };
+
+                string message =
+                    $"Vehicle limit {limit} is not supported by the provider for route profile Driving.";
+
+                unsupportedRouteMatrixRequests.Add(
+                    vehicleRouteMatrixRequest,
+                    CreateRouteMatrixCapabilities(),
+                    message);
+
+                unsupportedRouteMatrixRequests.Add(vehicleRouteMatrixRequest, otherLimitCapabilities, message);
+            }
+
+            return unsupportedRouteMatrixRequests;
+        }
+
+        private static List<(RouteVehicle RouteVehicle, RouteVehicleLimit Limit)> CreateLimitedRouteVehicles()
+        {
+            return
+            [
+                (new RouteVehicle { HeightInMeters = 3.8 }, RouteVehicleLimit.Height),
+                (new RouteVehicle { WidthInMeters = 2.5 }, RouteVehicleLimit.Width),
+                (new RouteVehicle { LengthInMeters = 16.5 }, RouteVehicleLimit.Length),
+                (new RouteVehicle { WeightInTonnes = 30 }, RouteVehicleLimit.Weight),
+                (new RouteVehicle { AxleLoadInTonnes = 10 }, RouteVehicleLimit.AxleLoad),
+                (new RouteVehicle { IsCarryingHazardousGoods = true }, RouteVehicleLimit.HazardousGoods)
+            ];
         }
 
         [Fact]

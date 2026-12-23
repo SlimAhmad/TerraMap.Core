@@ -36,10 +36,29 @@ namespace TerraMap.Abstractions.FleetPlans
         public RouteProfile Profile { get; set; }
 
         /// <summary>
+        /// Gets or sets the size and the load of the vehicle, so that its route avoids roads that don't allow
+        /// it, or null for no limits. If a vehicle of the plan has it, the travel times and the lines of all
+        /// routes come from the route matrix provider and the route provider of the app.
+        /// </summary>
+        public RouteVehicle RouteVehicle { get; set; }
+
+        /// <summary>
+        /// Gets or sets the position of the vehicle's travel times in <see cref="FleetPlanRequest.RouteMatrices"/>,
+        /// counted from zero, or null if the provider finds them. TerraMap sets it, so apps don't need to.
+        /// </summary>
+        public int? RouteMatrixIndex { get; set; }
+
+        /// <summary>
         /// Gets or sets when the vehicle can work, travel included. It's required, because arrival times
         /// follow from it.
         /// </summary>
         public TimeWindow WorkingHours { get; set; }
+
+        /// <summary>
+        /// Gets or sets the rests that the driver must take in the working hours, or null for none. The plan
+        /// has them only for vehicles that have jobs.
+        /// </summary>
+        public List<FleetBreak> Breaks { get; set; }
 
         /// <summary>
         /// Gets or sets how much the vehicle can carry in each measure that the app chooses, for example

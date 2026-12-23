@@ -11,6 +11,7 @@ namespace TerraMap.Providers.Vroom.Models.Brokers.Vrooms
     {
         public int Id { get; set; }
         public double[] Location { get; set; }
+        public int? LocationIndex { get; set; }
         public int Service { get; set; }
         public List<int> Delivery { get; set; }
         public List<int> Pickup { get; set; }

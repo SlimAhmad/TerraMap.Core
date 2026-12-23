@@ -28,5 +28,10 @@ namespace TerraMap.Abstractions.RouteMatrices
         /// Gets or sets how to travel.
         /// </summary>
         public RouteProfile Profile { get; set; }
+
+        /// <summary>
+        /// Gets or sets the size and the load of the vehicle, or null to ignore the limits of roads.
+        /// </summary>
+        public RouteVehicle Vehicle { get; set; }
     }
 }

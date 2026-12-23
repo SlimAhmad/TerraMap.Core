@@ -51,6 +51,16 @@ namespace TerraMap.Providers.Valhalla.Brokers.Valhallas
                 cancellationToken);
         }
 
+        public async ValueTask<ValhallaMatrixResponse> PostMatrixRequestAsync(
+            ValhallaMatrixRequest valhallaMatrixRequest,
+            CancellationToken cancellationToken = default)
+        {
+            return await PostAsync<ValhallaMatrixRequest, ValhallaMatrixResponse>(
+                relativeUrl: "sources_to_targets",
+                valhallaMatrixRequest,
+                cancellationToken);
+        }
+
         public async ValueTask<ValhallaTripResponse> PostTripRequestAsync(
             ValhallaRouteRequest valhallaRouteRequest,
             CancellationToken cancellationToken = default)

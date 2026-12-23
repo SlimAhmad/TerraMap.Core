@@ -8,7 +8,7 @@ The first version. Nothing is published on NuGet yet.
 
 - The engine: tiles with a memory and a disk cache, routes, travel-time tables, road matching, addresses, places, locations, geofences, offline regions and turn-by-turn navigation.
 - Providers for OpenStreetMap, OSRM, Valhalla, Nominatim, Mapbox and locations that the app passes in.
-- Logistics: the best order of stops for one vehicle, plans for a whole fleet with VROOM, and routes that respect the height, weight and other limits of a truck.
+- Logistics: the best order of stops for one vehicle, plans for a whole fleet with VROOM, with breaks for drivers, and routes and fleet plans that respect the height, weight and other limits of a truck.
 - A sample that starts OSRM and VROOM in Docker with .NET Aspire and plans deliveries.
 - Map controls for Avalonia, Blazor and .NET MAUI.
 - Markers and moving vehicles, which move smoothly, turn and update one at a time.

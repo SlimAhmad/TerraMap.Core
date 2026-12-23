@@ -249,7 +249,7 @@ TerraMap hosts nothing here either. Set the providers that you want in `TerraMap
 | Package | Provides | Needs |
 | --- | --- | --- |
 | `TerraMap.Providers.Osrm` | Routes, stop ordering, travel-time tables, matching traces to roads | An OSRM server for each way to travel |
-| `TerraMap.Providers.Valhalla` | Routes and stop ordering, also for trucks | A Valhalla server |
+| `TerraMap.Providers.Valhalla` | Routes, stop ordering and travel-time tables, also for trucks | A Valhalla server |
 | `TerraMap.Providers.Vroom` | Plans for a fleet of vehicles | A VROOM server, which needs a routing server such as OSRM |
 | `TerraMap.Providers.Nominatim` | Addresses and places | A Nominatim server |
 | `TerraMap.Providers.Mapbox` | All of the above except fleet plans and the truck profile | A Mapbox token |
@@ -568,7 +568,20 @@ FleetPlan fleetPlan = await terraMapClient.FleetPlanClient.RetrieveFleetPlanAsyn
 
 - Vehicles can have working hours, capacities, skills such as a refrigerator, and a maximum number of stops.
 - A job is a delivery, a pickup or both, with time windows, a load and a priority. Jobs that don't fit are in `UnassignedJobIds`.
-- Breaks for drivers aren't supported.
+- Drivers can have breaks. A break shows up in `Stops` with the type `Break` and without a location.
+
+```csharp
+van.Breaks =
+[
+    new FleetBreak
+    {
+        Duration = TimeSpan.FromMinutes(30),
+        TimeWindows = [new TimeWindow { Start = noon, End = noon.AddHours(1) }]
+    }
+];
+```
+
+A break starts within one of its time windows, and without any it can be at any time of the working day, even right at the start. So for a rest after at most 4 hours of work, let the window end 4 hours after the working hours start. TerraMap doesn't count driving time, so check yourself that a plan follows the law on driving hours.
 
 **Trucks.** Set `Vehicle` in a `RouteRequest` or a `NavigationRequest`, and the route avoids roads that don't allow it:
 
@@ -579,8 +592,26 @@ routeRequest.Vehicle = new RouteVehicle { HeightInMeters = 3.8, WeightInTonnes =
 
 - If the provider can't respect a limit, you get an exception instead of a route that ignores it. `RouteCapabilities.VehicleLimits` tells you before.
 - With Mapbox, use the driving profile. It respects height, width and weight.
-- Stop ordering and fleet plans don't apply these limits.
+- Stop ordering doesn't apply these limits.
 - The route is only as good as the map data. Signs along the road always count more.
+
+**Trucks in a fleet.** Set `RouteVehicle` of a `FleetVehicle`, and both its travel times and its line avoid those roads. Other vehicles of the plan can be without limits. VROOM doesn't know the limits, so TerraMap asks a route matrix provider and a route provider that do, such as Valhalla:
+
+```csharp
+var terraMapConfiguration = new TerraMapConfiguration
+{
+    FleetPlanProvider = new VroomFleetPlanProvider(vroomConfiguration),
+    RouteMatrixProvider = new ValhallaRouteMatrixProvider(valhallaConfiguration),
+    RouteProvider = new ValhallaRouteProvider(valhallaConfiguration)
+};
+
+truck.Profile = RouteProfile.Trucking;
+truck.RouteVehicle = new RouteVehicle { HeightInMeters = 3.8, WeightInTonnes = 18 };
+```
+
+- Mapbox and OSRM have no travel-time tables with limits, so with them you get an exception.
+- If a stop is on a street that the truck can't use, Valhalla takes it to the nearest road that it can use.
+- Stops that are more than 400 km apart need a Valhalla server with a higher limit for its matrices.
 
 [TerraMap.Samples.Logistics.AppHost](TerraMap.Samples.Logistics.AppHost) starts OSRM and VROOM in Docker, and a page that plans deliveries in Monaco for up to four vans. It needs Docker, and downloads the roads of Monaco from Geofabrik the first time:
 

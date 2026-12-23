@@ -112,6 +112,15 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
             return new TimeWindow { Start = start, End = start.AddHours(GetRandomNumber()) };
         }
 
+        private static FleetBreak CreateFleetBreak(double hours, params TimeWindow[] timeWindows)
+        {
+            return new FleetBreak
+            {
+                Duration = TimeSpan.FromHours(hours),
+                TimeWindows = timeWindows is [] ? null : [.. timeWindows]
+            };
+        }
+
         private static FleetPlanCapabilities CreateFleetPlanCapabilities()
         {
             return new FleetPlanCapabilities

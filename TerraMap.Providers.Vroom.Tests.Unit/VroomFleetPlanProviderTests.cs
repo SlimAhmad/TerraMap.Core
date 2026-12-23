@@ -129,6 +129,8 @@ namespace TerraMap.Providers.Vroom.Tests.Unit
                 Profiles = [RouteProfile.Driving],
                 MaximumVehicleCount = 200,
                 MaximumJobCount = 1000,
+                IsBreaksSupported = true,
+                IsRouteMatricesSupported = true,
                 Attribution = "© OpenStreetMap contributors"
             };
 

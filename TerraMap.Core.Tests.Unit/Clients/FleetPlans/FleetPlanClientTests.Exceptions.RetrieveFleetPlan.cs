@@ -32,7 +32,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
                     innerException: innerException,
                     data: innerException.Data);
 
-            this.fleetPlanServiceMock.Setup(service =>
+            this.fleetPlanOrchestrationServiceMock.Setup(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(validationException);
 
@@ -50,11 +50,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
             actualFleetPlanClientValidationException.Should().BeEquivalentTo(
                 expectedFleetPlanClientValidationException);
 
-            this.fleetPlanServiceMock.Verify(service =>
+            this.fleetPlanOrchestrationServiceMock.Verify(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.fleetPlanServiceMock.VerifyNoOtherCalls();
+            this.fleetPlanOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
         [Theory]
@@ -72,7 +72,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
                     innerException: innerException,
                     data: innerException.Data);
 
-            this.fleetPlanServiceMock.Setup(service =>
+            this.fleetPlanOrchestrationServiceMock.Setup(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
@@ -90,11 +90,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
             actualFleetPlanClientDependencyException.Should().BeEquivalentTo(
                 expectedFleetPlanClientDependencyException);
 
-            this.fleetPlanServiceMock.Verify(service =>
+            this.fleetPlanOrchestrationServiceMock.Verify(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.fleetPlanServiceMock.VerifyNoOtherCalls();
+            this.fleetPlanOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -111,7 +111,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
                     innerException: innerException,
                     data: serviceException.Data);
 
-            this.fleetPlanServiceMock.Setup(service =>
+            this.fleetPlanOrchestrationServiceMock.Setup(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
@@ -129,11 +129,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
             actualFleetPlanClientServiceException.Should().BeEquivalentTo(
                 expectedFleetPlanClientServiceException);
 
-            this.fleetPlanServiceMock.Verify(service =>
+            this.fleetPlanOrchestrationServiceMock.Verify(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.fleetPlanServiceMock.VerifyNoOtherCalls();
+            this.fleetPlanOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -144,7 +144,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
             var cancelledToken = new CancellationToken(canceled: true);
             var operationCanceledException = new OperationCanceledException(cancelledToken);
 
-            this.fleetPlanServiceMock.Setup(service =>
+            this.fleetPlanOrchestrationServiceMock.Setup(service =>
                 service.RetrieveFleetPlanAsync(someFleetPlanRequest, cancelledToken))
                     .ThrowsAsync(operationCanceledException);
 

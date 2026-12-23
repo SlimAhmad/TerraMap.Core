@@ -29,6 +29,17 @@ namespace TerraMap.Abstractions.FleetPlans
         public int MaximumJobCount { get; set; }
 
         /// <summary>
+        /// Gets or sets whether the provider plans the breaks of drivers.
+        /// </summary>
+        public bool IsBreaksSupported { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether the provider can use the travel times in
+        /// <see cref="FleetPlanRequest.RouteMatrices"/>. Vehicles with limits need that.
+        /// </summary>
+        public bool IsRouteMatricesSupported { get; set; }
+
+        /// <summary>
         /// Gets or sets the credit that must be visible with the results, or null.
         /// </summary>
         public string Attribution { get; set; }

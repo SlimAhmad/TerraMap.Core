@@ -22,6 +22,15 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             this.loggingBroker = loggingBroker;
         }
 
+        public ValueTask<RouteMatrixCapabilities> RetrieveRouteMatrixCapabilitiesAsync(
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.routeMatrixBroker.GetRouteMatrixCapabilitiesAsync(cancellationToken);
+        }, cancellationToken);
+
         public ValueTask<RouteMatrix> RetrieveRouteMatrixAsync(
             RouteMatrixRequest routeMatrixRequest,
             CancellationToken cancellationToken = default) =>

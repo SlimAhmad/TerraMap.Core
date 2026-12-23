@@ -1,6 +1,6 @@
 # TerraMap.Providers.Valhalla
 
-Routes and stop ordering from your own Valhalla server, also for trucks. Routes respect the height, width, length, weight, axle load and dangerous goods of a truck, and the height and width of a car.
+Routes, stop ordering and travel-time tables from your own Valhalla server, also for trucks. Routes and tables respect the height, width, length, weight, axle load and dangerous goods of a truck, and the height and width of a car.
 
 One server handles every way to travel. Valhalla only gives alternatives for routes between two places.
 

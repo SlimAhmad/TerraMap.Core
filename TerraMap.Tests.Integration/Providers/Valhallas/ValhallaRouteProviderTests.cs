@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -10,6 +11,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla;
 using TerraMap.Providers.Valhalla.Models.Configurations;
@@ -89,6 +91,48 @@ namespace TerraMap.Tests.Integration.Providers.Valhallas
             bool isBridgeUsed = actualRoutes.Single().Legs.Single().Steps.Any(step =>
                 step.RoadName == bridgeStreetName);
 
+            isBridgeUsed.Should().Be(isBridgeExpected);
+        }
+
+        [Theory]
+        [InlineData(2.5, 3, true)]
+        [InlineData(3.5, 3, false)]
+        [InlineData(2.5, 12, false)]
+        public async Task ShouldGetRouteMatrixOfTruckFromValhallaAsync(
+            double heightInMeters,
+            double weightInTonnes,
+            bool isBridgeExpected)
+        {
+            // given
+            using var valhallaRouteMatrixProvider = new ValhallaRouteMatrixProvider(this.valhallaConfiguration);
+            double row = OsmFileBroker.LowBridgeStreetRow - 0.25;
+
+            var routeMatrixRequest = new RouteMatrixRequest
+            {
+                Origins = [CreateCoordinate(row, column: 1)],
+
+                Destinations =
+                [
+                    CreateCoordinate(row, column: 1),
+                    CreateCoordinate(row, column: 4)
+                ],
+
+                Profile = RouteProfile.Trucking,
+                Vehicle = new RouteVehicle { HeightInMeters = heightInMeters, WeightInTonnes = weightInTonnes }
+            };
+
+            // when
+            RouteMatrix actualRouteMatrix = await valhallaRouteMatrixProvider.GetRouteMatrixAsync(
+                routeMatrixRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRouteMatrix.Cells.Should().HaveCount(2);
+            actualRouteMatrix.Cells[0].Duration.Should().Be(TimeSpan.Zero);
+            RouteMatrixCell actualCell = actualRouteMatrix.Cells[1];
+            actualCell.DestinationIndex.Should().Be(1);
+            actualCell.Duration.Should().BePositive();
+            bool isBridgeUsed = actualCell.DistanceInMeters < 850;
             isBridgeUsed.Should().Be(isBridgeExpected);
         }
 

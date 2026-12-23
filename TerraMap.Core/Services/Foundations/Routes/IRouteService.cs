@@ -12,6 +12,9 @@ namespace TerraMap.Core.Services.Foundations.Routes
 {
     internal interface IRouteService
     {
+        ValueTask<RouteCapabilities> RetrieveRouteCapabilitiesAsync(
+            CancellationToken cancellationToken = default);
+
         ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default);
