@@ -22,7 +22,10 @@ namespace TerraMap.Avalonia.Views.Bases
         {
             base.OnKeyDown(eventArgs);
 
-            if (this.initializedRenderer is ICanvasMapRenderer canvasMapRenderer
+            bool isShortcut = (eventArgs.KeyModifiers & ~KeyModifiers.Shift) != KeyModifiers.None;
+
+            if (!isShortcut
+                && this.initializedRenderer is ICanvasMapRenderer canvasMapRenderer
                 && FindKeyAction(eventArgs, canvasMapRenderer) is Func<ValueTask> keyAction)
             {
                 eventArgs.Handled = true;
