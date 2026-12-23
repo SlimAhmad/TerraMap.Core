@@ -18,11 +18,20 @@ namespace TerraMap.Views
     /// </summary>
     public sealed class OverlayTracker
     {
+        private const double MinimumMoveDistance = 4;
+
+        private readonly Action<Action> dispatchAction;
+        private IOverlayMapRenderer mapRenderer;
+        private MapAnchor mapAnchor;
+        private bool isUpdating;
+        private bool isUpdateNeeded;
+        private ScreenPoint? pressedPoint;
+        private ScreenPoint pressedPlace;
+        private bool isMoving;
 
         /// <param name="dispatchAction">Runs an action on the UI thread of the control.</param>
-        public OverlayTracker(Action<Action> dispatchAction)
-        {
-        }
+        public OverlayTracker(Action<Action> dispatchAction) =>
+            this.dispatchAction = dispatchAction;
 
         /// <summary>
         /// Occurs when <see cref="Point"/> has changed.
@@ -44,7 +53,20 @@ namespace TerraMap.Views
         /// </summary>
         public void UseRenderer(IOverlayMapRenderer overlayMapRenderer)
         {
-            throw new NotImplementedException();
+            if (this.mapRenderer is not null)
+            {
+                this.mapRenderer.PlacesMoved -= OnPlacesMoved;
+            }
+
+            this.mapRenderer = overlayMapRenderer;
+            Cancel();
+
+            if (this.mapRenderer is not null)
+            {
+                this.mapRenderer.PlacesMoved += OnPlacesMoved;
+            }
+
+            Update();
         }
 
         /// <summary>
@@ -52,7 +74,8 @@ namespace TerraMap.Views
         /// </summary>
         public void UseAnchor(MapAnchor newMapAnchor)
         {
-            throw new NotImplementedException();
+            this.mapAnchor = newMapAnchor;
+            Update();
         }
 
         /// <summary>
@@ -61,7 +84,11 @@ namespace TerraMap.Views
         /// <param name="screenPoint">The position of the pointer on the map.</param>
         public void Press(ScreenPoint screenPoint)
         {
-            throw new NotImplementedException();
+            if (Point is ScreenPoint place)
+            {
+                this.pressedPoint = screenPoint;
+                this.pressedPlace = place;
+            }
         }
 
         /// <summary>
@@ -70,7 +97,20 @@ namespace TerraMap.Views
         /// <param name="screenPoint">The position of the pointer on the map.</param>
         public async ValueTask MoveAsync(ScreenPoint screenPoint)
         {
-            throw new NotImplementedException();
+            if (this.pressedPoint is not ScreenPoint startPoint)
+            {
+                return;
+            }
+
+            double deltaX = screenPoint.X - startPoint.X;
+            double deltaY = screenPoint.Y - startPoint.Y;
+            this.isMoving = this.isMoving || double.Hypot(deltaX, deltaY) >= MinimumMoveDistance;
+
+            if (this.isMoving)
+            {
+                ShowPoint(new ScreenPoint(this.pressedPlace.X + deltaX, this.pressedPlace.Y + deltaY));
+                await ReportMoveAsync(isFinished: false);
+            }
         }
 
         /// <summary>
@@ -78,7 +118,14 @@ namespace TerraMap.Views
         /// </summary>
         public async ValueTask ReleaseAsync()
         {
-            throw new NotImplementedException();
+            bool wasMoving = this.isMoving;
+            this.pressedPoint = null;
+            this.isMoving = false;
+
+            if (wasMoving)
+            {
+                await ReportMoveAsync(isFinished: true);
+            }
         }
 
         /// <summary>
@@ -86,7 +133,13 @@ namespace TerraMap.Views
         /// </summary>
         public void Cancel()
         {
-            throw new NotImplementedException();
+            this.pressedPoint = null;
+
+            if (this.isMoving)
+            {
+                this.isMoving = false;
+                Update();
+            }
         }
 
         /// <summary>
@@ -94,7 +147,75 @@ namespace TerraMap.Views
         /// </summary>
         public async ValueTask MoveByAsync(double deltaX, double deltaY)
         {
-            throw new NotImplementedException();
+            if (Point is ScreenPoint place)
+            {
+                ShowPoint(new ScreenPoint(place.X + deltaX, place.Y + deltaY));
+                await ReportMoveAsync(isFinished: true);
+            }
+        }
+
+        private async ValueTask ReportMoveAsync(bool isFinished)
+        {
+            if (this.mapRenderer is not null && Point is ScreenPoint place)
+            {
+                Coordinate coordinate = await this.mapRenderer.RetrieveCoordinateAsync(place);
+                Moved?.Invoke(this, new OverlayMovedEventArgs(coordinate, isFinished));
+            }
+        }
+
+        private void OnPlacesMoved(object sender, EventArgs eventArgs) =>
+            this.dispatchAction(Update);
+
+        // The renderer can report the next movement before it has answered. Then one more answer is enough.
+        private async void Update()
+        {
+            this.isUpdateNeeded = true;
+
+            if (this.isUpdating)
+            {
+                return;
+            }
+
+            this.isUpdating = true;
+
+            while (this.isUpdateNeeded)
+            {
+                this.isUpdateNeeded = false;
+                await UpdatePointAsync();
+            }
+
+            this.isUpdating = false;
+        }
+
+        private async ValueTask UpdatePointAsync()
+        {
+            IOverlayMapRenderer usedRenderer = this.mapRenderer;
+            MapAnchor usedAnchor = this.mapAnchor;
+
+            try
+            {
+                ScreenPoint? newPoint = usedRenderer is null || usedAnchor is null
+                    ? null
+                    : await usedRenderer.RetrieveScreenPointAsync(usedAnchor);
+
+                if (this.isMoving is false && usedRenderer == this.mapRenderer && usedAnchor == this.mapAnchor)
+                {
+                    ShowPoint(newPoint);
+                }
+            }
+            catch (Exception)
+            {
+                // The renderer has logged the failure. The control stays at its last point.
+            }
+        }
+
+        private void ShowPoint(ScreenPoint? newPoint)
+        {
+            if (Point != newPoint)
+            {
+                Point = newPoint;
+                PointChanged?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 }
