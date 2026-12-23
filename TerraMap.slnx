@@ -33,6 +33,9 @@
     <Project Path="TerraMap.Maui/TerraMap.Maui.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Providers/">
+    <Project Path="TerraMap.Navigation.Tests.Acceptance/TerraMap.Navigation.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Navigation.Tests.Unit/TerraMap.Navigation.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Navigation/TerraMap.Navigation.csproj" />
     <Project Path="TerraMap.Providers.LocationFeed.Tests.Acceptance/TerraMap.Providers.LocationFeed.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.LocationFeed.Tests.Unit/TerraMap.Providers.LocationFeed.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.LocationFeed/TerraMap.Providers.LocationFeed.csproj" />
