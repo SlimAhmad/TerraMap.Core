@@ -1,1 +1,28 @@
-@* empty *@
+@using TerraMap.Blazor.Views.Bases
+
+<OverlayBase Anchor="GetAnchor()"
+             IsDraggable="IsDraggable"
+             Moved="MoveAsync"
+             CssClass="@($"terramap-pin {(IsDraggable ? "terramap-pin-draggable" : null)} {CssClass}")"
+             role="group"
+             aria-label="@Label"
+             aria-roledescription="@(IsDraggable ? MovableText : null)"
+             tabindex="@(IsDraggable ? "0" : null)"
+             @attributes="AdditionalAttributes">
+    <div class="terramap-pin-content">
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            <svg width="32" height="42" viewBox="0 0 32 42" aria-hidden="true">
+                <path d="M16 1C7.7 1 1 7.7 1 16c0 11 15 25 15 25s15-14 15-25C31 7.7 24.3 1 16 1z"
+                      fill="var(--terramap-pin-color, #d32f2f)"
+                      stroke="#ffffff"
+                      stroke-width="2" />
+                <circle cx="16" cy="16" r="5" fill="#ffffff" />
+            </svg>
+        }
+    </div>
+</OverlayBase>

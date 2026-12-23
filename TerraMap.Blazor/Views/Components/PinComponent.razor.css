@@ -3,3 +3,15 @@
     line-height: 0;
     transform: translate(-50%, -100%);
 }
+
+.terramap-pin-draggable .terramap-pin-content {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.terramap-pin:focus-visible .terramap-pin-content {
+    border-radius: 4px;
+    outline: 3px solid var(--terramap-pin-focus-color, #1a73e8);
+    outline-offset: 2px;
+}
