@@ -174,6 +174,60 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
         }
 
         [Fact]
+        public async Task ShouldThrowServiceExceptionOnTrackIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            VehicleLocation someVehicleLocation = CreateRandomVehicleLocation();
+
+            GeofenceAlertRequest someGeofenceAlertRequest =
+                CreateGeofenceAlertRequest(someVehicleLocation, CreateAreaGeofence());
+
+            var serviceException = new Exception(GetRandomString());
+
+            var failedGeofenceAlertProcessingServiceException =
+                new FailedGeofenceAlertProcessingServiceException(
+                    message: "Failed geofence alert processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedGeofenceAlertProcessingServiceException =
+                new GeofenceAlertProcessingServiceException(
+                    message: "Geofence alert processing service error occurred, contact support.",
+                    innerException: failedGeofenceAlertProcessingServiceException);
+
+            this.geofencePresenceServiceMock.Setup(service =>
+                service.RetrieveGeofencePresenceByVehicleIdAsync(
+                    someVehicleLocation.VehicleId,
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<GeofenceAlert>> trackTask =
+                this.geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    someGeofenceAlertRequest,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceAlertProcessingServiceException actualException =
+                await Assert.ThrowsAsync<GeofenceAlertProcessingServiceException>(trackTask.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedGeofenceAlertProcessingServiceException);
+
+            this.geofencePresenceServiceMock.Verify(service =>
+                service.RetrieveGeofencePresenceByVehicleIdAsync(
+                    someVehicleLocation.VehicleId,
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedGeofenceAlertProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnTrackAsync()
         {
             // given
