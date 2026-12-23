@@ -52,6 +52,16 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
                 throw CreateOptimizedRouteClientValidationException(
                     optimizedRouteDependencyValidationException.InnerException as Xeption);
             }
+            catch (OptimizedRouteDependencyException optimizedRouteDependencyException)
+            {
+                throw CreateOptimizedRouteClientDependencyException(
+                    optimizedRouteDependencyException.InnerException as Xeption);
+            }
+            catch (OptimizedRouteServiceException optimizedRouteServiceException)
+            {
+                throw CreateOptimizedRouteClientDependencyException(
+                    optimizedRouteServiceException.InnerException as Xeption);
+            }
         }
 
         private static OptimizedRouteClientValidationException CreateOptimizedRouteClientValidationException(
@@ -59,6 +69,15 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
         {
             return new OptimizedRouteClientValidationException(
                 message: "Optimized route client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static OptimizedRouteClientDependencyException CreateOptimizedRouteClientDependencyException(
+            Xeption innerException)
+        {
+            return new OptimizedRouteClientDependencyException(
+                message: "Optimized route client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
