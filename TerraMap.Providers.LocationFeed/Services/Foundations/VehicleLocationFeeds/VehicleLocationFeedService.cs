@@ -68,6 +68,11 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             VehicleLocationState state =
                 await this.vehicleLocationFeedBroker.SelectStateAsync(cancellationToken);
 
+            while (state.Version <= vehicleLocationRequest.ChangedAfterVersion)
+            {
+                state = await this.vehicleLocationFeedBroker.SelectNextStateAsync(state, cancellationToken);
+            }
+
             return CreateUpdate(state, vehicleLocationRequest.ChangedAfterVersion);
         }
 
