@@ -27,7 +27,8 @@ namespace TerraMap.Core.Clients.Geofences
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(geofenceProcessingService =>
+                geofenceProcessingService.RetrieveGeofencesByLocationAsync(geofences, locationRequest, cancellationToken));
         }
 
         public ValueTask<List<Geofence>> RetrieveGeofencesByCoordinateAsync(
@@ -35,7 +36,19 @@ namespace TerraMap.Core.Clients.Geofences
             Coordinate coordinate,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(geofenceProcessingService =>
+                geofenceProcessingService.RetrieveGeofencesByCoordinateAsync(geofences, coordinate, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IGeofenceProcessingService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IGeofenceProcessingService geofenceProcessingService =
+                serviceScope.ServiceProvider.GetRequiredService<IGeofenceProcessingService>();
+
+            return await returningFunction(geofenceProcessingService);
         }
     }
 }
