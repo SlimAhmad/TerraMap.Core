@@ -23,7 +23,19 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(optimizedRouteService =>
+                optimizedRouteService.RetrieveOptimizedRouteAsync(optimizedRouteRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IOptimizedRouteService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IOptimizedRouteService optimizedRouteService =
+                serviceScope.ServiceProvider.GetRequiredService<IOptimizedRouteService>();
+
+            return await returningFunction(optimizedRouteService);
         }
     }
 }
