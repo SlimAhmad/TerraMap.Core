@@ -75,6 +75,16 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
                 throw await CreateAndLogDependencyExceptionAsync(
                     tripPlanningOrchestrationServiceException.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedTripCoordinationServiceException =
+                    new FailedTripCoordinationServiceException(
+                        message: "Failed trip coordination service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTripCoordinationServiceException);
+            }
         }
 
         private async ValueTask<TripCoordinationDependencyValidationException>
@@ -101,6 +111,19 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
             await this.loggingBroker.LogErrorAsync(tripCoordinationDependencyException);
 
             return tripCoordinationDependencyException;
+        }
+
+        private async ValueTask<TripCoordinationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tripCoordinationServiceException =
+                new TripCoordinationServiceException(
+                    message: "Trip coordination service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripCoordinationServiceException);
+
+            return tripCoordinationServiceException;
         }
     }
 }
