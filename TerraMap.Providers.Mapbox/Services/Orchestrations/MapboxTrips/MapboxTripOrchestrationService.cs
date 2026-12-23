@@ -10,6 +10,7 @@ using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.VoiceInstructions.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips;
 using TerraMap.Providers.Mapbox.Services.Foundations.VoiceInstructions;
 
@@ -63,13 +64,23 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             throw new NotImplementedException();
         }
 
+        // A trip goes on when its voice fails. The voice service has logged the failure by then.
         private async ValueTask SpeakVoiceInstructionAsync(
             VoiceInstruction voiceInstruction,
             CancellationToken cancellationToken)
         {
-            await this.voiceInstructionService.SpeakVoiceInstructionAsync(
-                voiceInstruction,
-                cancellationToken);
+            try
+            {
+                await this.voiceInstructionService.SpeakVoiceInstructionAsync(
+                    voiceInstruction,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is VoiceInstructionValidationException
+                    or VoiceInstructionDependencyValidationException
+                    or VoiceInstructionDependencyException
+                    or VoiceInstructionServiceException)
+            { }
         }
     }
 }
