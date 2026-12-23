@@ -54,6 +54,16 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerCameras
                     .ReturnsAsync(isAnimated);
         }
 
+        private void SetupIsPitchSupported(bool isPitchSupported)
+        {
+            this.mapBrokerMock.Setup(broker =>
+                broker.SelectIsPitchSupportedAsync())
+                    .ReturnsAsync(isPitchSupported);
+        }
+
+        private void VerifyIsPitchSupportedRead() =>
+            this.mapBrokerMock.Verify(broker => broker.SelectIsPitchSupportedAsync(), Times.Once);
+
         private void VerifyIsAnimatedRead() =>
             this.mapBrokerMock.Verify(broker => broker.SelectIsAnimatedAsync(), Times.Once);
 
@@ -89,7 +99,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerCameras
             {
                 MarkerId = GetRandomString(),
                 Zoom = new IntRange(min: 1, max: 20).GetValue(),
-                Pitch = new IntRange(min: 1, max: 60).GetValue(),
+                Pitch = 0,
                 IsHeadingUp = true
             };
         }

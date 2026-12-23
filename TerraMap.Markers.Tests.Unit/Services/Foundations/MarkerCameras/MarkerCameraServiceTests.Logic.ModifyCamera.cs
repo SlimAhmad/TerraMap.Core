@@ -25,6 +25,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerCameras
             List<MarkerAnnotation> inputMarkers = [CreateRandomMarker(), followedMarker];
             MarkerCamera markerCamera = CreateRandomMarkerCamera();
             markerCamera.MarkerId = followedMarker.Id;
+            markerCamera.Pitch = GetRandomNumber();
             markerCamera.IsHeadingUp = isHeadingUp;
 
             var expectedMapCamera = new MapCamera

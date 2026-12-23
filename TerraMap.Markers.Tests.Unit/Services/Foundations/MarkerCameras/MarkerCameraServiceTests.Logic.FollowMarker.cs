@@ -21,8 +21,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerCameras
         {
             // given
             MarkerCamera inputMarkerCamera = CreateRandomMarkerCamera();
+            inputMarkerCamera.Pitch = GetRandomNumber();
             inputMarkerCamera.IsHeadingUp = isHeadingUp;
             Action inputGestureHandler = () => { };
+            SetupIsPitchSupported(isPitchSupported: true);
             SetupIsAnimated(isAnimated: true);
 
             var expectedFeatureCamera = new FeatureCamera
@@ -39,6 +41,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerCameras
                 TestContext.Current.CancellationToken);
 
             // then
+            VerifyIsPitchSupportedRead();
             VerifyMarkerIsFollowed(inputMarkerCamera, inputGestureHandler);
 
             this.mapBrokerMock.Verify(broker =>

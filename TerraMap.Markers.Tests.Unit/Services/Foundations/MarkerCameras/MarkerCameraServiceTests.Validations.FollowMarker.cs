@@ -116,5 +116,46 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerCameras
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnFollowMarkerIfPitchIsNotSupportedAndLogItAsync()
+        {
+            // given
+            MarkerCamera someMarkerCamera = CreateRandomMarkerCamera();
+            someMarkerCamera.Pitch = GetRandomNumber();
+            Action someGestureHandler = () => { };
+            SetupIsPitchSupported(isPitchSupported: false);
+
+            var invalidMarkerCameraException =
+                new InvalidMarkerCameraException(
+                    message: "This map does not support pitch, set it to 0.");
+
+            var expectedMarkerCameraValidationException =
+                new MarkerCameraValidationException(
+                    message: "Marker camera validation error occurred, fix the errors and try again.",
+                    innerException: invalidMarkerCameraException);
+
+            // when
+            ValueTask actualTask =
+                this.markerCameraService.FollowMarkerAsync(
+                    someMarkerCamera,
+                    someGestureHandler,
+                    TestContext.Current.CancellationToken);
+
+            MarkerCameraValidationException actualMarkerCameraValidationException =
+                await Assert.ThrowsAsync<MarkerCameraValidationException>(actualTask.AsTask);
+
+            // then
+            actualMarkerCameraValidationException.Should().BeEquivalentTo(
+                expectedMarkerCameraValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMarkerCameraValidationException))),
+                        Times.Once);
+
+            VerifyIsPitchSupportedRead();
+            VerifyNoOtherCalls();
+        }
     }
 }

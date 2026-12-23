@@ -15,6 +15,7 @@ namespace TerraMap.Markers.Brokers.Maps
 {
     internal partial interface IMapBroker
     {
+        ValueTask<bool> SelectIsPitchSupportedAsync();
         ValueTask<MarkerCamera> SelectMarkerCameraAsync();
         ValueTask UpdateMarkerCameraAsync(MarkerCamera markerCamera);
         ValueTask UpdateGestureHandlerAsync(Action gestureHandler);

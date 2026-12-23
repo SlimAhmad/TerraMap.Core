@@ -18,6 +18,9 @@ namespace TerraMap.Markers.Brokers.Maps
         private MarkerCamera markerCamera;
         private EventHandler gestureListener;
 
+        public async ValueTask<bool> SelectIsPitchSupportedAsync() =>
+            this.mapRenderer.Capabilities.IsPitchSupported;
+
         public async ValueTask<MarkerCamera> SelectMarkerCameraAsync() =>
             this.markerCamera;
 
