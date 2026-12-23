@@ -52,6 +52,16 @@ namespace TerraMap.Core.Clients.FleetPlans
                 throw CreateFleetPlanClientValidationException(
                     fleetPlanDependencyValidationException.InnerException as Xeption);
             }
+            catch (FleetPlanDependencyException fleetPlanDependencyException)
+            {
+                throw CreateFleetPlanClientDependencyException(
+                    fleetPlanDependencyException.InnerException as Xeption);
+            }
+            catch (FleetPlanServiceException fleetPlanServiceException)
+            {
+                throw CreateFleetPlanClientDependencyException(
+                    fleetPlanServiceException.InnerException as Xeption);
+            }
         }
 
         private static FleetPlanClientValidationException CreateFleetPlanClientValidationException(
@@ -59,6 +69,15 @@ namespace TerraMap.Core.Clients.FleetPlans
         {
             return new FleetPlanClientValidationException(
                 message: "Fleet plan client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static FleetPlanClientDependencyException CreateFleetPlanClientDependencyException(
+            Xeption innerException)
+        {
+            return new FleetPlanClientDependencyException(
+                message: "Fleet plan client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
