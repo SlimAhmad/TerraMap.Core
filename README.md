@@ -1,5 +1,10 @@
 # TerraMap
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Assets/terramap-logo-dark.svg">
+  <img alt="TerraMap logo" src="Assets/terramap-logo-light.svg" height="96">
+</picture>
+
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
 **Status:** phase 6. TerraMap has map components for Avalonia, .NET MAUI and Blazor, and an engine for routes, travel times, address and place search, geofences, offline tiles and turn-by-turn navigation. The Mapbox bindings for iOS are written but not built yet. Nothing is published on NuGet yet.

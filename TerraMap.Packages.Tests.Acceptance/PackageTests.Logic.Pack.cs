@@ -35,6 +35,17 @@ namespace TerraMap.Packages.Tests.Acceptance
         }
 
         [Fact]
+        public void ShouldIncludeIconInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutIcon = FindPackagesWithoutFile("terramap-icon.png");
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutIcon.Should().BeEmpty();
+        }
+
+        [Fact]
         public void ShouldIncludeCodeDocumentationInEveryPackage()
         {
             // given . when
