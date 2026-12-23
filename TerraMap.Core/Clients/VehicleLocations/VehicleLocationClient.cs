@@ -42,10 +42,29 @@ namespace TerraMap.Core.Clients.VehicleLocations
 
                 return await returningFunction(vehicleLocationService);
             }
+            catch (VehicleLocationValidationException vehicleLocationValidationException)
+            {
+                throw CreateVehicleLocationClientValidationException(
+                    vehicleLocationValidationException.InnerException as Xeption);
+            }
+            catch (VehicleLocationDependencyValidationException vehicleLocationDependencyValidationException)
+            {
+                throw CreateVehicleLocationClientValidationException(
+                    vehicleLocationDependencyValidationException.InnerException as Xeption);
+            }
             catch (OperationCanceledException)
             {
                 throw;
             }
+        }
+
+        private static VehicleLocationClientValidationException CreateVehicleLocationClientValidationException(
+            Xeption innerException)
+        {
+            return new VehicleLocationClientValidationException(
+                message: "Vehicle location client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
