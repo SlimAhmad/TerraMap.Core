@@ -8,8 +8,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
-using TerraMap.Markers.Models.Routes;
 using TerraMap.Markers.Models.Services.Foundations.RouteLayers.Exceptions;
+using TerraMap.Markers.Models.Services.Foundations.RouteProgresses;
 
 namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
 {
@@ -19,12 +19,12 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
         public async Task ShouldThrowOperationCanceledExceptionOnAddOrModifyRouteIfCancellationRequestedAsync()
         {
             // given
-            MarkerRoute someMarkerRoute = CreateMarkerRoute();
+            RouteProgress someRouteProgress = CreateRouteProgress();
             var canceledToken = new CancellationToken(canceled: true);
 
             // when
             ValueTask actualTask =
-                this.routeLayerService.AddOrModifyRouteAsync(someMarkerRoute, canceledToken);
+                this.routeLayerService.AddOrModifyRouteAsync(someRouteProgress, canceledToken);
 
             // then
             await Assert.ThrowsAsync<OperationCanceledException>(actualTask.AsTask);
@@ -35,11 +35,11 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
         public async Task ShouldThrowDependencyExceptionOnAddOrModifyRouteIfTimeoutOccursAndLogItAsync()
         {
             // given
-            MarkerRoute someMarkerRoute = CreateMarkerRoute();
+            RouteProgress someRouteProgress = CreateRouteProgress();
             var timeoutException = new TimeoutException("The dependency operation timed out.");
 
             this.mapBrokerMock.Setup(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+                broker.SelectIsAnimatedAsync())
                     .ThrowsAsync(new OperationCanceledException());
 
             var timeoutRouteLayerException =
@@ -55,7 +55,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
 
             // when
             ValueTask actualTask =
-                this.routeLayerService.AddOrModifyRouteAsync(someMarkerRoute, TestContext.Current.CancellationToken);
+                this.routeLayerService.AddOrModifyRouteAsync(someRouteProgress, TestContext.Current.CancellationToken);
 
             RouteLayerDependencyException actualRouteLayerDependencyException =
                 await Assert.ThrowsAsync<RouteLayerDependencyException>(actualTask.AsTask);
@@ -70,7 +70,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
                         Times.Once);
 
             this.mapBrokerMock.Verify(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+                broker.SelectIsAnimatedAsync(),
                     Times.Once);
 
             VerifyNoOtherCalls();
@@ -80,11 +80,11 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
         public async Task ShouldThrowServiceExceptionOnAddOrModifyRouteIfServiceErrorOccursAndLogItAsync()
         {
             // given
-            MarkerRoute someMarkerRoute = CreateMarkerRoute();
+            RouteProgress someRouteProgress = CreateRouteProgress();
             var serviceException = new Exception(GetRandomString());
 
             this.mapBrokerMock.Setup(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+                broker.SelectIsAnimatedAsync())
                     .ThrowsAsync(serviceException);
 
             var failedRouteLayerServiceException =
@@ -100,7 +100,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
 
             // when
             ValueTask actualTask =
-                this.routeLayerService.AddOrModifyRouteAsync(someMarkerRoute, TestContext.Current.CancellationToken);
+                this.routeLayerService.AddOrModifyRouteAsync(someRouteProgress, TestContext.Current.CancellationToken);
 
             RouteLayerServiceException actualRouteLayerServiceException =
                 await Assert.ThrowsAsync<RouteLayerServiceException>(actualTask.AsTask);
@@ -115,7 +115,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
                         Times.Once);
 
             this.mapBrokerMock.Verify(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+                broker.SelectIsAnimatedAsync(),
                     Times.Once);
 
             VerifyNoOtherCalls();
@@ -125,11 +125,11 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
         public async Task ShouldThrowDependencyValidationExceptionOnAddOrModifyRouteIfMapRefusesAndLogItAsync()
         {
             // given
-            MarkerRoute someMarkerRoute = CreateMarkerRoute();
+            RouteProgress someRouteProgress = CreateRouteProgress();
             var rendererException = new RendererValidationException();
 
             this.mapBrokerMock.Setup(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+                broker.SelectIsAnimatedAsync())
                     .ThrowsAsync(rendererException);
 
             var invalidRouteLayerDependencyException =
@@ -145,7 +145,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
 
             // when
             ValueTask actualTask =
-                this.routeLayerService.AddOrModifyRouteAsync(someMarkerRoute, TestContext.Current.CancellationToken);
+                this.routeLayerService.AddOrModifyRouteAsync(someRouteProgress, TestContext.Current.CancellationToken);
 
             RouteLayerDependencyValidationException actualRouteLayerDependencyValidationException =
                 await Assert.ThrowsAsync<RouteLayerDependencyValidationException>(actualTask.AsTask);
@@ -160,7 +160,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
                         Times.Once);
 
             this.mapBrokerMock.Verify(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+                broker.SelectIsAnimatedAsync(),
                     Times.Once);
 
             VerifyNoOtherCalls();
@@ -172,10 +172,10 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
             Exception rendererException)
         {
             // given
-            MarkerRoute someMarkerRoute = CreateMarkerRoute();
+            RouteProgress someRouteProgress = CreateRouteProgress();
 
             this.mapBrokerMock.Setup(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+                broker.SelectIsAnimatedAsync())
                     .ThrowsAsync(rendererException);
 
             var failedRouteLayerDependencyException =
@@ -191,7 +191,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
 
             // when
             ValueTask actualTask =
-                this.routeLayerService.AddOrModifyRouteAsync(someMarkerRoute, TestContext.Current.CancellationToken);
+                this.routeLayerService.AddOrModifyRouteAsync(someRouteProgress, TestContext.Current.CancellationToken);
 
             RouteLayerDependencyException actualRouteLayerDependencyException =
                 await Assert.ThrowsAsync<RouteLayerDependencyException>(actualTask.AsTask);
@@ -206,7 +206,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
                         Times.Once);
 
             this.mapBrokerMock.Verify(broker =>
-                broker.InsertOrUpdateRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+                broker.SelectIsAnimatedAsync(),
                     Times.Once);
 
             VerifyNoOtherCalls();

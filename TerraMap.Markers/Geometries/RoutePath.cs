@@ -42,10 +42,17 @@ namespace TerraMap.Markers.Geometries
 
                 if (startDistance + length >= minimumDistance && startDistance <= maximumDistance && length > 0)
                 {
+                    // At the end of a segment, rounding can give a little more than 1.
+                    double minimumFraction =
+                        Math.Clamp((minimumDistance - startDistance) / length, min: 0, max: 1);
+
+                    double maximumFraction =
+                        Math.Clamp((maximumDistance - startDistance) / length, minimumFraction, max: 1);
+
                     double fraction = Math.Clamp(
                         GetNearestFraction(start, end, coordinate),
-                        Math.Max(0, (minimumDistance - startDistance) / length),
-                        Math.Min(1, (maximumDistance - startDistance) / length));
+                        minimumFraction,
+                        maximumFraction);
 
                     double deviation = MarkerPath.GetDistanceInMeters(
                         MarkerPath.GetCoordinate(start, end, fraction),

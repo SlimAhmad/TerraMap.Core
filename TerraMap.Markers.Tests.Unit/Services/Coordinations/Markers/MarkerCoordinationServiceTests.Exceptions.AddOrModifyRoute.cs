@@ -39,8 +39,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
             var someMarkerRoute = new MarkerRoute();
             var timeoutException = new TimeoutException("The dependency operation timed out.");
 
-            this.routeOrchestrationServiceMock.Setup(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+            this.markerOrchestrationServiceMock.Setup(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(new OperationCanceledException());
 
             var timeoutMarkerCoordinationException =
@@ -72,8 +72,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
                     expectedMarkerCoordinationDependencyException))),
                         Times.Once);
 
-            this.routeOrchestrationServiceMock.Verify(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+            this.markerOrchestrationServiceMock.Verify(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
             VerifyNoOtherCalls();
@@ -86,8 +86,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
             var someMarkerRoute = new MarkerRoute();
             var serviceException = new Exception(GetRandomString());
 
-            this.routeOrchestrationServiceMock.Setup(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+            this.markerOrchestrationServiceMock.Setup(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
             var failedMarkerCoordinationServiceException =
@@ -119,8 +119,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
                     expectedMarkerCoordinationServiceException))),
                         Times.Once);
 
-            this.routeOrchestrationServiceMock.Verify(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+            this.markerOrchestrationServiceMock.Verify(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
             VerifyNoOtherCalls();
@@ -134,8 +134,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
             // given
             var someMarkerRoute = new MarkerRoute();
 
-            this.routeOrchestrationServiceMock.Setup(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+            this.markerOrchestrationServiceMock.Setup(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
             var expectedMarkerCoordinationDependencyValidationException =
@@ -161,8 +161,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
                     expectedMarkerCoordinationDependencyValidationException))),
                         Times.Once);
 
-            this.routeOrchestrationServiceMock.Verify(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+            this.markerOrchestrationServiceMock.Verify(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
             VerifyNoOtherCalls();
@@ -176,8 +176,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
             // given
             var someMarkerRoute = new MarkerRoute();
 
-            this.routeOrchestrationServiceMock.Setup(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
+            this.markerOrchestrationServiceMock.Setup(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
             var expectedMarkerCoordinationDependencyException =
@@ -203,8 +203,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
                     expectedMarkerCoordinationDependencyException))),
                         Times.Once);
 
-            this.routeOrchestrationServiceMock.Verify(service =>
-                service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()),
+            this.markerOrchestrationServiceMock.Verify(service =>
+                service.RetrieveCurrentMarkerFrameAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
             VerifyNoOtherCalls();

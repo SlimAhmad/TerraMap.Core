@@ -81,12 +81,14 @@ namespace TerraMap.Markers.Services.Coordinations.Markers
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await this.routeOrchestrationService.AddOrModifyRouteAsync(markerRoute, cancellationToken);
 
             MarkerFrame markerFrame =
                 await this.markerOrchestrationService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
 
-            await ModifyRoutesAsync(markerFrame, TimeSpan.Zero, cancellationToken);
+            await this.routeOrchestrationService.AddOrModifyRouteAsync(
+                markerRoute,
+                markerFrame.Markers,
+                cancellationToken);
         },
         cancellationToken);
 

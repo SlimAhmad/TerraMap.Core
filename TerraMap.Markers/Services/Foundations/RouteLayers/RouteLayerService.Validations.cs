@@ -12,16 +12,13 @@ namespace TerraMap.Markers.Services.Foundations.RouteLayers
 {
     internal partial class RouteLayerService
     {
-        private static void ValidateRoute(MarkerRoute markerRoute)
+        private static void ValidateRouteProgress(RouteProgress routeProgress)
         {
-            if (markerRoute is null)
+            if (routeProgress?.Route is null)
             {
                 throw new NullRouteLayerException(message: "Route is null.");
             }
         }
-
-        private static void ValidateRouteProgress(RouteProgress routeProgress) =>
-            ValidateRoute(routeProgress?.Route);
 
         private static void ValidateMarkerId(string markerId) =>
             Validate((Rule: IsInvalid(markerId), Parameter: nameof(MarkerRoute.MarkerId)));

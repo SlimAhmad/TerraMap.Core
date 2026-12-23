@@ -4,7 +4,9 @@
 // ---------------------------------------------------------------
 
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Markers.Geometries;
@@ -69,6 +71,33 @@ namespace TerraMap.Markers.Tests.Unit.Geometries
             actualRoutePosition.DeviationInMeters.Should().BeApproximately(
                 expectedDeviationInSegments * SegmentLengthInMeters,
                 precision: 0.1);
+        }
+
+        [Fact]
+        public void ShouldGetPositionAtEveryPlaceOfRoute()
+        {
+            // given
+            List<Coordinate> winding = Enumerable.Range(start: 0, count: 200)
+                .Select(index => CreateCoordinate(
+                    latitude: 6.5 + Math.Sin(index) * 0.001,
+                    longitude: 3.3 + index * 0.0007))
+                        .ToList();
+
+            for (int index = 1; index < winding.Count; index++)
+            {
+                double distance = RoutePath.GetLengthInMeters(winding.Take(index + 1).ToList());
+
+                // when
+                RoutePosition actualRoutePosition = RoutePath.GetPosition(
+                    winding,
+                    winding[index],
+                    minimumDistance: distance,
+                    maximumDistance: distance + 500);
+
+                // then
+                actualRoutePosition.DistanceInMeters.Should().BeApproximately(distance, precision: 0.001);
+                actualRoutePosition.DeviationInMeters.Should().BeApproximately(expectedValue: 0, precision: 0.001);
+            }
         }
 
         [Fact]

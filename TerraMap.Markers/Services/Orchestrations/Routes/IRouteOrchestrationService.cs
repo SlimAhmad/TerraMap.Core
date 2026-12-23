@@ -15,8 +15,13 @@ namespace TerraMap.Markers.Services.Orchestrations.Routes
 {
     internal interface IRouteOrchestrationService
     {
+        /// <summary>
+        /// Draws the route from where its marker is. A route whose marker isn't among the markers is
+        /// drawn from its start.
+        /// </summary>
         ValueTask AddOrModifyRouteAsync(
             MarkerRoute markerRoute,
+            List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default);
 
         /// <summary>
