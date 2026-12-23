@@ -77,6 +77,16 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
 
                 throw await CreateAndLogDependencyExceptionAsync(failedFleetPlanDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedFleetPlanServiceException =
+                    new FailedFleetPlanServiceException(
+                        message: "Failed fleet plan service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedFleetPlanServiceException);
+            }
         }
 
         private async ValueTask<FleetPlanValidationException> CreateAndLogValidationExceptionAsync(
@@ -116,6 +126,19 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             await this.loggingBroker.LogErrorAsync(fleetPlanDependencyException);
 
             return fleetPlanDependencyException;
+        }
+
+        private async ValueTask<FleetPlanServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var fleetPlanServiceException =
+                new FleetPlanServiceException(
+                    message: "Fleet plan service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(fleetPlanServiceException);
+
+            return fleetPlanServiceException;
         }
     }
 }
