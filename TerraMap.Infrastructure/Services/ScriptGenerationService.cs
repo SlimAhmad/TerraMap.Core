@@ -163,6 +163,7 @@ namespace TerraMap.Infrastructure.Services
                             "TerraMap.Mobile/**",
                             "TerraMap.Navigation/**",
                             "TerraMap.Providers.LocationFeed/**",
+                            "TerraMap.Providers.Nominatim/**",
                             "TerraMap.Providers.OpenStreetMap/**",
                             "TerraMap.Providers.Osrm/**",
                             "TerraMap.Rendering.Mapbox*/**",

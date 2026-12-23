@@ -7,7 +7,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
-using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.Renderers;
@@ -15,33 +14,37 @@ using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Configurations;
 using TerraMap.Samples.Avalonia.Brokers.Locations;
 using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Avalonia.Brokers.Places;
 using TerraMap.Samples.Avalonia.Models.Trips;
 
 namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 {
     /// <summary>
-    /// Runs the trip page: shows where the device is, takes a destination, and guides there. Every
-    /// method must be called on the UI thread.
+    /// Runs the trip page: shows where the device is, takes a start and a destination, and guides
+    /// there. Every method must be called on the UI thread.
     /// </summary>
     public sealed partial class TripViewService : IAsyncDisposable
     {
         private readonly IMapRenderer mapRenderer;
         private readonly ILocationBroker locationBroker;
         private readonly NavigationBroker navigationBroker;
+        private readonly PlaceBroker placeBroker;
         private readonly MarkerClient markerClient;
         private CancellationTokenSource tripCancellationTokenSource;
+        private Location deviceLocation;
         private Location location;
-        private Coordinate destination;
         private bool isSimulated;
 
         public TripViewService(
             IMapRenderer mapRenderer,
             ILocationBroker locationBroker,
-            NavigationBroker navigationBroker)
+            NavigationBroker navigationBroker,
+            PlaceBroker placeBroker)
         {
             this.mapRenderer = mapRenderer;
             this.locationBroker = locationBroker;
             this.navigationBroker = navigationBroker;
+            this.placeBroker = placeBroker;
             var markerConfiguration = new MarkerConfiguration();
             markerConfiguration.MovementDuration = locationInterval;
             this.markerClient = new MarkerClient(mapRenderer, markerConfiguration);
@@ -52,8 +55,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         public TripView Trip { get; private set; } = new TripView
         {
             Stage = TripStage.ChoosingDestination,
-            Title = "Tap the map to choose where to go",
-            Detail = "Looking for your location"
+            Title = "Looking for your location",
+            Detail = "You can also search for a start."
         };
 
         /// <summary>
@@ -66,24 +69,12 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             await this.locationBroker.StartListeningAsync();
         }
 
-        public async ValueTask ChooseDestinationAsync(Coordinate coordinate)
-        {
-            if (Trip.IsRunning)
-            {
-                return;
-            }
-
-            this.destination = coordinate;
-            await ShowRouteAsync(noRoute);
-            await ShowDestinationAsync(coordinate);
-            ShowTrip(TripStage.ReadyToStart, title: "Ready to go", detail: "Press Start, or tap another place");
-        }
-
         /// <summary>
         /// Guides to the destination, and returns when the trip has arrived or was stopped.
         /// </summary>
         /// <param name="isSimulated">
-        /// True to drive the route on the screen only, without moving the device.
+        /// True to drive the route on the screen only, without moving the device. A trip that
+        /// doesn't start where the device is always is.
         /// </param>
         public async ValueTask DriveAsync(bool isSimulated)
         {
@@ -94,7 +85,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
             using var cancellationTokenSource = new CancellationTokenSource();
             this.tripCancellationTokenSource = cancellationTokenSource;
-            this.isSimulated = isSimulated;
+            this.isSimulated = isSimulated || Trip.IsSimulationRequired;
 
             try
             {
@@ -103,7 +94,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
             {
                 await ShowRouteAsync(noRoute);
-                ShowTrip(TripStage.ReadyToStart, title: "Trip stopped", detail: "Press Start to go again");
+                ShowTrip(TripStage.ReadyToStart, title: "Trip stopped", detail: "Press Start to go again.");
             }
             catch (Exception exception)
             {
@@ -122,19 +113,22 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         public async ValueTask DisposeAsync()
         {
             Stop();
+            this.previewCancellationTokenSource?.Cancel();
             this.locationBroker.LocationChanged -= OnLocationChanged;
             await this.markerClient.DisposeAsync();
         }
 
         private async ValueTask GuideAsync(CancellationToken cancellationToken)
         {
-            ShowTrip(
-                TripStage.FindingRoute,
-                title: this.location is null ? "Waiting for your location" : "Finding the route",
-                detail: string.Empty);
+            ShowTrip(TripStage.FindingRoute, title: "Finding the route", detail: string.Empty);
+
+            if (this.isSimulated)
+            {
+                await UseLocationAsync(CreateSimulatedLocation(StartCoordinate));
+            }
 
             NavigationSession trip =
-                await this.navigationBroker.StartTripAsync(this.destination, cancellationToken);
+                await this.navigationBroker.StartTripAsync(this.destination.Coordinate, cancellationToken);
 
             using var drivingCancellationTokenSource =
                 CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -176,6 +170,9 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
         private async void OnLocationChanged(object sender, Location newLocation)
         {
+            bool isFirstLocation = this.deviceLocation is null;
+            this.deviceLocation = newLocation;
+
             if (this.isSimulated)
             {
                 return;
@@ -184,6 +181,11 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             try
             {
                 await UseLocationAsync(newLocation);
+
+                if (isFirstLocation && this.start is null)
+                {
+                    await PreviewTripAsync();
+                }
             }
             catch (Exception exception)
             {
@@ -193,7 +195,6 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
         private async ValueTask UseLocationAsync(Location newLocation)
         {
-            bool isFirstLocation = this.location is null;
             this.location = newLocation;
             await this.navigationBroker.AddLocationAsync(newLocation);
 
@@ -201,21 +202,19 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             {
                 await ShowCarAsync(newLocation.Coordinate);
             }
-
-            if (isFirstLocation)
-            {
-                await ShowCameraAsync(newLocation.Coordinate, ChoosingZoom, bearing: 0);
-
-                if (Trip.Stage is TripStage.ChoosingDestination)
-                {
-                    ShowTrip(Trip.Stage, Trip.Title, detail: "The blue arrow shows where you are");
-                }
-            }
         }
 
         private void ShowTrip(TripStage stage, string title, string detail)
         {
-            Trip = new TripView { Stage = stage, Title = title, Detail = detail };
+            Trip = new TripView
+            {
+                Stage = stage,
+                Title = title,
+                Detail = detail,
+                StartName = this.start?.Name,
+                DestinationName = this.destination?.Name
+            };
+
             TripChanged?.Invoke(this, Trip);
         }
 
