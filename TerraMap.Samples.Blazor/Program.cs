@@ -5,6 +5,7 @@
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using TerraMap.Samples.Blazor.Brokers.Drivers;
 using TerraMap.Samples.Blazor.Brokers.Maps;
 using TerraMap.Samples.Blazor.Brokers.Rides;
 using TerraMap.Samples.Blazor.Views;
@@ -16,6 +17,7 @@ namespace TerraMap.Samples.Blazor
         public static void Main(string[] arguments)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(arguments);
+            builder.Services.AddSingleton<DriverBroker>();
             builder.Services.AddSingleton<MapBroker>();
             builder.Services.AddSingleton<RideBroker>();
             builder.Services.AddRazorComponents().AddInteractiveServerComponents();
