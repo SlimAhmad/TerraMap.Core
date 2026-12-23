@@ -91,7 +91,12 @@ namespace TerraMap.Avalonia.Views.Bases
             set => SetValue(ConstraintsProperty, value);
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Gets or sets how long the control waits before it starts the map again, when the map couldn't
+        /// start because the device has no internet.
+        /// </summary>
+        public TimeSpan ReconnectInterval { get; set; } = TimeSpan.FromSeconds(5);
+
         /// <summary>
         /// Tells whether another control lies over the map at a point of the map, and takes the
         /// touches there.

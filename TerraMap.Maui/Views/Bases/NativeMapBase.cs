@@ -79,6 +79,12 @@ namespace TerraMap.Maui.Views.Bases
             set => SetValue(ConstraintsProperty, value);
         }
 
+        /// <summary>
+        /// Gets or sets how long the control waits before it starts the map again, when the map couldn't
+        /// start because the device has no internet.
+        /// </summary>
+        public TimeSpan ReconnectInterval { get; set; } = TimeSpan.FromSeconds(5);
+
         /// <inheritdoc />
         protected override void OnHandlerChanged()
         {

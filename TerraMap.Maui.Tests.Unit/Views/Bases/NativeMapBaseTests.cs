@@ -9,11 +9,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.Maui;
+using Microsoft.Maui.Controls;
 using Microsoft.Maui.Dispatching;
 using Microsoft.Maui.Graphics;
 using Moq;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Maui.Tests.Unit.Dispatchers;
 using TerraMap.Maui.Views.Bases;
 
@@ -118,6 +120,37 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
         }
 
         [Fact]
+        public async Task ShouldStartAgainOnceConnectionReturnsAsync()
+        {
+            // given
+            var connectionException = new ConnectionException();
+            var actualExceptions = new List<Exception>();
+            var ready = new TaskCompletionSource();
+            var nativeMapBase = new NativeMapBase();
+            nativeMapBase.Renderer = this.nativeMapRendererMock.Object;
+            nativeMapBase.ReconnectInterval = TimeSpan.FromMilliseconds(1);
+            nativeMapBase.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+            nativeMapBase.Ready += (_, _) => ready.SetResult();
+
+            this.nativeMapRendererMock.SetupSequence(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(connectionException))
+                    .Returns(ValueTask.FromException(connectionException))
+                    .Returns(ValueTask.CompletedTask);
+
+            // when
+            ShowPage(nativeMapBase);
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(connectionException);
+
+            this.nativeMapRendererMock.Verify(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()),
+                    Times.Exactly(3));
+        }
+
+        [Fact]
         public void ShouldResizeRendererOnceItHasStarted()
         {
             // given
@@ -146,5 +179,19 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
             resizeCountWhileStarting.Should().Be(0);
             actualWidths.Should().Equal(500);
         }
+
+        private static ContentPage ShowPage(NativeMapBase nativeMapBase)
+        {
+            var contentPage = new ContentPage();
+            contentPage.Content = nativeMapBase;
+            _ = new Window(contentPage);
+            nativeMapBase.Frame = new Rect(x: 0, y: 0, width: 400, height: 300);
+            nativeMapBase.Handler = new Mock<IViewHandler>().Object;
+
+            return contentPage;
+        }
+
+        private sealed class ConnectionException : Exception, IMapRendererConnectionException
+        { }
     }
 }

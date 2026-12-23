@@ -21,6 +21,7 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Avalonia.Views.Bases;
 
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
@@ -176,6 +177,36 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         }
 
         [AvaloniaFact]
+        public async Task ShouldStartAgainOnceConnectionReturnsAsync()
+        {
+            // given
+            var connectionException = new ConnectionException();
+            var actualExceptions = new List<Exception>();
+            var ready = new TaskCompletionSource();
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+            nativeMapBase.ReconnectInterval = TimeSpan.FromMilliseconds(1);
+            nativeMapBase.Failed += (_, eventArgs) => actualExceptions.Add(eventArgs.Exception);
+            nativeMapBase.Ready += (_, _) => ready.SetResult();
+
+            this.nativeMapRendererMock.SetupSequence(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Returns(ValueTask.FromException(connectionException))
+                    .Returns(ValueTask.FromException(connectionException))
+                    .Returns(ValueTask.CompletedTask);
+
+            // when
+            ShowWindow(nativeMapBase);
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+            // then
+            actualExceptions.Should().ContainSingle().Which.Should().BeSameAs(connectionException);
+
+            this.nativeMapRendererMock.Verify(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()),
+                    Times.Exactly(3));
+        }
+
+        [AvaloniaFact]
         public void ShouldLeaveClearWindowForMapUnderControls()
         {
             // given
@@ -262,6 +293,9 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 
             return window;
         }
+
+        private sealed class ConnectionException : Exception, IMapRendererConnectionException
+        { }
 
         private class TestNativeMapBase : NativeMapBase
         {
