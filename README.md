@@ -42,6 +42,7 @@ Map.Renderer = rasterMapRenderer;
 
 `MapSourceId` is the key of the client in `TerraMapClients`. The component adds its tiles below your layers, and shows progress, an error text and the credits. Add your own sources and layers when it raises `Ready`, with an `Order` of 1 or more.
 
+- Drag the map to move it, and pinch it or turn the mouse wheel to zoom. To turn it, turn two fingers on it, or drag left or right with the right mouse button.
 - With the focus on the map, the arrow keys move it, and + and - zoom.
 - Screen readers call it "Map". Set `AutomationProperties.Name` on the `MapComponent` to say what it shows.
 - Don't cover the credits in the corner of the map. OpenStreetMap requires them to be visible.
@@ -114,6 +115,7 @@ this.mapViewService = terraMapClient.CreateMapViewService();
 - The map needs an interactive render mode. It has been tested with Blazor Server, not yet with WebAssembly or Blazor Hybrid.
 - Tiles of a `TerraMapClient` pass through .NET, so with Blazor Server your server downloads and caches them. The browser downloads a `StyleUrl` itself, so don't put a secret in it.
 - Set `aria-label` on the component to say to screen readers what the map shows. With the focus on the map, the arrow keys move it, and + and - zoom.
+- To turn the map, turn two fingers on it, or drag left or right with the right mouse button.
 - Create one renderer for each map, and dispose it with the page.
 
 [TerraMap.Samples.Blazor](TerraMap.Samples.Blazor) is a complete app. Start it and open http://localhost:5180:

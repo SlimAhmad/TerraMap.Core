@@ -130,6 +130,28 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraByRotationAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ValidateNumbers(
+                (screenPoint.X, nameof(ScreenPoint.X)),
+                (screenPoint.Y, nameof(ScreenPoint.Y)),
+                (bearingDelta, nameof(bearingDelta)));
+
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+            double bearing = mapState.Camera.Bearing + bearingDelta;
+            Coordinate center = await this.geometryBroker.GetTurnedCenterAsync(mapState, screenPoint, bearing);
+
+            return await UpdateCameraAsync(mapState, CreateCamera(center, mapState.Camera.Zoom, bearing));
+        },
+        cancellationToken);
+
         public ValueTask AddOrModifySourceAsync(
             SceneSource sceneSource,
             CancellationToken cancellationToken = default) =>

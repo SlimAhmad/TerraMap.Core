@@ -132,6 +132,20 @@ namespace TerraMap.Rendering.Raster
         }
 
         /// <inheritdoc />
+        public ValueTask RotateAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeCameraAsync(
+                () => this.mapOrchestrationService.ModifyCameraByRotationAsync(
+                    screenPoint,
+                    bearingDelta,
+                    cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
         public ValueTask AddOrUpdateSourceAsync(MapSource mapSource, CancellationToken cancellationToken = default)
         {
             return ChangeAsync(

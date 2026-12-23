@@ -13,18 +13,25 @@ namespace TerraMap.Rendering.Skia
 {
     /// <summary>
     /// Turns what a mouse, a pen or fingers do into calls of a renderer. One pointer drags or taps
-    /// the map, two pointers also zoom it. Use one instance for each control, on its UI thread.
+    /// the map, two pointers also zoom and turn it. Use one instance for each control, on its UI thread.
     /// </summary>
     public sealed class MapGestures
     {
         private const double TapDistance = 4;
         private const double ZoomPerWheelStep = 0.5;
+        private const double MinimumTurn = 10;
+        private const double DegreesPerPixel = 0.8;
 
         private readonly Dictionary<long, ScreenPoint> pointers =
             new Dictionary<long, ScreenPoint>();
 
         private ScreenPoint pressedPoint;
         private bool isTapPossible;
+        private double turnedDegrees;
+        private bool isTurning;
+        private long? turningPointerId;
+        private ScreenPoint turningPoint;
+        private double turningPosition;
 
         /// <summary>
         /// Starts to follow a pointer that went down on the map.
@@ -36,10 +43,24 @@ namespace TerraMap.Rendering.Skia
             this.isTapPossible = this.pointers.Count == 0;
             this.pointers[pointerId] = screenPoint;
             this.pressedPoint = screenPoint;
+            StopTurning(pointerId);
         }
 
         /// <summary>
-        /// Moves or zooms the map when a pointer moved. Pointers that aren't down do nothing.
+        /// Starts to follow a pointer that turns the map when it moves left or right, such as a mouse
+        /// with its right button down.
+        /// </summary>
+        /// <param name="pointerId">The id of the pen or mouse.</param>
+        /// <param name="screenPoint">Its position on the map, which stays in place.</param>
+        public void PressToTurn(long pointerId, ScreenPoint screenPoint)
+        {
+            this.turningPointerId = pointerId;
+            this.turningPoint = screenPoint;
+            this.turningPosition = screenPoint.X;
+        }
+
+        /// <summary>
+        /// Moves, zooms or turns the map when a pointer moved. Pointers that aren't down do nothing.
         /// </summary>
         /// <param name="canvasMapRenderer">The renderer of the map.</param>
         /// <param name="pointerId">The id of the finger, pen or mouse.</param>
@@ -49,6 +70,15 @@ namespace TerraMap.Rendering.Skia
             long pointerId,
             ScreenPoint screenPoint)
         {
+            if (this.turningPointerId == pointerId)
+            {
+                double distanceX = screenPoint.X - this.turningPosition;
+                this.turningPosition = screenPoint.X;
+                await canvasMapRenderer.RotateAsync(this.turningPoint, bearingDelta: distanceX * DegreesPerPixel);
+
+                return;
+            }
+
             this.isTapPossible &= GetDistance(this.pressedPoint, screenPoint) <= TapDistance;
 
             if (this.isTapPossible || this.pointers.ContainsKey(pointerId) is false)
@@ -56,9 +86,9 @@ namespace TerraMap.Rendering.Skia
                 return;
             }
 
-            (ScreenPoint previousCenter, double previousDistance) = GetSpan();
+            (ScreenPoint previousCenter, double previousDistance, double previousDegrees) = GetSpan();
             this.pointers[pointerId] = screenPoint;
-            (ScreenPoint center, double distance) = GetSpan();
+            (ScreenPoint center, double distance, double degrees) = GetSpan();
 
             await canvasMapRenderer.PanAsync(
                 deltaX: center.X - previousCenter.X,
@@ -67,6 +97,16 @@ namespace TerraMap.Rendering.Skia
             if (previousDistance > 0 && distance > 0)
             {
                 await canvasMapRenderer.ZoomAsync(center, zoomDelta: Math.Log2(distance / previousDistance));
+
+                // The short way around, between -180 and 180 degrees.
+                double turn = Math.IEEERemainder(degrees - previousDegrees, 360);
+                this.turnedDegrees += turn;
+                this.isTurning |= Math.Abs(this.turnedDegrees) >= MinimumTurn;
+
+                if (this.isTurning && turn != 0)
+                {
+                    await canvasMapRenderer.RotateAsync(center, bearingDelta: -turn);
+                }
             }
         }
 
@@ -83,6 +123,7 @@ namespace TerraMap.Rendering.Skia
         {
             bool isTap = this.pointers.Remove(pointerId) && this.isTapPossible;
             this.isTapPossible = false;
+            StopTurning(pointerId);
 
             if (isTap)
             {
@@ -98,6 +139,7 @@ namespace TerraMap.Rendering.Skia
         {
             this.pointers.Remove(pointerId);
             this.isTapPossible = false;
+            StopTurning(pointerId);
         }
 
         /// <summary>
@@ -114,7 +156,18 @@ namespace TerraMap.Rendering.Skia
             await canvasMapRenderer.ZoomAsync(screenPoint, zoomDelta: stepCount * ZoomPerWheelStep);
         }
 
-        private (ScreenPoint Center, double Distance) GetSpan()
+        private void StopTurning(long pointerId)
+        {
+            this.isTurning = false;
+            this.turnedDegrees = 0;
+
+            if (this.turningPointerId == pointerId)
+            {
+                this.turningPointerId = null;
+            }
+        }
+
+        private (ScreenPoint Center, double Distance, double Degrees) GetSpan()
         {
             ScreenPoint firstPoint = this.pointers.Values.First();
             ScreenPoint lastPoint = this.pointers.Values.Last();
@@ -123,7 +176,9 @@ namespace TerraMap.Rendering.Skia
                 (firstPoint.X + lastPoint.X) / 2,
                 (firstPoint.Y + lastPoint.Y) / 2);
 
-            return (center, GetDistance(firstPoint, lastPoint));
+            double radians = Math.Atan2(lastPoint.Y - firstPoint.Y, lastPoint.X - firstPoint.X);
+
+            return (center, GetDistance(firstPoint, lastPoint), double.RadiansToDegrees(radians));
         }
 
         private static double GetDistance(ScreenPoint firstPoint, ScreenPoint secondPoint) =>

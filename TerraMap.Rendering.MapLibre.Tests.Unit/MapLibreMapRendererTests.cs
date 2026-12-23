@@ -86,6 +86,7 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit
             MapCamera setMapCamera = CreateMapCamera(zoom: 2);
             MapCamera pannedMapCamera = CreateMapCamera(zoom: 3);
             MapCamera sameMapCamera = CreateMapCamera(zoom: 3);
+            MapCamera turnedMapCamera = CreateMapCamera(zoom: 4);
             var screenPoint = new ScreenPoint(X: 1, Y: 2);
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var actualMapCameras = new List<MapCamera>();
@@ -104,15 +105,21 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit
                 service.ModifyCameraByZoomAsync(screenPoint, 0.5, cancellationToken))
                     .ReturnsAsync(sameMapCamera);
 
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ModifyCameraByRotationAsync(screenPoint, 15, cancellationToken))
+                    .ReturnsAsync(turnedMapCamera);
+
             // when
             await mapLibreMapRenderer.SetCameraAsync(inputMapCamera, cancellationToken: cancellationToken);
             await mapLibreMapRenderer.PanAsync(deltaX: 3, deltaY: 4, cancellationToken);
             await mapLibreMapRenderer.ZoomAsync(screenPoint, zoomDelta: 0.5, cancellationToken);
+            await mapLibreMapRenderer.RotateAsync(screenPoint, bearingDelta: 15, cancellationToken);
 
             // then
-            actualMapCameras.Should().HaveCount(2);
+            actualMapCameras.Should().HaveCount(3);
             actualMapCameras[0].Should().BeSameAs(setMapCamera);
             actualMapCameras[1].Should().BeSameAs(pannedMapCamera);
+            actualMapCameras[2].Should().BeSameAs(turnedMapCamera);
         }
 
         [Fact]

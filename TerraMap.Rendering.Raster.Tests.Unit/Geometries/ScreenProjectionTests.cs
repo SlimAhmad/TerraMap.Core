@@ -320,6 +320,25 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
             screenPoint.Y.Should().BeApproximately(120, Precision);
         }
 
+        [Fact]
+        public void ShouldKeepCoordinateUnderPointWhenTurning()
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 10, longitude: 20, zoom: 6, bearing: 70);
+            var inputPoint = new ScreenPoint(X: 650, Y: 120);
+            Coordinate trackedCoordinate = ScreenProjection.GetCoordinate(mapState, inputPoint);
+
+            // when
+            Coordinate center = ScreenProjection.GetTurnedCenter(mapState, inputPoint, bearing: 95);
+
+            // then
+            mapState.Camera.Center = center;
+            mapState.Camera.Bearing = 95;
+            ScreenPoint screenPoint = ScreenProjection.GetScreenPoints(mapState, [trackedCoordinate]).Single();
+            screenPoint.X.Should().BeApproximately(650, Precision);
+            screenPoint.Y.Should().BeApproximately(120, Precision);
+        }
+
         private static bool IsInTile(VisibleTile visibleTile, ScreenPoint screenPoint)
         {
             return screenPoint.X >= visibleTile.Left && screenPoint.X < visibleTile.Left + visibleTile.Size
