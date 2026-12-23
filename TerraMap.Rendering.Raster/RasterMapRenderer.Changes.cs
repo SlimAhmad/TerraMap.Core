@@ -18,6 +18,7 @@ namespace TerraMap.Rendering.Raster
         private Task tileLoaders = Task.CompletedTask;
         private int tileLoaderCount;
         private long changeCount;
+        private long tileRetryCount;
         private bool isDisposed;
 
         /// <summary>
@@ -126,8 +127,36 @@ namespace TerraMap.Rendering.Raster
             }
         }
 
-        private void ReportTileFailure(MapTileFailure mapTileFailure) =>
+        private void ReportTileFailure(MapTileFailure mapTileFailure)
+        {
+            // A server that answers can refuse the tile again, but one that can't be reached can come back,
+            // for example when the device is connected to the internet again.
+            if (mapTileFailure.StatusCode is null)
+            {
+                _ = RetryTilesLaterAsync(Interlocked.Increment(ref this.tileRetryCount));
+            }
+
             TileFailed?.Invoke(this, new MapTileFailedEventArgs(mapTileFailure));
+        }
+
+        private async Task RetryTilesLaterAsync(long tileRetryNumber)
+        {
+            try
+            {
+                // The service must see that the delay is over, so this waits a little longer.
+                await Task.Delay(this.tileRetryDelay + TimeSpan.FromMilliseconds(100), this.disposeTokenSource.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            // Many tiles fail together. Only the last failure asks for all of them again.
+            if (tileRetryNumber == Interlocked.Read(ref this.tileRetryCount))
+            {
+                StartTileLoaders();
+            }
+        }
 
         private bool TryStopTileLoader(long seenChangeCount)
         {

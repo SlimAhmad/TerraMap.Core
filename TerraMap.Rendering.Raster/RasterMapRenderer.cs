@@ -29,6 +29,7 @@ namespace TerraMap.Rendering.Raster
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
         private readonly int maximumTileRequestCount;
+        private readonly TimeSpan tileRetryDelay;
         private readonly SemaphoreSlim changeSemaphore = new SemaphoreSlim(initialCount: 1);
         private readonly SemaphoreSlim drawSemaphore = new SemaphoreSlim(initialCount: 1);
 
@@ -45,6 +46,7 @@ namespace TerraMap.Rendering.Raster
             this.serviceProvider = ConfigureDependencies(canvasMapRendererConfiguration);
             MapStyles = canvasMapRendererConfiguration.MapStyles ?? new List<MapStyle>();
             this.maximumTileRequestCount = canvasMapRendererConfiguration.MaximumTileRequestCount;
+            this.tileRetryDelay = canvasMapRendererConfiguration.TileRetryDelay;
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();
@@ -52,10 +54,12 @@ namespace TerraMap.Rendering.Raster
 
         internal RasterMapRenderer(
             IMapOrchestrationService mapOrchestrationService,
-            int maximumTileRequestCount)
+            int maximumTileRequestCount,
+            TimeSpan tileRetryDelay)
         {
             this.mapOrchestrationService = mapOrchestrationService;
             this.maximumTileRequestCount = maximumTileRequestCount;
+            this.tileRetryDelay = tileRetryDelay;
         }
 
         /// <inheritdoc />

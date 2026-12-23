@@ -290,6 +290,44 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
             await allTilesLoaded.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         }
 
+        [Theory]
+        [InlineData(null, 2)]
+        [InlineData(403, 1)]
+        public async Task ShouldRetryTilesOnlyIfServerCannotBeReachedAsync(int? statusCode, int expectedFailureCount)
+        {
+            // given
+            int failureCount = 0;
+            var mapTileFailure = new MapTileFailure();
+            mapTileFailure.StatusCode = statusCode;
+
+            await using var rasterMapRenderer = new RasterMapRenderer(
+                this.mapOrchestrationServiceMock.Object,
+                maximumTileRequestCount: 1,
+                tileRetryDelay: TimeSpan.FromMilliseconds(50));
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.LoadNextTileAsync(It.IsAny<Action<MapTileFailure>>(), It.IsAny<CancellationToken>()))
+                    .Returns(async (Action<MapTileFailure> handler, CancellationToken _) =>
+                    {
+                        if (failureCount < expectedFailureCount)
+                        {
+                            failureCount++;
+                            handler(mapTileFailure);
+                        }
+
+                        return false;
+                    });
+
+            // when
+            await rasterMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
+            await Task.Delay(millisecondsDelay: 1500, TestContext.Current.CancellationToken);
+
+            // then
+            this.mapOrchestrationServiceMock.Verify(service =>
+                service.LoadNextTileAsync(It.IsAny<Action<MapTileFailure>>(), It.IsAny<CancellationToken>()),
+                    Times.Exactly(statusCode is null ? 3 : 1));
+        }
+
         [Fact]
         public async Task ShouldStopLoadingTilesWhenDisposedAsync()
         {
@@ -367,7 +405,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
         {
             return new RasterMapRenderer(
                 this.mapOrchestrationServiceMock.Object,
-                maximumTileRequestCount: 4);
+                maximumTileRequestCount: 4,
+                tileRetryDelay: TimeSpan.FromSeconds(30));
         }
     }
 }
