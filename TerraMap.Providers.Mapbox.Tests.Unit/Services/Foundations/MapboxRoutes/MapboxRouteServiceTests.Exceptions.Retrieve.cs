@@ -278,5 +278,63 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapboxRouteServiceException =
+                new FailedMapboxRouteServiceException(
+                    message: "Failed Mapbox route service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapboxRouteServiceException =
+                new MapboxRouteServiceException(
+                    message: "Mapbox route service error occurred, contact support.",
+                    innerException: failedMapboxRouteServiceException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.mapboxRouteService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxRouteServiceException actualMapboxRouteServiceException =
+                await Assert.ThrowsAsync<MapboxRouteServiceException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualMapboxRouteServiceException.Should().BeEquivalentTo(
+                expectedMapboxRouteServiceException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxRouteServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
