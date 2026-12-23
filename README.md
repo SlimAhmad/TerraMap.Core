@@ -293,6 +293,29 @@ await markerClient.AddOrModifyMarkersAsync([car], cancellationToken);
 
 The Blazor sample shows both cases. Open http://localhost:5180/cars for many cars in Lagos, and http://localhost:5180/ride for one ride that the rider and the driver watch at the same time. The positions are simulated.
 
+## Popups and pickup points
+
+In Blazor, put a `PopupComponent` or a `PinComponent` inside `MapComponent`. Both are elements of the page, so you can style them with CSS.
+
+```razor
+<MapComponent Renderer="this.webMapRenderer">
+    <PopupComponent MarkerId="car-1" Title="Your driver" Text="Two minutes away" />
+
+    <PopupComponent Coordinate="this.shop" CssClass="shop-popup">
+        <ShopCard Shop="this.shop" />
+    </PopupComponent>
+
+    <PinComponent @bind-Coordinate="this.pickup" IsMovedByTap="true" Chosen="FindAddressAsync" />
+</MapComponent>
+```
+
+- A popup stays at a coordinate, or follows a marker of `TerraMap.Markers` while it moves. For a feature of your own source, also set `MarkerSourceId`.
+- Your own content replaces the title and the text. Set the CSS variables `--terramap-popup-background`, `--terramap-popup-color` and `--terramap-popup-max-width` to change the box, or `HasFrame="false"` to draw everything yourself.
+- The user moves a pin by dragging it, with the arrow keys, or with a tap on the map if `IsMovedByTap` is set. `CoordinateChanged` occurs all the time while it moves, and `Chosen` only when the user has chosen a place.
+- For anything else that should happen at a tap, use the `MapTapped` event, which every renderer has.
+
+The Blazor sample has a popup that follows a car at http://localhost:5180/cars, and a pickup point at http://localhost:5180/pickup.
+
 ## Build and test
 
 You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. With `TERRAMAP_MAPBOX_TOKEN` set, they also ask Mapbox for routes, travel times, addresses and places. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
