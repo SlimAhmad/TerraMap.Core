@@ -38,6 +38,10 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutVoiceInstructionProcessingException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (VoiceInstructionValidationException voiceInstructionValidationException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(
