@@ -3,12 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
 {
@@ -23,11 +23,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            string coordinates = MapboxRouteMappings.MapToMapboxCoordinates(optimizedRouteRequest.Stops);
+
+            MapboxTripResponse mapboxTripResponse =
+                await this.mapboxBroker.GetTripResponseAsync(
+                    optimizedRouteRequest.Profile,
+                    coordinates,
+                    optimizedRouteRequest.IsRoundTrip,
+                    optimizedRouteRequest.Language,
+                    cancellationToken);
+
+            return MapToOptimizedRoute(mapboxTripResponse);
         }
     }
 }
