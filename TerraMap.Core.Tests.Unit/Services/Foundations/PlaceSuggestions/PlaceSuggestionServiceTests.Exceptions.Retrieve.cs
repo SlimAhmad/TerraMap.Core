@@ -121,6 +121,67 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
             VerifyNoOtherCalls();
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreateRandomPlaceSuggestionRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutPlaceSuggestionException =
+                new TimeoutPlaceSuggestionException(
+                    message: "Failed place suggestion timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedPlaceSuggestionDependencyException =
+                new PlaceSuggestionDependencyException(
+                    message: "Place suggestion dependency error occurred, contact support.",
+                    innerException: timeoutPlaceSuggestionException);
+
+            SetupCapabilities(CreatePlaceSuggestionCapabilities());
+
+            this.placeSuggestionBrokerMock.Setup(broker =>
+                broker.GetPlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.placeSuggestionService.RetrievePlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionDependencyException actualPlaceSuggestionDependencyException =
+                await Assert.ThrowsAsync<PlaceSuggestionDependencyException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualPlaceSuggestionDependencyException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionDependencyException))),
+                        Times.Once);
+
+            this.placeSuggestionBrokerMock.Verify(broker =>
+                broker.GetPlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
         [Fact]
         public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
         {
