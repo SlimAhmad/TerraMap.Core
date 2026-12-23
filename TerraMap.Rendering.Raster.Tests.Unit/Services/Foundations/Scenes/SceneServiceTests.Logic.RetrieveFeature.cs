@@ -43,6 +43,36 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
+        public async Task ShouldRetrieveFeatureThatSetsItsOwnSizeAsync()
+        {
+            // given
+            var circleRadius = new FeaturePropertyValue();
+            circleRadius.PropertyName = "radius";
+            SceneSource sceneSource = CreateRandomSceneSource(CreateCoordinate(x: 5, y: 5));
+            MapFeature mapFeature = sceneSource.Source.Features.Single();
+            mapFeature.Properties = new Dictionary<string, object> { ["radius"] = 40 };
+            MapLayer mapLayer = CreateRandomMapLayer(sceneSource.Source.Id, MapLayerType.Circle);
+
+            mapLayer.StyleProperties = new Dictionary<string, object>
+            {
+                [MapStyleProperties.CircleRadius] = circleRadius
+            };
+
+            SetupGeometryBroker();
+            SetupMapState(CreateRandomMapState());
+            SetupSources(sceneSource);
+            SetupLayers(mapLayer);
+
+            // when
+            SceneFeature actualSceneFeature = await this.sceneService.RetrieveFeatureByPointAsync(
+                new ScreenPoint(X: 35, Y: 5),
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualSceneFeature.FeatureId.Should().Be(mapFeature.Id);
+        }
+
+        [Fact]
         public async Task ShouldRetrieveFeatureFromHighestLayerAsync()
         {
             // given

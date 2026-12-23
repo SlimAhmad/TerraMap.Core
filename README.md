@@ -258,6 +258,39 @@ If you use Mapbox for this:
 - Don't store routes, travel times or search results. The terms don't allow it.
 - Apps that are used in vehicles need an additional licence from Mapbox.
 
+## Markers and moving vehicles
+
+`TerraMap.Markers` shows markers on any TerraMap map and moves them. Create one `MarkerClient` for a map, and add the images of the markers to the renderer:
+
+```csharp
+await mapRenderer.AddOrUpdateImageAsync(
+    new MapImage { Id = "car", Content = carImage, PixelRatio = 2 },
+    cancellationToken);
+
+await using var markerClient = new MarkerClient(
+    mapRenderer,
+    new MarkerConfiguration { MovementDuration = TimeSpan.FromSeconds(2) });
+```
+
+Pass a marker whenever a vehicle has a new position:
+
+```csharp
+var car = new MarkerAnnotation
+{
+    Id = "driver-42",
+    Coordinate = new Coordinate { Latitude = 6.5244, Longitude = 3.3792 },
+    ImageId = "car"
+};
+
+await markerClient.AddOrModifyMarkersAsync([car], cancellationToken);
+```
+
+- The car glides to its new position. Set `MovementDuration` to about the time between two positions, so that it doesn't stop in between.
+- The car turns to face the way it moves. The front of the image must point up. Set `Rotation` to turn it yourself, for example with the heading from the GPS.
+- One call can move many vehicles. Pass only the ones that changed. In Blazor, only their positions go to the browser, which animates them.
+- Taps come from the `FeatureTapped` event of the renderer. `LayerId` is the one in `MarkerConfiguration`, and `FeatureId` is the id of the marker.
+- TerraMap doesn't send positions between phones. Your app passes them through its own server, for example with SignalR.
+
 ## Build and test
 
 You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.

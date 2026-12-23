@@ -23,6 +23,15 @@ namespace TerraMap.Rendering.Raster.Brokers.Surfaces
             SKRect targetBounds,
             double opacity);
 
+        ValueTask DrawRotatedImageAsync(
+            SKCanvas canvas,
+            SKImage image,
+            SKRect sourceBounds,
+            SKRect targetBounds,
+            SKPoint center,
+            double rotation,
+            double opacity);
+
         ValueTask DrawPolygonAsync(SKCanvas canvas, IEnumerable<SKPoint[]> rings, SKColor color);
         ValueTask DrawLineAsync(SKCanvas canvas, SKPoint[] points, SKColor color, double width);
         ValueTask DrawCircleAsync(SKCanvas canvas, SKPoint center, double radius, SKColor color);

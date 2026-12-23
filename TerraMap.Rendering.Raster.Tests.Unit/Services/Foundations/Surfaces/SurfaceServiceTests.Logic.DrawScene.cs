@@ -225,6 +225,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
             // given
             using SKCanvas inputCanvas = CreateCanvas();
             using SKImage image = CreateImage(width: 20, height: 40);
+            var iconRotation = new FeaturePropertyValue();
+            iconRotation.PropertyName = "rotation";
 
             var surfaceImage = new SurfaceImage
             {
@@ -238,7 +240,11 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
                 MapLayerType.Symbol,
                 (MapStyleProperties.IconAnchor, iconAnchor),
                 (MapStyleProperties.IconImage, surfaceImage.Id),
-                (MapStyleProperties.IconOpacity, 0.5));
+                (MapStyleProperties.IconOpacity, 0.5),
+                (MapStyleProperties.IconRotation, iconRotation));
+
+            MapFeature mapFeature = inputScene.Sources.Values.Single().Source.Features.Single();
+            mapFeature.Properties = new Dictionary<string, object> { ["rotation"] = 90 };
 
             this.surfaceBrokerMock.Setup(broker =>
                 broker.SelectSurfaceImageByIdAsync(surfaceImage.Id))
@@ -252,12 +258,67 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
 
             // then
             this.surfaceBrokerMock.Verify(broker =>
-                broker.DrawImageAsync(
+                broker.DrawRotatedImageAsync(
                     inputCanvas,
                     image,
                     SKRect.Create(width: 20, height: 40),
                     SKRect.Create(x: 45, y: expectedTop, width: 10, height: 20),
+                    new SKPoint(50, 100),
+                    90,
                     0.5),
+                        Times.Once);
+
+            VerifyDrawingBeginsAndEnds(inputCanvas);
+        }
+
+        [Theory]
+        [InlineData("map", 60)]
+        [InlineData("viewport", 90)]
+        [InlineData(null, 90)]
+        public async Task ShouldTurnSymbolWithMapIfAlignedToMapAsync(
+            string iconRotationAlignment,
+            double expectedRotation)
+        {
+            // given
+            using SKCanvas inputCanvas = CreateCanvas();
+            using SKImage image = CreateImage(width: 20, height: 20);
+
+            var surfaceImage = new SurfaceImage
+            {
+                Id = GetRandomString(),
+                Image = image,
+                PixelRatio = 1
+            };
+
+            Scene inputScene = CreateFeatureScene(
+                CreateCoordinate(50, 100),
+                MapLayerType.Symbol,
+                (MapStyleProperties.IconImage, surfaceImage.Id),
+                (MapStyleProperties.IconRotation, 90),
+                (MapStyleProperties.IconRotationAlignment, iconRotationAlignment));
+
+            inputScene.State.Camera.Bearing = 30;
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.SelectSurfaceImageByIdAsync(surfaceImage.Id))
+                    .ReturnsAsync(surfaceImage);
+
+            // when
+            await this.surfaceService.DrawSceneAsync(
+                inputCanvas,
+                inputScene,
+                TestContext.Current.CancellationToken);
+
+            // then
+            this.surfaceBrokerMock.Verify(broker =>
+                broker.DrawRotatedImageAsync(
+                    inputCanvas,
+                    image,
+                    It.IsAny<SKRect>(),
+                    It.IsAny<SKRect>(),
+                    new SKPoint(50, 100),
+                    expectedRotation,
+                    1),
                         Times.Once);
 
             VerifyDrawingBeginsAndEnds(inputCanvas);
