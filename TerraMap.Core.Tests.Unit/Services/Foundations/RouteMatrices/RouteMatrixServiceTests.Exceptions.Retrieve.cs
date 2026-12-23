@@ -1,0 +1,70 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Core.Models.Services.Foundations.RouteMatrices.Exceptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
+{
+    public partial class RouteMatrixServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfProviderRejectsAndLogItAsync()
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRandomRouteMatrixRequest();
+            var providerException = new FakeRouteMatrixProviderValidationException(GetRandomString());
+
+            var rejectedRouteMatrixException =
+                new RejectedRouteMatrixException(
+                    message: "Route matrix request was rejected by the provider, fix the errors and try again.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedRouteMatrixDependencyValidationException =
+                new RouteMatrixDependencyValidationException(
+                    message: "Route matrix dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedRouteMatrixException);
+
+            SetupCapabilities(CreateRouteMatrixCapabilities());
+
+            this.routeMatrixBrokerMock.Setup(broker =>
+                broker.GetRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixService.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteMatrixDependencyValidationException actualRouteMatrixDependencyValidationException =
+                await Assert.ThrowsAsync<RouteMatrixDependencyValidationException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualRouteMatrixDependencyValidationException.Should().BeEquivalentTo(
+                expectedRouteMatrixDependencyValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteMatrixDependencyValidationException))),
+                        Times.Once);
+
+            this.routeMatrixBrokerMock.Verify(broker =>
+                broker.GetRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
