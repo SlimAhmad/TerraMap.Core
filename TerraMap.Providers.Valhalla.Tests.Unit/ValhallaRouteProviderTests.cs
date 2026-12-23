@@ -129,6 +129,22 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit
                 ],
 
                 MaximumWaypointCount = 20,
+
+                VehicleLimits = new Dictionary<RouteProfile, List<RouteVehicleLimit>>
+                {
+                    [RouteProfile.Driving] = [RouteVehicleLimit.Height, RouteVehicleLimit.Width],
+
+                    [RouteProfile.Trucking] =
+                    [
+                        RouteVehicleLimit.Height,
+                        RouteVehicleLimit.Width,
+                        RouteVehicleLimit.Length,
+                        RouteVehicleLimit.Weight,
+                        RouteVehicleLimit.AxleLoad,
+                        RouteVehicleLimit.HazardousGoods
+                    ]
+                },
+
                 IsAlternativesSupported = true,
                 Attribution = "© OpenStreetMap contributors"
             };
