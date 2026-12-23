@@ -83,6 +83,16 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
 
                 throw await CreateAndLogDependencyExceptionAsync(failedVehicleLocationDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedVehicleLocationServiceException =
+                    new FailedVehicleLocationServiceException(
+                        message: "Failed vehicle location service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedVehicleLocationServiceException);
+            }
         }
 
         private async ValueTask<VehicleLocationValidationException> CreateAndLogValidationExceptionAsync(
@@ -122,6 +132,19 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             await this.loggingBroker.LogErrorAsync(vehicleLocationDependencyException);
 
             return vehicleLocationDependencyException;
+        }
+
+        private async ValueTask<VehicleLocationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var vehicleLocationServiceException =
+                new VehicleLocationServiceException(
+                    message: "Vehicle location service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vehicleLocationServiceException);
+
+            return vehicleLocationServiceException;
         }
     }
 }
