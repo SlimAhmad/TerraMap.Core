@@ -134,6 +134,14 @@
                 Grid.Row="2"
                 Grid.Column="1"
                 SemanticProperties.Description="Simulate the drive" />
+            <Button
+                x:Name="FollowAgain"
+                Grid.Row="2"
+                Grid.ColumnSpan="2"
+                HorizontalOptions="End"
+                IsVisible="False"
+                MinimumWidthRequest="110"
+                Text="Re-center" />
             <Label
                 Grid.Row="3"
                 FontSize="12"

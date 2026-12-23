@@ -10,6 +10,7 @@ using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
@@ -101,6 +102,16 @@ namespace TerraMap.Core.Models.Services.Foundations.Capabilities
         /// Gets or sets what the registered place provider can do, or null.
         /// </summary>
         public PlaceCapabilities Places { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered place suggestion provider, or null.
+        /// </summary>
+        public string PlaceSuggestionProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered place suggestion provider can do, or null.
+        /// </summary>
+        public PlaceSuggestionCapabilities PlaceSuggestions { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the registered route matrix provider, or null.

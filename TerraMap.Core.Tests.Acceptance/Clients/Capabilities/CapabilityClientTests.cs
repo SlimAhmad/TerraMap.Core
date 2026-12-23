@@ -14,6 +14,7 @@ using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
@@ -101,6 +102,9 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
                 PlaceProviderName = "Places",
                 Places = new PlaceCapabilities(),
 
+                PlaceSuggestionProviderName = "PlaceSuggestions",
+                PlaceSuggestions = new PlaceSuggestionCapabilities(),
+
                 RouteMatrixProviderName = "RouteMatrixs",
                 RouteMatrices = new RouteMatrixCapabilities(),
 
@@ -140,6 +144,10 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
                 PlaceProvider = Mock.Of<IPlaceProvider>(provider =>
                     provider.Name == expectedMapCapabilities.PlaceProviderName
                         && provider.Capabilities == expectedMapCapabilities.Places),
+
+                PlaceSuggestionProvider = Mock.Of<IPlaceSuggestionProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.PlaceSuggestionProviderName
+                        && provider.Capabilities == expectedMapCapabilities.PlaceSuggestions),
 
                 RouteMatrixProvider = Mock.Of<IRouteMatrixProvider>(provider =>
                     provider.Name == expectedMapCapabilities.RouteMatrixProviderName

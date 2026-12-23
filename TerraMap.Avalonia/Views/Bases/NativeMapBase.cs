@@ -6,7 +6,10 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.VisualTree;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Avalonia.Models.Bases;
@@ -16,7 +19,8 @@ namespace TerraMap.Avalonia.Views.Bases
     /// <summary>
     /// Shows the map of a renderer that has its own view, such as Mapbox on Android. The package for
     /// the platform, such as <c>TerraMap.Avalonia.Android</c>, sets <see cref="HandleFactory"/>.
-    /// The platform draws the map above all Avalonia controls in the same place.
+    /// The platform draws the map under Avalonia, and this control leaves a clear window for it. So the
+    /// controls that come after it in a panel lie over the map, as they do with other renderers.
     /// </summary>
     public class NativeMapBase : NativeControlHost
     {
@@ -54,7 +58,7 @@ namespace TerraMap.Avalonia.Views.Bases
         /// Gets or sets how the app wraps the view of a renderer for Avalonia, or null if the
         /// platform can't show one. Set it once, when the app starts.
         /// </summary>
-        public static Func<object, IPlatformHandle> HandleFactory { get; set; }
+        public static Func<NativeMapBase, IPlatformHandle, IPlatformHandle> HandleFactory { get; set; }
 
         /// <summary>
         /// Gets or sets the renderer that draws the map. Set it before the control is on the screen,
@@ -86,6 +90,26 @@ namespace TerraMap.Avalonia.Views.Bases
         }
 
         /// <inheritdoc />
+        /// <summary>
+        /// Tells whether another control lies over the map at a point of the map, and takes the
+        /// touches there.
+        /// </summary>
+        public bool IsCoveredAt(Point point)
+        {
+            TopLevel topLevel = TopLevel.GetTopLevel(this);
+
+            return topLevel is not null
+                && this.TranslatePoint(point, topLevel) is Point topLevelPoint
+                && topLevel.InputHitTest(topLevelPoint) != this;
+        }
+
+        /// <inheritdoc />
+        public override void Render(DrawingContext context)
+        {
+            base.Render(context);
+            context.Custom(new ClearWindowDrawOperation(new Rect(Bounds.Size)));
+        }
+
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
@@ -101,7 +125,7 @@ namespace TerraMap.Avalonia.Views.Bases
         {
             if (HandleFactory is not null && Renderer is not null)
             {
-                return HandleFactory(Renderer.NativeView);
+                return HandleFactory(this, parent);
             }
 
             return base.CreateNativeControlCore(parent);

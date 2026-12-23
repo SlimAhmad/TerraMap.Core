@@ -18,6 +18,10 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         private const double MetersPerDegree = 111_320;
         private static readonly TimeSpan locationInterval = TimeSpan.FromSeconds(1);
 
+        // Locations don't arrive exactly every second. The car and the camera take a little longer
+        // than that, so that neither of them stops before the next location is there.
+        private static readonly TimeSpan movementDuration = locationInterval * 1.2;
+
         private async Task SimulateDriveAsync(List<Coordinate> path, CancellationToken cancellationToken)
         {
             using var locationTimer = new PeriodicTimer(locationInterval);

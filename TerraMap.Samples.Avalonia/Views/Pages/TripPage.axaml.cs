@@ -59,6 +59,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                     Run(() => ChoosePlaceOnMapAsync(eventArgs.Coordinate)));
 
             StartOrStop.Click += (_, _) => Run(StartOrStopAsync);
+            FollowAgain.Click += (_, _) => Run(this.tripViewService.FollowAgainAsync);
 
             Map.InitialCamera = new MapCamera
             {
@@ -118,8 +119,12 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             ShowPlaceNames(trip);
             StartOrStop.Content = trip.IsRunning ? "Stop" : "Start";
             StartOrStop.IsEnabled = trip.IsRunning || trip.IsStartPossible;
-            Simulate.IsEnabled = trip.IsRunning is false;
-            Simulate.IsVisible = this.isSimulationOnly is false && trip.IsSimulationRequired is false;
+
+            Simulate.IsVisible =
+                trip.IsRunning is false && this.isSimulationOnly is false && trip.IsSimulationRequired is false;
+
+            FollowAgain.IsVisible = trip.IsRunning;
+            FollowAgain.IsEnabled = trip.IsMapMoved;
             TripChanged?.Invoke(this, trip);
         }
 

@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Foundations.Addresses.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.Places.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.PlaceSuggestions.Exceptions;
 using TerraMap.Core.Models.Services.Orchestrations.Places.Exceptions;
 using Xeptions;
 
@@ -63,6 +64,16 @@ namespace TerraMap.Core.Services.Orchestrations.Places
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     placeDependencyValidationException.InnerException as Xeption);
             }
+            catch (PlaceSuggestionValidationException placeSuggestionValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    placeSuggestionValidationException.InnerException as Xeption);
+            }
+            catch (PlaceSuggestionDependencyValidationException placeSuggestionDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    placeSuggestionDependencyValidationException.InnerException as Xeption);
+            }
             catch (AddressDependencyException addressDependencyException)
             {
                 throw await CreateAndLogDependencyExceptionAsync(
@@ -82,6 +93,16 @@ namespace TerraMap.Core.Services.Orchestrations.Places
             {
                 throw await CreateAndLogDependencyExceptionAsync(
                     placeServiceException.InnerException as Xeption);
+            }
+            catch (PlaceSuggestionDependencyException placeSuggestionDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    placeSuggestionDependencyException.InnerException as Xeption);
+            }
+            catch (PlaceSuggestionServiceException placeSuggestionServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    placeSuggestionServiceException.InnerException as Xeption);
             }
             catch (Exception exception)
             {

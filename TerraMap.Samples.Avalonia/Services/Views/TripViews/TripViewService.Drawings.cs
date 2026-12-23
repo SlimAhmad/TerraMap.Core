@@ -19,16 +19,12 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
     public sealed partial class TripViewService
     {
         private const double ChoosingZoom = 15;
-        private const double DrivingZoom = 17;
         private const double WorldSize = 512;
         private const double VisibleWidth = 290;
         private const double VisibleHeight = 250;
         private const double SearchCardHeight = 130;
-        private const double SmallestMoveInMeters = 3;
         private static readonly List<Coordinate> noRoute = new List<Coordinate>();
         private static readonly Coordinate noPlace = null;
-        private Coordinate cameraCoordinate;
-        private double cameraBearing;
 
         private async ValueTask AddMapLayersAsync()
         {
@@ -78,7 +74,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 detail: DescribeRemainder(progress));
 
             await ShowCarAsync(coordinate);
-            await ShowCameraAsync(coordinate, DrivingZoom, bearing: GetBearing(coordinate));
+            await FollowCarAsync(coordinate);
         }
 
         // The search card covers the top of the map, so the route goes below it.
@@ -113,43 +109,5 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
         private static double GetLatitude(double worldY) =>
             Math.Atan(Math.Sinh(Math.PI * (1 - (2 * worldY)))) * 180 / Math.PI;
-
-        private async ValueTask ShowCameraAsync(Coordinate coordinate, double zoom, double bearing)
-        {
-            this.cameraBearing = bearing;
-
-            var mapCamera = new MapCamera
-            {
-                Center = coordinate,
-                Zoom = zoom,
-                Bearing = bearing
-            };
-
-            var cameraTransition = new CameraTransition
-            {
-                Type = CameraTransitionType.Ease,
-                Duration = locationInterval
-            };
-
-            await this.mapRenderer.SetCameraAsync(
-                mapCamera,
-                this.mapRenderer.Capabilities.IsCameraAnimationSupported ? cameraTransition : null);
-        }
-
-        // While the car stands still, its position moves a little in every direction.
-        private double GetBearing(Coordinate coordinate)
-        {
-            this.cameraCoordinate ??= coordinate;
-            (double east, double north) = GetOffset(this.cameraCoordinate, coordinate);
-
-            if (Math.Sqrt((east * east) + (north * north)) < SmallestMoveInMeters)
-            {
-                return this.cameraBearing;
-            }
-
-            this.cameraCoordinate = coordinate;
-
-            return ((Math.Atan2(east, north) * 180 / Math.PI) + 360) % 360;
-        }
     }
 }

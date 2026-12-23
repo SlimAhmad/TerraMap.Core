@@ -21,6 +21,7 @@ using TerraMap.Core.Brokers.Navigations;
 using TerraMap.Core.Brokers.OfflineRegionStorages;
 using TerraMap.Core.Brokers.OptimizedRoutes;
 using TerraMap.Core.Brokers.Places;
+using TerraMap.Core.Brokers.PlaceSuggestions;
 using TerraMap.Core.Brokers.RouteMatrices;
 using TerraMap.Core.Brokers.Routes;
 using TerraMap.Core.Brokers.TileMemoryCaches;
@@ -53,6 +54,7 @@ using TerraMap.Core.Services.Foundations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.OfflineRegions;
 using TerraMap.Core.Services.Foundations.OptimizedRoutes;
 using TerraMap.Core.Services.Foundations.Places;
+using TerraMap.Core.Services.Foundations.PlaceSuggestions;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
 using TerraMap.Core.Services.Foundations.Routes;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
@@ -211,6 +213,11 @@ namespace TerraMap.Core.Clients.TerraMaps
                 services.AddSingleton(terraMapConfiguration.PlaceProvider);
             }
 
+            if (terraMapConfiguration.PlaceSuggestionProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.PlaceSuggestionProvider);
+            }
+
             if (terraMapConfiguration.RouteMatrixProvider is not null)
             {
                 services.AddSingleton(terraMapConfiguration.RouteMatrixProvider);
@@ -255,6 +262,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IMatchedRouteBroker, MatchedRouteBroker>();
             services.AddTransient<IOptimizedRouteBroker, OptimizedRouteBroker>();
             services.AddTransient<IPlaceBroker, PlaceBroker>();
+            services.AddTransient<IPlaceSuggestionBroker, PlaceSuggestionBroker>();
             services.AddTransient<IRouteBroker, RouteBroker>();
             services.AddTransient<IRouteMatrixBroker, RouteMatrixBroker>();
             services.AddTransient<ITileBroker, TileBroker>();
@@ -305,6 +313,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IOfflineRegionService, OfflineRegionService>();
             services.AddTransient<IOptimizedRouteService, OptimizedRouteService>();
             services.AddTransient<IPlaceService, PlaceService>();
+            services.AddTransient<IPlaceSuggestionService, PlaceSuggestionService>();
             services.AddTransient<IRouteMatrixService, RouteMatrixService>();
             services.AddTransient<IRouteService, RouteService>();
             services.AddTransient<ITileMemoryCacheService, TileMemoryCacheService>();
