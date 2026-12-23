@@ -12,7 +12,9 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.Places.Exceptions;
 using TerraMap.Providers.Nominatim.Models.Configurations;
+using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimPlaces.Exceptions;
 using TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit
         {
             this.nominatimPlaceServiceMock = new Mock<INominatimPlaceService>();
             this.nominatimPlaceProvider = new NominatimPlaceProvider(this.nominatimPlaceServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new NominatimPlaceValidationException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderValidationException)
+                },
+                {
+                    new NominatimPlaceDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderValidationException)
+                },
+                {
+                    new NominatimPlaceDependencyException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderDependencyException)
+                },
+                {
+                    new NominatimPlaceServiceException(GetRandomString(), innerException),
+                    typeof(IPlaceProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit
                     Times.Once);
 
             this.nominatimPlaceServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+
+            this.nominatimPlaceServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> getPlacesTask =
+                this.nominatimPlaceProvider.GetPlacesAsync(somePlaceRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getPlacesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
