@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
@@ -47,9 +46,18 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
 
         public ValueTask<Tile> RemoveTileByCoordinateAsync(
             TileCoordinate tileCoordinate,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTileCoordinateIsNotNull(tileCoordinate);
+
+            Tile maybeTile =
+                await this.tileStorageBroker.SelectTileByCoordinateAsync(tileCoordinate, cancellationToken);
+
+            return maybeTile is null
+                ? null
+                : await this.tileStorageBroker.DeleteTileAsync(maybeTile, cancellationToken);
+        }, cancellationToken);
     }
 }
