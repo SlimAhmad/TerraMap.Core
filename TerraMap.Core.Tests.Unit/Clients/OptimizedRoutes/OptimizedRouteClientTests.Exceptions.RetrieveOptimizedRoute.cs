@@ -96,5 +96,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.OptimizedRoutes
 
             this.optimizedRouteServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = new Filler<OptimizedRouteRequest>().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedOptimizedRouteClientServiceException =
+                new OptimizedRouteClientServiceException(
+                    message: "Optimized route client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.optimizedRouteServiceMock.Setup(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteClient.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OptimizedRouteClientServiceException actualOptimizedRouteClientServiceException =
+                await Assert.ThrowsAsync<OptimizedRouteClientServiceException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualOptimizedRouteClientServiceException.Should().BeEquivalentTo(
+                expectedOptimizedRouteClientServiceException);
+
+            this.optimizedRouteServiceMock.Verify(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.optimizedRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = new Filler<OptimizedRouteRequest>().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.optimizedRouteServiceMock.Setup(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteClient.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
