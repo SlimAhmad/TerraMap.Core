@@ -16,8 +16,10 @@ using TerraMap.Abstractions.Renderers;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Models.Renderers;
+using TerraMap.Blazor.Models.Services.Foundations.MapTiles.Exceptions;
 using TerraMap.Blazor.Services.Foundations.MapTiles;
 using TerraMap.Blazor.Services.Foundations.Scenes;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Orchestrations.Maps
@@ -315,6 +317,15 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
                     IsSuccessful = true,
                     Content = tile.Content
                 };
+            }
+            catch (MapTileDependencyValidationException mapTileDependencyValidationException)
+                when (mapTileDependencyValidationException.InnerException is NotFoundTileException)
+            {
+                // A server without a tile at this address isn't an error, for example out at sea.
+                var emptySceneTileResponse = new SceneTileResponse();
+                emptySceneTileResponse.IsSuccessful = true;
+
+                return emptySceneTileResponse;
             }
             catch (Exception)
             {

@@ -13,7 +13,9 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Rendering.MapLibre.Brokers.Loggings;
+using TerraMap.Rendering.MapLibre.Models.Services.Foundations.MapTiles.Exceptions;
 using TerraMap.Rendering.MapLibre.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Services.Foundations.MapTiles;
 using TerraMap.Rendering.MapLibre.Services.Foundations.Scenes;
@@ -284,6 +286,15 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
                     IsSuccessful = true,
                     Content = tile.Content
                 };
+            }
+            catch (MapTileDependencyValidationException mapTileDependencyValidationException)
+                when (mapTileDependencyValidationException.InnerException is NotFoundTileException)
+            {
+                // A server without a tile at this address isn't an error, for example out at sea.
+                var emptySceneTileResponse = new SceneTileResponse();
+                emptySceneTileResponse.IsSuccessful = true;
+
+                return emptySceneTileResponse;
             }
             catch (Exception)
             {
