@@ -176,6 +176,30 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldRaiseTileFailedWhenTileCannotBeLoadedAsync()
+        {
+            // given
+            Action<MapTileFailure> tileFailureHandler = null;
+            var expectedMapTileFailure = new MapTileFailure();
+            var actualMapTileFailures = new List<MapTileFailure>();
+            await using MapLibreMapRenderer mapLibreMapRenderer = CreateRenderer();
+            mapLibreMapRenderer.TileFailed += (_, arguments) => actualMapTileFailures.Add(arguments.TileFailure);
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ListenToTileFailuresAsync(
+                    It.IsAny<Action<MapTileFailure>>(),
+                    It.IsAny<CancellationToken>()))
+                        .Callback((Action<MapTileFailure> handler, CancellationToken _) => tileFailureHandler = handler);
+
+            // when
+            await mapLibreMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
+            tileFailureHandler?.Invoke(expectedMapTileFailure);
+
+            // then
+            actualMapTileFailures.Should().ContainSingle().Which.Should().BeSameAs(expectedMapTileFailure);
+        }
+
+        [Fact]
         public async Task ShouldRaiseFeatureTappedOnlyIfFeatureIsHitAsync()
         {
             // given

@@ -64,6 +64,9 @@ namespace TerraMap.Rendering.Mapbox
         public event EventHandler MapGestured;
 
         /// <inheritdoc />
+        public event EventHandler<MapTileFailedEventArgs> TileFailed;
+
+        /// <inheritdoc />
         public event EventHandler PlacesMoved;
 
         /// <inheritdoc />

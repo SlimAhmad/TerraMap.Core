@@ -14,10 +14,10 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
-using TerraMap.Rendering.MapLibre.Styles.Models;
 using TerraMap.Rendering.Mapbox.Models.Renderers.Exceptions;
 using TerraMap.Rendering.Mapbox.Models.Services.Orchestrations.Maps.Exceptions;
 using TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps;
+using TerraMap.Rendering.MapLibre.Styles.Models;
 using Xeptions;
 
 namespace TerraMap.Rendering.Mapbox.Tests.Unit
@@ -192,6 +192,30 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit
 
             // then
             gestureCount.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task ShouldRaiseTileFailedWhenTileCannotBeLoadedAsync()
+        {
+            // given
+            Action<MapTileFailure> tileFailureHandler = null;
+            var expectedMapTileFailure = new MapTileFailure();
+            var actualMapTileFailures = new List<MapTileFailure>();
+            await using MapboxMapRenderer mapboxMapRenderer = CreateRenderer();
+            mapboxMapRenderer.TileFailed += (_, arguments) => actualMapTileFailures.Add(arguments.TileFailure);
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ListenToTileFailuresAsync(
+                    It.IsAny<Action<MapTileFailure>>(),
+                    It.IsAny<CancellationToken>()))
+                        .Callback((Action<MapTileFailure> handler, CancellationToken _) => tileFailureHandler = handler);
+
+            // when
+            await mapboxMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
+            tileFailureHandler?.Invoke(expectedMapTileFailure);
+
+            // then
+            actualMapTileFailures.Should().ContainSingle().Which.Should().BeSameAs(expectedMapTileFailure);
         }
 
         [Fact]
