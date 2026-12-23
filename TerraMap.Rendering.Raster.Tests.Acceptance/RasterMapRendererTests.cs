@@ -28,7 +28,7 @@ using WireMock.Server;
 
 namespace TerraMap.Rendering.Raster.Tests.Acceptance
 {
-    public sealed class RasterMapRendererTests : IAsyncLifetime
+    public sealed partial class RasterMapRendererTests : IAsyncLifetime
     {
         private const string FirstSourceId = "first";
         private const string SecondSourceId = "second";
