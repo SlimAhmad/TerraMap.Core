@@ -19,6 +19,7 @@ namespace TerraMap.Blazor.Brokers.WebMaps
 
         ValueTask ListenToCameraChangesAsync(Action<MapCamera> cameraChangeHandler);
         ValueTask ListenToTapsAsync(Func<ScreenPoint, ValueTask> tapHandler);
+        ValueTask ListenToGesturesAsync(Action gestureHandler);
         ValueTask UpdateElementAsync(ElementReference mapElement);
         ValueTask<bool> SelectIsMapCreatedAsync();
 

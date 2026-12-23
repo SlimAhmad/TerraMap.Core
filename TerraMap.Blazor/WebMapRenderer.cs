@@ -56,6 +56,9 @@ namespace TerraMap.Blazor
         public event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <inheritdoc />
+        public event EventHandler MapGestured;
+
+        /// <inheritdoc />
         public event EventHandler<WebMapOverlayMovedEventArgs> OverlayMoved;
 
         /// <inheritdoc />
@@ -103,6 +106,7 @@ namespace TerraMap.Blazor
                         cancellationToken);
 
                     await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
+                    await this.mapOrchestrationService.ListenToGesturesAsync(ReportGesture, cancellationToken);
 
                     await this.mapOrchestrationService.ListenToOverlayMovesAsync(
                         ReportOverlayMove,

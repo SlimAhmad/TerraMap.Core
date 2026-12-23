@@ -59,6 +59,9 @@ namespace TerraMap.Rendering.MapLibre
         public event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <inheritdoc />
+        public event EventHandler MapGestured;
+
+        /// <inheritdoc />
         public event EventHandler Invalidated;
 
         /// <inheritdoc />
@@ -125,6 +128,8 @@ namespace TerraMap.Rendering.MapLibre
         /// <inheritdoc />
         public ValueTask PanAsync(double deltaX, double deltaY, CancellationToken cancellationToken = default)
         {
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
             return ChangeAsync(
                 () => this.mapOrchestrationService.ModifyCameraByPanAsync(deltaX, deltaY, cancellationToken),
                 cancellationToken);
@@ -136,6 +141,8 @@ namespace TerraMap.Rendering.MapLibre
             double zoomDelta,
             CancellationToken cancellationToken = default)
         {
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
             return ChangeAsync(
                 () => this.mapOrchestrationService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken),
                 cancellationToken);
@@ -147,6 +154,8 @@ namespace TerraMap.Rendering.MapLibre
             double bearingDelta,
             CancellationToken cancellationToken = default)
         {
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
             return ChangeAsync(
                 () => this.mapOrchestrationService.ModifyCameraByRotationAsync(
                     screenPoint,

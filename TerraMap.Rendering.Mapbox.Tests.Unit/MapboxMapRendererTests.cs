@@ -174,6 +174,27 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldRaiseMapGesturedWhenUserMovesMapAsync()
+        {
+            // given
+            Action gestureHandler = null;
+            int gestureCount = 0;
+            await using MapboxMapRenderer mapboxMapRenderer = CreateRenderer();
+            mapboxMapRenderer.MapGestured += (_, _) => gestureCount++;
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ListenToGesturesAsync(It.IsAny<Action>(), It.IsAny<CancellationToken>()))
+                    .Callback((Action handler, CancellationToken _) => gestureHandler = handler);
+
+            // when
+            await mapboxMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
+            gestureHandler?.Invoke();
+
+            // then
+            gestureCount.Should().Be(1);
+        }
+
+        [Fact]
         public async Task ShouldRaiseFeatureTappedOnlyIfFeatureIsHitAsync()
         {
             // given

@@ -32,6 +32,10 @@ namespace TerraMap.Blazor.Brokers.WebMaps
             this.cameraChangeHandler(CreateMapCamera(webCamera));
 
         [JSInvokable]
+        public async Task OnGesturedAsync() =>
+            this.gestureHandler();
+
+        [JSInvokable]
         public async Task OnTappedAsync(double x, double y) =>
             await this.tapHandler(new ScreenPoint(x, y));
     }
