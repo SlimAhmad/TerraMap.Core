@@ -153,5 +153,25 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationProcessingService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveLocationTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
