@@ -55,6 +55,19 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new RouteProcessingDependencyException(GetRandomString(), innerException),
+                new RouteProcessingServiceException(GetRandomString(), innerException),
+                new TripProcessingDependencyException(GetRandomString(), innerException),
+                new TripProcessingServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 

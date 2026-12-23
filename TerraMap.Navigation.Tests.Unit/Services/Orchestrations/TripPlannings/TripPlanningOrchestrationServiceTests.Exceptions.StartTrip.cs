@@ -61,5 +61,48 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnStartIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+
+            var expectedTripPlanningOrchestrationDependencyException =
+                new TripPlanningOrchestrationDependencyException(
+                    message: "Trip planning orchestration dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.routeProcessingServiceMock.Setup(service =>
+                service.RetrieveFastestRouteAsync(It.IsAny<RouteRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripPlanningOrchestrationService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripPlanningOrchestrationDependencyException actualTripPlanningOrchestrationDependencyException =
+                await Assert.ThrowsAsync<TripPlanningOrchestrationDependencyException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripPlanningOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedTripPlanningOrchestrationDependencyException);
+
+            this.routeProcessingServiceMock.Verify(service =>
+                service.RetrieveFastestRouteAsync(It.IsAny<RouteRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripPlanningOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
