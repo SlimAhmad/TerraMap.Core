@@ -162,5 +162,56 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaceS
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreatePlaceSuggestionRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutMapboxPlaceSuggestionException =
+                new TimeoutMapboxPlaceSuggestionException(
+                    message: "Failed Mapbox place suggestion timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedMapboxPlaceSuggestionDependencyException =
+                new MapboxPlaceSuggestionDependencyException(
+                    message: "Mapbox place suggestion dependency error occurred, contact support.",
+                    innerException: timeoutMapboxPlaceSuggestionException);
+
+            this.mapboxSuggestionBrokerMock.Setup(broker =>
+                broker.GetSuggestionsAsync(It.IsAny<MapboxSearch>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.mapboxPlaceSuggestionService.RetrievePlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceSuggestionDependencyException actualMapboxPlaceSuggestionDependencyException =
+                await Assert.ThrowsAsync<MapboxPlaceSuggestionDependencyException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualMapboxPlaceSuggestionDependencyException.Should().BeEquivalentTo(
+                expectedMapboxPlaceSuggestionDependencyException);
+
+            this.mapboxSuggestionBrokerMock.Verify(broker =>
+                broker.GetSuggestionsAsync(It.IsAny<MapboxSearch>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceSuggestionDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
