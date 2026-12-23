@@ -200,5 +200,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedVehicleLocationServiceException =
+                new FailedVehicleLocationServiceException(
+                    message: "Failed vehicle location service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedVehicleLocationServiceException =
+                new VehicleLocationServiceException(
+                    message: "Vehicle location service error occurred, contact support.",
+                    innerException: failedVehicleLocationServiceException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.vehicleLocationBrokerMock.Setup(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationServiceException actualVehicleLocationServiceException =
+                await Assert.ThrowsAsync<VehicleLocationServiceException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationServiceException.Should().BeEquivalentTo(
+                expectedVehicleLocationServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVehicleLocationServiceException))),
+                        Times.Once);
+
+            this.vehicleLocationBrokerMock.Verify(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
