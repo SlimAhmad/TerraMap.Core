@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRoutes.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOsrmRouteException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedOsrmRouteDependencyException =
+                    new FailedOsrmRouteDependencyException(
+                        message: "Failed OSRM route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedOsrmRouteDependencyException);
+            }
         }
 
         private async ValueTask<OsrmRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             await this.loggingBroker.LogErrorAsync(osrmRouteDependencyValidationException);
 
             return osrmRouteDependencyValidationException;
+        }
+
+        private async ValueTask<OsrmRouteDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var osrmRouteDependencyException =
+                new OsrmRouteDependencyException(
+                    message: "OSRM route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(osrmRouteDependencyException);
+
+            return osrmRouteDependencyException;
         }
     }
 }
