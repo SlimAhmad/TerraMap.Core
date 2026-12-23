@@ -37,6 +37,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
                     MapToMapboxTrip(navigationRequest),
                     cancellationToken);
 
+            ValidateMapboxRouteResponse(startedTrip.RouteResponse);
+
             return MapToNavigationSession(startedTrip);
         }, cancellationToken);
 

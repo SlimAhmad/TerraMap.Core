@@ -34,6 +34,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxTripRequestException);
             }
+            catch (RejectedMapboxTripException rejectedMapboxTripException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxTripException);
+            }
         }
 
         private async ValueTask<MapboxTripValidationException> CreateAndLogValidationExceptionAsync(
@@ -47,6 +51,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             await this.loggingBroker.LogErrorAsync(mapboxTripValidationException);
 
             return mapboxTripValidationException;
+        }
+
+        private async ValueTask<MapboxTripDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTripDependencyValidationException =
+                new MapboxTripDependencyValidationException(
+                    message: "Mapbox trip dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxTripDependencyValidationException);
+
+            return mapboxTripDependencyValidationException;
         }
     }
 }

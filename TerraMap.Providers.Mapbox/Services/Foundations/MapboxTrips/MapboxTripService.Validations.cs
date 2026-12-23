@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips.Exceptions;
 using Xeptions;
 
@@ -31,6 +32,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
 
                 (Rule: IsInvalid(navigationRequest.Waypoints),
                     Parameter: nameof(NavigationRequest.Waypoints)));
+        }
+
+        private static void ValidateMapboxRouteResponse(MapboxRouteResponse mapboxRouteResponse)
+        {
+            if (mapboxRouteResponse.Code is not "Ok")
+            {
+                throw new RejectedMapboxTripException(
+                    message: "Mapbox trip has no route: " +
+                        $"{mapboxRouteResponse.Code} {mapboxRouteResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new
