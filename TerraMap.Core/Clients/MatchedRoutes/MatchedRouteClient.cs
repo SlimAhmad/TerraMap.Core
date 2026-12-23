@@ -9,7 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Core.Models.Clients.MatchedRoutes.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.MatchedRoutes.Exceptions;
 using TerraMap.Core.Services.Foundations.MatchedRoutes;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.MatchedRoutes
 {
@@ -30,13 +33,35 @@ namespace TerraMap.Core.Clients.MatchedRoutes
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IMatchedRouteService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IMatchedRouteService matchedRouteService =
-                serviceScope.ServiceProvider.GetRequiredService<IMatchedRouteService>();
+                IMatchedRouteService matchedRouteService =
+                    serviceScope.ServiceProvider.GetRequiredService<IMatchedRouteService>();
 
-            return await returningFunction(matchedRouteService);
+                return await returningFunction(matchedRouteService);
+            }
+            catch (MatchedRouteValidationException matchedRouteValidationException)
+            {
+                throw CreateMatchedRouteClientValidationException(
+                    matchedRouteValidationException.InnerException as Xeption);
+            }
+            catch (MatchedRouteDependencyValidationException matchedRouteDependencyValidationException)
+            {
+                throw CreateMatchedRouteClientValidationException(
+                    matchedRouteDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static MatchedRouteClientValidationException CreateMatchedRouteClientValidationException(
+            Xeption innerException)
+        {
+            return new MatchedRouteClientValidationException(
+                message: "Matched route client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
