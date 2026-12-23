@@ -119,5 +119,60 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.VoiceInstructions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnSpeakIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            VoiceInstruction someVoiceInstruction = CreateRandomVoiceInstruction();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutVoiceInstructionException =
+                new TimeoutVoiceInstructionException(
+                    message: "Failed voice instruction timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedVoiceInstructionDependencyException =
+                new VoiceInstructionDependencyException(
+                    message: "Voice instruction dependency error occurred, contact support.",
+                    innerException: timeoutVoiceInstructionException);
+
+            this.voiceBrokerMock.Setup(broker =>
+                broker.SpeakVoiceInstructionAsync(
+                    It.IsAny<VoiceInstruction>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<VoiceInstruction> speakVoiceInstructionTask =
+                this.voiceInstructionService.SpeakVoiceInstructionAsync(
+                    someVoiceInstruction,
+                    TestContext.Current.CancellationToken);
+
+            VoiceInstructionDependencyException actualVoiceInstructionDependencyException =
+                await Assert.ThrowsAsync<VoiceInstructionDependencyException>(
+                    speakVoiceInstructionTask.AsTask);
+
+            // then
+            actualVoiceInstructionDependencyException.Should().BeEquivalentTo(
+                expectedVoiceInstructionDependencyException);
+
+            this.voiceBrokerMock.Verify(broker =>
+                broker.SpeakVoiceInstructionAsync(
+                    It.IsAny<VoiceInstruction>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVoiceInstructionDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
