@@ -30,6 +30,16 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     navigationSessionDependencyValidationException.InnerException as Xeption);
             }
+            catch (NavigationSessionDependencyException navigationSessionDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    navigationSessionDependencyException.InnerException as Xeption);
+            }
+            catch (NavigationSessionServiceException navigationSessionServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    navigationSessionServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<NavigationSessionProcessingDependencyValidationException>
@@ -43,6 +53,19 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationSessionProcessingDependencyValidationException);
 
             return navigationSessionProcessingDependencyValidationException;
+        }
+
+        private async ValueTask<NavigationSessionProcessingDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var navigationSessionProcessingDependencyException =
+                new NavigationSessionProcessingDependencyException(
+                    message: "Navigation session processing dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationSessionProcessingDependencyException);
+
+            return navigationSessionProcessingDependencyException;
         }
     }
 }
