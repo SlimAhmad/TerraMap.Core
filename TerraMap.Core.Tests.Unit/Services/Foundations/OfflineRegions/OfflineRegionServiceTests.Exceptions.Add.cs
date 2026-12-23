@@ -69,5 +69,60 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OfflineRegions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnAddIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            OfflineRegion someOfflineRegion = CreateRandomOfflineRegion();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutOfflineRegionException =
+                new TimeoutOfflineRegionException(
+                    message: "Failed offline region timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedOfflineRegionDependencyException =
+                new OfflineRegionDependencyException(
+                    message: "Offline region dependency error occurred, contact support.",
+                    innerException: timeoutOfflineRegionException);
+
+            this.offlineRegionStorageBrokerMock.Setup(broker =>
+                broker.InsertOrReplaceOfflineRegionAsync(
+                    It.IsAny<OfflineRegion>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<OfflineRegion> addOfflineRegionTask =
+                this.offlineRegionService.AddOfflineRegionAsync(
+                    someOfflineRegion,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionDependencyException actualOfflineRegionDependencyException =
+                await Assert.ThrowsAsync<OfflineRegionDependencyException>(
+                    addOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionDependencyException.Should().BeEquivalentTo(
+                expectedOfflineRegionDependencyException);
+
+            this.offlineRegionStorageBrokerMock.Verify(broker =>
+                broker.InsertOrReplaceOfflineRegionAsync(
+                    It.IsAny<OfflineRegion>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOfflineRegionDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
