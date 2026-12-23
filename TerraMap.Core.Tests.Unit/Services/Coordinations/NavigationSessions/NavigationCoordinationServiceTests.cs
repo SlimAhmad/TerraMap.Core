@@ -54,6 +54,19 @@ namespace TerraMap.Core.Tests.Unit.Services.Coordinations.NavigationSessions
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new NavigationOrchestrationDependencyException(GetRandomString(), innerException),
+                new NavigationOrchestrationServiceException(GetRandomString(), innerException),
+                new PlaceOrchestrationDependencyException(GetRandomString(), innerException),
+                new PlaceOrchestrationServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 

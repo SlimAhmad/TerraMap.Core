@@ -63,5 +63,50 @@ namespace TerraMap.Core.Tests.Unit.Services.Coordinations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnStartToPlaceIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+
+            var expectedNavigationCoordinationDependencyException =
+                new NavigationCoordinationDependencyException(
+                    message: "Navigation coordination dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.placeOrchestrationServiceMock.Setup(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
+                this.navigationCoordinationService.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationCoordinationDependencyException actualNavigationCoordinationDependencyException =
+                await Assert.ThrowsAsync<NavigationCoordinationDependencyException>(
+                    startNavigationSessionToPlaceTask.AsTask);
+
+            // then
+            actualNavigationCoordinationDependencyException.Should().BeEquivalentTo(
+                expectedNavigationCoordinationDependencyException);
+
+            this.placeOrchestrationServiceMock.Verify(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationCoordinationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
