@@ -32,6 +32,8 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             OptimizedRouteCapabilities optimizedRouteCapabilities =
                 await this.optimizedRouteBroker.GetOptimizedRouteCapabilitiesAsync(cancellationToken);
 
+            ValidateOptimizedRouteRequestIsSupported(optimizedRouteRequest, optimizedRouteCapabilities);
+
             OptimizedRoute optimizedRoute =
                 await this.optimizedRouteBroker.GetOptimizedRouteAsync(optimizedRouteRequest, cancellationToken);
 

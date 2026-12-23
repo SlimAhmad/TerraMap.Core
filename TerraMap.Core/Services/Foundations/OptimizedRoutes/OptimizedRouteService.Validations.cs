@@ -35,6 +35,30 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             }
         }
 
+        private static void ValidateOptimizedRouteRequestIsSupported(
+            OptimizedRouteRequest optimizedRouteRequest,
+            OptimizedRouteCapabilities optimizedRouteCapabilities)
+        {
+            if (optimizedRouteCapabilities is null)
+            {
+                throw new NotSupportedOptimizedRouteException(
+                    message: "Optimized routes are not supported, no optimized route provider is registered.");
+            }
+
+            if (optimizedRouteCapabilities.Profiles.Contains(optimizedRouteRequest.Profile) is false)
+            {
+                throw new NotSupportedOptimizedRouteException(
+                    message: $"Route profile {optimizedRouteRequest.Profile} is not supported by the provider.");
+            }
+
+            if (optimizedRouteRequest.Stops.Count > optimizedRouteCapabilities.MaximumStopCount)
+            {
+                throw new NotSupportedOptimizedRouteException(
+                    message: $"{optimizedRouteRequest.Stops.Count} stops are not supported, " +
+                        $"the provider supports up to {optimizedRouteCapabilities.MaximumStopCount}.");
+            }
+        }
+
         private static dynamic IsInvalid(List<Coordinate> stops) => new
         {
             Condition = stops is not { Count: >= MinimumStopCount } || stops.All(IsInWorld) is false,
