@@ -123,5 +123,64 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnStartIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutTripProcessingException =
+                new TimeoutTripProcessingException(
+                    message: "Failed trip processing timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedTripProcessingDependencyException =
+                new TripProcessingDependencyException(
+                    message: "Trip processing dependency error occurred, contact support.",
+                    innerException: timeoutTripProcessingException);
+
+            this.tripServiceMock.Setup(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripProcessingService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripProcessingDependencyException actualTripProcessingDependencyException =
+                await Assert.ThrowsAsync<TripProcessingDependencyException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripProcessingDependencyException.Should().BeEquivalentTo(
+                expectedTripProcessingDependencyException);
+
+            this.dateTimeBrokerMock.Verify(broker =>
+                broker.GetCurrentDateTimeOffsetAsync(),
+                    Times.Once);
+
+            this.geometryBrokerMock.Verify(broker =>
+                broker.GetLengthInMetersAsync(someTrip.Route.Path),
+                    Times.Once);
+
+            this.tripServiceMock.Verify(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
