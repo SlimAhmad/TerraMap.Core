@@ -84,6 +84,25 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit
             openStreetMapTileProvider.Capabilities.Should().BeEquivalentTo(expectedTileCapabilities);
         }
 
+        [Fact]
+        public void ShouldAllowOfflineDownloadIfServerAllowsIt()
+        {
+            // given
+            var openStreetMapConfiguration = new OpenStreetMapConfiguration
+            {
+                UserAgent = "TerraMapTests/1.0",
+                TileUrlTemplate = "https://tiles.example.com/{z}/{x}/{y}.png",
+                IsOfflineDownloadAllowed = true
+            };
+
+            // when
+            using var openStreetMapTileProvider =
+                new OpenStreetMapTileProvider(openStreetMapConfiguration);
+
+            // then
+            openStreetMapTileProvider.Capabilities.IsOfflineDownloadAllowed.Should().BeTrue();
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]
