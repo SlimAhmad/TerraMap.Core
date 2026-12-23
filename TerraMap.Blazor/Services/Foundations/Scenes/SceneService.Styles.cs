@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -44,6 +43,13 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         public ValueTask ModifyStyleOptionsAsync(
             MapStyleOptions mapStyleOptions,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStyleOptionsOnModify(mapStyleOptions);
+            await ValidateMapIsCreatedAsync();
+            await this.webMapBroker.UpdateStyleOptionsAsync(mapStyleOptions, cancellationToken);
+        },
+        cancellationToken);
     }
 }

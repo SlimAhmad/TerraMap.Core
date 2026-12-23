@@ -494,8 +494,14 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                     .FirstOrDefault()?.Id;
         }
 
+        // A map in 3D draws the layers on the ground first, whatever their order is.
         private static int CompareLayers(MapLayer firstMapLayer, MapLayer secondMapLayer)
         {
+            if (firstMapLayer.IsOnGround != secondMapLayer.IsOnGround)
+            {
+                return firstMapLayer.IsOnGround ? -1 : 1;
+            }
+
             return firstMapLayer.Order == secondMapLayer.Order
                 ? string.CompareOrdinal(firstMapLayer.Id, secondMapLayer.Id)
                 : firstMapLayer.Order.CompareTo(secondMapLayer.Order);

@@ -40,6 +40,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         private static bool IsMapboxStyle(MapStyle mapStyle) =>
             mapStyle.StyleUrl?.StartsWith(MapboxStyles.Scheme, StringComparison.OrdinalIgnoreCase) is true;
 
+        private static void ValidateMapStyleOptionsOnModify(MapStyleOptions mapStyleOptions)
+        {
+            ValidateIsNotNull(mapStyleOptions, name: "Map style options");
+            Validate((Rule: IsInvalid(mapStyleOptions.Light), Parameter: nameof(MapStyleOptions.Light)));
+        }
+
         private static void ValidateStyleIsFound(MapStyle maybeMapStyle, MapStyleType mapStyleType)
         {
             if (maybeMapStyle is null)
