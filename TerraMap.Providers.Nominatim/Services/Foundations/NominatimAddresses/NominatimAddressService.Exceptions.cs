@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimAddresses.Exceptions;
@@ -59,6 +60,28 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedNominatimAddressDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedNominatimAddressDependencyException =
+                    new FailedNominatimAddressDependencyException(
+                        message: "Failed Nominatim address dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedNominatimAddressDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedNominatimAddressDependencyException =
+                    new FailedNominatimAddressDependencyException(
+                        message: "Failed Nominatim address dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedNominatimAddressDependencyException);
+            }
         }
 
         private async ValueTask<NominatimAddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -96,6 +119,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(nominatimAddressDependencyException);
+
+            return nominatimAddressDependencyException;
+        }
+
+        private async ValueTask<NominatimAddressDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var nominatimAddressDependencyException =
+                new NominatimAddressDependencyException(
+                    message: "Nominatim address dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(nominatimAddressDependencyException);
 
             return nominatimAddressDependencyException;
         }
