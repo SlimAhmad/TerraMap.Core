@@ -144,5 +144,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OfflineRegions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnAddIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            OfflineRegion someOfflineRegion = CreateRandomOfflineRegion();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedOfflineRegionServiceException =
+                new FailedOfflineRegionServiceException(
+                    message: "Failed offline region service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedOfflineRegionServiceException =
+                new OfflineRegionServiceException(
+                    message: "Offline region service error occurred, contact support.",
+                    innerException: failedOfflineRegionServiceException);
+
+            this.offlineRegionStorageBrokerMock.Setup(broker =>
+                broker.InsertOrReplaceOfflineRegionAsync(
+                    It.IsAny<OfflineRegion>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OfflineRegion> addOfflineRegionTask =
+                this.offlineRegionService.AddOfflineRegionAsync(
+                    someOfflineRegion,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionServiceException actualOfflineRegionServiceException =
+                await Assert.ThrowsAsync<OfflineRegionServiceException>(
+                    addOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionServiceException.Should().BeEquivalentTo(
+                expectedOfflineRegionServiceException);
+
+            this.offlineRegionStorageBrokerMock.Verify(broker =>
+                broker.InsertOrReplaceOfflineRegionAsync(
+                    It.IsAny<OfflineRegion>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOfflineRegionServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
