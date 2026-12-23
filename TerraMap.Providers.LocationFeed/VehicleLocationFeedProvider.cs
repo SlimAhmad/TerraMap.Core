@@ -99,7 +99,7 @@ namespace TerraMap.Providers.LocationFeed
             VehicleLocationRequest vehicleLocationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(vehicleLocationRequest, cancellationToken);
         }
     }
 }
