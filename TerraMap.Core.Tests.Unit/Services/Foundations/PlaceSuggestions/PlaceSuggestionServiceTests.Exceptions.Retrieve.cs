@@ -67,5 +67,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreateRandomPlaceSuggestionRequest();
+
+            var failedPlaceSuggestionDependencyException =
+                new FailedPlaceSuggestionDependencyException(
+                    message: "Failed place suggestion dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedPlaceSuggestionDependencyException =
+                new PlaceSuggestionDependencyException(
+                    message: "Place suggestion dependency error occurred, contact support.",
+                    innerException: failedPlaceSuggestionDependencyException);
+
+            SetupCapabilities(CreatePlaceSuggestionCapabilities());
+
+            this.placeSuggestionBrokerMock.Setup(broker =>
+                broker.GetPlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.placeSuggestionService.RetrievePlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionDependencyException actualPlaceSuggestionDependencyException =
+                await Assert.ThrowsAsync<PlaceSuggestionDependencyException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualPlaceSuggestionDependencyException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionDependencyException))),
+                        Times.Once);
+
+            this.placeSuggestionBrokerMock.Verify(broker =>
+                broker.GetPlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
