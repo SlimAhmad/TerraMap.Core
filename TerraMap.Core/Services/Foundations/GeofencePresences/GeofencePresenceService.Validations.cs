@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Generic;
 using TerraMap.Core.Models.Services.Foundations.GeofencePresences;
 using TerraMap.Core.Models.Services.Foundations.GeofencePresences.Exceptions;
 
@@ -16,6 +17,10 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
         private static void ValidateGeofencePresence(GeofencePresence geofencePresence)
         {
             ValidateGeofencePresenceIsNotNull(geofencePresence);
+
+            Validate(
+                (Rule: IsInvalid(geofencePresence.VehicleId), Parameter: nameof(GeofencePresence.VehicleId)),
+                (Rule: IsInvalid(geofencePresence.GeofenceIds), Parameter: nameof(GeofencePresence.GeofenceIds)));
         }
 
         private static void ValidateGeofencePresenceIsNotNull(GeofencePresence geofencePresence)
@@ -30,6 +35,12 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
         {
             Condition = string.IsNullOrWhiteSpace(text),
             Message = "Text is required"
+        };
+
+        private static dynamic IsInvalid(List<string> ids) => new
+        {
+            Condition = ids is null,
+            Message = "Ids are required"
         };
 
         private static void Validate(params (dynamic Rule, string Parameter)[] validations)
