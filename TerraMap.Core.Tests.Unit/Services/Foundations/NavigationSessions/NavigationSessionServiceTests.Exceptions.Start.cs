@@ -120,5 +120,60 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnStartIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutNavigationSessionException =
+                new TimeoutNavigationSessionException(
+                    message: "Failed navigation session timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedNavigationSessionDependencyException =
+                new NavigationSessionDependencyException(
+                    message: "Navigation session dependency error occurred, contact support.",
+                    innerException: timeoutNavigationSessionException);
+
+            this.navigationBrokerMock.Setup(broker =>
+                broker.StartNavigationSessionAsync(
+                    It.IsAny<NavigationRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionTask =
+                this.navigationSessionService.StartNavigationSessionAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationSessionDependencyException actualNavigationSessionDependencyException =
+                await Assert.ThrowsAsync<NavigationSessionDependencyException>(
+                    startNavigationSessionTask.AsTask);
+
+            // then
+            actualNavigationSessionDependencyException.Should().BeEquivalentTo(
+                expectedNavigationSessionDependencyException);
+
+            this.navigationBrokerMock.Verify(broker =>
+                broker.StartNavigationSessionAsync(
+                    It.IsAny<NavigationRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationSessionDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
