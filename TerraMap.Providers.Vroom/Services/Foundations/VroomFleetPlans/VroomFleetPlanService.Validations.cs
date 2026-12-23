@@ -5,6 +5,7 @@
 
 using System.Collections.Generic;
 using TerraMap.Abstractions.FleetPlans;
+using TerraMap.Providers.Vroom.Models.Brokers.Vrooms;
 using TerraMap.Providers.Vroom.Models.Services.Foundations.VroomFleetPlans.Exceptions;
 
 namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
@@ -27,6 +28,15 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             Validate(
                 (Rule: IsInvalid(fleetPlanRequest.Vehicles), Parameter: nameof(FleetPlanRequest.Vehicles)),
                 (Rule: IsInvalid(fleetPlanRequest.Jobs), Parameter: nameof(FleetPlanRequest.Jobs)));
+        }
+
+        private static void ValidateVroomPlanResponse(VroomPlanResponse vroomPlanResponse)
+        {
+            if (vroomPlanResponse.Code is InputErrorCode or TooLargeErrorCode)
+            {
+                throw new RejectedVroomFleetPlanException(
+                    message: $"VROOM fleet plan request was rejected by the server: {vroomPlanResponse.Error}");
+            }
         }
 
         private static dynamic IsInvalid<T>(List<T> items) where T : class => new

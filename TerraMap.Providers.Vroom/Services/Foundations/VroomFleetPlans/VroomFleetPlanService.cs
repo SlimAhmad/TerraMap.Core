@@ -35,6 +35,8 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
                     MapToVroomPlanRequest(fleetPlanRequest),
                     cancellationToken);
 
+            ValidateVroomPlanResponse(vroomPlanResponse);
+
             return MapToFleetPlan(vroomPlanResponse, fleetPlanRequest);
         });
     }

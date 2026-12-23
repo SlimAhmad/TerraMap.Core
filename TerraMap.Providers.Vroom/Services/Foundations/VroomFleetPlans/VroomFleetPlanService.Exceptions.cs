@@ -29,6 +29,10 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidVroomFleetPlanRequestException);
             }
+            catch (RejectedVroomFleetPlanException rejectedVroomFleetPlanException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedVroomFleetPlanException);
+            }
         }
 
         private async ValueTask<VroomFleetPlanValidationException> CreateAndLogValidationExceptionAsync(
@@ -42,6 +46,20 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             await this.loggingBroker.LogErrorAsync(vroomFleetPlanValidationException);
 
             return vroomFleetPlanValidationException;
+        }
+
+        private async ValueTask<VroomFleetPlanDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var vroomFleetPlanDependencyValidationException =
+                new VroomFleetPlanDependencyValidationException(
+                    message: "VROOM fleet plan dependency validation error occurred, " +
+                        "fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vroomFleetPlanDependencyValidationException);
+
+            return vroomFleetPlanDependencyValidationException;
         }
     }
 }
