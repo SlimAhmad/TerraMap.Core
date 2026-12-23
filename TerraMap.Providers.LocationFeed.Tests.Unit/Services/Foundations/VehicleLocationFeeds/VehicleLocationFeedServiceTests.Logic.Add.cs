@@ -65,5 +65,51 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Vehicl
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldAddVehicleLocationsToNewestStateIfAnotherCallerChangedItAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            DateTimeOffset time = DateTimeOffset.UtcNow;
+            VehicleLocationState currentState = CreateState();
+            VehicleLocationState changedState = CreateState(CreateVehicleLocation("other", time));
+            VehicleLocationState actualState = null;
+
+            this.vehicleLocationFeedBrokerMock.SetupSequence(broker =>
+                broker.SelectStateAsync(cancellationToken))
+                    .ReturnsAsync(currentState)
+                    .ReturnsAsync(changedState);
+
+            this.vehicleLocationFeedBrokerMock.Setup(broker =>
+                broker.TryUpdateStateAsync(It.IsAny<VehicleLocationState>(), currentState, cancellationToken))
+                    .ReturnsAsync(value: false);
+
+            this.vehicleLocationFeedBrokerMock.Setup(broker =>
+                broker.TryUpdateStateAsync(It.IsAny<VehicleLocationState>(), changedState, cancellationToken))
+                    .Callback((VehicleLocationState newState, VehicleLocationState _, CancellationToken _) =>
+                        actualState = newState)
+                    .ReturnsAsync(value: true);
+
+            // when
+            await this.vehicleLocationFeedService.AddVehicleLocationsAsync(
+                [CreateVehicleLocation("new", time)],
+                cancellationToken);
+
+            // then
+            actualState.Should().NotBeNull();
+            actualState.Version.Should().Be(changedState.Version + 1);
+            actualState.Entries.Keys.Should().BeEquivalentTo("other", "new");
+            VerifyStateSelected(Times.Exactly(2));
+
+            this.vehicleLocationFeedBrokerMock.Verify(broker =>
+                broker.TryUpdateStateAsync(
+                    It.IsAny<VehicleLocationState>(),
+                    It.IsAny<VehicleLocationState>(),
+                    cancellationToken),
+                        Times.Exactly(2));
+
+            VerifyNoOtherCalls();
+        }
     }
 }
