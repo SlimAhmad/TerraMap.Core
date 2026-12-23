@@ -41,6 +41,10 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             {
                 throw;
             }
+            catch (NullGeofencePresenceException nullGeofencePresenceException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullGeofencePresenceException);
+            }
             catch (InvalidGeofencePresenceException invalidGeofencePresenceException)
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidGeofencePresenceException);
