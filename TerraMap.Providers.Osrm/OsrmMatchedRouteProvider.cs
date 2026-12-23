@@ -13,7 +13,10 @@ using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Providers.Exceptions;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmMatchedRoutes.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Osrm
 {
@@ -74,7 +77,30 @@ namespace TerraMap.Providers.Osrm
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
+            try
+            {
+                return await this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
+            }
+            catch (OsrmMatchedRouteValidationException osrmMatchedRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmMatchedRouteValidationException.InnerException as Xeption);
+            }
+            catch (OsrmMatchedRouteDependencyValidationException osrmMatchedRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmMatchedRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (OsrmMatchedRouteDependencyException osrmMatchedRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    osrmMatchedRouteDependencyException.InnerException as Xeption);
+            }
+            catch (OsrmMatchedRouteServiceException osrmMatchedRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    osrmMatchedRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -91,6 +117,33 @@ namespace TerraMap.Providers.Osrm
                 MaximumPointCount = osrmConfiguration.MaximumTracePointCount,
                 Attribution = osrmConfiguration.Attribution
             };
+        }
+
+        private static OsrmMatchedRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new OsrmMatchedRouteProviderValidationException(
+                message: "OSRM matched route provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmMatchedRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new OsrmMatchedRouteProviderDependencyException(
+                message: "OSRM matched route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmMatchedRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new OsrmMatchedRouteProviderServiceException(
+                message: "OSRM matched route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
