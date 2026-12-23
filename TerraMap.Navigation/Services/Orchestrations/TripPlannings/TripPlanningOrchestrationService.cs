@@ -61,10 +61,13 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
 
         public ValueTask<Trip> StopTripByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.tripProcessingService.StopTripByIdAsync(tripId, cancellationToken);
+        }, cancellationToken);
 
         private async ValueTask<Route> RetrieveRouteAsync(
             Trip trip,
