@@ -38,6 +38,17 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedPlaceSuggestionException);
             }
+            catch (Exception exception)
+                when (exception is IPlaceSuggestionProviderValidationException)
+            {
+                var rejectedPlaceSuggestionException =
+                    new RejectedPlaceSuggestionException(
+                        message: "Place suggestion request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedPlaceSuggestionException);
+            }
         }
 
         private async ValueTask<PlaceSuggestionValidationException> CreateAndLogValidationExceptionAsync(
@@ -51,6 +62,19 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             await this.loggingBroker.LogErrorAsync(placeSuggestionValidationException);
 
             return placeSuggestionValidationException;
+        }
+
+        private async ValueTask<PlaceSuggestionDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var placeSuggestionDependencyValidationException =
+                new PlaceSuggestionDependencyValidationException(
+                    message: "Place suggestion dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(placeSuggestionDependencyValidationException);
+
+            return placeSuggestionDependencyValidationException;
         }
     }
 }
