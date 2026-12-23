@@ -66,6 +66,60 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Vehicl
             VerifyNoOtherCalls();
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task ShouldKeepNewestVehicleLocationOnAddIfLocationIsNotNewerAsync(int seconds)
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            string vehicleId = GetRandomString();
+            DateTimeOffset time = DateTimeOffset.UtcNow;
+            VehicleLocation newestLocation = CreateVehicleLocation(vehicleId, time);
+            VehicleLocation lateLocation = CreateVehicleLocation(vehicleId, time.AddSeconds(seconds));
+            SetupState(CreateState(newestLocation));
+
+            // when
+            List<VehicleLocation> actualVehicleLocations =
+                await this.vehicleLocationFeedService.AddVehicleLocationsAsync(
+                    [lateLocation],
+                    cancellationToken);
+
+            // then
+            actualVehicleLocations.Should().ContainSingle().Which.Should().BeSameAs(newestLocation);
+            VerifyStateSelected(Times.Once());
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldKeepNewestVehicleLocationOnAddIfListIsOutOfOrderAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            string vehicleId = GetRandomString();
+            DateTimeOffset time = DateTimeOffset.UtcNow;
+            VehicleLocation newestLocation = CreateVehicleLocation(vehicleId, time);
+            VehicleLocation lateLocation = CreateVehicleLocation(vehicleId, time.AddSeconds(-1));
+            SetupState(CreateState());
+
+            this.vehicleLocationFeedBrokerMock.Setup(broker =>
+                broker.TryUpdateStateAsync(
+                    It.IsAny<VehicleLocationState>(),
+                    It.IsAny<VehicleLocationState>(),
+                    cancellationToken))
+                        .ReturnsAsync(value: true);
+
+            // when
+            List<VehicleLocation> actualVehicleLocations =
+                await this.vehicleLocationFeedService.AddVehicleLocationsAsync(
+                    [newestLocation, lateLocation],
+                    cancellationToken);
+
+            // then
+            actualVehicleLocations.Should().HaveCount(2).And.OnlyContain(vehicleLocation =>
+                ReferenceEquals(vehicleLocation, newestLocation));
+        }
+
         [Fact]
         public async Task ShouldAddVehicleLocationsToNewestStateIfAnotherCallerChangedItAsync()
         {
