@@ -97,5 +97,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.MatchedRoutes
 
             this.matchedRouteServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = new Filler<MatchedRouteRequest>().WithDates().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedMatchedRouteClientServiceException =
+                new MatchedRouteClientServiceException(
+                    message: "Matched route client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.matchedRouteServiceMock.Setup(service =>
+                service.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.matchedRouteClient.RetrieveMatchedRoutesAsync(
+                    someMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MatchedRouteClientServiceException actualMatchedRouteClientServiceException =
+                await Assert.ThrowsAsync<MatchedRouteClientServiceException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualMatchedRouteClientServiceException.Should().BeEquivalentTo(
+                expectedMatchedRouteClientServiceException);
+
+            this.matchedRouteServiceMock.Verify(service =>
+                service.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.matchedRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = new Filler<MatchedRouteRequest>().WithDates().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.matchedRouteServiceMock.Setup(service =>
+                service.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.matchedRouteClient.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
