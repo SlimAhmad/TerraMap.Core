@@ -3,7 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+
 using System.Threading.Tasks;
+using TerraMap.Abstractions.VoiceInstructions.Exceptions;
 using TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions;
 using Xeptions;
 
@@ -27,6 +30,17 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidVoiceInstructionException);
             }
+            catch (Exception exception)
+                when (exception is IVoiceProviderValidationException)
+            {
+                var rejectedVoiceInstructionException =
+                    new RejectedVoiceInstructionException(
+                        message: "Voice instruction was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedVoiceInstructionException);
+            }
         }
 
         private async ValueTask<VoiceInstructionValidationException> CreateAndLogValidationExceptionAsync(
@@ -40,6 +54,19 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
             await this.loggingBroker.LogErrorAsync(voiceInstructionValidationException);
 
             return voiceInstructionValidationException;
+        }
+
+        private async ValueTask<VoiceInstructionDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var voiceInstructionDependencyValidationException =
+                new VoiceInstructionDependencyValidationException(
+                    message: "Voice instruction dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(voiceInstructionDependencyValidationException);
+
+            return voiceInstructionDependencyValidationException;
         }
     }
 }
