@@ -19,5 +19,8 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             OfflineRegion offlineRegion,
             IProgress<OfflineRegion> progress,
             CancellationToken cancellationToken = default);
+
+        ValueTask<List<OfflineRegion>> RetrieveAllOfflineRegionsAsync(
+            CancellationToken cancellationToken = default);
     }
 }
