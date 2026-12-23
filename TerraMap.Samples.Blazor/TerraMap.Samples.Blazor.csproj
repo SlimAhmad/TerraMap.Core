@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Blazor\TerraMap.Blazor.csproj" />
+    <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
   </ItemGroup>
 

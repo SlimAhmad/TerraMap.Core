@@ -1,0 +1,17 @@
+@page "/cars"
+@using TerraMap.Blazor.Views.Components
+
+<div class="map">
+    <MapComponent Renderer="this.webMapRenderer"
+                  InitialCamera="this.mapCamera"
+                  MapViewService="this.mapViewService"
+                  MapSourceId="@this.mapSourceId"
+                  Ready="AddCarsAsync"
+                  Failed="ShowFailure"
+                  aria-label="Map of cars in Lagos" />
+</div>
+<div class="panel">
+    <SampleNavigation />
+    <p>Each car gets a new position every second, and glides there.</p>
+    <p role="status">@this.status</p>
+</div>

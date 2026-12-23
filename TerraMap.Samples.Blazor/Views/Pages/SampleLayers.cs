@@ -15,6 +15,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
     /// </summary>
     internal static class SampleLayers
     {
+        public const string CarImageId = "car";
         private const string FeatureSourceId = "shapes";
         private const string PinImageId = "pin";
 
@@ -67,6 +68,16 @@ namespace TerraMap.Samples.Blazor.Views.Pages
                 Id = PinImageId,
                 Content = content,
                 PixelRatio = 2
+            };
+        }
+
+        public static MapImage CreateCarImage(byte[] content)
+        {
+            return new MapImage
+            {
+                Id = CarImageId,
+                Content = content,
+                PixelRatio = 2.5
             };
         }
 
