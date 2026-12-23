@@ -47,6 +47,8 @@ class WebMap {
     constructor(element, options, listener, createEngine) {
         this.#listener = listener;
 
+        const label = element.getAttribute("aria-label");
+
         const settings = {
             container: element,
             style: options.styleUrl ?? JSON.parse(options.styleJson),
@@ -57,7 +59,9 @@ class WebMap {
             minZoom: options.minimumZoom,
             maxZoom: options.maximumZoom,
             maxPitch: options.maximumPitch,
-            maxBounds: this.#createBounds(options.bounds)
+            maxBounds: this.#createBounds(options.bounds),
+            // The library puts this name on the part of the map that takes the keyboard.
+            locale: label ? { "Map.Title": label } : {}
         };
 
         const engine = createEngine(settings, address => this.#loadTile(address));
