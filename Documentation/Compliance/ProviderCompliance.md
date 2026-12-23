@@ -34,13 +34,13 @@ Terms of the public server: [usage policy](https://operations.osmfoundation.org/
 
 You run the servers, so there are no usage terms. Routes that are calculated from OpenStreetMap data need the credit "© OpenStreetMap contributors" where you show them. The providers report the credit in the `Attribution` of their capabilities.
 
-## Mapbox (`TerraMap.Providers.Mapbox`, `TerraMap.Blazor`, `TerraMap.Bindings.Mapbox.Android`)
+## Mapbox (`TerraMap.Providers.Mapbox`, `TerraMap.Blazor`, `TerraMap.Bindings.Mapbox.Android`, `TerraMap.Providers.Mapbox.Android`)
 
 Terms: [Mapbox product terms](https://www.mapbox.com/legal/service-terms), dated 20 October 2026 when we read them. Sections are in brackets.
 
 | The terms ask for | TerraMap | Your app |
 | --- | --- | --- |
-| Mobile apps use only the mobile SDKs (2.9.1) | Has bindings for them. The HTTP provider can't tell where it runs | Doesn't use `TerraMap.Providers.Mapbox` or the web renderer in a mobile app |
+| Mobile apps use only the mobile SDKs (2.9.1) | `TerraMap.Providers.Mapbox.Android` uses them on Android. The HTTP provider can't tell where it runs | Uses that package, and not the providers of `TerraMap.Providers.Mapbox` or the web renderer, in a mobile app |
 | No caching or bulk download by default (1.9) | Doesn't store tiles on disk unless you set `IsPersistentCachingAllowed`, and never downloads regions | Sets it only if its agreement allows it |
 | Navigation results aren't stored (2.10.1) | Doesn't store routes, stop orders, travel times or matched roads | Doesn't store them either |
 | Temporary search results aren't stored (2.7.2, 2.7.3) | Doesn't store them | Doesn't store them either |

@@ -175,6 +175,36 @@ await renderer.InitializeAsync(mapState);
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
 - It runs in both samples on an Android emulator, but hasn't been tried on a phone yet.
 
+## Search and navigate with Mapbox on Android
+
+`TerraMap.Providers.Mapbox.Android` gives TerraMap search, routes and turn-by-turn navigation through Mapbox's Search and Navigation SDKs. Create one for the whole app:
+
+```csharp
+var mapboxAndroidProviders = new MapboxAndroidProviders(
+    new MapboxAndroidConfiguration
+    {
+        AccessToken = accessToken,
+        VoiceProvider = voiceProvider
+    },
+    context);
+
+terraMapConfiguration.PlaceSuggestionProvider = mapboxAndroidProviders.PlaceSuggestionProvider;
+terraMapConfiguration.PlaceProvider = mapboxAndroidProviders.PlaceProvider;
+terraMapConfiguration.AddressProvider = mapboxAndroidProviders.AddressProvider;
+terraMapConfiguration.RouteProvider = mapboxAndroidProviders.RouteProvider;
+terraMapConfiguration.MatchedRouteProvider = mapboxAndroidProviders.MatchedRouteProvider;
+terraMapConfiguration.NavigationProvider = mapboxAndroidProviders.NavigationProvider;
+```
+
+- Search suggests places while the user types. `PlaceClient.RetrievePlaceSuggestionsAsync` gets the suggestions, and `RetrievePlaceAsync` gets the place of the one that the user picks. Only the newest suggestions can be picked.
+- Navigation uses the phone's location, so ask for the location permission first. Set `LocationProvider` to use locations of your own, such as those of a test drive.
+- Mapbox plans the route of a trip itself, from where the phone is. It ignores the `Route` of the request.
+- Set `IsBackgroundNavigationAllowed` to go on while the app is in the background. The app then needs the `FOREGROUND_SERVICE_LOCATION` permission.
+- When road matching fails, Mapbox's SDK doesn't say whether the trace matches no roads or the connection failed. TerraMap reports both as a dependency error.
+- Travel-time tables and the best order of stops aren't available, because Mapbox's phone SDKs don't have them.
+- Mapbox's terms forbid storing the results, and its logo and credit must stay visible. Apps that are used in vehicles need an additional licence.
+- The package builds into an app, but hasn't run on a device yet.
+
 ## Use the Mapbox SDKs on Android
 
 `TerraMap.Bindings.Mapbox.Android` binds the Mapbox Maps 11.37.0, Navigation 3.37.0 and Search 2.37.0 SDKs for `net11.0-android`. It exposes Mapbox's own API, not TerraMap's:
@@ -260,7 +290,7 @@ NavigationProgress navigationProgress =
 
 If you use Mapbox for this:
 
-- Use `TerraMap.Providers.Mapbox` on desktop, web and servers only. In mobile apps, Mapbox's terms require its mobile SDKs.
+- Use `TerraMap.Providers.Mapbox` on desktop, web and servers only. In mobile apps, Mapbox's terms require its mobile SDKs. On Android, use `TerraMap.Providers.Mapbox.Android`. The iOS package isn't written yet.
 - Don't store routes, travel times or search results. The terms don't allow it.
 - Apps that are used in vehicles need an additional licence from Mapbox.
 
@@ -451,6 +481,7 @@ The Android projects have their own solution, `TerraMap.Mobile/TerraMap.Mobile.s
 dotnet workload install android maui-android
 dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance
 dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance
+dotnet test TerraMap.Providers.Mapbox.Android.Tests.Acceptance
 ```
 
 The GitHub workflows are generated. Change `TerraMap.Infrastructure`, then regenerate them:
