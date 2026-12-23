@@ -12,6 +12,7 @@ using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
@@ -30,6 +31,7 @@ namespace TerraMap.Core.Brokers.Capabilities
         private readonly INavigationProvider navigationProvider;
         private readonly IOptimizedRouteProvider optimizedRouteProvider;
         private readonly IPlaceProvider placeProvider;
+        private readonly IPlaceSuggestionProvider placeSuggestionProvider;
         private readonly IRouteMatrixProvider routeMatrixProvider;
         private readonly IRouteProvider routeProvider;
         private readonly IVehicleLocationProvider vehicleLocationProvider;
@@ -43,6 +45,7 @@ namespace TerraMap.Core.Brokers.Capabilities
             INavigationProvider navigationProvider = null,
             IOptimizedRouteProvider optimizedRouteProvider = null,
             IPlaceProvider placeProvider = null,
+            IPlaceSuggestionProvider placeSuggestionProvider = null,
             IRouteMatrixProvider routeMatrixProvider = null,
             IRouteProvider routeProvider = null,
             IVehicleLocationProvider vehicleLocationProvider = null)
@@ -55,6 +58,7 @@ namespace TerraMap.Core.Brokers.Capabilities
             this.navigationProvider = navigationProvider;
             this.optimizedRouteProvider = optimizedRouteProvider;
             this.placeProvider = placeProvider;
+            this.placeSuggestionProvider = placeSuggestionProvider;
             this.routeMatrixProvider = routeMatrixProvider;
             this.routeProvider = routeProvider;
             this.vehicleLocationProvider = vehicleLocationProvider;
@@ -81,6 +85,8 @@ namespace TerraMap.Core.Brokers.Capabilities
                 OptimizedRoutes = this.optimizedRouteProvider?.Capabilities,
                 PlaceProviderName = this.placeProvider?.Name,
                 Places = this.placeProvider?.Capabilities,
+                PlaceSuggestionProviderName = this.placeSuggestionProvider?.Name,
+                PlaceSuggestions = this.placeSuggestionProvider?.Capabilities,
                 RouteMatrixProviderName = this.routeMatrixProvider?.Name,
                 RouteMatrices = this.routeMatrixProvider?.Capabilities,
                 RouteProviderName = this.routeProvider?.Name,
