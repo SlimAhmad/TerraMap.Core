@@ -11,8 +11,10 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Abstractions.OptimizedRoutes.Exceptions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmOptimizedRoutes.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -30,6 +32,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
 
             this.osrmOptimizedRouteProvider =
                 new OsrmOptimizedRouteProvider(this.osrmOptimizedRouteServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new OsrmOptimizedRouteValidationException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderValidationException)
+                },
+                {
+                    new OsrmOptimizedRouteDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderValidationException)
+                },
+                {
+                    new OsrmOptimizedRouteDependencyException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderDependencyException)
+                },
+                {
+                    new OsrmOptimizedRouteServiceException(GetRandomString(), innerException),
+                    typeof(IOptimizedRouteProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -59,6 +87,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
                     Times.Once);
 
             this.osrmOptimizedRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = new Filler<OptimizedRouteRequest>().Create();
+
+            this.osrmOptimizedRouteServiceMock.Setup(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OptimizedRoute> getOptimizedRouteTask =
+                this.osrmOptimizedRouteProvider.GetOptimizedRouteAsync(someOptimizedRouteRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getOptimizedRouteTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
