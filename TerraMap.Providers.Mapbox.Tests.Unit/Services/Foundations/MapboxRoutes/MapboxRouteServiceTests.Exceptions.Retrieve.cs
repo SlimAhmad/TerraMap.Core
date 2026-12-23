@@ -46,6 +46,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                     .ReturnsAsync(mapboxRouteResponse);
 
@@ -69,6 +70,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()),
                     Times.Once);
 
@@ -105,6 +107,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
@@ -128,6 +131,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()),
                     Times.Once);
 
@@ -164,6 +168,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
@@ -187,6 +192,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()),
                     Times.Once);
 
@@ -227,6 +233,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                     .ThrowsAsync(operationCanceledException);
 
@@ -250,6 +257,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()),
                     Times.Once);
 
@@ -303,6 +311,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
@@ -326,6 +335,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<string>(),
                     It.IsAny<bool>(),
                     It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
                     It.IsAny<CancellationToken>()),
                     Times.Once);
 
