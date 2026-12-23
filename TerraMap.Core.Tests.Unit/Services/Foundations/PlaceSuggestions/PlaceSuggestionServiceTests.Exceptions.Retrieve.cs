@@ -183,6 +183,24 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
         }
 
         [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreateRandomPlaceSuggestionRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.placeSuggestionService.RetrievePlaceSuggestionsAsync(somePlaceSuggestionRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrievePlaceSuggestionsTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
         {
             // given
