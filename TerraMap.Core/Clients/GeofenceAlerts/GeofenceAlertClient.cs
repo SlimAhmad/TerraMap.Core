@@ -24,14 +24,30 @@ namespace TerraMap.Core.Clients.GeofenceAlerts
             GeofenceAlertRequest geofenceAlertRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(geofenceAlertProcessingService =>
+                geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    geofenceAlertRequest,
+                    cancellationToken));
         }
 
         public ValueTask<List<string>> RemoveVehicleByIdAsync(
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(geofenceAlertProcessingService =>
+                geofenceAlertProcessingService.RemoveVehicleByIdAsync(vehicleId, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(
+            Func<IGeofenceAlertProcessingService, ValueTask<T>> returningFunction)
+        {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
+
+                IGeofenceAlertProcessingService geofenceAlertProcessingService =
+                    serviceScope.ServiceProvider.GetRequiredService<IGeofenceAlertProcessingService>();
+
+                return await returningFunction(geofenceAlertProcessingService);
         }
     }
 }
