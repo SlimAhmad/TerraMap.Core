@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Core.Models.Clients.Places.Exceptions;
 using TerraMap.Core.Models.Services.Orchestrations.Places.Exceptions;
 using TerraMap.Core.Services.Orchestrations.Places;
@@ -46,6 +47,22 @@ namespace TerraMap.Core.Clients.Places
         {
             return TryCatchAsync(placeOrchestrationService =>
                 placeOrchestrationService.RetrievePlacesOrAddressesAsync(placeRequest, cancellationToken));
+        }
+
+        public ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+            PlaceSuggestionRequest placeSuggestionRequest,
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatchAsync(placeOrchestrationService =>
+                placeOrchestrationService.RetrievePlaceSuggestionsAsync(placeSuggestionRequest, cancellationToken));
+        }
+
+        public ValueTask<Place> RetrievePlaceAsync(
+            PlaceSuggestion placeSuggestion,
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatchAsync(placeOrchestrationService =>
+                placeOrchestrationService.RetrievePlaceAsync(placeSuggestion, cancellationToken));
         }
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IPlaceOrchestrationService, ValueTask<T>> returningFunction)
