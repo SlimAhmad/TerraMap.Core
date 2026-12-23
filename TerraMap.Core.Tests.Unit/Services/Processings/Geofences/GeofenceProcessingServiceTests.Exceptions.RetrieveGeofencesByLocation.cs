@@ -184,5 +184,55 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Geofences
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveByLocationIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            List<Geofence> someGeofences = CreateRandomGeofences();
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedGeofenceProcessingServiceException =
+                new FailedGeofenceProcessingServiceException(
+                    message: "Failed geofence processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedGeofenceProcessingServiceException =
+                new GeofenceProcessingServiceException(
+                    message: "Geofence processing service error occurred, contact support.",
+                    innerException: failedGeofenceProcessingServiceException);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceProcessingService.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceProcessingServiceException actualGeofenceProcessingServiceException =
+                await Assert.ThrowsAsync<GeofenceProcessingServiceException>(
+                    retrieveGeofencesByLocationTask.AsTask);
+
+            // then
+            actualGeofenceProcessingServiceException.Should().BeEquivalentTo(
+                expectedGeofenceProcessingServiceException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedGeofenceProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
