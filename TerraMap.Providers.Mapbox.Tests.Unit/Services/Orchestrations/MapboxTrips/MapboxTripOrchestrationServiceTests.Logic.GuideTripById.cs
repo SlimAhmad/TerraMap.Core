@@ -50,6 +50,36 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Orchestrations.MapboxTri
             VerifyNoOtherCalls();
         }
 
+        [Fact]
+        public async Task ShouldGuideTripByIdIfThereIsNothingToSayAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Guid inputTripId = Guid.NewGuid();
+            MapboxTripUpdate mapboxTripUpdate = CreateMapboxTripUpdate();
+            mapboxTripUpdate.VoiceInstruction = null;
+            NavigationProgress expectedNavigationProgress = mapboxTripUpdate.Progress.DeepClone();
+
+            this.mapboxTripServiceMock.Setup(service =>
+                service.RetrieveTripUpdateByIdAsync(inputTripId, cancellationToken))
+                    .ReturnsAsync(mapboxTripUpdate);
+
+            // when
+            NavigationProgress actualNavigationProgress =
+                await this.mapboxTripOrchestrationService.GuideTripByIdAsync(
+                    inputTripId,
+                    cancellationToken);
+
+            // then
+            actualNavigationProgress.Should().BeEquivalentTo(expectedNavigationProgress);
+
+            this.mapboxTripServiceMock.Verify(service =>
+                service.RetrieveTripUpdateByIdAsync(inputTripId, cancellationToken),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
         private static MapboxTripUpdate CreateMapboxTripUpdate() =>
             new Filler<MapboxTripUpdate>().WithDates().Create();
     }
