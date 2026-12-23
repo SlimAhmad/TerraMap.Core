@@ -87,6 +87,16 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
                 throw await CreateAndLogDependencyExceptionAsync(
                     placeOrchestrationServiceException.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedNavigationCoordinationServiceException =
+                    new FailedNavigationCoordinationServiceException(
+                        message: "Failed navigation coordination service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedNavigationCoordinationServiceException);
+            }
         }
 
         private async ValueTask<NavigationCoordinationValidationException> CreateAndLogValidationExceptionAsync(
@@ -126,6 +136,19 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationCoordinationDependencyException);
 
             return navigationCoordinationDependencyException;
+        }
+
+        private async ValueTask<NavigationCoordinationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var navigationCoordinationServiceException =
+                new NavigationCoordinationServiceException(
+                    message: "Navigation coordination service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationCoordinationServiceException);
+
+            return navigationCoordinationServiceException;
         }
     }
 }
