@@ -15,6 +15,9 @@ using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.OfflineRegions.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.TileStorages.Exceptions;
 using TerraMap.Core.Services.Foundations.OfflineRegions;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
@@ -50,6 +53,19 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
                 geometryBroker: this.geometryBrokerMock.Object,
                 dateTimeBroker: this.dateTimeBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new OfflineRegionValidationException(GetRandomString(), innerException),
+                new TileValidationException(GetRandomString(), innerException),
+                new TileDependencyValidationException(GetRandomString(), innerException),
+                new TileStorageValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>

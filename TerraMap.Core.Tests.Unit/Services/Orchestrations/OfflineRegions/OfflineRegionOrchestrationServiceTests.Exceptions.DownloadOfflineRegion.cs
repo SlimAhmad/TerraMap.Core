@@ -1,0 +1,67 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.OfflineRegions;
+using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Services.Orchestrations.OfflineRegions.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
+{
+    public partial class OfflineRegionOrchestrationServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnDownloadIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            OfflineRegion someOfflineRegion = CreateRandomOfflineRegion();
+            IProgress<OfflineRegion> someProgress = new Progress<OfflineRegion>();
+
+            var expectedOfflineRegionOrchestrationDependencyValidationException =
+                new OfflineRegionOrchestrationDependencyValidationException(
+                    message: "Offline region orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<OfflineRegion> downloadOfflineRegionTask =
+                this.offlineRegionOrchestrationService.DownloadOfflineRegionAsync(
+                    someOfflineRegion,
+                    someProgress,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionOrchestrationDependencyValidationException actualOfflineRegionOrchestrationDependencyValidationException =
+                await Assert.ThrowsAsync<OfflineRegionOrchestrationDependencyValidationException>(
+                    downloadOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionOrchestrationDependencyValidationException.Should().BeEquivalentTo(
+                expectedOfflineRegionOrchestrationDependencyValidationException);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOfflineRegionOrchestrationDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
