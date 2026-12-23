@@ -5,6 +5,7 @@
 
 using System;
 
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.VoiceInstructions.Exceptions;
 using TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions;
@@ -16,11 +17,27 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
     {
         private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutVoiceInstructionException =
+                    new TimeoutVoiceInstructionException(
+                        message: "Failed voice instruction timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutVoiceInstructionException);
             }
             catch (NullVoiceInstructionException nullVoiceInstructionException)
             {
