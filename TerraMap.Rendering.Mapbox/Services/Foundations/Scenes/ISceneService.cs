@@ -37,6 +37,8 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
 
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
 
+        ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(
             SceneSource sceneSource,
             CancellationToken cancellationToken = default);
