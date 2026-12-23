@@ -481,10 +481,11 @@ A map looks 3D when the camera is close and tilted. For a ride, follow the car l
 
 ```csharp
 await markerClient.FollowMarkerAsync(
-    new MarkerCamera { MarkerId = "driver-42", Zoom = 19, Pitch = 60, IsHeadingUp = true });
+    new MarkerCamera { MarkerId = "driver-42", Zoom = 18, Pitch = 50, IsHeadingUp = true });
 ```
 
 - Buildings and trees appear from zoom 16, lanes from zoom 18, and the arrows on the lanes from zoom 19.
+- Keep the pitch at 50 or below to see the names of the streets ahead. Mapbox hides them when the map is tilted further, close to 60.
 - Set `IsOnGround` of a `MarkerRoute` or a `MapLayer` to let trees, buildings and street names stand in front of it. Otherwise it's drawn over them.
 - The colors of your layers stay the same in every light. To let the map darken a layer, set a lower value for its emissive strength, for example `["line-emissive-strength"] = 0.5`.
 - Mapbox still offers Outdoors, Satellite, Light and Dark, but no longer develops them. It recommends the two Standard styles.

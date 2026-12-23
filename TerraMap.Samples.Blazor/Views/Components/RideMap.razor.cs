@@ -34,10 +34,11 @@ namespace TerraMap.Samples.Blazor.Views.Components
     {
         private const string CarId = "car";
         private const double DriverPitch = 45;
-        private const double PitchIn3D = 60;
 
-        // Mapbox shows the lanes of a road from zoom 18 and the arrows on them from zoom 19.
-        private const double ZoomIn3D = 19;
+        // Mapbox shows the lanes of a road from zoom 18. It hides the names of the streets ahead when
+        // the pitch comes close to 60.
+        private const double ZoomIn3D = 18;
+        private const double PitchIn3D = 50;
         private IWebMapRenderer webMapRenderer;
         private IMapViewService mapViewService;
         private MarkerClient markerClient;
@@ -293,7 +294,7 @@ namespace TerraMap.Samples.Blazor.Views.Components
             {
                 MarkerId = CarId,
                 IsOnGround = true,
-                Width = IsIn3D ? 16 : 6,
+                Width = IsIn3D ? 10 : 6,
 
                 Coordinates = rideStage is RideStage.DriverOnTheWay
                     ? LagosRoutes.Pickup
