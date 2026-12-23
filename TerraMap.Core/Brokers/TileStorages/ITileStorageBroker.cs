@@ -16,5 +16,7 @@ namespace TerraMap.Core.Brokers.TileStorages
         ValueTask<Tile> SelectTileByCoordinateAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Tile> DeleteTileAsync(Tile tile, CancellationToken cancellationToken = default);
     }
 }
