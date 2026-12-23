@@ -66,11 +66,11 @@ namespace TerraMap.Providers.Mapbox
         public PlaceCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<Place>> GetPlacesAsync(
+        public async ValueTask<List<Place>> GetPlacesAsync(
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.mapboxPlaceService.RetrievePlacesAsync(placeRequest, cancellationToken);
         }
 
         /// <summary>
