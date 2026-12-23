@@ -59,7 +59,9 @@ namespace TerraMap.Core.Clients.GeofenceAlerts
                 throw CreateGeofenceAlertClientValidationException(
                     geofenceAlertProcessingValidationException.InnerException as Xeption);
             }
-            catch (GeofenceAlertProcessingDependencyValidationException geofenceAlertProcessingDependencyValidationException)
+            catch (
+                GeofenceAlertProcessingDependencyValidationException
+                    geofenceAlertProcessingDependencyValidationException)
             {
                 throw CreateGeofenceAlertClientValidationException(
                     geofenceAlertProcessingDependencyValidationException.InnerException as Xeption);

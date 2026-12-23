@@ -33,7 +33,9 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             cancellationToken.ThrowIfCancellationRequested();
             ValidateVehicleId(vehicleId);
 
-            return await this.geofencePresenceBroker.SelectGeofencePresenceByVehicleIdAsync(vehicleId, cancellationToken);
+            return await this.geofencePresenceBroker.SelectGeofencePresenceByVehicleIdAsync(
+                vehicleId,
+                cancellationToken);
         }, cancellationToken);
 
         public ValueTask<bool> TryModifyGeofencePresenceAsync(
@@ -61,7 +63,9 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             cancellationToken.ThrowIfCancellationRequested();
             ValidateVehicleId(vehicleId);
 
-            return await this.geofencePresenceBroker.DeleteGeofencePresenceByVehicleIdAsync(vehicleId, cancellationToken);
+            return await this.geofencePresenceBroker.DeleteGeofencePresenceByVehicleIdAsync(
+                vehicleId,
+                cancellationToken);
         }, cancellationToken);
     }
 }

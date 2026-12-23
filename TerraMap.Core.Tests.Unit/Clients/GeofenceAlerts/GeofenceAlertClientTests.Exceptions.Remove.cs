@@ -18,7 +18,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.GeofenceAlerts
     {
         [Theory]
         [MemberData(nameof(ValidationExceptions))]
-        public async Task ShouldThrowValidationExceptionOnRemoveIfValidationErrorOccursAsync(Xeption validationException)
+        public async Task ShouldThrowValidationExceptionOnRemoveIfValidationErrorOccursAsync(
+            Xeption validationException)
         {
             // given
             string someVehicleId = GetRandomString();
@@ -54,7 +55,8 @@ namespace TerraMap.Core.Tests.Unit.Clients.GeofenceAlerts
 
         [Theory]
         [MemberData(nameof(DependencyExceptions))]
-        public async Task ShouldThrowDependencyExceptionOnRemoveIfDependencyErrorOccursAsync(Xeption dependencyException)
+        public async Task ShouldThrowDependencyExceptionOnRemoveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
         {
             // given
             string someVehicleId = GetRandomString();

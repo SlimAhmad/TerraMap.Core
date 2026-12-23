@@ -40,7 +40,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.GeofencePresences
 
             // when
             ValueTask<GeofencePresence> geofencePresenceTask =
-                this.geofencePresenceService.RemoveGeofencePresenceByVehicleIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+                this.geofencePresenceService.RemoveGeofencePresenceByVehicleIdAsync(
+                    someVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofencePresenceDependencyException actualException =
                 await Assert.ThrowsAsync<GeofencePresenceDependencyException>(geofencePresenceTask.AsTask);
@@ -83,7 +85,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.GeofencePresences
 
             // when
             ValueTask<GeofencePresence> geofencePresenceTask =
-                this.geofencePresenceService.RemoveGeofencePresenceByVehicleIdAsync(someVehicleId, TestContext.Current.CancellationToken);
+                this.geofencePresenceService.RemoveGeofencePresenceByVehicleIdAsync(
+                    someVehicleId,
+                    TestContext.Current.CancellationToken);
 
             GeofencePresenceServiceException actualException =
                 await Assert.ThrowsAsync<GeofencePresenceServiceException>(geofencePresenceTask.AsTask);
