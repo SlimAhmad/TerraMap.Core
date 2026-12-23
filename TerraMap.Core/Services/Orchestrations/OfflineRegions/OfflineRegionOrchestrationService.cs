@@ -98,7 +98,7 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             }
 
             return downloadedOfflineRegion;
-        });
+        }, cancellationToken);
 
         private async ValueTask<List<TileCoordinate>> GetTileCoordinatesAsync(OfflineRegion offlineRegion)
         {
