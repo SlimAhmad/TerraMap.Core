@@ -55,6 +55,42 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Routes
             return invalidRouteRequests;
         }
 
+        public static TheoryData<RouteRequest, RouteCapabilities, string> UnsupportedRouteRequests()
+        {
+            RouteRequest routeRequest = CreateRandomRouteRequest();
+            RouteRequest truckRouteRequest = CreateRandomRouteRequest();
+            truckRouteRequest.Profile = RouteProfile.Trucking;
+            RouteRequest alternativeRouteRequest = CreateRandomRouteRequest();
+            alternativeRouteRequest.IsAlternativesIncluded = true;
+            RouteCapabilities fewWaypointCapabilities = CreateRouteCapabilities();
+            fewWaypointCapabilities.MaximumWaypointCount = routeRequest.Waypoints.Count - 1;
+
+            return new TheoryData<RouteRequest, RouteCapabilities, string>
+            {
+                {
+                    routeRequest,
+                    null,
+                    "Routes are not supported, no route provider is registered."
+                },
+                {
+                    truckRouteRequest,
+                    CreateRouteCapabilities(),
+                    "Route profile Trucking is not supported by the provider."
+                },
+                {
+                    routeRequest,
+                    fewWaypointCapabilities,
+                    $"{routeRequest.Waypoints.Count} waypoints are not supported, " +
+                        $"the provider supports up to {routeRequest.Waypoints.Count - 1}."
+                },
+                {
+                    alternativeRouteRequest,
+                    CreateRouteCapabilities(),
+                    "Alternative routes are not supported by the provider."
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfRouteRequestIsNullAndLogItAsync()
         {
@@ -126,6 +162,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Routes
             // then
             actualRouteValidationException.Should().BeEquivalentTo(
                 expectedRouteValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedRouteRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfRouteRequestIsNotSupportedAndLogItAsync(
+            RouteRequest unsupportedRouteRequest,
+            RouteCapabilities routeCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedRouteException =
+                new NotSupportedRouteException(
+                    message: expectedMessage);
+
+            var expectedRouteValidationException =
+                new RouteValidationException(
+                    message: "Route validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedRouteException);
+
+            SetupCapabilities(routeCapabilities);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeService.RetrieveRoutesAsync(
+                    unsupportedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteValidationException actualRouteValidationException =
+                await Assert.ThrowsAsync<RouteValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteValidationException.Should().BeEquivalentTo(
+                expectedRouteValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
