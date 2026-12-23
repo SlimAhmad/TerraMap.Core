@@ -49,6 +49,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedMapboxPlaceSuggestionDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxPlaceSuggestionDependencyException =
+                    new FailedMapboxPlaceSuggestionDependencyException(
+                        message: "Failed Mapbox place suggestion dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedMapboxPlaceSuggestionDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxPlaceSuggestionDependencyException =
+                    new FailedMapboxPlaceSuggestionDependencyException(
+                        message: "Failed Mapbox place suggestion dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedMapboxPlaceSuggestionDependencyException);
+            }
         }
 
         private async ValueTask<MapboxPlaceSuggestionValidationException> CreateAndLogValidationExceptionAsync(
@@ -73,6 +93,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxPlaceSuggestionDependencyException);
+
+            return mapboxPlaceSuggestionDependencyException;
+        }
+
+        private async ValueTask<MapboxPlaceSuggestionDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxPlaceSuggestionDependencyException =
+                new MapboxPlaceSuggestionDependencyException(
+                    message: "Mapbox place suggestion dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxPlaceSuggestionDependencyException);
 
             return mapboxPlaceSuggestionDependencyException;
         }
