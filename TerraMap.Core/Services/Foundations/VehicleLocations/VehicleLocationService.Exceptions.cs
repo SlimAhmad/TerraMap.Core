@@ -41,6 +41,18 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundVehicleLocationException);
             }
+            catch (Exception exception)
+                when (exception is IVehicleLocationProviderValidationException)
+            {
+                var rejectedVehicleLocationException =
+                    new RejectedVehicleLocationException(
+                        message: "Vehicle location request was rejected by the provider, " +
+                            "fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedVehicleLocationException);
+            }
         }
 
         private async ValueTask<VehicleLocationValidationException> CreateAndLogValidationExceptionAsync(
@@ -54,6 +66,19 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             await this.loggingBroker.LogErrorAsync(vehicleLocationValidationException);
 
             return vehicleLocationValidationException;
+        }
+
+        private async ValueTask<VehicleLocationDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var vehicleLocationDependencyValidationException =
+                new VehicleLocationDependencyValidationException(
+                    message: "Vehicle location dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vehicleLocationDependencyValidationException);
+
+            return vehicleLocationDependencyValidationException;
         }
     }
 }
