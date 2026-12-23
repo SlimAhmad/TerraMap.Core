@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaRoutes.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedValhallaRouteException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedValhallaRouteDependencyException =
+                    new FailedValhallaRouteDependencyException(
+                        message: "Failed Valhalla route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedValhallaRouteDependencyException);
+            }
         }
 
         private async ValueTask<ValhallaRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             await this.loggingBroker.LogErrorAsync(valhallaRouteDependencyValidationException);
 
             return valhallaRouteDependencyValidationException;
+        }
+
+        private async ValueTask<ValhallaRouteDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var valhallaRouteDependencyException =
+                new ValhallaRouteDependencyException(
+                    message: "Valhalla route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(valhallaRouteDependencyException);
+
+            return valhallaRouteDependencyException;
         }
     }
 }
