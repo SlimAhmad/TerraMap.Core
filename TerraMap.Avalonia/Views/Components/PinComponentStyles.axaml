@@ -14,7 +14,8 @@
         <Setter Property="Width" Value="32" />
     </Style>
     <Style Selector="Path.map-pin-shape">
-        <Setter Property="Data" Value="M16,1 C7.7,1 1,7.7 1,16 c0,11 15,25 15,25 s15,-14 15,-25 C31,7.7 24.3,1 16,1 z" />
+        <Setter Property="Data"
+                Value="M16,1 C7.7,1 1,7.7 1,16 C1,27 16,41 16,41 S31,27 31,16 C31,7.7 24.3,1 16,1 z" />
         <Setter Property="Stroke" Value="White" />
         <Setter Property="StrokeThickness" Value="2" />
     </Style>
