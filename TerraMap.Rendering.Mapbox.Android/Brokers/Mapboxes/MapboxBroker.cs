@@ -40,6 +40,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             Context context)
         {
             this.mapboxMapRendererConfiguration = mapboxMapRendererConfiguration;
+            this.currentSceneStyle = CreateSceneStyle(mapboxMapRendererConfiguration);
             this.density = context.Resources.DisplayMetrics.Density;
             MapboxOptions.AccessToken = mapboxMapRendererConfiguration.AccessToken;
 
@@ -76,7 +77,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             CancellationToken cancellationToken = default)
         {
             TileInterceptor.Add(this.mapId, this.tileRequestHandler);
-            await LoadStyleAsync(cancellationToken);
+            await UpdateStyleAsync(this.currentSceneStyle, cancellationToken);
 
             await RunAsync(map =>
             {
@@ -92,8 +93,6 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             },
             cancellationToken);
 
-            this.sceneSources.Clear();
-            this.mapLayers.Clear();
             this.isMapCreated = true;
         }
 
@@ -110,7 +109,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             cancellationToken);
         }
 
-        private async ValueTask LoadStyleAsync(CancellationToken cancellationToken)
+        private async ValueTask LoadStyleAsync(string style, CancellationToken cancellationToken)
         {
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             ICancelable errorSubscription = null;
@@ -119,9 +118,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             {
                 errorSubscription = map.SubscribeMapLoadingError(new MapLoadingErrorCallback(completion));
 
-                map.LoadStyle(
-                    this.mapboxMapRendererConfiguration.StyleUrl ?? this.mapboxMapRendererConfiguration.StyleJson,
-                    new StyleLoadedCallback(completion));
+                map.LoadStyle(style, new StyleLoadedCallback(completion));
             },
             cancellationToken);
 

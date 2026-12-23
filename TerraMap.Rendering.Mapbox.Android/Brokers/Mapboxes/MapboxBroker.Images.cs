@@ -3,6 +3,9 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Android.Graphics;
@@ -14,6 +17,12 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
 {
     internal partial class MapboxBroker
     {
+        private readonly ConcurrentDictionary<string, MapImage> mapImages =
+            new ConcurrentDictionary<string, MapImage>();
+
+        public async ValueTask<List<MapImage>> SelectAllImagesAsync() =>
+            this.mapImages.Values.ToList();
+
         public async ValueTask UpdateImageAsync(MapImage mapImage, CancellationToken cancellationToken = default)
         {
             var decodeOptions = new BitmapFactory.Options { InScaled = false };
@@ -39,6 +48,8 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                     stretchY: [],
                     content: null)),
                 cancellationToken);
+
+            this.mapImages[mapImage.Id] = mapImage;
         }
     }
 }

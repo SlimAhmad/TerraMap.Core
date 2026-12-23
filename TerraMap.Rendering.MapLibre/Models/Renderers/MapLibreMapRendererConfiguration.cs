@@ -5,6 +5,7 @@
 
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Core.Clients.TerraMaps;
 
 namespace TerraMap.Rendering.MapLibre.Models.Renderers
@@ -30,6 +31,13 @@ namespace TerraMap.Rendering.MapLibre.Models.Renderers
         /// for the one of MapLibre.
         /// </summary>
         public string UserAgent { get; set; }
+
+        /// <summary>
+        /// Gets or sets the styles that the user can choose while the map is shown. The list
+        /// is empty, because MapLibre comes without styles. Add the ones of your own server or of a
+        /// provider whose terms you accept.
+        /// </summary>
+        public List<MapStyle> MapStyles { get; set; } = new List<MapStyle>();
 
         /// <summary>
         /// Gets or sets the clients that supply tiles. The key is the id of the tile source that
