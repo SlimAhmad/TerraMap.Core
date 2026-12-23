@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
@@ -35,15 +36,24 @@ namespace TerraMap.Markers.Services.Orchestrations.Routes
 
         public ValueTask AddOrModifyRouteAsync(
             MarkerRoute markerRoute,
+            List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            RouteProgress routeProgress =
+            RouteProgress newRouteProgress =
                 await this.routeProgressService.AddOrModifyRouteAsync(markerRoute, cancellationToken);
 
-            await this.routeLayerService.AddOrModifyRouteAsync(routeProgress, cancellationToken);
+            List<MarkerAnnotation> routeMarkers =
+                markers.Where(marker => marker.Id == markerRoute.MarkerId).ToList();
+
+            List<RouteProgress> routeProgresses =
+                await this.routeProgressService.ModifyRouteProgressesAsync(routeMarkers, cancellationToken);
+
+            await this.routeLayerService.AddOrModifyRouteAsync(
+                routeProgresses.FirstOrDefault(newRouteProgress),
+                cancellationToken);
         },
         cancellationToken);
 

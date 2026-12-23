@@ -4,7 +4,6 @@
 // ---------------------------------------------------------------
 
 
-using System;
 using System.Threading.Tasks;
 using Moq;
 using TerraMap.Markers.Models.Routes;
@@ -32,15 +31,14 @@ namespace TerraMap.Markers.Tests.Unit.Services.Coordinations.Markers
 
             // then
             this.routeOrchestrationServiceMock.Verify(service =>
-                service.AddOrModifyRouteAsync(inputMarkerRoute, TestContext.Current.CancellationToken),
-                    Times.Once);
+                service.AddOrModifyRouteAsync(
+                    inputMarkerRoute,
+                    markerFrame.Markers,
+                    TestContext.Current.CancellationToken),
+                        Times.Once);
 
             this.markerOrchestrationServiceMock.Verify(service =>
                 service.RetrieveCurrentMarkerFrameAsync(TestContext.Current.CancellationToken),
-                    Times.Once);
-
-            this.routeOrchestrationServiceMock.Verify(service =>
-                service.ModifyRoutesAsync(markerFrame.Markers, TimeSpan.Zero, TestContext.Current.CancellationToken),
                     Times.Once);
 
             VerifyNoOtherCalls();
