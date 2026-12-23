@@ -38,6 +38,8 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             List<MatchedRoute> matchedRoutes =
                 await this.matchedRouteBroker.GetMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
 
+            ValidateMatchedRoutesExist(matchedRoutes);
+
             return matchedRoutes;
         });
     }

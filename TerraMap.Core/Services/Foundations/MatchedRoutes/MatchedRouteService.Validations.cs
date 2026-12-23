@@ -61,6 +61,15 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             }
         }
 
+        private static void ValidateMatchedRoutesExist(List<MatchedRoute> matchedRoutes)
+        {
+            if (matchedRoutes is null || matchedRoutes.Count == 0)
+            {
+                throw new NotFoundMatchedRouteException(
+                    message: "Could not match the trace to roads.");
+            }
+        }
+
         private static dynamic IsInvalid(List<TracePoint> tracePoints) => new
         {
             Condition = tracePoints is null
