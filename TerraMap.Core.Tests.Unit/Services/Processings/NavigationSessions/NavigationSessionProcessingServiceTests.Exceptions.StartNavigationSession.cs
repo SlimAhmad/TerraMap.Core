@@ -59,5 +59,48 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnStartIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+
+            var expectedNavigationSessionProcessingDependencyException =
+                new NavigationSessionProcessingDependencyException(
+                    message: "Navigation session processing dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.navigationSessionServiceMock.Setup(service =>
+                service.StartNavigationSessionAsync(someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionTask =
+                this.navigationSessionProcessingService.StartNavigationSessionAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationSessionProcessingDependencyException actualNavigationSessionProcessingDependencyException =
+                await Assert.ThrowsAsync<NavigationSessionProcessingDependencyException>(
+                    startNavigationSessionTask.AsTask);
+
+            // then
+            actualNavigationSessionProcessingDependencyException.Should().BeEquivalentTo(
+                expectedNavigationSessionProcessingDependencyException);
+
+            this.navigationSessionServiceMock.Verify(service =>
+                service.StartNavigationSessionAsync(someNavigationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationSessionProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
