@@ -54,6 +54,7 @@ using TerraMap.Core.Services.Foundations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.OfflineRegions;
 using TerraMap.Core.Services.Foundations.OptimizedRoutes;
 using TerraMap.Core.Services.Foundations.Places;
+using TerraMap.Core.Services.Foundations.PlaceSuggestions;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
 using TerraMap.Core.Services.Foundations.Routes;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
@@ -312,6 +313,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IOfflineRegionService, OfflineRegionService>();
             services.AddTransient<IOptimizedRouteService, OptimizedRouteService>();
             services.AddTransient<IPlaceService, PlaceService>();
+            services.AddTransient<IPlaceSuggestionService, PlaceSuggestionService>();
             services.AddTransient<IRouteMatrixService, RouteMatrixService>();
             services.AddTransient<IRouteService, RouteService>();
             services.AddTransient<ITileMemoryCacheService, TileMemoryCacheService>();
