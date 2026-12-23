@@ -1,0 +1,18 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections;
+using Xeptions;
+
+namespace TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions
+{
+    public class TimeoutVoiceInstructionException : Xeption
+    {
+        public TimeoutVoiceInstructionException(string message, Exception innerException, IDictionary data)
+            : base(message, innerException, data)
+        { }
+    }
+}

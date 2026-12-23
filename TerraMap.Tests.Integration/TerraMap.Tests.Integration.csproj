@@ -19,7 +19,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Navigation\TerraMap.Navigation.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.LocationFeed\TerraMap.Providers.LocationFeed.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Nominatim\TerraMap.Providers.Nominatim.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Valhalla\TerraMap.Providers.Valhalla.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
     <ProjectReference Include="..\TerraMap.Tests.Integration.AppHost\TerraMap.Tests.Integration.AppHost.csproj" />
   </ItemGroup>

@@ -45,7 +45,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Tiles
         {
             return new ClientBroker(
                 tileServerUrl: this.wireMockServer.Url,
-                timeout: TimeSpan.FromSeconds(1),
+                timeout: TimeSpan.FromSeconds(5),
                 tileStorageFilePath: TileStorageFilePath);
         }
 

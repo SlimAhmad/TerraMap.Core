@@ -84,6 +84,46 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Unit
             openStreetMapTileProvider.Capabilities.Should().BeEquivalentTo(expectedTileCapabilities);
         }
 
+        [Fact]
+        public void ShouldAllowOfflineDownloadIfServerAllowsIt()
+        {
+            // given
+            var openStreetMapConfiguration = new OpenStreetMapConfiguration
+            {
+                UserAgent = "TerraMapTests/1.0",
+                TileUrlTemplate = "https://tiles.example.com/{z}/{x}/{y}.png",
+                IsOfflineDownloadAllowed = true
+            };
+
+            // when
+            using var openStreetMapTileProvider =
+                new OpenStreetMapTileProvider(openStreetMapConfiguration);
+
+            // then
+            openStreetMapTileProvider.Capabilities.IsOfflineDownloadAllowed.Should().BeTrue();
+        }
+
+        [Theory]
+        [InlineData("https://tile.openstreetmap.org/{z}/{x}/{y}.png")]
+        [InlineData("https://a.tile.OpenStreetMap.org/{z}/{x}/{y}.png")]
+        public void ShouldThrowArgumentExceptionOnCreateIfPublicServerIsUsedForOfflineDownload(
+            string publicTileUrlTemplate)
+        {
+            // given
+            var openStreetMapConfiguration = new OpenStreetMapConfiguration
+            {
+                UserAgent = "TerraMapTests/1.0",
+                TileUrlTemplate = publicTileUrlTemplate,
+                IsOfflineDownloadAllowed = true
+            };
+
+            // when
+            Action createAction = () => new OpenStreetMapTileProvider(openStreetMapConfiguration);
+
+            // then
+            createAction.Should().Throw<ArgumentException>();
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]

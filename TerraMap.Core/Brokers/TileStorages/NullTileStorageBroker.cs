@@ -27,5 +27,10 @@ namespace TerraMap.Core.Brokers.TileStorages
         {
             return null;
         }
+
+        public async ValueTask<Tile> DeleteTileAsync(
+            Tile tile,
+            CancellationToken cancellationToken = default) =>
+                tile;
     }
 }

@@ -356,6 +356,23 @@ namespace TerraMap.Blazor.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldMoveMapWithKeyboardAsync()
+        {
+            // given
+            var longitudes = new ConcurrentQueue<double>();
+            ILocator map = this.page.GetByRole(AriaRole.Region, new PageGetByRoleOptions { Name = "Test map" });
+
+            this.webMapRenderer.CameraChanged += (_, arguments) =>
+                longitudes.Enqueue(arguments.Camera.Center.Longitude);
+
+            // when
+            await map.PressAsync("ArrowRight", new LocatorPressOptions { Timeout = 5000 });
+
+            // then
+            await WaitUntilAsync(() => longitudes.Any(longitude => longitude > 5));
+        }
+
+        [Fact]
         public async Task ShouldAskServerForTilesAsync()
         {
             // when

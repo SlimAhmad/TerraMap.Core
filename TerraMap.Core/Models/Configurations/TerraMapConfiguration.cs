@@ -4,6 +4,13 @@
 // ---------------------------------------------------------------
 
 using Microsoft.Extensions.Logging;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
 
 namespace TerraMap.Core.Models.Configurations
@@ -17,6 +24,41 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of map tiles, or null if the app doesn't use tiles.
         /// </summary>
         public ITileProvider TileProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of routes, or null if the app doesn't use routes.
+        /// </summary>
+        public IRouteProvider RouteProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of addresses, or null if the app doesn't use addresses.
+        /// </summary>
+        public IAddressProvider AddressProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of places, or null if the app doesn't use places.
+        /// </summary>
+        public IPlaceProvider PlaceProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of route matrices, or null if the app doesn't use them.
+        /// </summary>
+        public IRouteMatrixProvider RouteMatrixProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets what matches recorded traces to roads, or null if the app doesn't use it.
+        /// </summary>
+        public IMatchedRouteProvider MatchedRouteProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of locations, or null if the app doesn't use locations.
+        /// </summary>
+        public ILocationProvider LocationProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of turn-by-turn navigation, or null if the app doesn't navigate.
+        /// </summary>
+        public INavigationProvider NavigationProvider { get; set; }
 
         /// <summary>
         /// Gets or sets how many bytes of tiles may be kept in memory. The default is 64 MiB.

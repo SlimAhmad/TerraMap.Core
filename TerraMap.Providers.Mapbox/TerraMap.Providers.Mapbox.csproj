@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>TerraMap.Providers.Mapbox</PackageId>
-    <Description>Mapbox raster tile provider for TerraMap.</Description>
+    <Description>Mapbox tile, routing and search providers for TerraMap.</Description>
   </PropertyGroup>
 
   <ItemGroup>

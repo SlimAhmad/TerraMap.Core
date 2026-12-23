@@ -31,7 +31,6 @@ namespace TerraMap.Providers.Mapbox
     {
         private const int MinimumZoom = 0;
         private const int MaximumZoom = 22;
-        private const string SecretTokenPrefix = "sk.";
         private readonly MapboxBroker mapboxBroker;
         private readonly IMapboxTileService mapboxTileService;
 
@@ -53,7 +52,7 @@ namespace TerraMap.Providers.Mapbox
             ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.StyleOwner);
             ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.StyleId);
             ArgumentException.ThrowIfNullOrWhiteSpace(mapboxConfiguration.BaseUrl);
-            ValidateAccessTokenIsNotSecret(mapboxConfiguration.AccessToken);
+            AccessTokenRules.ThrowIfSecret(mapboxConfiguration.AccessToken);
             ValidateTileSize(mapboxConfiguration.TileSize);
 
             ILoggerFactory loggerFactory =
@@ -118,14 +117,6 @@ namespace TerraMap.Providers.Mapbox
         /// </summary>
         public void Dispose() =>
             this.mapboxBroker?.Dispose();
-
-        private static void ValidateAccessTokenIsNotSecret(string accessToken)
-        {
-            if (accessToken.StartsWith(SecretTokenPrefix, StringComparison.Ordinal))
-            {
-                throw new ArgumentException("Use a public access token. A secret one must not be in an app.");
-            }
-        }
 
         private static void ValidateTileSize(int tileSize)
         {

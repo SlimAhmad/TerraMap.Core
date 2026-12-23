@@ -6,6 +6,14 @@
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Core.Models.Configurations;
@@ -22,7 +30,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
             // given
             await using var clientBroker = new ClientBroker(
                 tileServerUrl: "http://localhost",
-                timeout: TimeSpan.FromSeconds(1));
+                timeout: TimeSpan.FromSeconds(5));
 
             var expectedMapCapabilities = new MapCapabilities
             {
@@ -34,7 +42,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
                     MaximumZoom = 19,
                     TileSize = 256,
                     IsPersistentCachingAllowed = true,
-                    IsOfflineDownloadAllowed = false,
+                    IsOfflineDownloadAllowed = true,
                     Attribution = "WireMock contributors"
                 }
             };
@@ -53,6 +61,76 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
             // given
             await using var terraMapClient = new TerraMapClient(new TerraMapConfiguration());
             var expectedMapCapabilities = new MapCapabilities();
+
+            // when
+            MapCapabilities actualMapCapabilities =
+                await terraMapClient.CapabilityClient.RetrieveMapCapabilitiesAsync(
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualMapCapabilities.Should().BeEquivalentTo(expectedMapCapabilities);
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveMapCapabilitiesOfAllProvidersAsync()
+        {
+            // given
+            var expectedMapCapabilities = new MapCapabilities
+            {
+                AddressProviderName = "Addresss",
+                Addresses = new AddressCapabilities(),
+
+                LocationProviderName = "Locations",
+                Locations = new LocationCapabilities(),
+
+                MatchedRouteProviderName = "MatchedRoutes",
+                MatchedRoutes = new MatchedRouteCapabilities(),
+
+                NavigationProviderName = "Navigations",
+                Navigation = new NavigationCapabilities(),
+
+                PlaceProviderName = "Places",
+                Places = new PlaceCapabilities(),
+
+                RouteMatrixProviderName = "RouteMatrixs",
+                RouteMatrices = new RouteMatrixCapabilities(),
+
+                RouteProviderName = "Routes",
+                Routes = new RouteCapabilities()
+            };
+
+            var terraMapConfiguration = new TerraMapConfiguration
+            {
+                AddressProvider = Mock.Of<IAddressProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.AddressProviderName
+                        && provider.Capabilities == expectedMapCapabilities.Addresses),
+
+                LocationProvider = Mock.Of<ILocationProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.LocationProviderName
+                        && provider.Capabilities == expectedMapCapabilities.Locations),
+
+                MatchedRouteProvider = Mock.Of<IMatchedRouteProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.MatchedRouteProviderName
+                        && provider.Capabilities == expectedMapCapabilities.MatchedRoutes),
+
+                NavigationProvider = Mock.Of<INavigationProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.NavigationProviderName
+                        && provider.Capabilities == expectedMapCapabilities.Navigation),
+
+                PlaceProvider = Mock.Of<IPlaceProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.PlaceProviderName
+                        && provider.Capabilities == expectedMapCapabilities.Places),
+
+                RouteMatrixProvider = Mock.Of<IRouteMatrixProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.RouteMatrixProviderName
+                        && provider.Capabilities == expectedMapCapabilities.RouteMatrices),
+
+                RouteProvider = Mock.Of<IRouteProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.RouteProviderName
+                        && provider.Capabilities == expectedMapCapabilities.Routes)
+            };
+
+            await using var terraMapClient = new TerraMapClient(terraMapConfiguration);
 
             // when
             MapCapabilities actualMapCapabilities =

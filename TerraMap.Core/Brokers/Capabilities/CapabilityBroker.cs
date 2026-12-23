@@ -5,6 +5,13 @@
 
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Models.Services.Foundations.Capabilities;
 
@@ -13,9 +20,33 @@ namespace TerraMap.Core.Brokers.Capabilities
     internal class CapabilityBroker : ICapabilityBroker
     {
         private readonly ITileProvider tileProvider;
+        private readonly IAddressProvider addressProvider;
+        private readonly ILocationProvider locationProvider;
+        private readonly IMatchedRouteProvider matchedRouteProvider;
+        private readonly INavigationProvider navigationProvider;
+        private readonly IPlaceProvider placeProvider;
+        private readonly IRouteMatrixProvider routeMatrixProvider;
+        private readonly IRouteProvider routeProvider;
 
-        public CapabilityBroker(ITileProvider tileProvider = null) =>
+        public CapabilityBroker(
+            ITileProvider tileProvider = null,
+            IAddressProvider addressProvider = null,
+            ILocationProvider locationProvider = null,
+            IMatchedRouteProvider matchedRouteProvider = null,
+            INavigationProvider navigationProvider = null,
+            IPlaceProvider placeProvider = null,
+            IRouteMatrixProvider routeMatrixProvider = null,
+            IRouteProvider routeProvider = null)
+        {
             this.tileProvider = tileProvider;
+            this.addressProvider = addressProvider;
+            this.locationProvider = locationProvider;
+            this.matchedRouteProvider = matchedRouteProvider;
+            this.navigationProvider = navigationProvider;
+            this.placeProvider = placeProvider;
+            this.routeMatrixProvider = routeMatrixProvider;
+            this.routeProvider = routeProvider;
+        }
 
         public async ValueTask<MapCapabilities> GetMapCapabilitiesAsync(
             CancellationToken cancellationToken = default)
@@ -23,7 +54,21 @@ namespace TerraMap.Core.Brokers.Capabilities
             return new MapCapabilities
             {
                 TileProviderName = this.tileProvider?.Name,
-                Tiles = this.tileProvider?.Capabilities
+                Tiles = this.tileProvider?.Capabilities,
+                AddressProviderName = this.addressProvider?.Name,
+                Addresses = this.addressProvider?.Capabilities,
+                LocationProviderName = this.locationProvider?.Name,
+                Locations = this.locationProvider?.Capabilities,
+                MatchedRouteProviderName = this.matchedRouteProvider?.Name,
+                MatchedRoutes = this.matchedRouteProvider?.Capabilities,
+                NavigationProviderName = this.navigationProvider?.Name,
+                Navigation = this.navigationProvider?.Capabilities,
+                PlaceProviderName = this.placeProvider?.Name,
+                Places = this.placeProvider?.Capabilities,
+                RouteMatrixProviderName = this.routeMatrixProvider?.Name,
+                RouteMatrices = this.routeMatrixProvider?.Capabilities,
+                RouteProviderName = this.routeProvider?.Name,
+                Routes = this.routeProvider?.Capabilities
             };
         }
     }

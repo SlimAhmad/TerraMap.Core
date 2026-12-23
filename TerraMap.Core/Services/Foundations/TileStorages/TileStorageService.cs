@@ -43,5 +43,21 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
 
             return await this.tileStorageBroker.SelectTileByCoordinateAsync(tileCoordinate, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Tile> RemoveTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTileCoordinateIsNotNull(tileCoordinate);
+
+            Tile maybeTile =
+                await this.tileStorageBroker.SelectTileByCoordinateAsync(tileCoordinate, cancellationToken);
+
+            return maybeTile is null
+                ? null
+                : await this.tileStorageBroker.DeleteTileAsync(maybeTile, cancellationToken);
+        }, cancellationToken);
     }
 }

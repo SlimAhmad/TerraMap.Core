@@ -1,9 +1,17 @@
 <Solution>
   <Folder Name="/Documentation/">
     <File Path="README.md" />
+    <File Path="CHANGELOG.md" />
+    <File Path="Documentation/SupportMatrix.md" />
     <File Path="Documentation/Audit/RepositoryAudit.md" />
     <File Path="Documentation/Audit/KeepOrReplace.md" />
     <File Path="Documentation/Audit/RiskRegister.md" />
+  </Folder>
+  <Folder Name="/Documentation/Compliance/">
+    <File Path="Documentation/Compliance/ProviderCompliance.md" />
+  </Folder>
+  <Folder Name="/Documentation/Releases/">
+    <File Path="Documentation/Releases/ReleaseChecklist.md" />
   </Folder>
   <Folder Name="/Documentation/Decisions/">
     <File Path="Documentation/Decisions/0001-gmapnet-code-reuse.md" />
@@ -32,13 +40,34 @@
     <Project Path="TerraMap.Maui.Tests.Unit/TerraMap.Maui.Tests.Unit.csproj" />
     <Project Path="TerraMap.Maui/TerraMap.Maui.csproj" />
   </Folder>
+  <Folder Name="/TerraMap.Packages/">
+    <Project Path="TerraMap.Packages.Tests.Acceptance/TerraMap.Packages.Tests.Acceptance.csproj" />
+  </Folder>
+  <Folder Name="/TerraMap.Performance/">
+    <Project Path="TerraMap.Performance/TerraMap.Performance.csproj" />
+  </Folder>
   <Folder Name="/TerraMap.Providers/">
+    <Project Path="TerraMap.Navigation.Tests.Acceptance/TerraMap.Navigation.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Navigation.Tests.Unit/TerraMap.Navigation.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Navigation/TerraMap.Navigation.csproj" />
+    <Project Path="TerraMap.Providers.LocationFeed.Tests.Acceptance/TerraMap.Providers.LocationFeed.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.LocationFeed.Tests.Unit/TerraMap.Providers.LocationFeed.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.LocationFeed/TerraMap.Providers.LocationFeed.csproj" />
     <Project Path="TerraMap.Providers.Mapbox.Tests.Acceptance/TerraMap.Providers.Mapbox.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.Mapbox.Tests.Unit/TerraMap.Providers.Mapbox.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.Mapbox/TerraMap.Providers.Mapbox.csproj" />
+    <Project Path="TerraMap.Providers.Nominatim.Tests.Acceptance/TerraMap.Providers.Nominatim.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Nominatim.Tests.Unit/TerraMap.Providers.Nominatim.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Nominatim/TerraMap.Providers.Nominatim.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Acceptance/TerraMap.Providers.OpenStreetMap.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Unit/TerraMap.Providers.OpenStreetMap.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
+    <Project Path="TerraMap.Providers.Osrm.Tests.Acceptance/TerraMap.Providers.Osrm.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Osrm.Tests.Unit/TerraMap.Providers.Osrm.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Osrm/TerraMap.Providers.Osrm.csproj" />
+    <Project Path="TerraMap.Providers.Valhalla.Tests.Acceptance/TerraMap.Providers.Valhalla.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Valhalla.Tests.Unit/TerraMap.Providers.Valhalla.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Valhalla/TerraMap.Providers.Valhalla.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Rendering/">
     <Project Path="TerraMap.Rendering.Mapbox.Tests.Unit/TerraMap.Rendering.Mapbox.Tests.Unit.csproj" />

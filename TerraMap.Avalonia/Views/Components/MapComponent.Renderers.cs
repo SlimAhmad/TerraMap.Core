@@ -5,6 +5,7 @@
 
 using System;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Avalonia.Models.Bases;
@@ -38,6 +39,7 @@ namespace TerraMap.Avalonia.Views.Components
             var mapBase = new MapBase();
             mapBase.Bind(MapBase.InitialCameraProperty, this.GetObservable(InitialCameraProperty));
             mapBase.Bind(MapBase.ConstraintsProperty, this.GetObservable(ConstraintsProperty));
+            mapBase.Bind(AutomationProperties.NameProperty, this.GetObservable(AutomationProperties.NameProperty));
             mapBase.Ready += OnMapBaseReady;
             mapBase.Failed += OnMapBaseFailed;
             mapBase.Renderer = canvasMapRenderer;
@@ -50,6 +52,11 @@ namespace TerraMap.Avalonia.Views.Components
             var nativeMapBase = new NativeMapBase();
             nativeMapBase.Bind(NativeMapBase.InitialCameraProperty, this.GetObservable(InitialCameraProperty));
             nativeMapBase.Bind(NativeMapBase.ConstraintsProperty, this.GetObservable(ConstraintsProperty));
+
+            nativeMapBase.Bind(
+                AutomationProperties.NameProperty,
+                this.GetObservable(AutomationProperties.NameProperty));
+
             nativeMapBase.Ready += OnMapBaseReady;
             nativeMapBase.Failed += OnMapBaseFailed;
             nativeMapBase.Renderer = nativeMapRenderer;

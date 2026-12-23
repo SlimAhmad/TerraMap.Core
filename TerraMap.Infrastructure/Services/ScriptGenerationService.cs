@@ -73,6 +73,56 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - OSRM Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.Osrm.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - OSRM Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.Osrm.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Nominatim Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.Nominatim.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Nominatim Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.Nominatim.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Valhalla Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.Valhalla.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Valhalla Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.Valhalla.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Location Feed Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.LocationFeed.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Location Feed Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.LocationFeed.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Navigation Unit",
+                        command:
+                            "dotnet test TerraMap.Navigation.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Navigation Acceptance",
+                        command:
+                            "dotnet test TerraMap.Navigation.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - Mapbox Renderer Unit",
                         command:
                             "dotnet test TerraMap.Rendering.Mapbox.Tests.Unit " +
@@ -136,6 +186,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Maui Unit",
                         command:
                             "dotnet test TerraMap.Maui.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Packages Acceptance",
+                        command:
+                            "dotnet test TerraMap.Packages.Tests.Acceptance " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");
@@ -244,6 +299,44 @@ namespace TerraMap.Infrastructure.Services
             this.adotNetClient.SerializeAndWriteToFile(
                 adoPipeline: githubPipeline,
                 path: $"{WorkflowsPath}/mobile.yml");
+        }
+
+        public void GenerateReleaseScript(string dotNetVersion)
+        {
+            var githubPipeline = new GithubPipeline
+            {
+                Name = "Release",
+
+                OnEvents = new ReleaseEvents
+                {
+                    Release = new ReleaseEvent { Types = ["published"] }
+                },
+
+                Jobs = new Dictionary<string, Job>
+                {
+                    {
+                        "publish",
+                        new Job
+                        {
+                            Name = "Publish To NuGet",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            Environment = "release",
+
+                            Permissions = new Dictionary<string, string>
+                            {
+                                { "contents", "read" },
+                                { "id-token", "write" }
+                            },
+
+                            Steps = CreateReleaseSteps(dotNetVersion)
+                        }
+                    }
+                }
+            };
+
+            this.adotNetClient.SerializeAndWriteToFile(
+                adoPipeline: githubPipeline,
+                path: $"{WorkflowsPath}/release.yml");
         }
 
         public void GeneratePrLintScript()
@@ -374,6 +467,79 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Integration",
                     Run = "dotnet test TerraMap.Tests.Integration --verbosity normal"
+                }
+            ];
+        }
+
+        private static List<GithubTask> CreateReleaseSteps(string dotNetVersion)
+        {
+            return
+            [
+                new CheckoutTaskV5 { Name = "Check out" },
+
+                new SetupDotNetTaskV5
+                {
+                    Name = "Setup .Net",
+                    With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+                },
+
+                new TestTask
+                {
+                    Name = "Build",
+                    Run = "dotnet build TerraMap.slnx --configuration Release -p:Version=${GITHUB_REF_NAME#v}"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Core Unit",
+
+                    Run =
+                        "dotnet test TerraMap.Core.Tests.Unit " +
+                        "--no-build --configuration Release --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Packages Acceptance",
+
+                    Run =
+                        "dotnet test TerraMap.Packages.Tests.Acceptance " +
+                        "--no-build --configuration Release --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Pack",
+
+                    Run =
+                        "dotnet pack TerraMap.slnx --no-build --configuration Release " +
+                        "--output packages -p:Version=${GITHUB_REF_NAME#v}"
+                },
+
+                new GithubTask
+                {
+                    Name = "Log in to NuGet",
+                    Id = "login",
+                    Uses = "NuGet/login@v1",
+
+                    With = new Dictionary<string, string>
+                    {
+                        { "user", "${{ secrets.NUGET_USER }}" }
+                    }
+                },
+
+                new GithubTask
+                {
+                    Name = "Publish",
+
+                    EnvironmentVariables = new Dictionary<string, string>
+                    {
+                        { "NUGET_API_KEY", "${{ steps.login.outputs.NUGET_API_KEY }}" }
+                    },
+
+                    Run =
+                        "dotnet nuget push \"packages/*.nupkg\" --api-key \"$NUGET_API_KEY\" " +
+                        "--source https://api.nuget.org/v3/index.json --skip-duplicate"
                 }
             ];
         }

@@ -8,6 +8,12 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="!$(MSBuildProjectName.Contains('.Tests.')) And !$(MSBuildProjectName.Contains('.Samples.'))">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Exceptions, and members whose names say everything, need no comment. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
   <PropertyGroup>
     <Authors>Ahmad Salim</Authors>
     <Product>TerraMap</Product>
@@ -17,6 +23,14 @@
     <PackageProjectUrl>https://github.com/SlimAhmad/TerraMap.Core</PackageProjectUrl>
     <RepositoryUrl>https://github.com/SlimAhmad/TerraMap.Core</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+    <PackageTags>maps;gis;mapping;routing;navigation;geocoding</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
 </Project>

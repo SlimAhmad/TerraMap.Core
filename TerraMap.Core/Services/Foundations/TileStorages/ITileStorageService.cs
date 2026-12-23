@@ -16,5 +16,9 @@ namespace TerraMap.Core.Services.Foundations.TileStorages
         ValueTask<Tile> RetrieveTileByCoordinateAsync(
             TileCoordinate tileCoordinate,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Tile> RemoveTileByCoordinateAsync(
+            TileCoordinate tileCoordinate,
+            CancellationToken cancellationToken = default);
     }
 }

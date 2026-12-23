@@ -188,8 +188,9 @@ namespace TerraMap.Rendering.MapLibre.Tests.Acceptance
             // given
             var longitudes = new ConcurrentQueue<double>();
 
+            // MapLibre can report -0.00000000000002 instead of 0 for the first frame.
             this.mapLibreMapRenderer.CameraChanged += (_, arguments) =>
-                longitudes.Enqueue(arguments.Camera.Center.Longitude);
+                longitudes.Enqueue(Math.Round(arguments.Camera.Center.Longitude, digits: 9));
 
             var cameraTransition = new CameraTransition
             {
