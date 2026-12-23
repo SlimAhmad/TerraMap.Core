@@ -1,0 +1,145 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Markers.Models.Clients.Markers.Exceptions;
+using TerraMap.Markers.Models.Services.Coordinations.Markers.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Markers.Tests.Unit.Clients.Markers
+{
+    public partial class MarkerClientTests
+    {
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRemoveRouteIfValidationErrorOccursAsync()
+        {
+            // given
+            string someId = GetRandomString();
+            Xeption innerException = CreateInnerException();
+
+            var validationException =
+                new MarkerCoordinationDependencyValidationException(GetRandomString(), innerException);
+
+            var expectedMarkerClientValidationException =
+                new MarkerClientValidationException(
+                    message: "Marker client validation error occurred, fix the errors and try again.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.markerCoordinationServiceMock.Setup(service =>
+                service.RemoveRouteByMarkerIdAsync(someId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(validationException);
+
+            // when
+            ValueTask actualTask =
+                this.markerClient.RemoveRouteByMarkerIdAsync(someId, TestContext.Current.CancellationToken);
+
+            MarkerClientValidationException actualMarkerClientValidationException =
+                await Assert.ThrowsAsync<MarkerClientValidationException>(actualTask.AsTask);
+
+            // then
+            actualMarkerClientValidationException.Should().BeEquivalentTo(
+                expectedMarkerClientValidationException);
+
+            this.markerCoordinationServiceMock.Verify(service =>
+                service.RemoveRouteByMarkerIdAsync(someId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRemoveRouteIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            string someId = GetRandomString();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedMarkerClientDependencyException =
+                new MarkerClientDependencyException(
+                    message: "Marker client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.markerCoordinationServiceMock.Setup(service =>
+                service.RemoveRouteByMarkerIdAsync(someId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask actualTask =
+                this.markerClient.RemoveRouteByMarkerIdAsync(someId, TestContext.Current.CancellationToken);
+
+            MarkerClientDependencyException actualMarkerClientDependencyException =
+                await Assert.ThrowsAsync<MarkerClientDependencyException>(actualTask.AsTask);
+
+            // then
+            actualMarkerClientDependencyException.Should().BeEquivalentTo(
+                expectedMarkerClientDependencyException);
+
+            this.markerCoordinationServiceMock.Verify(service =>
+                service.RemoveRouteByMarkerIdAsync(someId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRemoveRouteIfServiceErrorOccursAsync()
+        {
+            // given
+            string someId = GetRandomString();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedMarkerClientServiceException =
+                new MarkerClientServiceException(
+                    message: "Marker client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.markerCoordinationServiceMock.Setup(service =>
+                service.RemoveRouteByMarkerIdAsync(someId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask actualTask =
+                this.markerClient.RemoveRouteByMarkerIdAsync(someId, TestContext.Current.CancellationToken);
+
+            MarkerClientServiceException actualMarkerClientServiceException =
+                await Assert.ThrowsAsync<MarkerClientServiceException>(actualTask.AsTask);
+
+            // then
+            actualMarkerClientServiceException.Should().BeEquivalentTo(
+                expectedMarkerClientServiceException);
+
+            this.markerCoordinationServiceMock.Verify(service =>
+                service.RemoveRouteByMarkerIdAsync(someId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionOnRemoveRouteIfCanceledAsync()
+        {
+            // given
+            string someId = GetRandomString();
+            var canceledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask actualTask = this.markerClient.RemoveRouteByMarkerIdAsync(someId, canceledToken);
+
+            // then
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(actualTask.AsTask);
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
+        }
+    }
+}

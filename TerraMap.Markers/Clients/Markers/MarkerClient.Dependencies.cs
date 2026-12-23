@@ -12,11 +12,16 @@ using TerraMap.Markers.Brokers.Geometries;
 using TerraMap.Markers.Brokers.Loggings;
 using TerraMap.Markers.Brokers.Maps;
 using TerraMap.Markers.Brokers.MarkerMovements;
+using TerraMap.Markers.Brokers.RouteProgresses;
 using TerraMap.Markers.Models.Configurations;
+using TerraMap.Markers.Services.Coordinations.Markers;
 using TerraMap.Markers.Services.Foundations.MarkerCameras;
 using TerraMap.Markers.Services.Foundations.MarkerLayers;
 using TerraMap.Markers.Services.Foundations.MarkerMovements;
+using TerraMap.Markers.Services.Foundations.RouteLayers;
+using TerraMap.Markers.Services.Foundations.RouteProgresses;
 using TerraMap.Markers.Services.Orchestrations.Markers;
+using TerraMap.Markers.Services.Orchestrations.Routes;
 
 namespace TerraMap.Markers.Clients.Markers
 {
@@ -43,6 +48,7 @@ namespace TerraMap.Markers.Clients.Markers
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
             services.AddSingleton<IMarkerMovementBroker, MarkerMovementBroker>();
+            services.AddSingleton<IRouteProgressBroker, RouteProgressBroker>();
             services.AddSingleton<IMapBroker, MapBroker>();
         }
 
@@ -51,7 +57,11 @@ namespace TerraMap.Markers.Clients.Markers
             services.AddTransient<IMarkerMovementService, MarkerMovementService>();
             services.AddTransient<IMarkerLayerService, MarkerLayerService>();
             services.AddTransient<IMarkerCameraService, MarkerCameraService>();
+            services.AddTransient<IRouteProgressService, RouteProgressService>();
+            services.AddTransient<IRouteLayerService, RouteLayerService>();
             services.AddTransient<IMarkerOrchestrationService, MarkerOrchestrationService>();
+            services.AddTransient<IRouteOrchestrationService, RouteOrchestrationService>();
+            services.AddTransient<IMarkerCoordinationService, MarkerCoordinationService>();
         }
     }
 }

@@ -25,11 +25,11 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             // then
             isStoppedByUser.Should().BeFalse();
 
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.StopFollowingAsync(TestContext.Current.CancellationToken),
                     Times.Once);
 
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
     }
 }

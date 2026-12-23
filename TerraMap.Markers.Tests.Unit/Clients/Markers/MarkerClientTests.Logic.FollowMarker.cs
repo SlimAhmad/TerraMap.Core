@@ -30,7 +30,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                 stoppedSource.TrySetResult();
             };
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.FollowMarkerAsync(
                     inputMarkerCamera,
                     It.IsAny<Action>(),
@@ -47,18 +47,18 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             // then
             stopCount.Should().Be(1);
 
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.FollowMarkerAsync(
                     inputMarkerCamera,
                     It.IsAny<Action>(),
                     TestContext.Current.CancellationToken),
                         Times.Once);
 
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -68,7 +68,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             var someMarkerCamera = new MarkerCamera();
             await this.markerClient.FollowMarkerAsync(someMarkerCamera, TestContext.Current.CancellationToken);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(new Exception(GetRandomString()));
 
@@ -76,7 +76,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             await this.markerClient.DisposeAsync();
 
             // then
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
         }

@@ -20,11 +20,11 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             await this.markerClient.RemoveMarkerByIdAsync(inputId, TestContext.Current.CancellationToken);
 
             // then
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.RemoveMarkerByIdAsync(inputId, TestContext.Current.CancellationToken),
                     Times.Once);
 
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
     }
 }
