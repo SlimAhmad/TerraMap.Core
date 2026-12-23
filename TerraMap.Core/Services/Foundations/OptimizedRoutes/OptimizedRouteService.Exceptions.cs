@@ -25,6 +25,10 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOptimizedRouteRequestException);
             }
+            catch (InvalidOptimizedRouteRequestException invalidOptimizedRouteRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidOptimizedRouteRequestException);
+            }
         }
 
         private async ValueTask<OptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
