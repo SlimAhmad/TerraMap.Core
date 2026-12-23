@@ -11,11 +11,14 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.NavigationSessions.Exceptions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Navigation.Models.Configurations;
+using TerraMap.Navigation.Models.Services.Coordinations.Trips.Exceptions;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
 using TerraMap.Navigation.Services.Coordinations.Trips;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Navigation.Tests.Unit
 {
@@ -155,6 +158,52 @@ namespace TerraMap.Navigation.Tests.Unit
                     Times.Once);
 
             this.tripCoordinationServiceMock.VerifyNoOtherCalls();
+        }
+
+        public static TheoryData<Xeption, Type> TripCoordinationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new TripCoordinationDependencyValidationException(GetRandomString(), innerException),
+                    typeof(INavigationProviderValidationException)
+                },
+                {
+                    new TripCoordinationDependencyException(GetRandomString(), innerException),
+                    typeof(INavigationProviderDependencyException)
+                },
+                {
+                    new TripCoordinationServiceException(GetRandomString(), innerException),
+                    typeof(INavigationProviderServiceException)
+                }
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(TripCoordinationExceptions))]
+        public async Task ShouldThrowProviderExceptionIfServiceFailsAsync(
+            Xeption tripCoordinationException,
+            Type expectedExceptionType)
+        {
+            // given
+            this.tripCoordinationServiceMock.Setup(service =>
+                service.AdvanceTripByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(tripCoordinationException);
+
+            // when
+            ValueTask<NavigationProgress> getNavigationProgressTask =
+                this.managedNavigationProvider.GetNavigationProgressAsync(
+                    navigationSessionId: Guid.NewGuid(),
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getNavigationProgressTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(tripCoordinationException.InnerException);
         }
 
         private static NavigationConfiguration CreateNavigationConfiguration()
