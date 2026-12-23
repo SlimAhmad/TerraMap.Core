@@ -34,5 +34,12 @@ namespace TerraMap.Navigation.Brokers.TripStorages
 
             return trip;
         }
+
+        public async ValueTask<Trip> DeleteTripAsync(Trip trip, CancellationToken cancellationToken = default)
+        {
+            this.trips.TryRemove(trip.Id, out _);
+
+            return trip;
+        }
     }
 }
