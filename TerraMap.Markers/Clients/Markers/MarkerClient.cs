@@ -51,12 +51,68 @@ namespace TerraMap.Markers.Clients.Markers
         public ValueTask AddOrModifyMarkersAsync(
             List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatchAsync(async () =>
+        {
+            bool hasMovingMarkers =
+                await this.markerOrchestrationService.AddOrModifyMarkersAsync(markers, cancellationToken);
+
+            if (hasMovingMarkers && this.isMoving is false)
+            {
+                this.isMoving = true;
+                this.movementTask = MoveMarkersAsync(this.movementCancellationTokenSource.Token);
+            }
+        },
+        cancellationToken);
 
         public ValueTask RemoveMarkerByIdAsync(string markerId, CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatchAsync(async () =>
+        {
+            await this.markerOrchestrationService.RemoveMarkerByIdAsync(markerId, cancellationToken);
+        },
+        cancellationToken);
 
-        public ValueTask DisposeAsync() =>
-            throw new NotImplementedException();
+        public async ValueTask DisposeAsync()
+        {
+            await this.movementCancellationTokenSource.CancelAsync();
+            await this.movementTask;
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        /// Draws the moving markers until all of them have arrived. Only one of these runs at a time.
+        /// </summary>
+        private async Task MoveMarkersAsync(CancellationToken cancellationToken)
+        {
+            using var frameTimer = new PeriodicTimer(this.frameDuration);
+
+            try
+            {
+                while (this.isMoving && await frameTimer.WaitForNextTickAsync(cancellationToken))
+                {
+                    await RefreshMarkersAsync(cancellationToken);
+                }
+            }
+            catch (OperationCanceledException)
+            { }
+        }
+
+        private async ValueTask RefreshMarkersAsync(CancellationToken cancellationToken)
+        {
+            await this.markerSemaphore.WaitAsync(cancellationToken);
+
+            try
+            {
+                this.isMoving = await this.markerOrchestrationService.RefreshMarkersAsync(cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // The service has logged it. The next change of a marker starts the movement again.
+                this.isMoving = false;
+            }
+            finally
+            {
+                this.markerSemaphore.Release();
+            }
+        }
     }
 }
