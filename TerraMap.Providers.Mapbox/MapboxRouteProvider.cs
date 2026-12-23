@@ -66,11 +66,11 @@ namespace TerraMap.Providers.Mapbox
         public RouteCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<Route>> GetRoutesAsync(
+        public async ValueTask<List<Route>> GetRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.mapboxRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
         }
 
         /// <summary>
