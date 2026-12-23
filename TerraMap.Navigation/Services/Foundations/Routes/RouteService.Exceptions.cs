@@ -82,6 +82,16 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
 
                 throw await CreateAndLogDependencyExceptionAsync(failedRouteDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedRouteServiceException =
+                    new FailedRouteServiceException(
+                        message: "Failed route service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedRouteServiceException);
+            }
         }
 
         private async ValueTask<RouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -121,6 +131,19 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             await this.loggingBroker.LogErrorAsync(routeDependencyException);
 
             return routeDependencyException;
+        }
+
+        private async ValueTask<RouteServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var routeServiceException =
+                new RouteServiceException(
+                    message: "Route service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(routeServiceException);
+
+            return routeServiceException;
         }
     }
 }
