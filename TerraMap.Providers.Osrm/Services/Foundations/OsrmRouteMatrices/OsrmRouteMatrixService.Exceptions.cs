@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRouteMatrices.Exceptions;
@@ -18,11 +20,26 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
         private delegate ValueTask<RouteMatrix> ReturningRouteMatrixFunction();
 
         private async ValueTask<RouteMatrix> TryCatch(
-            ReturningRouteMatrixFunction returningRouteMatrixFunction)
+            ReturningRouteMatrixFunction returningRouteMatrixFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningRouteMatrixFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutOsrmRouteMatrixException =
+                    new TimeoutOsrmRouteMatrixException(
+                        message: "Failed OSRM route matrix timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutOsrmRouteMatrixException);
             }
             catch (NullOsrmRouteMatrixRequestException nullOsrmRouteMatrixRequestException)
             {
