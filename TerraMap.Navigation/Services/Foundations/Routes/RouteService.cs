@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,11 +23,17 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Route>> RetrieveRoutesAsync(
+        public async ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            RouteCapabilities routeCapabilities =
+                await this.routeBroker.GetRouteCapabilitiesAsync(cancellationToken);
+
+            List<Route> routes =
+                await this.routeBroker.GetRoutesAsync(routeRequest, cancellationToken);
+
+            return routes;
         }
     }
 }
