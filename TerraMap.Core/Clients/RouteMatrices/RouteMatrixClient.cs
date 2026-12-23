@@ -23,7 +23,19 @@ namespace TerraMap.Core.Clients.RouteMatrices
             RouteMatrixRequest routeMatrixRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(routeMatrixService =>
+                routeMatrixService.RetrieveRouteMatrixAsync(routeMatrixRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IRouteMatrixService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IRouteMatrixService routeMatrixService =
+                serviceScope.ServiceProvider.GetRequiredService<IRouteMatrixService>();
+
+            return await returningFunction(routeMatrixService);
         }
     }
 }
