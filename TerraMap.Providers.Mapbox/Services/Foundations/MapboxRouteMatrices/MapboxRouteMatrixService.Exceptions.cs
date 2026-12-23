@@ -25,6 +25,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxRouteMatrixRequestException);
             }
+            catch (InvalidMapboxRouteMatrixRequestException invalidMapboxRouteMatrixRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidMapboxRouteMatrixRequestException);
+            }
         }
 
         private async ValueTask<MapboxRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
