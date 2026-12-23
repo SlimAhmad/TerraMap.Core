@@ -31,6 +31,8 @@ namespace TerraMap.Samples.Maui.Views.Pages
                 Zoom = 11
             };
 
+            PickupPin.Moved += (_, _) => PickupPopup.IsOpen = false;
+            PickupPin.Chosen += (_, eventArgs) => AskToConfirm(eventArgs.Coordinate);
             Map.Ready += OnMapReady;
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
             Map.MapViewService = mapViewService;
@@ -53,6 +55,23 @@ namespace TerraMap.Samples.Maui.Views.Pages
                 ShowFailure(exception);
             }
         }
+
+        // An app would look up the address of the coordinate here.
+        private void AskToConfirm(Coordinate coordinate)
+        {
+            PickupPopup.Coordinate = coordinate;
+            PickupPopup.IsOpen = true;
+            ShowPickup(action: "Chosen", coordinate);
+        }
+
+        private void ConfirmPickup(object sender, EventArgs eventArgs)
+        {
+            PickupPopup.IsOpen = false;
+            ShowPickup(action: "Confirmed", PickupPin.Coordinate);
+        }
+
+        private void ShowPickup(string action, Coordinate coordinate) =>
+            Status.Text = $"{action}: {coordinate.Latitude:F5}, {coordinate.Longitude:F5}";
 
         private void ShowFailure(Exception exception) =>
             Status.Text = (exception.InnerException ?? exception).Message;
