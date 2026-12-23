@@ -16,6 +16,8 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
     internal partial class OsrmMatchedRouteService
     {
         private const string SuccessCode = "Ok";
+        private const string NoMatchCode = "NoMatch";
+        private const string NoSegmentCode = "NoSegment";
         private const double DefaultRadiusInMeters = 5;
 
         private static string MapToOsrmCoordinates(IEnumerable<Coordinate> coordinates)

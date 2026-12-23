@@ -5,6 +5,7 @@
 
 using System.Collections.Generic;
 using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmMatchedRoutes.Exceptions;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
@@ -26,6 +27,16 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             Validate(
                 (Rule: IsInvalid(matchedRouteRequest.Points),
                     Parameter: nameof(MatchedRouteRequest.Points)));
+        }
+
+        private static void ValidateOsrmMatchResponse(OsrmMatchResponse osrmMatchResponse)
+        {
+            if (osrmMatchResponse.Code is not (SuccessCode or NoMatchCode or NoSegmentCode))
+            {
+                throw new RejectedOsrmMatchedRouteException(
+                    message: "OSRM matched route request was rejected by the server: " +
+                        $"{osrmMatchResponse.Code} {osrmMatchResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<TracePoint> tracePoints) => new

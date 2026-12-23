@@ -30,6 +30,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidOsrmMatchedRouteRequestException);
             }
+            catch (RejectedOsrmMatchedRouteException rejectedOsrmMatchedRouteException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOsrmMatchedRouteException);
+            }
         }
 
         private async ValueTask<OsrmMatchedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -43,6 +47,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             await this.loggingBroker.LogErrorAsync(osrmMatchedRouteValidationException);
 
             return osrmMatchedRouteValidationException;
+        }
+
+        private async ValueTask<OsrmMatchedRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var osrmMatchedRouteDependencyValidationException =
+                new OsrmMatchedRouteDependencyValidationException(
+                    message: "OSRM matched route dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(osrmMatchedRouteDependencyValidationException);
+
+            return osrmMatchedRouteDependencyValidationException;
         }
     }
 }

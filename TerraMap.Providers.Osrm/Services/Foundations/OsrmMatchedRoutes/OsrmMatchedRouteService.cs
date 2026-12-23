@@ -42,6 +42,8 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
                     radiuses: MapToOsrmRadiuses(tracePoints),
                     cancellationToken);
 
+            ValidateOsrmMatchResponse(osrmMatchResponse);
+
             return MapToMatchedRoutes(osrmMatchResponse);
         });
     }
