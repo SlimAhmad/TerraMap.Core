@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimAddresses.Exceptions;
@@ -30,6 +32,18 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidNominatimAddressRequestException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is HttpStatusCode.BadRequest
+                    or HttpStatusCode.UnprocessableEntity)
+            {
+                var rejectedNominatimAddressException =
+                    new RejectedNominatimAddressException(
+                        message: "Nominatim address request was rejected by the server, fix the errors and try again.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedNominatimAddressException);
+            }
         }
 
         private async ValueTask<NominatimAddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -43,6 +57,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
             await this.loggingBroker.LogErrorAsync(nominatimAddressValidationException);
 
             return nominatimAddressValidationException;
+        }
+
+        private async ValueTask<NominatimAddressDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var nominatimAddressDependencyValidationException =
+                new NominatimAddressDependencyValidationException(
+                    message: "Nominatim address dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(nominatimAddressDependencyValidationException);
+
+            return nominatimAddressDependencyValidationException;
         }
     }
 }
