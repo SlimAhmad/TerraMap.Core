@@ -63,6 +63,14 @@ namespace TerraMap.Core.Clients.MatchedRoutes
                 throw CreateMatchedRouteClientDependencyException(
                     matchedRouteServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateMatchedRouteClientServiceException(exception);
+            }
         }
 
         private static MatchedRouteClientValidationException CreateMatchedRouteClientValidationException(
@@ -81,6 +89,17 @@ namespace TerraMap.Core.Clients.MatchedRoutes
                 message: "Matched route client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static MatchedRouteClientServiceException CreateMatchedRouteClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new MatchedRouteClientServiceException(
+                message: "Matched route client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
