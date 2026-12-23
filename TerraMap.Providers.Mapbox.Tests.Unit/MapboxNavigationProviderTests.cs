@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -51,6 +52,35 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxTripOrchestrationServiceMock.Verify(service =>
                 service.StartTripAsync(inputNavigationRequest, cancellationToken),
+                    Times.Once);
+
+            this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldGetNavigationProgressAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Guid inputNavigationSessionId = Guid.NewGuid();
+            NavigationProgress returnedValue = new Filler<NavigationProgress>().WithDates().Create();
+            NavigationProgress expectedValue = returnedValue.DeepClone();
+
+            this.mapboxTripOrchestrationServiceMock.Setup(service =>
+                service.GuideTripByIdAsync(inputNavigationSessionId, cancellationToken))
+                    .ReturnsAsync(returnedValue);
+
+            // when
+            NavigationProgress actualValue =
+                await this.mapboxNavigationProvider.GetNavigationProgressAsync(
+                    inputNavigationSessionId,
+                    cancellationToken);
+
+            // then
+            actualValue.Should().BeEquivalentTo(expectedValue);
+
+            this.mapboxTripOrchestrationServiceMock.Verify(service =>
+                service.GuideTripByIdAsync(inputNavigationSessionId, cancellationToken),
                     Times.Once);
 
             this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
