@@ -12,7 +12,9 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.Routes.Exceptions;
 using TerraMap.Providers.Valhalla.Models.Configurations;
+using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaRoutes.Exceptions;
 using TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit
         {
             this.valhallaRouteServiceMock = new Mock<IValhallaRouteService>();
             this.valhallaRouteProvider = new ValhallaRouteProvider(this.valhallaRouteServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new ValhallaRouteValidationException(GetRandomString(), innerException),
+                    typeof(IRouteProviderValidationException)
+                },
+                {
+                    new ValhallaRouteDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IRouteProviderValidationException)
+                },
+                {
+                    new ValhallaRouteDependencyException(GetRandomString(), innerException),
+                    typeof(IRouteProviderDependencyException)
+                },
+                {
+                    new ValhallaRouteServiceException(GetRandomString(), innerException),
+                    typeof(IRouteProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit
                     Times.Once);
 
             this.valhallaRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            RouteRequest someRouteRequest = new Filler<RouteRequest>().Create();
+
+            this.valhallaRouteServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> getRoutesTask =
+                this.valhallaRouteProvider.GetRoutesAsync(someRouteRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getRoutesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
