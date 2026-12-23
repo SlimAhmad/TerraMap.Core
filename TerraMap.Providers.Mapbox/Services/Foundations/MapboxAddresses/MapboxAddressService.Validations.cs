@@ -5,6 +5,7 @@
 
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxAddresses.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
@@ -28,6 +29,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
                     Parameter: nameof(AddressRequest.Query)),
 
                 (Rule: IsInvalid(addressRequest.Bounds), Parameter: nameof(AddressRequest.Bounds)));
+        }
+
+        private static void ValidateMapboxFeatureResponse(MapboxFeatureResponse mapboxFeatureResponse)
+        {
+            if (mapboxFeatureResponse.Features is null)
+            {
+                throw new RejectedMapboxAddressException(
+                    message: "Mapbox address request was rejected by the server: " +
+                        mapboxFeatureResponse.Message);
+            }
         }
 
         private static dynamic IsInvalid(string query, Coordinate coordinate) => new

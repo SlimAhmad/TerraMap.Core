@@ -42,6 +42,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
                     addressRequest.Language,
                     cancellationToken);
 
+            ValidateMapboxFeatureResponse(mapboxFeatureResponse);
+
             return mapboxFeatureResponse.Features.Select(MapToAddress).ToList();
         });
     }
