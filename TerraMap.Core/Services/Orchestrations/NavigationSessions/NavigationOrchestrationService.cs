@@ -75,9 +75,14 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
 
         public ValueTask<NavigationProgress> RetrieveNavigationProgressAsync(
             Guid navigationSessionId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.navigationSessionProcessingService.RetrieveNavigationProgressAsync(
+                navigationSessionId,
+                cancellationToken);
+        }, cancellationToken);
     }
 }
