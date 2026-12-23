@@ -5,6 +5,7 @@
 
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Places;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaces.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
@@ -26,6 +27,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             Validate(
                 (Rule: IsInvalid(placeRequest.Query), Parameter: nameof(PlaceRequest.Query)),
                 (Rule: IsInvalid(placeRequest.Bounds), Parameter: nameof(PlaceRequest.Bounds)));
+        }
+
+        private static void ValidateMapboxFeatureResponse(MapboxFeatureResponse mapboxFeatureResponse)
+        {
+            if (mapboxFeatureResponse.Features is null)
+            {
+                throw new RejectedMapboxPlaceException(
+                    message: "Mapbox place request was rejected by the server: " +
+                        mapboxFeatureResponse.Message);
+            }
         }
 
         private static dynamic IsInvalid(string query) => new

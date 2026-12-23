@@ -37,6 +37,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
                     MapToMapboxSearch(placeRequest),
                     cancellationToken);
 
+            ValidateMapboxFeatureResponse(mapboxFeatureResponse);
+
             return mapboxFeatureResponse.Features.Select(MapToPlace).ToList();
         });
     }

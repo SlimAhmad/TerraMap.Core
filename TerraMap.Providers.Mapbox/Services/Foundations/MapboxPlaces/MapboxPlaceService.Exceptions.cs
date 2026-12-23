@@ -30,6 +30,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxPlaceRequestException);
             }
+            catch (RejectedMapboxPlaceException rejectedMapboxPlaceException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxPlaceException);
+            }
         }
 
         private async ValueTask<MapboxPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -43,6 +47,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             await this.loggingBroker.LogErrorAsync(mapboxPlaceValidationException);
 
             return mapboxPlaceValidationException;
+        }
+
+        private async ValueTask<MapboxPlaceDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var mapboxPlaceDependencyValidationException =
+                new MapboxPlaceDependencyValidationException(
+                    message: "Mapbox place dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxPlaceDependencyValidationException);
+
+            return mapboxPlaceDependencyValidationException;
         }
     }
 }
