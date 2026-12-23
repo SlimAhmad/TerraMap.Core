@@ -61,6 +61,9 @@ namespace TerraMap.Rendering.MapLibre
         public event EventHandler Invalidated;
 
         /// <inheritdoc />
+        public event EventHandler PlacesMoved;
+
+        /// <inheritdoc />
         public string Name => "MapLibre";
 
         /// <inheritdoc />
@@ -217,6 +220,15 @@ namespace TerraMap.Rendering.MapLibre
                         sceneFeature.Coordinate));
             }
         });
+
+        /// <inheritdoc />
+        public ValueTask<ScreenPoint?> RetrieveScreenPointAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken));
+        }
 
         /// <inheritdoc />
         public ValueTask<Coordinate> RetrieveCoordinateAsync(

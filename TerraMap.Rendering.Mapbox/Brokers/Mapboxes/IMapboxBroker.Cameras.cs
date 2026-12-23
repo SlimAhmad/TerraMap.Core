@@ -22,5 +22,9 @@ namespace TerraMap.Rendering.Mapbox.Brokers.Mapboxes
         ValueTask<Coordinate> SelectCoordinateAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default);
+
+        ValueTask<ScreenPoint> SelectScreenPointAsync(
+            Coordinate coordinate,
+            CancellationToken cancellationToken = default);
     }
 }
