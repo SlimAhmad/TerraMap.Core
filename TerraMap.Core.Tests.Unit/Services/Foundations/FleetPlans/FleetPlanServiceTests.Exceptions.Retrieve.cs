@@ -198,5 +198,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateRandomFleetPlanRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedFleetPlanServiceException =
+                new FailedFleetPlanServiceException(
+                    message: "Failed fleet plan service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedFleetPlanServiceException =
+                new FleetPlanServiceException(
+                    message: "Fleet plan service error occurred, contact support.",
+                    innerException: failedFleetPlanServiceException);
+
+            SetupCapabilities(CreateFleetPlanCapabilities());
+
+            this.fleetPlanBrokerMock.Setup(broker =>
+                broker.GetFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanService.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            FleetPlanServiceException actualFleetPlanServiceException =
+                await Assert.ThrowsAsync<FleetPlanServiceException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualFleetPlanServiceException.Should().BeEquivalentTo(
+                expectedFleetPlanServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedFleetPlanServiceException))),
+                        Times.Once);
+
+            this.fleetPlanBrokerMock.Verify(broker =>
+                broker.GetFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
