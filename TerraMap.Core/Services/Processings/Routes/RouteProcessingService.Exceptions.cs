@@ -30,6 +30,16 @@ namespace TerraMap.Core.Services.Processings.Routes
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     routeDependencyValidationException.InnerException as Xeption);
             }
+            catch (RouteDependencyException routeDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    routeDependencyException.InnerException as Xeption);
+            }
+            catch (RouteServiceException routeServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    routeServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<RouteProcessingDependencyValidationException>
@@ -43,6 +53,19 @@ namespace TerraMap.Core.Services.Processings.Routes
             await this.loggingBroker.LogErrorAsync(routeProcessingDependencyValidationException);
 
             return routeProcessingDependencyValidationException;
+        }
+
+        private async ValueTask<RouteProcessingDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var routeProcessingDependencyException =
+                new RouteProcessingDependencyException(
+                    message: "Route processing dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(routeProcessingDependencyException);
+
+            return routeProcessingDependencyException;
         }
     }
 }
