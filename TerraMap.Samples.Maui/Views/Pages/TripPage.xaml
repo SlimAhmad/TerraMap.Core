@@ -148,9 +148,9 @@
                 MinimumWidthRequest="110"
                 Text="Re-center" />
             <Label
+                x:Name="SourceCredit"
                 Grid.Row="3"
                 FontSize="12"
-                Text="Routes: OSRM. Search: Nominatim. © OpenStreetMap contributors. For trying out only: watch the road."
                 TextColor="#5F5F5F"
                 VerticalOptions="Center" />
             <Button

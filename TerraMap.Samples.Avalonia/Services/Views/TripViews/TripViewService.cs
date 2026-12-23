@@ -45,8 +45,14 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             this.locationBroker = locationBroker;
             this.navigationBroker = navigationBroker;
             this.placeBroker = placeBroker;
-            var markerConfiguration = new MarkerConfiguration();
-            markerConfiguration.MovementDuration = movementDuration;
+
+            var markerConfiguration = new MarkerConfiguration
+            {
+                RouteLayerOrder = RouteOrder,
+                MovementDuration = movementDuration,
+                FramesPerSecond = 60
+            };
+
             this.markerClient = new MarkerClient(mapRenderer, markerConfiguration);
         }
 
@@ -66,7 +72,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             await AddMapLayersAsync();
             this.locationBroker.LocationChanged += OnLocationChanged;
-            this.mapRenderer.CameraChanged += OnCameraChanged;
+            this.markerClient.FollowingStopped += OnFollowingStopped;
             await this.locationBroker.StartListeningAsync();
         }
 
@@ -105,6 +111,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             {
                 this.tripCancellationTokenSource = null;
                 this.isSimulated = false;
+                await this.markerClient.StopFollowingAsync();
             }
         }
 
@@ -116,20 +123,22 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             Stop();
             this.previewCancellationTokenSource?.Cancel();
             this.locationBroker.LocationChanged -= OnLocationChanged;
-            this.mapRenderer.CameraChanged -= OnCameraChanged;
-            await this.cameraCancellationTokenSource.CancelAsync();
+            this.markerClient.FollowingStopped -= OnFollowingStopped;
             await this.markerClient.DisposeAsync();
         }
 
         private async ValueTask GuideAsync(CancellationToken cancellationToken)
         {
-            StartFollowing();
             ShowTrip(TripStage.FindingRoute, title: "Finding the route", detail: string.Empty);
 
             if (this.isSimulated)
             {
                 await UseLocationAsync(CreateSimulatedLocation(StartCoordinate));
             }
+
+            // Following the car starts after the map has come close to it.
+            Task cameraTask = Task.Delay(locationInterval, cancellationToken);
+            await ShowCameraAsync(StartCoordinate, DrivingZoom);
 
             NavigationSession trip = await this.navigationBroker.StartTripAsync(
                 this.destination.Coordinate,
@@ -145,6 +154,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             try
             {
                 await ShowRouteAsync(trip.Route.Path.Coordinates);
+                await cameraTask;
+                await FollowCarAsync();
 
                 if (this.isSimulated)
                 {

@@ -160,11 +160,11 @@
                 Content="Re-center"
                 IsVisible="False" />
             <TextBlock
+                x:Name="SourceCredit"
                 Grid.Row="3"
                 VerticalAlignment="Center"
                 FontSize="12"
                 Foreground="#5F5F5F"
-                Text="Routes: OSRM. Search: Nominatim. © OpenStreetMap contributors. For trying out only: watch the road."
                 TextWrapping="Wrap" />
             <Button
                 x:Name="StartOrStop"
