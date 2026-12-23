@@ -11,6 +11,8 @@ using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
+using TerraMap.Rendering.Mapbox.Models.Services.Foundations.MapTiles.Exceptions;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 using Xeptions;
 
@@ -83,6 +85,32 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Orchestrations.Maps
 
             // then
             actualSceneTileResponse.IsSuccessful.Should().BeFalse();
+            actualSceneTileResponse.Content.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task ShouldAnswerTileRequestWithNothingIfServerHasNoTileAsync()
+        {
+            // given
+            SceneTileRequest sceneTileRequest = CreateRandomSceneTileRequest();
+
+            var mapTileDependencyValidationException =
+                new MapTileDependencyValidationException(
+                    message: GetRandomString(),
+                    innerException: new NotFoundTileException(message: GetRandomString()));
+
+            this.mapTileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<TileCoordinate>(),
+                    It.IsAny<CancellationToken>()))
+                        .ThrowsAsync(mapTileDependencyValidationException);
+
+            // when
+            SceneTileResponse actualSceneTileResponse = await RequestTileAsync(sceneTileRequest);
+
+            // then
+            actualSceneTileResponse.IsSuccessful.Should().BeTrue();
             actualSceneTileResponse.Content.Should().BeNull();
         }
 
