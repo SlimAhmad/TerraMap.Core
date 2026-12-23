@@ -11,6 +11,7 @@ namespace TerraMap.Providers.Valhalla.Models.Brokers.Valhallas
     {
         public List<ValhallaLocation> Locations { get; set; }
         public string Costing { get; set; }
+        public ValhallaCostingOptions CostingOptions { get; set; }
         public int Alternates { get; set; }
         public string Language { get; set; }
         public string Format { get; set; }

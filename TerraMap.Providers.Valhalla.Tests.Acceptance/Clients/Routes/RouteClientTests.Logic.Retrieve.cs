@@ -94,6 +94,45 @@ namespace TerraMap.Providers.Valhalla.Tests.Acceptance.Clients.Routes
         }
 
         [Fact]
+        public async Task ShouldSendTruckLimitsAsync()
+        {
+            // given
+            const string truckRequestJson = """
+                {
+                  "locations": [{ "lat": 43.7384, "lon": 7.4246 }, { "lat": 43.7311, "lon": 7.4197 }],
+                  "costing": "truck",
+                  "costing_options": {
+                    "truck": { "height": 3.8, "weight": 30, "axle_load": 10, "hazmat": false }
+                  },
+                  "alternates": 2,
+                  "language": "fr-FR",
+                  "format": "osrm",
+                  "shape_format": "geojson"
+                }
+                """;
+
+            RouteRequest truckRouteRequest = CreateRouteRequest();
+            truckRouteRequest.Profile = RouteProfile.Trucking;
+
+            truckRouteRequest.Vehicle = new RouteVehicle
+            {
+                HeightInMeters = 3.8,
+                WeightInTonnes = 30,
+                AxleLoadInTonnes = 10
+            };
+
+            SetupResponse(CreateJsonResponse(HttpStatusCode.OK, RoutesJson), truckRequestJson);
+
+            // when
+            List<Route> actualRoutes = await this.terraMapClient.RouteClient.RetrieveRoutesAsync(
+                truckRouteRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRoutes.Should().HaveCount(2);
+        }
+
+        [Fact]
         public async Task ShouldSendNameOfLibraryIfAppGivesNoneAsync()
         {
             // given

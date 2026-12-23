@@ -111,6 +111,17 @@ namespace TerraMap.Providers.Mapbox
             {
                 Profiles = [RouteProfile.Driving, RouteProfile.Cycling, RouteProfile.Walking],
                 MaximumWaypointCount = 25,
+
+                VehicleLimits = new Dictionary<RouteProfile, List<RouteVehicleLimit>>
+                {
+                    [RouteProfile.Driving] =
+                    [
+                        RouteVehicleLimit.Height,
+                        RouteVehicleLimit.Width,
+                        RouteVehicleLimit.Weight
+                    ]
+                },
+
                 IsAlternativesSupported = true,
                 Attribution = mapboxConfiguration.Attribution
             };
