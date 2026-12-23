@@ -8,23 +8,29 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using TerraMap.Core.Brokers.Addresses;
 using TerraMap.Core.Brokers.Capabilities;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Brokers.Places;
 using TerraMap.Core.Brokers.Routes;
 using TerraMap.Core.Brokers.TileMemoryCaches;
 using TerraMap.Core.Brokers.Tiles;
 using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.Routes;
 using TerraMap.Core.Clients.Tiles;
 using TerraMap.Core.Models.Configurations;
+using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Foundations.Routes;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
+using TerraMap.Core.Services.Orchestrations.Places;
 using TerraMap.Core.Services.Orchestrations.Tiles;
 using TerraMap.Core.Services.Processings.Routes;
 
@@ -54,6 +60,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             this.serviceProvider = ConfigureDependencies(terraMapConfiguration);
             CapabilityClient = this.serviceProvider.GetRequiredService<ICapabilityClient>();
             RouteClient = this.serviceProvider.GetRequiredService<IRouteClient>();
+            PlaceClient = this.serviceProvider.GetRequiredService<IPlaceClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
         }
 
@@ -62,6 +69,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public IRouteClient RouteClient { get; }
+
+        /// <inheritdoc />
+        public IPlaceClient PlaceClient { get; }
 
         /// <inheritdoc />
         public ITileClient TileClient { get; }
@@ -108,14 +118,26 @@ namespace TerraMap.Core.Clients.TerraMaps
             {
                 services.AddSingleton(terraMapConfiguration.RouteProvider);
             }
+
+            if (terraMapConfiguration.AddressProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.AddressProvider);
+            }
+
+            if (terraMapConfiguration.PlaceProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.PlaceProvider);
+            }
         }
 
         private static void RegisterBrokers(IServiceCollection services)
         {
+            services.AddTransient<IAddressBroker, AddressBroker>();
             services.AddTransient<ICapabilityBroker, CapabilityBroker>();
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
+            services.AddTransient<IPlaceBroker, PlaceBroker>();
             services.AddTransient<IRouteBroker, RouteBroker>();
             services.AddTransient<ITileBroker, TileBroker>();
             services.AddSingleton<ITileMemoryCacheBroker, TileMemoryCacheBroker>();
@@ -138,15 +160,20 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         private static void RegisterFoundationServices(IServiceCollection services)
         {
+            services.AddTransient<IAddressService, AddressService>();
             services.AddTransient<ICapabilityService, CapabilityService>();
+            services.AddTransient<IPlaceService, PlaceService>();
             services.AddTransient<IRouteService, RouteService>();
             services.AddTransient<ITileMemoryCacheService, TileMemoryCacheService>();
             services.AddTransient<ITileService, TileService>();
             services.AddTransient<ITileStorageService, TileStorageService>();
         }
 
-        private static void RegisterOrchestrationServices(IServiceCollection services) =>
+        private static void RegisterOrchestrationServices(IServiceCollection services)
+        {
+            services.AddTransient<IPlaceOrchestrationService, PlaceOrchestrationService>();
             services.AddTransient<ITileOrchestrationService, TileOrchestrationService>();
+        }
 
         private static void RegisterProcessingServices(IServiceCollection services) =>
             services.AddTransient<IRouteProcessingService, RouteProcessingService>();
@@ -154,6 +181,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         private static void RegisterClients(IServiceCollection services)
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
+            services.AddSingleton<IPlaceClient, PlaceClient>();
             services.AddSingleton<IRouteClient, RouteClient>();
             services.AddSingleton<ITileClient, TileClient>();
         }
