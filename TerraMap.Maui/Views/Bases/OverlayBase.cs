@@ -51,6 +51,10 @@ namespace TerraMap.Maui.Views.Bases
             HorizontalOptions = LayoutOptions.Start;
             VerticalOptions = LayoutOptions.Start;
             this.overlayTracker = new OverlayTracker(action => Dispatcher.Dispatch(action));
+            this.overlayTracker.PointChanged += (_, _) => ShowPlace();
+            this.overlayTracker.Moved += (_, eventArgs) => OnMoved(eventArgs);
+            SizeChanged += (_, _) => ShowPlace();
+            ShowPlace();
         }
 
         /// <summary>
@@ -109,8 +113,18 @@ namespace TerraMap.Maui.Views.Bases
         protected virtual void OnRendererChanged(IOverlayMapRenderer oldRenderer, IOverlayMapRenderer newRenderer) =>
             this.overlayTracker.UseRenderer(newRenderer);
 
+        // MAUI measures only what is visible, so the content is transparent until its size is known.
         private void ShowPlace()
         {
+            ScreenPoint? place = this.overlayTracker.Point;
+            IsVisible = place is not null;
+            Opacity = Width > 0 ? 1 : 0;
+
+            if (place is ScreenPoint placePoint && Width > 0)
+            {
+                TranslationX = placePoint.X - Width / 2;
+                TranslationY = placePoint.Y - Height - Distance;
+            }
         }
 
         private ScreenPoint GetMapPoint(ScreenPoint position) =>
