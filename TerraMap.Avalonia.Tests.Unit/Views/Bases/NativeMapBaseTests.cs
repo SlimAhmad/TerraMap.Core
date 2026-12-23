@@ -207,6 +207,32 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         }
 
         [AvaloniaFact]
+        public async Task ShouldStartAgainOnlyWhileItIsOnTheScreenAsync()
+        {
+            // given
+            int startCount = 0;
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+            nativeMapBase.ReconnectInterval = TimeSpan.FromMilliseconds(50);
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Callback(() => startCount++)
+                    .Returns(() => ValueTask.FromException(new ConnectionException()));
+
+            // when
+            Window window = ShowWindow(nativeMapBase);
+            window.Content = null;
+            await Task.Delay(millisecondsDelay: 300, TestContext.Current.CancellationToken);
+            int startCountAfterLeaving = startCount;
+            window.Content = nativeMapBase;
+            Dispatcher.UIThread.RunJobs();
+
+            // then
+            startCountAfterLeaving.Should().Be(1);
+            startCount.Should().BeGreaterThan(1);
+        }
+
+        [AvaloniaFact]
         public void ShouldLeaveClearWindowForMapUnderControls()
         {
             // given

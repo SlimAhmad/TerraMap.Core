@@ -151,6 +151,32 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
         }
 
         [Fact]
+        public async Task ShouldStartAgainOnlyWhileItIsOnTheScreenAsync()
+        {
+            // given
+            int startCount = 0;
+            var nativeMapBase = new NativeMapBase();
+            nativeMapBase.Renderer = this.nativeMapRendererMock.Object;
+            nativeMapBase.ReconnectInterval = TimeSpan.FromMilliseconds(50);
+
+            this.nativeMapRendererMock.Setup(renderer =>
+                renderer.InitializeAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .Callback(() => startCount++)
+                    .Returns(() => ValueTask.FromException(new ConnectionException()));
+
+            // when
+            ContentPage contentPage = ShowPage(nativeMapBase);
+            contentPage.Content = null;
+            await Task.Delay(millisecondsDelay: 300, TestContext.Current.CancellationToken);
+            int startCountAfterLeaving = startCount;
+            contentPage.Content = nativeMapBase;
+
+            // then
+            startCountAfterLeaving.Should().Be(1);
+            startCount.Should().BeGreaterThan(1);
+        }
+
+        [Fact]
         public void ShouldResizeRendererOnceItHasStarted()
         {
             // given
