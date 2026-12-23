@@ -27,5 +27,12 @@ namespace TerraMap.Navigation.Brokers.TripStorages
 
         public async ValueTask<Trip> SelectTripByIdAsync(Guid tripId, CancellationToken cancellationToken = default) =>
             this.trips.GetValueOrDefault(tripId);
+
+        public async ValueTask<Trip> UpdateTripAsync(Trip trip, CancellationToken cancellationToken = default)
+        {
+            this.trips[trip.Id] = trip;
+
+            return trip;
+        }
     }
 }
