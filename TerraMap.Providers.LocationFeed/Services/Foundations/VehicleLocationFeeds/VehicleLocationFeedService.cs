@@ -29,11 +29,36 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<VehicleLocation>> AddVehicleLocationsAsync(
+        public async ValueTask<List<VehicleLocation>> AddVehicleLocationsAsync(
             List<VehicleLocation> vehicleLocations,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            VehicleLocationState currentState =
+                await this.vehicleLocationFeedBroker.SelectStateAsync(cancellationToken);
+
+            VehicleLocationState newState = CreateStateWithLocations(currentState, vehicleLocations);
+            await this.vehicleLocationFeedBroker.TryUpdateStateAsync(newState, currentState, cancellationToken);
+
+            return vehicleLocations.Select(vehicleLocation =>
+                newState.Entries[vehicleLocation.VehicleId].VehicleLocation)
+                    .ToList();
+        }
+
+        private static VehicleLocationState CreateStateWithLocations(
+            VehicleLocationState currentState,
+            List<VehicleLocation> vehicleLocations)
+        {
+            long newVersion = currentState.Version + 1;
+            ImmutableDictionary<string, VehicleLocationEntry> newEntries = currentState.Entries;
+
+            foreach (VehicleLocation vehicleLocation in vehicleLocations)
+            {
+                newEntries = newEntries.SetItem(
+                    vehicleLocation.VehicleId,
+                    new VehicleLocationEntry { Version = newVersion, VehicleLocation = vehicleLocation });
+            }
+
+            return new VehicleLocationState { Version = newVersion, Entries = newEntries };
         }
     }
 }
