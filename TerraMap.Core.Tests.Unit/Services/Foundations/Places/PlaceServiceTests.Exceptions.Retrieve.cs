@@ -199,5 +199,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Places
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedPlaceServiceException =
+                new FailedPlaceServiceException(
+                    message: "Failed place service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedPlaceServiceException =
+                new PlaceServiceException(
+                    message: "Place service error occurred, contact support.",
+                    innerException: failedPlaceServiceException);
+
+            SetupCapabilities(CreatePlaceCapabilities());
+
+            this.placeBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceServiceException actualPlaceServiceException =
+                await Assert.ThrowsAsync<PlaceServiceException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualPlaceServiceException.Should().BeEquivalentTo(
+                expectedPlaceServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceServiceException))),
+                        Times.Once);
+
+            this.placeBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
