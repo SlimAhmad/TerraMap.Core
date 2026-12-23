@@ -1,0 +1,63 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Navigation.Models.Services.Processings.Locations.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Locations
+{
+    public partial class LocationProcessingServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+
+            var expectedLocationProcessingDependencyValidationException =
+                new LocationProcessingDependencyValidationException(
+                    message: "Location processing dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationProcessingService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationProcessingDependencyValidationException actualLocationProcessingDependencyValidationException =
+                await Assert.ThrowsAsync<LocationProcessingDependencyValidationException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationProcessingDependencyValidationException.Should().BeEquivalentTo(
+                expectedLocationProcessingDependencyValidationException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationProcessingDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
