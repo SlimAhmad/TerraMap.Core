@@ -71,6 +71,59 @@ namespace TerraMap.Providers.Vroom.Tests.Unit.Services.Foundations.VroomFleetPla
         }
 
         [Theory]
+        [InlineData(1)]
+        [InlineData(3)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfServerCannotPlanAndLogItAsync(int code)
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateFleetPlanRequest();
+
+            var vroomPlanResponse = new VroomPlanResponse { Code = code, Error = GetRandomString() };
+
+            var unplannedVroomFleetPlanException =
+                new UnplannedVroomFleetPlanException(
+                    message: $"VROOM fleet plan could not be made by the server: {vroomPlanResponse.Error}");
+
+            var expectedVroomFleetPlanDependencyException =
+                new VroomFleetPlanDependencyException(
+                    message: "VROOM fleet plan dependency error occurred, contact support.",
+                    innerException: unplannedVroomFleetPlanException);
+
+            this.vroomBrokerMock.Setup(broker =>
+                broker.PostPlanRequestAsync(
+                    It.IsAny<VroomPlanRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(vroomPlanResponse);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.vroomFleetPlanService.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            VroomFleetPlanDependencyException actualVroomFleetPlanDependencyException =
+                await Assert.ThrowsAsync<VroomFleetPlanDependencyException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualVroomFleetPlanDependencyException.Should().BeEquivalentTo(
+                expectedVroomFleetPlanDependencyException);
+
+            this.vroomBrokerMock.Verify(broker =>
+                broker.PostPlanRequestAsync(
+                    It.IsAny<VroomPlanRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVroomFleetPlanDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
         [MemberData(nameof(CriticalDependencyExceptions))]
         public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerCannotBeUsedAndLogItAsync(
             Exception dependencyException)
