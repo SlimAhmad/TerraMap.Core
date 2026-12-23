@@ -5,6 +5,8 @@
 
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Coordinations.NavigationSessions.Exceptions;
+using TerraMap.Core.Models.Services.Orchestrations.NavigationSessions.Exceptions;
+using TerraMap.Core.Models.Services.Orchestrations.Places.Exceptions;
 using Xeptions;
 
 namespace TerraMap.Core.Services.Coordinations.NavigationSessions
@@ -27,6 +29,22 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundNavigationCoordinationException);
             }
+            catch (NavigationOrchestrationValidationException navigationOrchestrationValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    navigationOrchestrationValidationException.InnerException as Xeption);
+            }
+            catch (NavigationOrchestrationDependencyValidationException
+                navigationOrchestrationDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    navigationOrchestrationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (PlaceOrchestrationDependencyValidationException placeOrchestrationDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    placeOrchestrationDependencyValidationException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<NavigationCoordinationValidationException> CreateAndLogValidationExceptionAsync(
@@ -40,6 +58,19 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationCoordinationValidationException);
 
             return navigationCoordinationValidationException;
+        }
+
+        private async ValueTask<NavigationCoordinationDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var navigationCoordinationDependencyValidationException =
+                new NavigationCoordinationDependencyValidationException(
+                    message: "Navigation coordination dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationCoordinationDependencyValidationException);
+
+            return navigationCoordinationDependencyValidationException;
         }
     }
 }
