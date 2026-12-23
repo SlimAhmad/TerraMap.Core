@@ -44,6 +44,6 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
             return await this.locationProcessingService.RetrieveLocationAsync(
                 locationRequest,
                 cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
