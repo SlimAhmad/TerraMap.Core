@@ -23,8 +23,36 @@ namespace TerraMap.Core.Services.Foundations.Routes
                 (Rule: IsInvalid(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)),
                 (Rule: IsInvalid(routeRequest.Profile), Parameter: nameof(RouteRequest.Profile)));
 
+            ValidateRouteVehicle(routeRequest.Vehicle);
+
             Validate(
                 (Rule: IsOutsideWorld(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)));
+        }
+
+        private static void ValidateRouteVehicle(RouteVehicle routeVehicle)
+        {
+            if (routeVehicle is null)
+            {
+                return;
+            }
+
+            const string parameter = nameof(RouteRequest.Vehicle);
+
+            Validate(
+                (Rule: IsInvalid(routeVehicle.HeightInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.HeightInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.WidthInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.WidthInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.LengthInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.LengthInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.WeightInTonnes),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.WeightInTonnes)}"),
+
+                (Rule: IsInvalid(routeVehicle.AxleLoadInTonnes),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.AxleLoadInTonnes)}"));
         }
 
         private static void ValidateRouteRequestIsNotNull(RouteRequest routeRequest)
@@ -87,6 +115,12 @@ namespace TerraMap.Core.Services.Foundations.Routes
         {
             Condition = Enum.IsDefined(routeProfile) is false,
             Message = "Value is not recognized"
+        };
+
+        private static dynamic IsInvalid(double? measure) => new
+        {
+            Condition = measure is not (null or (> 0 and < double.PositiveInfinity)),
+            Message = "Value must be more than 0"
         };
 
         private static dynamic IsOutsideWorld(List<Coordinate> waypoints) => new
