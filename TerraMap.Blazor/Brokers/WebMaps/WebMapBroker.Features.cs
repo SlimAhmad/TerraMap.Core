@@ -48,7 +48,7 @@ namespace TerraMap.Blazor.Brokers.WebMaps
                 cancellationToken,
                 mapSourceId,
                 mapFeatureId,
-                featureCamera.Zoom,
+                ZoomScale.ToNative(featureCamera.Zoom),
                 featureCamera.Pitch,
                 featureCamera.BearingPropertyName);
         }
