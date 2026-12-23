@@ -52,7 +52,7 @@ A renderer throws an exception if you ask for something that it can't do. `Capab
 | Matching traces to roads | - | Yes | No | - | - | Yes |
 | Addresses and places | - | - | - | - | Yes | Yes |
 
-The OSRM, Valhalla, VROOM and Nominatim providers are tested against real servers with a small made-up town. The Mapbox provider is tested against an imitation of its server, not with a real token. The Android package that uses Mapbox's Search and Navigation SDKs builds into an app, but hasn't run on a device yet. The public OpenStreetMap server hasn't been tested.
+The OSRM, Valhalla, VROOM and Nominatim providers are tested against real servers with a small made-up town. The Mapbox provider is tested against an imitation of its server, not with a real token. In the Android package that uses Mapbox's Search and Navigation SDKs, suggestions, routes and simulated trips ran on an emulator with a real token. Address search, road matching, real GPS and phones haven't been tried. The public OpenStreetMap server hasn't been tested.
 
 ## Known limits
 
