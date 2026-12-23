@@ -153,5 +153,25 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveFastestAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Route> retrieveFastestRouteTask =
+                this.routeProcessingService.RetrieveFastestRouteAsync(
+                    someRouteRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveFastestRouteTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
