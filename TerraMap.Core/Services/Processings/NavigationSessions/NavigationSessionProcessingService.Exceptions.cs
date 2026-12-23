@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Foundations.NavigationSessions.Exceptions;
 using TerraMap.Core.Models.Services.Processings.NavigationSessions.Exceptions;
@@ -14,11 +16,27 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
     {
         private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutNavigationSessionProcessingException =
+                    new TimeoutNavigationSessionProcessingException(
+                        message: "Failed navigation session processing timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutNavigationSessionProcessingException);
             }
             catch (NavigationSessionValidationException navigationSessionValidationException)
             {

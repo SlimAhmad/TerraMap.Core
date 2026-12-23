@@ -32,6 +32,6 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
             return await this.navigationSessionService.StartNavigationSessionAsync(
                 navigationRequest,
                 cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
