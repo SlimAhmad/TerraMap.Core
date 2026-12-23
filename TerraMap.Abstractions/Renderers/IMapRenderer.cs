@@ -36,6 +36,12 @@ namespace TerraMap.Abstractions.Renderers
         event EventHandler<MapFeatureTappedEventArgs> FeatureTapped;
 
         /// <summary>
+        /// Occurs when the user taps anywhere on the map, such as to choose a pickup point. If a
+        /// feature is there, <see cref="FeatureTapped"/> occurs after it.
+        /// </summary>
+        event EventHandler<MapTappedEventArgs> MapTapped;
+
+        /// <summary>
         /// Gets the unique name of the renderer.
         /// </summary>
         string Name { get; }

@@ -159,6 +159,37 @@ namespace TerraMap.Blazor.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldRaiseMapTappedOnEveryTapAsync()
+        {
+            // given
+            Func<ScreenPoint, ValueTask> tapHandler = null;
+            var screenPoint = new ScreenPoint(X: 1, Y: 2);
+            var coordinate = new Coordinate { Latitude = 6.5, Longitude = 3.4 };
+            var expectedArguments = new MapTappedEventArgs(screenPoint, coordinate);
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var actualArguments = new List<MapTappedEventArgs>();
+            await using WebMapRenderer webMapRenderer = CreateRenderer();
+            webMapRenderer.MapTapped += (_, arguments) => actualArguments.Add(arguments);
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ListenToTapsAsync(
+                    It.IsAny<Func<ScreenPoint, ValueTask>>(),
+                    It.IsAny<CancellationToken>()))
+                        .Callback((Func<ScreenPoint, ValueTask> handler, CancellationToken _) => tapHandler = handler);
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.RetrieveCoordinateByPointAsync(screenPoint, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(coordinate);
+
+            // when
+            await webMapRenderer.InitializeAsync(new MapState(), cancellationToken);
+            await tapHandler(screenPoint);
+
+            // then
+            actualArguments.Should().ContainSingle().Which.Should().BeEquivalentTo(expectedArguments);
+        }
+
+        [Fact]
         public async Task ShouldRaiseFeatureTappedOnlyIfFeatureIsHitAsync()
         {
             // given

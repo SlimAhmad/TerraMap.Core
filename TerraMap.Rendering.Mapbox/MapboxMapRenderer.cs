@@ -55,6 +55,9 @@ namespace TerraMap.Rendering.Mapbox
         public event EventHandler<MapFeatureTappedEventArgs> FeatureTapped;
 
         /// <inheritdoc />
+        public event EventHandler<MapTappedEventArgs> MapTapped;
+
+        /// <inheritdoc />
         public string Name => "Mapbox";
 
         /// <inheritdoc />
