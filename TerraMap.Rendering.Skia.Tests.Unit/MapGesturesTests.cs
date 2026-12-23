@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -114,6 +115,87 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
             this.canvasMapRendererMock.VerifyNoOtherCalls();
         }
 
+        [Fact]
+        public async Task ShouldTurnMapOnlyAfterTwoPointersClearlyTurnAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            this.mapGestures.Press(SecondPointerId, new ScreenPoint(200, 100));
+
+            // when
+            await TurnSecondPointerAsync(degrees: 5);
+            VerifyRotationCount(0);
+            await TurnSecondPointerAsync(degrees: 12);
+            await TurnSecondPointerAsync(degrees: 9);
+
+            // then
+            VerifyRotation(bearingDelta: -7);
+            VerifyRotation(bearingDelta: 3);
+            VerifyRotationCount(2);
+        }
+
+        [Fact]
+        public async Task ShouldTurnMapTheShortWayWhenPointersCrossHalfTurnAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            this.mapGestures.Press(SecondPointerId, new ScreenPoint(200, 100));
+            await TurnSecondPointerAsync(degrees: 175);
+            this.canvasMapRendererMock.Invocations.Clear();
+
+            // when
+            await TurnSecondPointerAsync(degrees: 185);
+
+            // then
+            VerifyRotation(bearingDelta: -10);
+            VerifyRotationCount(1);
+        }
+
+        [Fact]
+        public async Task ShouldTurnMapAroundPressedPointWhenTurningPointerMovesAsync()
+        {
+            // given
+            this.mapGestures.PressToTurn(FirstPointerId, new ScreenPoint(100, 100));
+
+            // when
+            await MoveAsync(FirstPointerId, x: 110, y: 130);
+            await MoveAsync(FirstPointerId, x: 105, y: 130);
+            await ReleaseAsync(FirstPointerId, x: 105, y: 130);
+            await MoveAsync(FirstPointerId, x: 200, y: 130);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.RotateAsync(new ScreenPoint(100, 100), 8, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.RotateAsync(new ScreenPoint(100, 100), -4, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldStopTurningMapWhenTurningPointerIsCancelledAsync()
+        {
+            // given
+            this.mapGestures.PressToTurn(FirstPointerId, new ScreenPoint(100, 100));
+
+            // when
+            this.mapGestures.Cancel(FirstPointerId);
+            await MoveAsync(FirstPointerId, x: 110, y: 100);
+
+            // then
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        private ValueTask TurnSecondPointerAsync(double degrees)
+        {
+            (double sine, double cosine) = Math.SinCos(double.DegreesToRadians(degrees));
+
+            return MoveAsync(SecondPointerId, x: 100 + 100 * cosine, y: 100 + 100 * sine);
+        }
+
         private ValueTask MoveAsync(long pointerId, double x, double y)
         {
             return this.mapGestures.MoveAsync(
@@ -135,6 +217,23 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
             this.canvasMapRendererMock.Verify(renderer =>
                 renderer.PanAsync(deltaX, deltaY, It.IsAny<CancellationToken>()),
                     Times.Once);
+        }
+
+        private void VerifyRotation(double bearingDelta)
+        {
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.RotateAsync(
+                    It.IsAny<ScreenPoint>(),
+                    It.Is<double>(actualDelta => Math.Abs(actualDelta - bearingDelta) < 0.000001),
+                    It.IsAny<CancellationToken>()),
+                        Times.Once);
+        }
+
+        private void VerifyRotationCount(int expectedCount)
+        {
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.RotateAsync(It.IsAny<ScreenPoint>(), It.IsAny<double>(), It.IsAny<CancellationToken>()),
+                    Times.Exactly(expectedCount));
         }
 
         private void VerifyZoom(double x, double y, double zoomDelta)

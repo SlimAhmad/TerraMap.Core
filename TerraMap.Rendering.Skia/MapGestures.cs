@@ -39,6 +39,16 @@ namespace TerraMap.Rendering.Skia
         }
 
         /// <summary>
+        /// Starts to follow a pointer that turns the map when it moves left or right, such as a mouse
+        /// with its right button down.
+        /// </summary>
+        /// <param name="pointerId">The id of the pen or mouse.</param>
+        /// <param name="screenPoint">Its position on the map, which stays in place.</param>
+        public void PressToTurn(long pointerId, ScreenPoint screenPoint)
+        {
+        }
+
+        /// <summary>
         /// Moves or zooms the map when a pointer moved. Pointers that aren't down do nothing.
         /// </summary>
         /// <param name="canvasMapRenderer">The renderer of the map.</param>
