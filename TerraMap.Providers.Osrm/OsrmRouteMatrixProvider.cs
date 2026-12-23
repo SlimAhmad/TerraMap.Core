@@ -12,7 +12,10 @@ using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Providers.Exceptions;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRouteMatrices.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices;
+using Xeptions;
 
 namespace TerraMap.Providers.Osrm
 {
@@ -73,7 +76,30 @@ namespace TerraMap.Providers.Osrm
             RouteMatrixRequest routeMatrixRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(routeMatrixRequest, cancellationToken);
+            try
+            {
+                return await this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(routeMatrixRequest, cancellationToken);
+            }
+            catch (OsrmRouteMatrixValidationException osrmRouteMatrixValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmRouteMatrixValidationException.InnerException as Xeption);
+            }
+            catch (OsrmRouteMatrixDependencyValidationException osrmRouteMatrixDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmRouteMatrixDependencyValidationException.InnerException as Xeption);
+            }
+            catch (OsrmRouteMatrixDependencyException osrmRouteMatrixDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    osrmRouteMatrixDependencyException.InnerException as Xeption);
+            }
+            catch (OsrmRouteMatrixServiceException osrmRouteMatrixServiceException)
+            {
+                throw CreateProviderServiceException(
+                    osrmRouteMatrixServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -90,6 +116,33 @@ namespace TerraMap.Providers.Osrm
                 MaximumCoordinateCount = osrmConfiguration.MaximumMatrixCoordinateCount,
                 Attribution = osrmConfiguration.Attribution
             };
+        }
+
+        private static OsrmRouteMatrixProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new OsrmRouteMatrixProviderValidationException(
+                message: "OSRM route matrix provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmRouteMatrixProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new OsrmRouteMatrixProviderDependencyException(
+                message: "OSRM route matrix provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmRouteMatrixProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new OsrmRouteMatrixProviderServiceException(
+                message: "OSRM route matrix provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
