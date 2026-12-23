@@ -324,6 +324,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
 
             double rotation = LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconRotation, defaultNumber: 0);
 
+            // Such an icon points in a direction on the map, so it turns together with the map.
+            if (LayerStyle.GetText(mapLayer, MapStyleProperties.IconRotationAlignment) is "map")
+            {
+                rotation -= mapState.Camera.Bearing;
+            }
+
             double scale =
                 LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconSize, defaultNumber: 1) / surfaceImage.PixelRatio;
 
