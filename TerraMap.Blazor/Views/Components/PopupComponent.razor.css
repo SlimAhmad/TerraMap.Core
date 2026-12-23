@@ -1,0 +1,55 @@
+.terramap-popup {
+    position: absolute;
+    bottom: var(--terramap-popup-distance);
+    left: 0;
+    width: max-content;
+    max-width: var(--terramap-popup-max-width, 260px);
+    transform: translateX(-50%);
+}
+
+.terramap-popup-frame {
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--terramap-popup-background, #ffffff);
+    color: var(--terramap-popup-color, #1f1f1f);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+}
+
+.terramap-popup-frame::after {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    content: "";
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.terramap-popup-title,
+.terramap-popup-text {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.terramap-popup-title {
+    padding-right: 20px;
+    font-weight: 600;
+}
+
+.terramap-popup-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
