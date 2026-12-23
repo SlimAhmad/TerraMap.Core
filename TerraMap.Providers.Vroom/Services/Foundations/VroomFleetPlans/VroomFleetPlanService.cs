@@ -3,12 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Providers.Vroom.Brokers.Loggings;
 using TerraMap.Providers.Vroom.Brokers.Vrooms;
+using TerraMap.Providers.Vroom.Models.Brokers.Vrooms;
 
 namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
 {
@@ -23,11 +23,16 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<FleetPlan> RetrieveFleetPlanAsync(
+        public async ValueTask<FleetPlan> RetrieveFleetPlanAsync(
             FleetPlanRequest fleetPlanRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            VroomPlanResponse vroomPlanResponse =
+                await this.vroomBroker.PostPlanRequestAsync(
+                    MapToVroomPlanRequest(fleetPlanRequest),
+                    cancellationToken);
+
+            return MapToFleetPlan(vroomPlanResponse, fleetPlanRequest);
         }
     }
 }
