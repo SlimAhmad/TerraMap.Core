@@ -24,6 +24,10 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
         private const int Width = 400;
         private const int Height = 300;
         private const int PixelRatio = 2;
+
+        // A map waits for a possible second tap before it reports a tap.
+        private static readonly TimeSpan tapTime = TimeSpan.FromMilliseconds(500);
+
         private readonly Mock<ICanvasMapRenderer> canvasMapRendererMock;
 
         public MapBaseTests()
@@ -160,7 +164,7 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
         }
 
         [Fact]
-        public void ShouldPanAndTapMapInDeviceIndependentPixels()
+        public async Task ShouldPanAndTapMapInDeviceIndependentPixelsAsync()
         {
             // given
             TestMapBase mapBase = CreateMapBase();
@@ -175,6 +179,7 @@ namespace TerraMap.Maui.Tests.Unit.Views.Bases
             mapBase.RaiseTouch(SKTouchAction.Pressed, x: 10, y: 10);
             mapBase.RaiseTouch(SKTouchAction.Cancelled, x: 10, y: 10);
             mapBase.RaiseTouch(SKTouchAction.Released, x: 10, y: 10);
+            await Task.Delay(tapTime);
 
             // then
             this.canvasMapRendererMock.Verify(renderer =>

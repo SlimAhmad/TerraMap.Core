@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -57,6 +58,81 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
                 renderer.TapAsync(new ScreenPoint(102, 101), It.IsAny<CancellationToken>()),
                     Times.Once);
 
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldZoomMapWithoutTappingWhenPointerTapsTwiceAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            ValueTask firstTapTask = ReleaseAsync(FirstPointerId, x: 100, y: 100);
+
+            // when
+            this.mapGestures.Press(SecondPointerId, new ScreenPoint(110, 105));
+            await ReleaseAsync(SecondPointerId, x: 110, y: 105);
+            await firstTapTask;
+
+            // then
+            VerifyZoom(x: 110, y: 105, zoomDelta: 1);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldZoomMapTwiceWithoutTappingWhenPointerTapsFourTimesAsync()
+        {
+            // given
+            var tapTasks = new List<Task>();
+
+            // when
+            for (int tapIndex = 0; tapIndex < 4; tapIndex++)
+            {
+                this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+                tapTasks.Add(ReleaseAsync(FirstPointerId, x: 100, y: 100).AsTask());
+            }
+
+            await Task.WhenAll(tapTasks);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.ZoomAsync(new ScreenPoint(100, 100), 1, It.IsAny<CancellationToken>()),
+                    Times.Exactly(2));
+
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldTapMapTwiceWhenPointerTapsTwoPlacesAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            ValueTask firstTapTask = ReleaseAsync(FirstPointerId, x: 100, y: 100);
+
+            // when
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(200, 100));
+            await ReleaseAsync(FirstPointerId, x: 200, y: 100);
+            await firstTapTask;
+
+            // then
+            VerifyTap(x: 100, y: 100);
+            VerifyTap(x: 200, y: 100);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldTapMapTwiceWhenSecondTapComesLaterAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            await ReleaseAsync(FirstPointerId, x: 100, y: 100);
+
+            // when
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(101, 100));
+            await ReleaseAsync(FirstPointerId, x: 101, y: 100);
+
+            // then
+            VerifyTap(x: 100, y: 100);
+            VerifyTap(x: 101, y: 100);
             this.canvasMapRendererMock.VerifyNoOtherCalls();
         }
 
@@ -234,6 +310,13 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
             this.canvasMapRendererMock.Verify(renderer =>
                 renderer.RotateAsync(It.IsAny<ScreenPoint>(), It.IsAny<double>(), It.IsAny<CancellationToken>()),
                     Times.Exactly(expectedCount));
+        }
+
+        private void VerifyTap(double x, double y)
+        {
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.TapAsync(new ScreenPoint(x, y), It.IsAny<CancellationToken>()),
+                    Times.Once);
         }
 
         private void VerifyZoom(double x, double y, double zoomDelta)

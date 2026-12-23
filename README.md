@@ -42,7 +42,7 @@ Map.Renderer = rasterMapRenderer;
 
 `MapSourceId` is the key of the client in `TerraMapClients`. The component adds its tiles below your layers, and shows progress, an error text and the credits. Add your own sources and layers when it raises `Ready`, with an `Order` of 1 or more.
 
-- Drag the map to move it, and pinch it or turn the mouse wheel to zoom. To turn it, turn two fingers on it, or drag left or right with the right mouse button.
+- Drag the map to move it, and pinch it or turn the mouse wheel to zoom. Two quick taps on one place zoom in. To turn it, turn two fingers on it, or drag left or right with the right mouse button.
 - With the focus on the map, the arrow keys move it, and + and - zoom.
 - Screen readers call it "Map". Set `AutomationProperties.Name` on the `MapComponent` to say what it shows.
 - Don't cover the credits in the corner of the map. OpenStreetMap requires them to be visible.
@@ -481,10 +481,11 @@ A map looks 3D when the camera is close and tilted. For a ride, follow the car l
 
 ```csharp
 await markerClient.FollowMarkerAsync(
-    new MarkerCamera { MarkerId = "driver-42", Zoom = 19, Pitch = 60, IsHeadingUp = true });
+    new MarkerCamera { MarkerId = "driver-42", Zoom = 18, Pitch = 50, IsHeadingUp = true });
 ```
 
 - Buildings and trees appear from zoom 16, lanes from zoom 18, and the arrows on the lanes from zoom 19.
+- Keep the pitch at 50 or below to see the names of the streets ahead. Mapbox hides them when the map is tilted further, close to 60.
 - Set `IsOnGround` of a `MarkerRoute` or a `MapLayer` to let trees, buildings and street names stand in front of it. Otherwise it's drawn over them.
 - The colors of your layers stay the same in every light. To let the map darken a layer, set a lower value for its emissive strength, for example `["line-emissive-strength"] = 0.5`.
 - Mapbox still offers Outdoors, Satellite, Light and Dark, but no longer develops them. It recommends the two Standard styles.

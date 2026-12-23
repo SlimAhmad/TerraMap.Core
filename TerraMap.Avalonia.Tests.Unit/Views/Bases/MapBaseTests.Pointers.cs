@@ -3,7 +3,9 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -17,6 +19,9 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {
     public partial class MapBaseTests
     {
+        // A map waits for a possible second tap before it reports a tap.
+        private static readonly TimeSpan tapTime = TimeSpan.FromMilliseconds(500);
+
         [AvaloniaFact]
         public void ShouldPanMapWhenDragged()
         {
@@ -65,7 +70,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         }
 
         [AvaloniaFact]
-        public void ShouldTapMapWhenPointerBarelyMoves()
+        public async Task ShouldTapMapWhenPointerBarelyMovesAsync()
         {
             // given
             Window window = ShowMapWindow();
@@ -74,6 +79,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             window.MouseDown(new Point(x: 100, y: 100), MouseButton.Left);
             window.MouseMove(new Point(x: 102, y: 101));
             window.MouseUp(new Point(x: 102, y: 101), MouseButton.Left);
+            await Task.Delay(tapTime);
 
             // then
             this.canvasMapRendererMock.Verify(renderer =>
