@@ -36,7 +36,7 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Orchestrations.Maps
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfValidationErrorAndLogItAsync(
             Xeption dependencyValidationException)
         {
             // given
