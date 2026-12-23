@@ -3,12 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
 {
@@ -23,11 +23,20 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            string coordinates = OsrmRouteMappings.MapToOsrmCoordinates(optimizedRouteRequest.Stops);
+
+            OsrmTripResponse osrmTripResponse =
+                await this.osrmBroker.GetTripResponseAsync(
+                    optimizedRouteRequest.Profile,
+                    coordinates,
+                    optimizedRouteRequest.IsRoundTrip,
+                    cancellationToken);
+
+            return MapToOptimizedRoute(osrmTripResponse);
         }
     }
 }
