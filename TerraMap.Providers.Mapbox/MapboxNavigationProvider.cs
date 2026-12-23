@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
@@ -50,6 +51,9 @@ namespace TerraMap.Providers.Mapbox
                 new MapboxTripService(mapboxTripBroker, loggingBroker),
                 new VoiceInstructionService(voiceBroker, loggingBroker),
                 loggingBroker);
+
+            Name = "Mapbox";
+            Capabilities = CreateCapabilities(mapboxConfiguration, voiceProvider);
         }
 
         internal MapboxNavigationProvider(IMapboxTripOrchestrationService mapboxTripOrchestrationService) =>
@@ -86,6 +90,18 @@ namespace TerraMap.Providers.Mapbox
         {
             return TryCatch(() =>
                 this.mapboxTripOrchestrationService.StopTripByIdAsync(navigationSessionId, cancellationToken));
+        }
+
+        private static NavigationCapabilities CreateCapabilities(
+            MapboxConfiguration mapboxConfiguration,
+            IVoiceProvider voiceProvider)
+        {
+            return new NavigationCapabilities
+            {
+                Profiles = [RouteProfile.Driving, RouteProfile.Cycling, RouteProfile.Walking],
+                IsVoiceSupported = voiceProvider is not null,
+                Attribution = mapboxConfiguration.Attribution
+            };
         }
 
         private static async ValueTask<T> TryCatch<T>(Func<ValueTask<T>> returningFunction)
