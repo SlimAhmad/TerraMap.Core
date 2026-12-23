@@ -29,6 +29,7 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteMatrixRequestOnRetrieve(routeMatrixRequest);
 
             int originCount = routeMatrixRequest.Origins.Count;

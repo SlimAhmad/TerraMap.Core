@@ -41,6 +41,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutOsrmRouteMatrixException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullOsrmRouteMatrixRequestException nullOsrmRouteMatrixRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOsrmRouteMatrixRequestException);
