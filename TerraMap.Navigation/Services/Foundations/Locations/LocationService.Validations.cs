@@ -38,6 +38,14 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             }
         }
 
+        private static void ValidateLocationExists(Location location)
+        {
+            if (location?.Coordinate is null)
+            {
+                throw new NotFoundLocationException(message: "Could not find the location.");
+            }
+        }
+
         private static dynamic IsInvalid(double? maximumErrorInMeters) => new
         {
             Condition = maximumErrorInMeters is not (null or > 0),

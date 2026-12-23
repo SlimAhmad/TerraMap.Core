@@ -37,6 +37,8 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             Location location =
                 await this.locationBroker.GetLocationAsync(locationRequest, cancellationToken);
 
+            ValidateLocationExists(location);
+
             return location;
         });
     }
