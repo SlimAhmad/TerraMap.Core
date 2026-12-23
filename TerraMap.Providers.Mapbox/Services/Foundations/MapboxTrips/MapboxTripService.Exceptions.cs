@@ -38,6 +38,20 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxTripException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxTripDependencyException =
+                    new FailedMapboxTripDependencyException(
+                        message: "Failed Mapbox trip dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(failedMapboxTripDependencyException);
+            }
         }
 
         private async ValueTask<MapboxTripValidationException> CreateAndLogValidationExceptionAsync(
@@ -64,6 +78,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             await this.loggingBroker.LogErrorAsync(mapboxTripDependencyValidationException);
 
             return mapboxTripDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxTripDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTripDependencyException =
+                new MapboxTripDependencyException(
+                    message: "Mapbox trip dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxTripDependencyException);
+
+            return mapboxTripDependencyException;
         }
     }
 }
