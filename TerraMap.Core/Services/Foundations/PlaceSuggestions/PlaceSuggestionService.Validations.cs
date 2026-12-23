@@ -112,5 +112,13 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
 
             invalidPlaceSuggestionRequestException.ThrowIfContainsErrors();
         }
+
+        private static void ValidatePlaceSuggestionIsNotNull(PlaceSuggestion placeSuggestion)
+        {
+            if (placeSuggestion is null)
+            {
+                throw new NullPlaceSuggestionException(message: "Place suggestion is null.");
+            }
+        }
     }
 }

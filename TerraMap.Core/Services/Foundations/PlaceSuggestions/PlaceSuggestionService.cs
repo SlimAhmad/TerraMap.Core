@@ -48,6 +48,7 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
+            ValidatePlaceSuggestionIsNotNull(placeSuggestion);
 
             PlaceSuggestionCapabilities placeSuggestionCapabilities =
                 await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
