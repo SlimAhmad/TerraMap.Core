@@ -30,7 +30,7 @@ Terms of the public server: [usage policy](https://operations.osmfoundation.org/
 | No search-as-you-type | - | Searches only when the user asks |
 | No systematic searches | - | Doesn't search a grid or a whole list |
 
-## OSRM and Valhalla (`TerraMap.Providers.Osrm`, `TerraMap.Providers.Valhalla`)
+## OSRM, Valhalla and VROOM (`TerraMap.Providers.Osrm`, `TerraMap.Providers.Valhalla`, `TerraMap.Providers.Vroom`)
 
 You run the servers, so there are no usage terms. Routes that are calculated from OpenStreetMap data need the credit "© OpenStreetMap contributors" where you show them. The providers report the credit in the `Attribution` of their capabilities.
 
@@ -42,7 +42,7 @@ Terms: [Mapbox product terms](https://www.mapbox.com/legal/service-terms), dated
 | --- | --- | --- |
 | Mobile apps use only the mobile SDKs (2.9.1) | Has bindings for them. The HTTP provider can't tell where it runs | Doesn't use `TerraMap.Providers.Mapbox` or the web renderer in a mobile app |
 | No caching or bulk download by default (1.9) | Doesn't store tiles on disk unless you set `IsPersistentCachingAllowed`, and never downloads regions | Sets it only if its agreement allows it |
-| Navigation results aren't stored (2.10.1) | Doesn't store routes, travel times or matched roads | Doesn't store them either |
+| Navigation results aren't stored (2.10.1) | Doesn't store routes, stop orders, travel times or matched roads | Doesn't store them either |
 | Temporary search results aren't stored (2.7.2, 2.7.3) | Doesn't store them | Doesn't store them either |
 | Logo and credits stay visible (1.4) | Shows them | Doesn't cover them |
 | Web SDK isn't changed (2.14) | The browser downloads it from Mapbox, unchanged | Doesn't block its requests to Mapbox |

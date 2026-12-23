@@ -211,10 +211,11 @@ TerraMap hosts nothing here either. Set the providers that you want in `TerraMap
 
 | Package | Provides | Needs |
 | --- | --- | --- |
-| `TerraMap.Providers.Osrm` | Routes, travel-time tables, matching traces to roads | An OSRM server for each way to travel |
-| `TerraMap.Providers.Valhalla` | Routes, also for trucks | A Valhalla server |
+| `TerraMap.Providers.Osrm` | Routes, stop ordering, travel-time tables, matching traces to roads | An OSRM server for each way to travel |
+| `TerraMap.Providers.Valhalla` | Routes and stop ordering, also for trucks | A Valhalla server |
+| `TerraMap.Providers.Vroom` | Plans for a fleet of vehicles | A VROOM server, which needs a routing server such as OSRM |
 | `TerraMap.Providers.Nominatim` | Addresses and places | A Nominatim server |
-| `TerraMap.Providers.Mapbox` | All of the above except truck routes | A Mapbox token |
+| `TerraMap.Providers.Mapbox` | All of the above except fleet plans and the truck profile | A Mapbox token |
 | `TerraMap.Providers.LocationFeed` | Locations that your app passes in | Nothing |
 | `TerraMap.Navigation` | Turn-by-turn navigation on top of the providers above | A route provider and a location provider |
 
@@ -315,6 +316,48 @@ In Blazor, put a `PopupComponent` or a `PinComponent` inside `MapComponent`. Bot
 - For anything else that should happen at a tap, use the `MapTapped` event, which every renderer has.
 
 The Blazor sample has a popup that follows a car at http://localhost:5180/cars, and a pickup point at http://localhost:5180/pickup.
+
+## Deliveries and trucks
+
+**One vehicle.** Give the stops in any order, and get the fastest order to visit them. OSRM, Valhalla and Mapbox can do it. Set `OptimizedRouteProvider`.
+
+```csharp
+OptimizedRoute optimizedRoute = await terraMapClient.OptimizedRouteClient.RetrieveOptimizedRouteAsync(
+    new OptimizedRouteRequest { Stops = stops, Profile = RouteProfile.Driving, IsRoundTrip = true },
+    cancellationToken);
+```
+
+**A whole fleet.** Give the vehicles and the jobs, and get which vehicle does which jobs, in what order and when. Set `FleetPlanProvider` to a `VroomFleetPlanProvider`.
+
+```csharp
+FleetPlan fleetPlan = await terraMapClient.FleetPlanClient.RetrieveFleetPlanAsync(
+    new FleetPlanRequest { Vehicles = vans, Jobs = deliveries },
+    cancellationToken);
+```
+
+- Vehicles can have working hours, capacities, skills such as a refrigerator, and a maximum number of stops.
+- A job is a delivery, a pickup or both, with time windows, a load and a priority. Jobs that don't fit are in `UnassignedJobIds`.
+- Breaks for drivers aren't supported.
+
+**Trucks.** Set `Vehicle` in a `RouteRequest` or a `NavigationRequest`, and the route avoids roads that don't allow it:
+
+```csharp
+routeRequest.Profile = RouteProfile.Trucking;
+routeRequest.Vehicle = new RouteVehicle { HeightInMeters = 3.8, WeightInTonnes = 18 };
+```
+
+- If the provider can't respect a limit, you get an exception instead of a route that ignores it. `RouteCapabilities.VehicleLimits` tells you before.
+- With Mapbox, use the driving profile. It respects height, width and weight.
+- Stop ordering and fleet plans don't apply these limits.
+- The route is only as good as the map data. Signs along the road always count more.
+
+[TerraMap.Samples.Logistics.AppHost](TerraMap.Samples.Logistics.AppHost) starts OSRM and VROOM in Docker, and a page that plans deliveries in Monaco for up to four vans. It needs Docker, and downloads the roads of Monaco from Geofabrik the first time:
+
+```bash
+dotnet run --project TerraMap.Samples.Logistics.AppHost
+```
+
+Open http://localhost:5190 when the page has started. To use the roads of another place, set the environment variable `OsmFilePath` to an `.osm.pbf` file, and change the deliveries in `MonacoDeliveries.cs`.
 
 ## Build and test
 
