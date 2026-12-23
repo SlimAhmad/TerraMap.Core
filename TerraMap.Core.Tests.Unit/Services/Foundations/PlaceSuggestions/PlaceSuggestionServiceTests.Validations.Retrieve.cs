@@ -198,5 +198,48 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedPlaceSuggestionRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfPlaceSuggestionRequestIsNotSupportedAndLogItAsync(
+            PlaceSuggestionRequest unsupportedPlaceSuggestionRequest,
+            PlaceSuggestionCapabilities placeSuggestionCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedPlaceSuggestionException =
+                new NotSupportedPlaceSuggestionException(
+                    message: expectedMessage);
+
+            var expectedPlaceSuggestionValidationException =
+                new PlaceSuggestionValidationException(
+                    message: "Place suggestion validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedPlaceSuggestionException);
+
+            SetupCapabilities(placeSuggestionCapabilities);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.placeSuggestionService.RetrievePlaceSuggestionsAsync(
+                    unsupportedPlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionValidationException actualPlaceSuggestionValidationException =
+                await Assert.ThrowsAsync<PlaceSuggestionValidationException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualPlaceSuggestionValidationException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
