@@ -32,11 +32,31 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Trip> StartTripAsync(
+        public async ValueTask<Trip> StartTripAsync(
             Trip trip,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            trip.Route = trip.Request.Route
+                ?? await RetrieveRouteAsync(trip, trip.Request.Waypoints, cancellationToken);
+
+            return await this.tripProcessingService.StartTripAsync(trip, cancellationToken);
+        }
+
+        private async ValueTask<Route> RetrieveRouteAsync(
+            Trip trip,
+            IEnumerable<Coordinate> waypoints,
+            CancellationToken cancellationToken)
+        {
+            var routeRequest = new RouteRequest
+            {
+                Waypoints = [trip.Location.Coordinate, .. waypoints],
+                Profile = trip.Request.Profile,
+                Language = trip.Request.Language
+            };
+
+            return await this.routeProcessingService.RetrieveFastestRouteAsync(
+                routeRequest,
+                cancellationToken);
         }
     }
 }
