@@ -58,5 +58,47 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Vehicl
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldRemoveNothingIfVehicleIsNotKnownAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            SetupState(CreateState());
+
+            // when
+            VehicleLocation actualVehicleLocation =
+                await this.vehicleLocationFeedService.RemoveVehicleLocationByIdAsync(
+                    vehicleId: GetRandomString(),
+                    cancellationToken);
+
+            // then
+            actualVehicleLocation.Should().BeNull();
+            VerifyStateSelected(Times.Once());
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRemoveNothingIfVehicleIsAlreadyRemovedAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+            VehicleLocation removedLocation =
+                CreateVehicleLocation(GetRandomString(), DateTimeOffset.UtcNow);
+
+            VehicleLocationState currentState = CreateState(removedLocation);
+            currentState.Entries[removedLocation.VehicleId].IsRemoved = true;
+            SetupState(currentState);
+
+            // when
+            await this.vehicleLocationFeedService.RemoveVehicleLocationByIdAsync(
+                removedLocation.VehicleId,
+                cancellationToken);
+
+            // then
+            VerifyStateSelected(Times.Once());
+            VerifyNoOtherCalls();
+        }
     }
 }
