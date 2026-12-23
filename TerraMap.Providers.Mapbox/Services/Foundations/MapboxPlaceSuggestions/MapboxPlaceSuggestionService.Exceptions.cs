@@ -40,6 +40,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxPlaceSuggestionException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullMapboxPlaceSuggestionRequestException nullMapboxPlaceSuggestionRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxPlaceSuggestionRequestException);
