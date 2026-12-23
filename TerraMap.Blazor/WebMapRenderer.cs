@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -129,6 +130,36 @@ namespace TerraMap.Blazor
         {
             return ChangeAsync(
                 () => this.mapOrchestrationService.AddOrModifySourceAsync(mapSource, cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask MoveFeaturesAsync(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyFeaturesAsync(
+                    mapSourceId,
+                    mapFeatures,
+                    featureTransition,
+                    cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask RemoveFeaturesByIdsAsync(
+            string mapSourceId,
+            List<string> mapFeatureIds,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.RemoveFeaturesByIdsAsync(
+                    mapSourceId,
+                    mapFeatureIds,
+                    cancellationToken),
                 cancellationToken);
         }
 
