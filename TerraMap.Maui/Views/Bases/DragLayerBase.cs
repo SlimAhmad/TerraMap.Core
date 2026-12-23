@@ -45,6 +45,11 @@ namespace TerraMap.Maui.Views.Bases
         protected override void OnTouch(SKTouchEventArgs eventArgs)
         {
             base.OnTouch(eventArgs);
+            FollowTouch(eventArgs);
+        }
+
+        internal void FollowTouch(SKTouchEventArgs eventArgs)
+        {
             eventArgs.Handled = true;
 
             if (eventArgs.ActionType is SKTouchAction.Pressed && this.pointerId is null)
