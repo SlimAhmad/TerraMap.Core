@@ -6,6 +6,7 @@
 
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Layers;
 
 namespace TerraMap.Markers.Models.Routes
 {
@@ -38,5 +39,11 @@ namespace TerraMap.Markers.Models.Routes
         /// Gets or sets the width of the line in pixels.
         /// </summary>
         public double Width { get; set; } = 6;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the route lies on the ground, so that the buildings,
+        /// trees and names of a map in 3D stand in front of it. See <see cref="MapLayer.IsOnGround"/>.
+        /// </summary>
+        public bool IsOnGround { get; set; }
     }
 }
