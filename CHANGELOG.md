@@ -20,3 +20,4 @@ The first version. Nothing is published on NuGet yet.
 - Every renderer reports taps on the map with their coordinate.
 - Renderers for raster tiles, MapLibre and Mapbox.
 - Bindings for the Mapbox SDKs for Android.
+- Search with suggestions as the user types, routes, road matching and turn-by-turn navigation on Android through Mapbox's own SDKs.
