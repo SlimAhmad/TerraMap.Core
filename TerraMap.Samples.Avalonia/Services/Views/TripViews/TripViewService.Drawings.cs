@@ -23,15 +23,17 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         private const double ChoosingZoom = 15;
         private const double WorldSize = 512;
         private const double VisibleWidth = 290;
-        private const double VisibleHeight = 250;
+        private const double VisibleHeight = 130;
         private const double SearchCardHeight = 130;
         private static readonly List<Coordinate> noRoute = new List<Coordinate>();
         private static readonly Coordinate noPlace = null;
+        private Coordinate carCoordinate;
 
         private async ValueTask AddMapLayersAsync()
         {
             await this.mapRenderer.AddOrUpdateImageAsync(SampleLayers.CreatePinImage());
             await this.mapRenderer.AddOrUpdateImageAsync(TripLayers.CreateCarImage());
+            await this.mapRenderer.AddOrUpdateImageAsync(TripLayers.CreateCarImageIn3D());
             await ShowStartAsync(noPlace);
             await ShowDestinationAsync(noPlace);
             await this.mapRenderer.AddOrUpdateLayerAsync(TripLayers.CreateStartLayer());
@@ -59,11 +61,13 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
         private async ValueTask ShowCarAsync(Coordinate coordinate)
         {
+            this.carCoordinate = coordinate;
+
             var carMarker = new MarkerAnnotation
             {
                 Id = CarId,
                 Coordinate = coordinate,
-                ImageId = TripLayers.CarImageId
+                ImageId = this.isDrivingIn3D ? TripLayers.CarImageIdIn3D : TripLayers.CarImageId
             };
 
             await this.markerClient.AddOrModifyMarkersAsync(new List<MarkerAnnotation> { carMarker });
@@ -86,8 +90,18 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             await ShowCarAsync(coordinate);
         }
 
-        // The search card covers the top of the map, so the route goes below it.
-        private async ValueTask ShowWholeRouteAsync(List<Coordinate> path)
+        // Shows the car at the destination, or after a stop where the trip can start again.
+        private async ValueTask ShowTripEndAsync()
+        {
+            Coordinate coordinate =
+                Trip.Stage is TripStage.Arrived ? this.carCoordinate : StartCoordinate;
+
+            var places = new List<Coordinate> { coordinate, this.destination.Coordinate };
+            await ShowWholePathAsync(places, maximumZoom: DrivingZoom);
+        }
+
+        // The search card covers the top of the map, so the path goes below it.
+        private async ValueTask ShowWholePathAsync(List<Coordinate> path, double maximumZoom)
         {
             double west = GetWorldX(path.Min(coordinate => coordinate.Longitude));
             double east = GetWorldX(path.Max(coordinate => coordinate.Longitude));
@@ -98,7 +112,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 VisibleWidth / Math.Max(east - west, double.Epsilon),
                 VisibleHeight / Math.Max(south - north, double.Epsilon));
 
-            double zoom = Math.Clamp(Math.Log2(scale / WorldSize), min: 1, max: ChoosingZoom);
+            double zoom = Math.Clamp(Math.Log2(scale / WorldSize), min: 1, max: maximumZoom);
             double cardOffset = SearchCardHeight / 2 / (WorldSize * Math.Pow(2, zoom));
 
             var center = new Coordinate
