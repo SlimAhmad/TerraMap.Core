@@ -6,7 +6,6 @@
 using System.Collections.Generic;
 using System.IO;
 using ADotNet.Clients;
-using ADotNet.Clients.Builders;
 using ADotNet.Models.Pipelines.GithubPipelines.DotNets;
 using ADotNet.Models.Pipelines.GithubPipelines.DotNets.Tasks;
 using ADotNet.Models.Pipelines.GithubPipelines.DotNets.Tasks.SetupDotNetTaskV5s;
@@ -30,170 +29,76 @@ namespace TerraMap.Infrastructure.Services
             string projectName,
             string dotNetVersion)
         {
-            GitHubPipelineBuilder.CreateNewPipeline()
-                .SetName(projectName)
-                .OnPush(branchName)
-                .OnPullRequest(branchName)
+            var githubPipeline = new GithubPipeline
+            {
+                Name = projectName,
 
-                .AddJob("build", job => job
-                    .WithName("Build & Tests")
-                    .RunsOn(BuildMachines.UbuntuLatest)
-                    .AddCheckoutStep("Check out")
-                    .AddSetupDotNetStep(dotNetVersion)
-                    .AddRestoreStep()
-                    .AddBuildStep()
-                    .AddTestStep(
-                        name: "Test - Core Unit",
-                        command:
-                            "dotnet test TerraMap.Core.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Core Acceptance",
-                        command:
-                            "dotnet test TerraMap.Core.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Mapbox Unit",
-                        command:
-                            "dotnet test TerraMap.Providers.Mapbox.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Mapbox Acceptance",
-                        command:
-                            "dotnet test TerraMap.Providers.Mapbox.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - OpenStreetMap Unit",
-                        command:
-                            "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - OpenStreetMap Acceptance",
-                        command:
-                            "dotnet test TerraMap.Providers.OpenStreetMap.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - OSRM Unit",
-                        command:
-                            "dotnet test TerraMap.Providers.Osrm.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - OSRM Acceptance",
-                        command:
-                            "dotnet test TerraMap.Providers.Osrm.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Nominatim Unit",
-                        command:
-                            "dotnet test TerraMap.Providers.Nominatim.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Nominatim Acceptance",
-                        command:
-                            "dotnet test TerraMap.Providers.Nominatim.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Valhalla Unit",
-                        command:
-                            "dotnet test TerraMap.Providers.Valhalla.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Valhalla Acceptance",
-                        command:
-                            "dotnet test TerraMap.Providers.Valhalla.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Location Feed Unit",
-                        command:
-                            "dotnet test TerraMap.Providers.LocationFeed.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Location Feed Acceptance",
-                        command:
-                            "dotnet test TerraMap.Providers.LocationFeed.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Navigation Unit",
-                        command:
-                            "dotnet test TerraMap.Navigation.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Navigation Acceptance",
-                        command:
-                            "dotnet test TerraMap.Navigation.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Mapbox Renderer Unit",
-                        command:
-                            "dotnet test TerraMap.Rendering.Mapbox.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - MapLibre Styles Unit",
-                        command:
-                            "dotnet test TerraMap.Rendering.MapLibre.Styles.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - MapLibre Unit",
-                        command:
-                            "dotnet test TerraMap.Rendering.MapLibre.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddGenericStep(
-                        name: "Install Software Graphics Driver",
-                        runCommand:
-                            "sudo apt-get update && " +
-                            "sudo apt-get install --yes mesa-vulkan-drivers")
-                    .AddTestStep(
-                        name: "Test - MapLibre Acceptance",
-                        command:
-                            "dotnet test TerraMap.Rendering.MapLibre.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Raster Unit",
-                        command:
-                            "dotnet test TerraMap.Rendering.Raster.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Raster Acceptance",
-                        command:
-                            "dotnet test TerraMap.Rendering.Raster.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Skia Unit",
-                        command:
-                            "dotnet test TerraMap.Rendering.Skia.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Views Unit",
-                        command:
-                            "dotnet test TerraMap.Views.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Avalonia Unit",
-                        command:
-                            "dotnet test TerraMap.Avalonia.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Blazor Unit",
-                        command:
-                            "dotnet test TerraMap.Blazor.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Blazor Acceptance",
-                        command:
-                            "dotnet test TerraMap.Blazor.Tests.Acceptance " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Maui Unit",
-                        command:
-                            "dotnet test TerraMap.Maui.Tests.Unit " +
-                            "--no-build --verbosity normal")
-                    .AddTestStep(
-                        name: "Test - Packages Acceptance",
-                        command:
-                            "dotnet test TerraMap.Packages.Tests.Acceptance " +
-                            "--no-build --verbosity normal"))
+                OnEvents = new Events
+                {
+                    Push = new PushEvent { Branches = [branchName] },
 
-                .SaveToFile($"{WorkflowsPath}/build.yml");
+                    PullRequest = new PullRequestEvent
+                    {
+                        // A merged pull request is a closed one. The release jobs need it.
+                        Types = ["opened", "synchronize", "reopened", "closed"],
+                        Branches = [branchName]
+                    }
+                },
+
+                Jobs = new Dictionary<string, Job>
+                {
+                    {
+                        "build",
+                        new Job
+                        {
+                            Name = "Build & Tests",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            If = $"github.event.action != 'closed' || ({CreateReleaseCondition(branchName)})",
+                            Steps = CreateBuildSteps(dotNetVersion)
+                        }
+                    },
+                    {
+                        "add_tag",
+                        new Job
+                        {
+                            Name = "Tag And Release",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            Needs = ["build"],
+                            If = $"needs.build.result == 'success' && {CreateReleaseCondition(branchName)}",
+
+                            Permissions = new Dictionary<string, string>
+                            {
+                                { "contents", "write" }
+                            },
+
+                            Steps = CreateTagSteps(dotNetVersion)
+                        }
+                    },
+                    {
+                        "publish",
+                        new Job
+                        {
+                            Name = "Publish To NuGet",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            Needs = ["add_tag"],
+                            If = "needs.add_tag.result == 'success'",
+                            Environment = "release",
+
+                            Permissions = new Dictionary<string, string>
+                            {
+                                { "contents", "read" },
+                                { "id-token", "write" }
+                            },
+
+                            Steps = CreatePublishSteps(dotNetVersion)
+                        }
+                    }
+                }
+            };
+
+            this.adotNetClient.SerializeAndWriteToFile(
+                adoPipeline: githubPipeline,
+                path: $"{WorkflowsPath}/build.yml");
         }
 
         public void GenerateIntegrationScript(string branchName, string dotNetVersion)
@@ -284,44 +189,6 @@ namespace TerraMap.Infrastructure.Services
             this.adotNetClient.SerializeAndWriteToFile(
                 adoPipeline: githubPipeline,
                 path: $"{WorkflowsPath}/mobile.yml");
-        }
-
-        public void GenerateReleaseScript(string dotNetVersion)
-        {
-            var githubPipeline = new GithubPipeline
-            {
-                Name = "Release",
-
-                OnEvents = new ReleaseEvents
-                {
-                    Release = new ReleaseEvent { Types = ["published"] }
-                },
-
-                Jobs = new Dictionary<string, Job>
-                {
-                    {
-                        "publish",
-                        new Job
-                        {
-                            Name = "Publish To NuGet",
-                            RunsOn = BuildMachines.UbuntuLatest,
-                            Environment = "release",
-
-                            Permissions = new Dictionary<string, string>
-                            {
-                                { "contents", "read" },
-                                { "id-token", "write" }
-                            },
-
-                            Steps = CreateReleaseSteps(dotNetVersion)
-                        }
-                    }
-                }
-            };
-
-            this.adotNetClient.SerializeAndWriteToFile(
-                adoPipeline: githubPipeline,
-                path: $"{WorkflowsPath}/release.yml");
         }
 
         public void GeneratePrLintScript()
@@ -430,31 +297,160 @@ namespace TerraMap.Infrastructure.Services
             ];
         }
 
-        private static List<GithubTask> CreateReleaseSteps(string dotNetVersion)
+        private static string CreateReleaseCondition(string branchName)
+        {
+            return "github.event.pull_request.merged && " +
+                $"github.event.pull_request.base.ref == '{branchName}' && " +
+                "startsWith(github.event.pull_request.title, 'RELEASES:') && " +
+                "contains(github.event.pull_request.labels.*.name, 'RELEASES')";
+        }
+
+        private static List<GithubTask> CreateBuildSteps(string dotNetVersion)
         {
             return
             [
-                new CheckoutTaskV5 { Name = "Check out" },
+                CreateMergedCheckoutTask(),
+                CreateSetupDotNetTask(dotNetVersion),
+                new RestoreTask { Name = "Restore" },
+                new DotNetBuildTask { Name = "Build" },
+                CreateTestTask(name: "Test - Core Unit", projectName: "TerraMap.Core.Tests.Unit"),
+                CreateTestTask(name: "Test - Core Acceptance", projectName: "TerraMap.Core.Tests.Acceptance"),
+                CreateTestTask(name: "Test - Mapbox Unit", projectName: "TerraMap.Providers.Mapbox.Tests.Unit"),
 
-                new SetupDotNetTaskV5
+                CreateTestTask(
+                    name: "Test - Mapbox Acceptance",
+                    projectName: "TerraMap.Providers.Mapbox.Tests.Acceptance"),
+
+                CreateTestTask(
+                    name: "Test - OpenStreetMap Unit",
+                    projectName: "TerraMap.Providers.OpenStreetMap.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - OpenStreetMap Acceptance",
+                    projectName: "TerraMap.Providers.OpenStreetMap.Tests.Acceptance"),
+
+                CreateTestTask(name: "Test - OSRM Unit", projectName: "TerraMap.Providers.Osrm.Tests.Unit"),
+                CreateTestTask(name: "Test - OSRM Acceptance", projectName: "TerraMap.Providers.Osrm.Tests.Acceptance"),
+                CreateTestTask(name: "Test - Nominatim Unit", projectName: "TerraMap.Providers.Nominatim.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - Nominatim Acceptance",
+                    projectName: "TerraMap.Providers.Nominatim.Tests.Acceptance"),
+
+                CreateTestTask(name: "Test - Valhalla Unit", projectName: "TerraMap.Providers.Valhalla.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - Valhalla Acceptance",
+                    projectName: "TerraMap.Providers.Valhalla.Tests.Acceptance"),
+
+                CreateTestTask(
+                    name: "Test - Location Feed Unit",
+                    projectName: "TerraMap.Providers.LocationFeed.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - Location Feed Acceptance",
+                    projectName: "TerraMap.Providers.LocationFeed.Tests.Acceptance"),
+
+                CreateTestTask(name: "Test - Navigation Unit", projectName: "TerraMap.Navigation.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - Navigation Acceptance",
+                    projectName: "TerraMap.Navigation.Tests.Acceptance"),
+
+                CreateTestTask(
+                    name: "Test - Mapbox Renderer Unit",
+                    projectName: "TerraMap.Rendering.Mapbox.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - MapLibre Styles Unit",
+                    projectName: "TerraMap.Rendering.MapLibre.Styles.Tests.Unit"),
+
+                CreateTestTask(name: "Test - MapLibre Unit", projectName: "TerraMap.Rendering.MapLibre.Tests.Unit"),
+
+                new TestTask
                 {
-                    Name = "Setup .Net",
-                    With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+                    Name = "Install Software Graphics Driver",
+                    Run = "sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers"
                 },
+
+
+                CreateTestTask(
+                    name: "Test - MapLibre Acceptance",
+                    projectName: "TerraMap.Rendering.MapLibre.Tests.Acceptance"),
+
+                CreateTestTask(name: "Test - Raster Unit", projectName: "TerraMap.Rendering.Raster.Tests.Unit"),
+
+                CreateTestTask(
+                    name: "Test - Raster Acceptance",
+                    projectName: "TerraMap.Rendering.Raster.Tests.Acceptance"),
+
+                CreateTestTask(name: "Test - Skia Unit", projectName: "TerraMap.Rendering.Skia.Tests.Unit"),
+                CreateTestTask(name: "Test - Views Unit", projectName: "TerraMap.Views.Tests.Unit"),
+                CreateTestTask(name: "Test - Avalonia Unit", projectName: "TerraMap.Avalonia.Tests.Unit"),
+                CreateTestTask(name: "Test - Blazor Unit", projectName: "TerraMap.Blazor.Tests.Unit"),
+                CreateTestTask(name: "Test - Blazor Acceptance", projectName: "TerraMap.Blazor.Tests.Acceptance"),
+                CreateTestTask(name: "Test - Maui Unit", projectName: "TerraMap.Maui.Tests.Unit"),
+                CreateTestTask(name: "Test - Packages Acceptance", projectName: "TerraMap.Packages.Tests.Acceptance")
+            ];
+        }
+
+        private static List<GithubTask> CreateTagSteps(string dotNetVersion)
+        {
+            return
+            [
+                CreateMergedCheckoutTask(),
+                CreateSetupDotNetTask(dotNetVersion),
+
+                new GithubTask
+                {
+                    Name = "Extract Version",
+                    Id = "extract_version",
+
+                    Run =
+                        "version_number=$(dotnet msbuild TerraMap.Core -getProperty:Version)\n" +
+                        "echo \"version_number=$version_number\" | tee --append \"$GITHUB_OUTPUT\""
+                },
+
+                new GithubTask
+                {
+                    Name = "Extract Release Notes",
+                    EnvironmentVariables = CreateVersionVariables(),
+
+                    Run =
+                        "awk -v version=\"$VERSION\" '/^## /{found=($2==version);next} found' " +
+                        "CHANGELOG.md | tee release-notes.md\n" +
+                        "grep --quiet '[^[:space:]]' release-notes.md"
+                },
+
+                new GithubTask
+                {
+                    Name = "Create GitHub Tag And Release",
+
+                    EnvironmentVariables = new Dictionary<string, string>(CreateVersionVariables())
+                    {
+                        { "GH_TOKEN", "${{ github.token }}" }
+                    },
+
+                    Run =
+                        "case \"$VERSION\" in *-*) prerelease=true;; *) prerelease=false;; esac\n" +
+                        "gh release create \"v$VERSION\" --target \"$(git rev-parse HEAD)\" " +
+                        "--title \"Release - v$VERSION\" --notes-file release-notes.md --prerelease=$prerelease"
+                }
+            ];
+        }
+
+        private static List<GithubTask> CreatePublishSteps(string dotNetVersion)
+        {
+            return
+            [
+                CreateMergedCheckoutTask(),
+                CreateSetupDotNetTask(dotNetVersion),
+                new RestoreTask { Name = "Restore" },
 
                 new TestTask
                 {
                     Name = "Build",
-                    Run = "dotnet build TerraMap.slnx --configuration Release -p:Version=${GITHUB_REF_NAME#v}"
-                },
-
-                new TestTask
-                {
-                    Name = "Test - Core Unit",
-
-                    Run =
-                        "dotnet test TerraMap.Core.Tests.Unit " +
-                        "--no-build --configuration Release --verbosity normal"
+                    Run = "dotnet build --no-restore --configuration Release"
                 },
 
                 new TestTask
@@ -468,11 +464,8 @@ namespace TerraMap.Infrastructure.Services
 
                 new TestTask
                 {
-                    Name = "Pack",
-
-                    Run =
-                        "dotnet pack TerraMap.slnx --no-build --configuration Release " +
-                        "--output packages -p:Version=${GITHUB_REF_NAME#v}"
+                    Name = "Pack NuGet Packages",
+                    Run = "dotnet pack TerraMap.slnx --no-build --configuration Release --output packages"
                 },
 
                 new GithubTask
@@ -489,7 +482,7 @@ namespace TerraMap.Infrastructure.Services
 
                 new GithubTask
                 {
-                    Name = "Publish",
+                    Name = "Push NuGet Packages",
 
                     EnvironmentVariables = new Dictionary<string, string>
                     {
@@ -501,6 +494,50 @@ namespace TerraMap.Infrastructure.Services
                         "--source https://api.nuget.org/v3/index.json --skip-duplicate"
                 }
             ];
+        }
+
+        // Without a pull request, for example on a push, this is the commit that started the workflow.
+        private static CheckoutTaskV5 CreateMergedCheckoutTask()
+        {
+            return new CheckoutTaskV5
+            {
+                Name = "Check out",
+
+                With = new Dictionary<string, string>
+                {
+                    {
+                        "ref",
+                        "${{ github.event.pull_request.merged && " +
+                            "github.event.pull_request.merge_commit_sha || github.sha }}"
+                    }
+                }
+            };
+        }
+
+        private static SetupDotNetTaskV5 CreateSetupDotNetTask(string dotNetVersion)
+        {
+            return new SetupDotNetTaskV5
+            {
+                Name = "Setup .Net",
+                With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+            };
+        }
+
+        private static TestTask CreateTestTask(string name, string projectName)
+        {
+            return new TestTask
+            {
+                Name = name,
+                Run = $"dotnet test {projectName} --no-build --verbosity normal"
+            };
+        }
+
+        private static Dictionary<string, string> CreateVersionVariables()
+        {
+            return new Dictionary<string, string>
+            {
+                { "VERSION", "${{ steps.extract_version.outputs.version_number }}" }
+            };
         }
     }
 }
