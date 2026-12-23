@@ -12,6 +12,7 @@ using TerraMap.Core.Brokers.Addresses;
 using TerraMap.Core.Brokers.Capabilities;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Geometries;
+using TerraMap.Core.Brokers.Locations;
 using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Brokers.MatchedRoutes;
 using TerraMap.Core.Brokers.Places;
@@ -21,6 +22,7 @@ using TerraMap.Core.Brokers.TileMemoryCaches;
 using TerraMap.Core.Brokers.Tiles;
 using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
@@ -29,6 +31,7 @@ using TerraMap.Core.Clients.Tiles;
 using TerraMap.Core.Models.Configurations;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using TerraMap.Core.Services.Foundations.Locations;
 using TerraMap.Core.Services.Foundations.MatchedRoutes;
 using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
@@ -38,6 +41,7 @@ using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
 using TerraMap.Core.Services.Orchestrations.Places;
 using TerraMap.Core.Services.Orchestrations.Tiles;
+using TerraMap.Core.Services.Processings.Locations;
 using TerraMap.Core.Services.Processings.Routes;
 
 namespace TerraMap.Core.Clients.TerraMaps
@@ -69,6 +73,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             PlaceClient = this.serviceProvider.GetRequiredService<IPlaceClient>();
             RouteMatrixClient = this.serviceProvider.GetRequiredService<IRouteMatrixClient>();
             MatchedRouteClient = this.serviceProvider.GetRequiredService<IMatchedRouteClient>();
+            LocationClient = this.serviceProvider.GetRequiredService<ILocationClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
         }
 
@@ -86,6 +91,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public IMatchedRouteClient MatchedRouteClient { get; }
+
+        /// <inheritdoc />
+        public ILocationClient LocationClient { get; }
 
         /// <inheritdoc />
         public ITileClient TileClient { get; }
@@ -152,6 +160,11 @@ namespace TerraMap.Core.Clients.TerraMaps
             {
                 services.AddSingleton(terraMapConfiguration.MatchedRouteProvider);
             }
+
+            if (terraMapConfiguration.LocationProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.LocationProvider);
+            }
         }
 
         private static void RegisterBrokers(IServiceCollection services)
@@ -160,6 +173,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<ICapabilityBroker, CapabilityBroker>();
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
+            services.AddTransient<ILocationBroker, LocationBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
             services.AddTransient<IMatchedRouteBroker, MatchedRouteBroker>();
             services.AddTransient<IPlaceBroker, PlaceBroker>();
@@ -188,6 +202,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddTransient<IAddressService, AddressService>();
             services.AddTransient<ICapabilityService, CapabilityService>();
+            services.AddTransient<ILocationService, LocationService>();
             services.AddTransient<IMatchedRouteService, MatchedRouteService>();
             services.AddTransient<IPlaceService, PlaceService>();
             services.AddTransient<IRouteMatrixService, RouteMatrixService>();
@@ -203,12 +218,16 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<ITileOrchestrationService, TileOrchestrationService>();
         }
 
-        private static void RegisterProcessingServices(IServiceCollection services) =>
+        private static void RegisterProcessingServices(IServiceCollection services)
+        {
+            services.AddTransient<ILocationProcessingService, LocationProcessingService>();
             services.AddTransient<IRouteProcessingService, RouteProcessingService>();
+        }
 
         private static void RegisterClients(IServiceCollection services)
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
+            services.AddSingleton<ILocationClient, LocationClient>();
             services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
             services.AddSingleton<IPlaceClient, PlaceClient>();
             services.AddSingleton<IRouteClient, RouteClient>();
