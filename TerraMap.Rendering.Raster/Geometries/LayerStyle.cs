@@ -68,6 +68,9 @@ namespace TerraMap.Rendering.Raster.Geometries
             };
         }
 
+        internal static MapLayer CreateFeatureLayer(MapLayer mapLayer, MapFeature mapFeature) =>
+            mapLayer;
+
         internal static SKColor GetColor(
             MapLayer mapLayer,
             string colorName,

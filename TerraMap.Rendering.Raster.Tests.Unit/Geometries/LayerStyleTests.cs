@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using SkiaSharp;
@@ -46,6 +47,11 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
         [InlineData(MapStyleProperties.IconAnchor, "left", false)]
         [InlineData(MapStyleProperties.IconImage, "pin", true)]
         [InlineData(MapStyleProperties.IconImage, " ", false)]
+        [InlineData(MapStyleProperties.IconRotation, -45, true)]
+        [InlineData(MapStyleProperties.IconRotation, double.NaN, false)]
+        [InlineData(MapStyleProperties.IconRotationAlignment, "map", true)]
+        [InlineData(MapStyleProperties.IconRotationAlignment, "viewport", true)]
+        [InlineData(MapStyleProperties.IconRotationAlignment, "north", false)]
         public void ShouldValidateStyleValue(string name, object value, bool expectedIsValid)
         {
             // when
@@ -53,6 +59,60 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
 
             // then
             actualIsValid.Should().Be(expectedIsValid);
+        }
+
+        [Theory]
+        [InlineData("rotation", true)]
+        [InlineData(" ", false)]
+        [InlineData(null, false)]
+        public void ShouldValidateValueThatFeatureSets(string propertyName, bool expectedIsValid)
+        {
+            // given
+            var featurePropertyValue = new FeaturePropertyValue();
+            featurePropertyValue.PropertyName = propertyName;
+
+            // when
+            bool actualIsValid = LayerStyle.IsValid(MapStyleProperties.IconRotation, featurePropertyValue);
+
+            // then
+            actualIsValid.Should().Be(expectedIsValid);
+        }
+
+        [Fact]
+        public void ShouldTakeStyleFromFeature()
+        {
+            // given
+            var iconImage = new FeaturePropertyValue();
+            iconImage.PropertyName = "image";
+            var iconRotation = new FeaturePropertyValue();
+            iconRotation.PropertyName = "rotation";
+            var iconSize = new FeaturePropertyValue();
+            iconSize.PropertyName = "size";
+
+            MapLayer mapLayer = CreateMapLayer(
+                (MapStyleProperties.IconImage, iconImage),
+                (MapStyleProperties.IconOpacity, 0.5),
+                (MapStyleProperties.IconRotation, iconRotation),
+                (MapStyleProperties.IconSize, iconSize));
+
+            var mapFeature = new MapFeature
+            {
+                Properties = new Dictionary<string, object>
+                {
+                    ["image"] = "car",
+                    ["rotation"] = -1,
+                    ["size"] = -1
+                }
+            };
+
+            // when
+            MapLayer actualMapLayer = LayerStyle.CreateFeatureLayer(mapLayer, mapFeature);
+
+            // then
+            LayerStyle.GetText(actualMapLayer, MapStyleProperties.IconImage).Should().Be("car");
+            LayerStyle.GetNumber(actualMapLayer, MapStyleProperties.IconOpacity, defaultNumber: 1).Should().Be(0.5);
+            LayerStyle.GetNumber(actualMapLayer, MapStyleProperties.IconRotation, defaultNumber: 0).Should().Be(-1);
+            LayerStyle.GetNumber(actualMapLayer, MapStyleProperties.IconSize, defaultNumber: 1).Should().Be(1);
         }
 
         [Fact]
