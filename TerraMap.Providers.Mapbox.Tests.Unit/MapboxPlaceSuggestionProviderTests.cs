@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -11,8 +12,11 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.PlaceSuggestions;
+using TerraMap.Abstractions.PlaceSuggestions.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaceSuggestions.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox.Tests.Unit
 {
@@ -27,6 +31,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxPlaceSuggestionProvider =
                 new MapboxPlaceSuggestionProvider(this.mapboxPlaceSuggestionServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new MapboxPlaceSuggestionValidationException(GetRandomString(), innerException),
+                    typeof(IPlaceSuggestionProviderValidationException)
+                },
+                {
+                    new MapboxPlaceSuggestionDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IPlaceSuggestionProviderValidationException)
+                },
+                {
+                    new MapboxPlaceSuggestionDependencyException(GetRandomString(), innerException),
+                    typeof(IPlaceSuggestionProviderDependencyException)
+                },
+                {
+                    new MapboxPlaceSuggestionServiceException(GetRandomString(), innerException),
+                    typeof(IPlaceSuggestionProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -57,5 +87,36 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxPlaceSuggestionServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = new Filler<PlaceSuggestionRequest>().Create();
+
+            this.mapboxPlaceSuggestionServiceMock.Setup(service =>
+                service.RetrievePlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> getPlaceSuggestionsTask =
+                this.mapboxPlaceSuggestionProvider.GetPlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getPlaceSuggestionsTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
     }
 }
