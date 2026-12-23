@@ -6,6 +6,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -99,6 +100,11 @@ namespace TerraMap.Rendering.Mapbox
         private ValueTask TapAsync(ScreenPoint screenPoint) =>
         TryCatch(async () =>
         {
+            Coordinate coordinate =
+                await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint);
+
+            _ = MapTapped;
+
             SceneFeature sceneFeature =
                 await this.mapOrchestrationService.RetrieveFeatureByPointAsync(screenPoint);
 

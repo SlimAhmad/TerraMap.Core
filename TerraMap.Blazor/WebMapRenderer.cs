@@ -52,6 +52,9 @@ namespace TerraMap.Blazor
         public event EventHandler<MapFeatureTappedEventArgs> FeatureTapped;
 
         /// <inheritdoc />
+        public event EventHandler<MapTappedEventArgs> MapTapped;
+
+        /// <inheritdoc />
         public event EventHandler<WebMapOverlayMovedEventArgs> OverlayMoved;
 
         /// <inheritdoc />
