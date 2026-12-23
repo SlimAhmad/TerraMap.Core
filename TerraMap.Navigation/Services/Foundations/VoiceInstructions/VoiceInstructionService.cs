@@ -23,11 +23,15 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<VoiceInstruction> SpeakVoiceInstructionAsync(
+        public ValueTask<VoiceInstruction> SpeakVoiceInstructionAsync(
             VoiceInstruction voiceInstruction,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateVoiceInstructionOnSpeak(voiceInstruction);
+
+
             return await this.voiceBroker.SpeakVoiceInstructionAsync(voiceInstruction, cancellationToken);
-        }
+        });
     }
 }

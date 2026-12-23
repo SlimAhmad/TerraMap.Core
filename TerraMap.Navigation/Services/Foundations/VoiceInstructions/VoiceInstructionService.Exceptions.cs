@@ -1,0 +1,45 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading.Tasks;
+using TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
+{
+    internal partial class VoiceInstructionService
+    {
+        private delegate ValueTask<T> ReturningFunction<T>();
+
+        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (NullVoiceInstructionException nullVoiceInstructionException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullVoiceInstructionException);
+            }
+            catch (InvalidVoiceInstructionException invalidVoiceInstructionException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidVoiceInstructionException);
+            }
+        }
+
+        private async ValueTask<VoiceInstructionValidationException> CreateAndLogValidationExceptionAsync(
+            Xeption exception)
+        {
+            var voiceInstructionValidationException =
+                new VoiceInstructionValidationException(
+                    message: "Voice instruction validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(voiceInstructionValidationException);
+
+            return voiceInstructionValidationException;
+        }
+    }
+}
