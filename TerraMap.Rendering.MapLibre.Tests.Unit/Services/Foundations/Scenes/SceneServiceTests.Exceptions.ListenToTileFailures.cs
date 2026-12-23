@@ -36,7 +36,7 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
         [InlineData(Status.InvalidArgument)]
         [InlineData(Status.NotFound)]
         [InlineData(Status.AlreadyExists)]
-        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfMapLibreRejectsChangeAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnListenToTileFailuresIfRejectedAndLogItAsync(
             Status status)
         {
             // given
@@ -86,7 +86,7 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
 
         [Theory]
         [MemberData(nameof(CriticalExceptions))]
-        public async Task ShouldThrowCriticalDependencyExceptionOnListenToTileFailuresIfMapLibreIsNotAvailableAndLogItAsync(
+        public async Task ShouldThrowCriticalDependencyExceptionOnListenToTileFailuresIfUnavailableAndLogItAsync(
             Exception criticalException)
         {
             // given
