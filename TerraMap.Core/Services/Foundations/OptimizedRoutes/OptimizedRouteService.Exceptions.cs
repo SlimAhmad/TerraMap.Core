@@ -71,7 +71,8 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOptimizedRouteException);
             }
             catch (Exception exception)
-                when (exception is IOptimizedRouteProviderDependencyException or IOptimizedRouteProviderServiceException)
+                when (exception is IOptimizedRouteProviderDependencyException
+                    or IOptimizedRouteProviderServiceException)
             {
                 var failedOptimizedRouteDependencyException =
                     new FailedOptimizedRouteDependencyException(

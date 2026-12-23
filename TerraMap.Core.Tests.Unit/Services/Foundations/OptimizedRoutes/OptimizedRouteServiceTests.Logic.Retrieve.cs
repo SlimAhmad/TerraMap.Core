@@ -31,7 +31,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
 
             // when
             OptimizedRoute actualOptimizedRoute =
-                await this.optimizedRouteService.RetrieveOptimizedRouteAsync(inputOptimizedRouteRequest, cancellationToken);
+                await this.optimizedRouteService.RetrieveOptimizedRouteAsync(
+                    inputOptimizedRouteRequest,
+                    cancellationToken);
 
             // then
             actualOptimizedRoute.Should().BeEquivalentTo(expectedOptimizedRoute);
