@@ -61,6 +61,23 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldZoomMapWithoutTappingWhenPointerTapsTwiceAsync()
+        {
+            // given
+            this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+            ValueTask firstTapTask = ReleaseAsync(FirstPointerId, x: 100, y: 100);
+
+            // when
+            this.mapGestures.Press(SecondPointerId, new ScreenPoint(110, 105));
+            await ReleaseAsync(SecondPointerId, x: 110, y: 105);
+            await firstTapTask;
+
+            // then
+            VerifyZoom(x: 110, y: 105, zoomDelta: 1);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public async Task ShouldTapMapTwiceWhenPointerTapsTwoPlacesAsync()
         {
             // given
