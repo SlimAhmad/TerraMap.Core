@@ -88,6 +88,16 @@ namespace TerraMap.Core.Clients.NavigationSessions
                 throw CreateNavigationClientValidationException(
                     navigationCoordinationDependencyValidationException.InnerException as Xeption);
             }
+            catch (NavigationCoordinationDependencyException navigationCoordinationDependencyException)
+            {
+                throw CreateNavigationClientDependencyException(
+                    navigationCoordinationDependencyException.InnerException as Xeption);
+            }
+            catch (NavigationCoordinationServiceException navigationCoordinationServiceException)
+            {
+                throw CreateNavigationClientDependencyException(
+                    navigationCoordinationServiceException.InnerException as Xeption);
+            }
         }
 
         private static NavigationClientValidationException CreateNavigationClientValidationException(
@@ -95,6 +105,15 @@ namespace TerraMap.Core.Clients.NavigationSessions
         {
             return new NavigationClientValidationException(
                 message: "Navigation client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static NavigationClientDependencyException CreateNavigationClientDependencyException(
+            Xeption innerException)
+        {
+            return new NavigationClientDependencyException(
+                message: "Navigation client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
