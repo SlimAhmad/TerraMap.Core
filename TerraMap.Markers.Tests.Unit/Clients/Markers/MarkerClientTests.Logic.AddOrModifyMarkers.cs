@@ -48,8 +48,13 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     .Callback(() => _ = refreshCount == 2 && arrivedSource.TrySetResult());
 
             // when
-            await this.markerClient.AddOrModifyMarkersAsync(CreateRandomMarkers(), TestContext.Current.CancellationToken);
-            await this.markerClient.AddOrModifyMarkersAsync(CreateRandomMarkers(), TestContext.Current.CancellationToken);
+            await this.markerClient.AddOrModifyMarkersAsync(
+                CreateRandomMarkers(),
+                TestContext.Current.CancellationToken);
+
+            await this.markerClient.AddOrModifyMarkersAsync(
+                CreateRandomMarkers(),
+                TestContext.Current.CancellationToken);
 
             // then
             await arrivedSource.Task.WaitAsync(timeout, TestContext.Current.CancellationToken);
@@ -71,7 +76,10 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     .Callback(() => failedSource.TrySetResult())
                     .ThrowsAsync(new Exception(GetRandomString()));
 
-            await this.markerClient.AddOrModifyMarkersAsync(CreateRandomMarkers(), TestContext.Current.CancellationToken);
+            await this.markerClient.AddOrModifyMarkersAsync(
+                CreateRandomMarkers(),
+                TestContext.Current.CancellationToken);
+
             await failedSource.Task.WaitAsync(timeout, TestContext.Current.CancellationToken);
 
             this.markerOrchestrationServiceMock.Setup(service =>
@@ -80,7 +88,9 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     .ReturnsAsync(false);
 
             // when
-            await this.markerClient.AddOrModifyMarkersAsync(CreateRandomMarkers(), TestContext.Current.CancellationToken);
+            await this.markerClient.AddOrModifyMarkersAsync(
+                CreateRandomMarkers(),
+                TestContext.Current.CancellationToken);
 
             // then
             await refreshedSource.Task.WaitAsync(timeout, TestContext.Current.CancellationToken);
@@ -99,7 +109,9 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     .Callback(() => refreshCount++)
                     .ReturnsAsync(true);
 
-            await this.markerClient.AddOrModifyMarkersAsync(CreateRandomMarkers(), TestContext.Current.CancellationToken);
+            await this.markerClient.AddOrModifyMarkersAsync(
+                CreateRandomMarkers(),
+                TestContext.Current.CancellationToken);
 
             // when
             await this.markerClient.DisposeAsync();

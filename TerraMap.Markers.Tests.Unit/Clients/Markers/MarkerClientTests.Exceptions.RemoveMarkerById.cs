@@ -56,7 +56,8 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
 
         [Theory]
         [MemberData(nameof(DependencyExceptions))]
-        public async Task ShouldThrowDependencyExceptionOnRemoveIfDependencyErrorOccursAsync(Xeption dependencyException)
+        public async Task ShouldThrowDependencyExceptionOnRemoveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
         {
             // given
             string someId = GetRandomString();

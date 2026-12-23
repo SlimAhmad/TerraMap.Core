@@ -58,7 +58,8 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
 
         [Theory]
         [MemberData(nameof(DependencyExceptions))]
-        public async Task ShouldThrowDependencyExceptionOnAddOrModifyIfDependencyErrorOccursAsync(Xeption dependencyException)
+        public async Task ShouldThrowDependencyExceptionOnAddOrModifyIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
         {
             // given
             List<MarkerAnnotation> someMarkers = CreateRandomMarkers();
