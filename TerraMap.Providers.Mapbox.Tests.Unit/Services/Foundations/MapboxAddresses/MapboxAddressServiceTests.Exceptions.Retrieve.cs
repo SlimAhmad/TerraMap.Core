@@ -252,5 +252,57 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxAddres
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            AddressRequest someAddressRequest = CreateAddressRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapboxAddressServiceException =
+                new FailedMapboxAddressServiceException(
+                    message: "Failed Mapbox address service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapboxAddressServiceException =
+                new MapboxAddressServiceException(
+                    message: "Mapbox address service error occurred, contact support.",
+                    innerException: failedMapboxAddressServiceException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetAddressesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.mapboxAddressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxAddressServiceException actualMapboxAddressServiceException =
+                await Assert.ThrowsAsync<MapboxAddressServiceException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualMapboxAddressServiceException.Should().BeEquivalentTo(
+                expectedMapboxAddressServiceException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetAddressesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxAddressServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
