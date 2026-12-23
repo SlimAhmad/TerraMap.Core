@@ -5,8 +5,10 @@
 
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Markers.Brokers.Geometries;
 using TerraMap.Markers.Brokers.Loggings;
 using TerraMap.Markers.Brokers.Maps;
@@ -34,17 +36,64 @@ namespace TerraMap.Markers.Services.Foundations.RouteLayers
         public ValueTask AddOrModifyRouteAsync(
             MarkerRoute markerRoute,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateRoute(markerRoute);
+            await this.mapBroker.InsertOrUpdateRouteAsync(markerRoute, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask ModifyRouteProgressAsync(
             RouteProgress routeProgress,
             TimeSpan movementDuration,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateRouteProgress(routeProgress);
+            MarkerRoute markerRoute = routeProgress.Route;
+
+            if (await this.mapBroker.SelectIsRouteCreatedAsync(markerRoute.MarkerId) is false)
+            {
+                return;
+            }
+
+            if (await this.mapBroker.SelectIsAnimatedAsync())
+            {
+                await this.mapBroker.UpdateRemainingRouteStartAsync(
+                    markerRoute.MarkerId,
+                    routeProgress.TravelledFraction,
+                    movementDuration,
+                    cancellationToken);
+            }
+            else
+            {
+                List<Coordinate> remainingCoordinates = await this.geometryBroker.GetRemainingCoordinatesAsync(
+                    markerRoute.Coordinates,
+                    routeProgress.TravelledFraction);
+
+                await this.mapBroker.UpdateRemainingRouteAsync(
+                    markerRoute.MarkerId,
+                    remainingCoordinates,
+                    cancellationToken);
+            }
+        },
+        cancellationToken);
 
         public ValueTask RemoveRouteByMarkerIdAsync(
             string markerId,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMarkerId(markerId);
+
+            if (await this.mapBroker.SelectIsRouteCreatedAsync(markerId))
+            {
+                await this.mapBroker.DeleteRouteByMarkerIdAsync(markerId, cancellationToken);
+            }
+        },
+        cancellationToken);
     }
 }
