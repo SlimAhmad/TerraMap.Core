@@ -36,6 +36,15 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.MatchedRoutes
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> ProviderFailures()
+        {
+            return new TheoryData<Exception>
+            {
+                new FakeMatchedRouteProviderDependencyException(GetRandomString()),
+                new FakeMatchedRouteProviderServiceException(GetRandomString())
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 

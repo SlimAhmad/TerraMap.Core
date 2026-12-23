@@ -67,5 +67,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.MatchedRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = CreateRandomMatchedRouteRequest();
+
+            var failedMatchedRouteDependencyException =
+                new FailedMatchedRouteDependencyException(
+                    message: "Failed matched route dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedMatchedRouteDependencyException =
+                new MatchedRouteDependencyException(
+                    message: "Matched route dependency error occurred, contact support.",
+                    innerException: failedMatchedRouteDependencyException);
+
+            SetupCapabilities(CreateMatchedRouteCapabilities());
+
+            this.matchedRouteBrokerMock.Setup(broker =>
+                broker.GetMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.matchedRouteService.RetrieveMatchedRoutesAsync(
+                    someMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MatchedRouteDependencyException actualMatchedRouteDependencyException =
+                await Assert.ThrowsAsync<MatchedRouteDependencyException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualMatchedRouteDependencyException.Should().BeEquivalentTo(
+                expectedMatchedRouteDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMatchedRouteDependencyException))),
+                        Times.Once);
+
+            this.matchedRouteBrokerMock.Verify(broker =>
+                broker.GetMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
