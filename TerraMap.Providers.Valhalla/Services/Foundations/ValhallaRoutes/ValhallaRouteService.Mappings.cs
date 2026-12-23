@@ -18,6 +18,8 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
         private const string ResponseFormat = "osrm";
         private const string ResponseShapeFormat = "geojson";
         private const int MaximumAlternativeCount = 2;
+        private const string NoRouteCode = "NoRoute";
+        private const string NoSegmentCode = "NoSegment";
 
         private static ValhallaRouteRequest MapToValhallaRouteRequest(RouteRequest routeRequest)
         {

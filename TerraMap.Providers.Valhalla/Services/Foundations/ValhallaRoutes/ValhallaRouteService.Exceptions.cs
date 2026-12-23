@@ -30,6 +30,10 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidValhallaRouteRequestException);
             }
+            catch (RejectedValhallaRouteException rejectedValhallaRouteException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedValhallaRouteException);
+            }
         }
 
         private async ValueTask<ValhallaRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -43,6 +47,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             await this.loggingBroker.LogErrorAsync(valhallaRouteValidationException);
 
             return valhallaRouteValidationException;
+        }
+
+        private async ValueTask<ValhallaRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var valhallaRouteDependencyValidationException =
+                new ValhallaRouteDependencyValidationException(
+                    message: "Valhalla route dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(valhallaRouteDependencyValidationException);
+
+            return valhallaRouteDependencyValidationException;
         }
     }
 }
