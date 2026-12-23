@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.Locations.Exceptions;
@@ -17,11 +18,26 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
         private delegate ValueTask<Location> ReturningLocationFunction();
 
         private async ValueTask<Location> TryCatch(
-            ReturningLocationFunction returningLocationFunction)
+            ReturningLocationFunction returningLocationFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningLocationFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutLocationException =
+                    new TimeoutLocationException(
+                        message: "Failed location timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutLocationException);
             }
             catch (NullLocationRequestException nullLocationRequestException)
             {

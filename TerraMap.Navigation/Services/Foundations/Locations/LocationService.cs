@@ -40,6 +40,6 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             ValidateLocationExists(location);
 
             return location;
-        });
+        }, cancellationToken);
     }
 }
