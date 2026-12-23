@@ -37,6 +37,12 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
                 throw new RejectedVroomFleetPlanException(
                     message: $"VROOM fleet plan request was rejected by the server: {vroomPlanResponse.Error}");
             }
+
+            if (vroomPlanResponse.Code is not SuccessCode)
+            {
+                throw new UnplannedVroomFleetPlanException(
+                    message: $"VROOM fleet plan could not be made by the server: {vroomPlanResponse.Error}");
+            }
         }
 
         private static dynamic IsInvalid<T>(List<T> items) where T : class => new
