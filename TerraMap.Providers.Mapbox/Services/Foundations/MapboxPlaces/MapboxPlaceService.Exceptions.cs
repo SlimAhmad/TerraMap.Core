@@ -42,6 +42,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxPlaceException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullMapboxPlaceRequestException nullMapboxPlaceRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxPlaceRequestException);

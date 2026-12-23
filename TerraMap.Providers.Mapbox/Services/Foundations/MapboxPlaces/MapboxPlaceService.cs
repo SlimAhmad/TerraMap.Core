@@ -30,6 +30,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidatePlaceRequestOnRetrieve(placeRequest);
 
             MapboxFeatureResponse mapboxFeatureResponse =
