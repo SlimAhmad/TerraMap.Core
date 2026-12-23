@@ -32,6 +32,7 @@ namespace TerraMap.Markers.Clients.Markers
         private readonly CancellationTokenSource movementCancellationTokenSource = new CancellationTokenSource();
         private Task movementTask = Task.CompletedTask;
         private bool isMoving;
+        private bool isFollowing;
 
         public MarkerClient(IMapRenderer mapRenderer, MarkerConfiguration markerConfiguration = null)
             : this(
@@ -78,15 +79,30 @@ namespace TerraMap.Markers.Clients.Markers
         public ValueTask FollowMarkerAsync(
             MarkerCamera markerCamera,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatchAsync(async () =>
+        {
+            await this.markerOrchestrationService.FollowMarkerAsync(
+                markerCamera,
+                OnMapGestured,
+                cancellationToken);
+
+            this.isFollowing = true;
+        },
+        cancellationToken);
 
         public ValueTask StopFollowingAsync(CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatchAsync(async () =>
+        {
+            await this.markerOrchestrationService.StopFollowingAsync(cancellationToken);
+            this.isFollowing = false;
+        },
+        cancellationToken);
 
         public async ValueTask DisposeAsync()
         {
             await this.movementCancellationTokenSource.CancelAsync();
             await this.movementTask;
+            await ReleaseMarkerAsync();
             GC.SuppressFinalize(this);
         }
 
@@ -120,6 +136,41 @@ namespace TerraMap.Markers.Clients.Markers
             {
                 // The service has logged it. The next change of a marker starts the movement again.
                 this.isMoving = false;
+            }
+            finally
+            {
+                this.markerSemaphore.Release();
+            }
+        }
+
+        private async void OnMapGestured()
+        {
+            if (await ReleaseMarkerAsync())
+            {
+                FollowingStopped?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        private async ValueTask<bool> ReleaseMarkerAsync()
+        {
+            await this.markerSemaphore.WaitAsync();
+
+            try
+            {
+                if (this.isFollowing is false)
+                {
+                    return false;
+                }
+
+                this.isFollowing = false;
+                await this.markerOrchestrationService.StopFollowingAsync();
+
+                return true;
+            }
+            catch (Exception)
+            {
+                // The service has logged it, and nothing waits for the result here.
+                return true;
             }
             finally
             {
