@@ -100,6 +100,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Coordinations.NavigationSessions
         private static PlaceRequest CreateRandomPlaceRequest() =>
             new Filler<PlaceRequest>().Create();
 
+        private static Route CreateRandomRoute() =>
+            new Filler<Route>().Create();
+
         private void VerifyNoOtherCalls()
         {
             this.navigationOrchestrationServiceMock.VerifyNoOtherCalls();
