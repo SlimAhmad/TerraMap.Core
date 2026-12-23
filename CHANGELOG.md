@@ -12,6 +12,7 @@ The first version. Nothing is published on NuGet yet.
 - A sample that starts OSRM and VROOM in Docker with .NET Aspire and plans deliveries.
 - Map controls for Avalonia, Blazor and .NET MAUI.
 - Markers and moving vehicles, which move smoothly, turn and update one at a time.
+- The locations of many vehicles at once, and alerts when one enters or leaves a zone.
 - Popups and pins for Blazor. A popup can have your own content and follow a moving vehicle, and a pin lets the user choose a place, such as a pickup point.
 - Every renderer reports taps on the map with their coordinate.
 - Renderers for raster tiles, MapLibre and Mapbox.

@@ -216,7 +216,7 @@ TerraMap hosts nothing here either. Set the providers that you want in `TerraMap
 | `TerraMap.Providers.Vroom` | Plans for a fleet of vehicles | A VROOM server, which needs a routing server such as OSRM |
 | `TerraMap.Providers.Nominatim` | Addresses and places | A Nominatim server |
 | `TerraMap.Providers.Mapbox` | All of the above except fleet plans and the truck profile | A Mapbox token |
-| `TerraMap.Providers.LocationFeed` | Locations that your app passes in | Nothing |
+| `TerraMap.Providers.LocationFeed` | Locations of the device or of many vehicles, which your app passes in | Nothing |
 | `TerraMap.Navigation` | Turn-by-turn navigation on top of the providers above | A route provider and a location provider |
 
 ```csharp
@@ -293,6 +293,58 @@ await markerClient.AddOrModifyMarkersAsync([car], cancellationToken);
 - TerraMap doesn't send positions between phones. Your app passes them through its own server, for example with SignalR.
 
 The Blazor sample shows both cases. Open http://localhost:5180/cars for many cars in Lagos, and http://localhost:5180/ride for one ride that the rider and the driver watch at the same time. The positions are simulated.
+
+## Many drivers and zone alerts
+
+Follow every driver of a ride-hailing or delivery app, and get an alert when one enters or leaves a zone. Both work without a map, so they can run on your server or in the dispatcher's app.
+
+`VehicleLocationFeedProvider` keeps the newest location of each vehicle. TerraMap doesn't carry locations from the phones of the drivers to your app. Send them your own way, for example with SignalR, and add them to the feed:
+
+```csharp
+var vehicleLocationFeedProvider =
+    new VehicleLocationFeedProvider(new VehicleLocationFeedConfiguration());
+
+var terraMapClient = new TerraMapClient(new TerraMapConfiguration
+{
+    VehicleLocationProvider = vehicleLocationFeedProvider
+});
+
+await vehicleLocationFeedProvider.AddVehicleLocationsAsync(vehicleLocations, cancellationToken);
+```
+
+Then ask for the vehicles that moved. The first call returns all of them, and each later call waits until one has changed:
+
+```csharp
+var vehicleLocationRequest = new VehicleLocationRequest();
+
+while (true)
+{
+    VehicleLocationUpdate vehicleLocationUpdate =
+        await terraMapClient.VehicleLocationClient.RetrieveVehicleLocationsAsync(
+            vehicleLocationRequest,
+            cancellationToken);
+
+    List<GeofenceAlert> geofenceAlerts =
+        await terraMapClient.GeofenceAlertClient.TrackVehicleLocationsAsync(
+            new GeofenceAlertRequest
+            {
+                Geofences = zones,
+                VehicleLocations = vehicleLocationUpdate.VehicleLocations
+            },
+            cancellationToken);
+
+    vehicleLocationRequest.ChangedAfterVersion = vehicleLocationUpdate.Version;
+}
+```
+
+- To show the vehicles, pass them on to a `MarkerClient` as described above.
+- Call `RemoveVehicleLocationByIdAsync` when a driver goes offline. The next update names the vehicle in `RemovedVehicleIds`. Then call `RemoveVehicleByIdAsync` of the `GeofenceAlertClient`, so that it forgets the vehicle.
+- A zone is a polygon or a circle. A vehicle that is first seen inside a zone counts as entered.
+- A vehicle has left when it is more than 20 meters outside, so that a parked one doesn't cause alerts again and again. Change that with `LeaveMarginInMeters`.
+- Each alert is returned once. Ask from one place in your app, and pass the alerts on from there.
+- The feed and the alerts are kept in memory only. After a restart, the vehicles in a zone count as entered again. On a phone, alerts come only while the app is running.
+
+The Blazor sample shows 48 simulated drivers and the alerts of four zones in Lagos at http://localhost:5180/drivers.
 
 ## Popups and pickup points
 
