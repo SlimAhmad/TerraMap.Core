@@ -229,5 +229,67 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaRo
                     It.IsAny<CancellationToken>()),
                         Times.Once);
         }
+
+        [Fact]
+        public async Task ShouldSendRouteVehicleOnRetrieveAsync()
+        {
+            // given
+            var routeVehicle = new RouteVehicle
+            {
+                HeightInMeters = 3.8,
+                WidthInMeters = 2.5,
+                LengthInMeters = 16.5,
+                WeightInTonnes = 30,
+                AxleLoadInTonnes = 10,
+                IsCarryingHazardousGoods = true
+            };
+
+            var expectedTruckOptions = new ValhallaVehicleOptions
+            {
+                Height = 3.8,
+                Width = 2.5,
+                Length = 16.5,
+                Weight = 30,
+                AxleLoad = 10,
+                Hazmat = true
+            };
+
+            // when
+            ValhallaCostingOptions truckOptions = await SendAsync(RouteProfile.Trucking, routeVehicle);
+            ValhallaCostingOptions carOptions = await SendAsync(RouteProfile.Driving, routeVehicle);
+            ValhallaCostingOptions noOptions = await SendAsync(RouteProfile.Trucking, routeVehicle: null);
+
+            // then
+            truckOptions.Should().BeEquivalentTo(new ValhallaCostingOptions { Truck = expectedTruckOptions });
+
+            carOptions.Should().BeEquivalentTo(new ValhallaCostingOptions
+            {
+                Auto = new ValhallaVehicleOptions { Height = 3.8, Width = 2.5 }
+            });
+
+            noOptions.Should().BeNull();
+        }
+
+        private async Task<ValhallaCostingOptions> SendAsync(RouteProfile routeProfile, RouteVehicle routeVehicle)
+        {
+            RouteRequest routeRequest = CreateRouteRequest();
+            routeRequest.Profile = routeProfile;
+            routeRequest.Vehicle = routeVehicle;
+            ValhallaRouteRequest actualValhallaRouteRequest = null;
+
+            this.valhallaBrokerMock.Setup(broker =>
+                broker.PostRouteRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()))
+                        .Callback((ValhallaRouteRequest valhallaRouteRequest, CancellationToken _) =>
+                            actualValhallaRouteRequest = valhallaRouteRequest)
+                                .ReturnsAsync(new ValhallaRouteResponse { Code = "NoRoute" });
+
+            await this.valhallaRouteService.RetrieveRoutesAsync(
+                routeRequest,
+                TestContext.Current.CancellationToken);
+
+            return actualValhallaRouteRequest.CostingOptions;
+        }
     }
 }
