@@ -5,6 +5,7 @@
 
 using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -97,6 +98,10 @@ namespace TerraMap.Avalonia.Views.Bases
                     reportFailure: ReportFailure));
             }
         }
+
+        /// <inheritdoc />
+        protected override AutomationPeer OnCreateAutomationPeer() =>
+            new MapAutomationPeer(this);
 
         /// <inheritdoc />
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs eventArgs)
