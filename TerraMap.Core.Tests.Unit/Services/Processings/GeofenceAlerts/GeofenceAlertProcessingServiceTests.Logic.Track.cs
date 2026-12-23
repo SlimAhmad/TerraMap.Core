@@ -167,5 +167,46 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
             VerifyRetrieve(inputVehicleLocation.VehicleId, Times.Once());
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldTrackVehicleAgainIfItsGeofencePresenceChangedMeanwhileAsync()
+        {
+            // given
+            VehicleLocation inputVehicleLocation = CreateRandomVehicleLocation();
+            Geofence geofence = CreateAreaGeofence();
+
+            GeofenceAlertRequest inputGeofenceAlertRequest =
+                CreateGeofenceAlertRequest(inputVehicleLocation, geofence);
+
+            GeofencePresence outdatedGeofencePresence = CreatePreviousGeofencePresence(inputVehicleLocation);
+
+            GeofencePresence previousGeofencePresence =
+                CreatePreviousGeofencePresence(inputVehicleLocation, geofence.Id);
+
+            GeofencePresence expectedGeofencePresence =
+                CreateGeofencePresence(inputVehicleLocation, geofence.Id);
+
+            SetupGeofencePresence(inputVehicleLocation.VehicleId, previousGeofencePresence);
+            SetupContains(geofence, isInside: true);
+
+            this.geofencePresenceServiceMock.SetupSequence(service =>
+                service.RetrieveGeofencePresenceByVehicleIdAsync(
+                    inputVehicleLocation.VehicleId,
+                    It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(outdatedGeofencePresence)
+                        .ReturnsAsync(previousGeofencePresence);
+
+            // when
+            List<GeofenceAlert> actualGeofenceAlerts =
+                await this.geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    inputGeofenceAlertRequest,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualGeofenceAlerts.Should().BeEmpty();
+            VerifyRetrieve(inputVehicleLocation.VehicleId, Times.Exactly(2));
+            VerifyTryModify(expectedGeofencePresence, outdatedGeofencePresence, Times.Once());
+            VerifyTryModify(expectedGeofencePresence, previousGeofencePresence, Times.Once());
+        }
     }
 }
