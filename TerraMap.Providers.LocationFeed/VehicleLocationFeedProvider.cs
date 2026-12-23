@@ -45,6 +45,21 @@ namespace TerraMap.Providers.LocationFeed
         {
             ArgumentNullException.ThrowIfNull(vehicleLocationFeedConfiguration);
             ArgumentException.ThrowIfNullOrWhiteSpace(vehicleLocationFeedConfiguration.Name);
+
+            ILoggerFactory loggerFactory =
+                vehicleLocationFeedConfiguration.LoggerFactory ?? NullLoggerFactory.Instance;
+
+            this.vehicleLocationFeedService = new VehicleLocationFeedService(
+                vehicleLocationFeedBroker: new VehicleLocationFeedBroker(),
+                loggingBroker: new LoggingBroker(loggerFactory.CreateLogger<LoggingBroker>()));
+
+            Name = vehicleLocationFeedConfiguration.Name;
+
+            Capabilities = new LocationCapabilities
+            {
+                IsHeadingSupported = true,
+                IsSpeedSupported = true
+            };
         }
 
         internal VehicleLocationFeedProvider(IVehicleLocationFeedService vehicleLocationFeedService) =>
