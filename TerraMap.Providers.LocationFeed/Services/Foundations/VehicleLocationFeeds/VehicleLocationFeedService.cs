@@ -1,0 +1,101 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.VehicleLocations;
+using TerraMap.Providers.LocationFeed.Brokers.Loggings;
+using TerraMap.Providers.LocationFeed.Brokers.VehicleLocationFeeds;
+using TerraMap.Providers.LocationFeed.Models.Brokers.VehicleLocationFeeds;
+
+namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFeeds
+{
+    internal partial class VehicleLocationFeedService : IVehicleLocationFeedService
+    {
+        private readonly IVehicleLocationFeedBroker vehicleLocationFeedBroker;
+        private readonly ILoggingBroker loggingBroker;
+
+        public VehicleLocationFeedService(
+            IVehicleLocationFeedBroker vehicleLocationFeedBroker,
+            ILoggingBroker loggingBroker)
+        {
+            this.vehicleLocationFeedBroker = vehicleLocationFeedBroker;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask<List<VehicleLocation>> AddVehicleLocationsAsync(
+            List<VehicleLocation> vehicleLocations,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateVehicleLocationsOnAdd(vehicleLocations);
+
+            VehicleLocationState newState = await UpdateStateAsync(
+                currentState => CreateStateWithLocations(currentState, vehicleLocations),
+                cancellationToken);
+
+            return vehicleLocations.Select(vehicleLocation =>
+                newState.Entries[vehicleLocation.VehicleId].VehicleLocation)
+                    .ToList();
+        }, cancellationToken);
+
+        // Starts again from the newest state if another caller changed it in the meantime.
+        private async ValueTask<VehicleLocationState> UpdateStateAsync(
+            Func<VehicleLocationState, VehicleLocationState> createState,
+            CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                VehicleLocationState currentState =
+                    await this.vehicleLocationFeedBroker.SelectStateAsync(cancellationToken);
+
+                VehicleLocationState newState = createState(currentState);
+
+                bool isUpdated = ReferenceEquals(newState, currentState)
+                    || await this.vehicleLocationFeedBroker.TryUpdateStateAsync(
+                        newState,
+                        currentState,
+                        cancellationToken);
+
+                if (isUpdated)
+                {
+                    return newState;
+                }
+            }
+        }
+
+        private static VehicleLocationState CreateStateWithLocations(
+            VehicleLocationState currentState,
+            List<VehicleLocation> vehicleLocations)
+        {
+            long newVersion = currentState.Version + 1;
+            ImmutableDictionary<string, VehicleLocationEntry> newEntries = currentState.Entries;
+
+            foreach (VehicleLocation vehicleLocation in vehicleLocations)
+            {
+                VehicleLocationEntry knownEntry = newEntries.GetValueOrDefault(vehicleLocation.VehicleId);
+
+                bool isLate =
+                    knownEntry?.VehicleLocation.Location.RecordedAt >= vehicleLocation.Location.RecordedAt;
+
+                if (isLate is false)
+                {
+                    newEntries = newEntries.SetItem(
+                        vehicleLocation.VehicleId,
+                        new VehicleLocationEntry { Version = newVersion, VehicleLocation = vehicleLocation });
+                }
+            }
+
+            return ReferenceEquals(newEntries, currentState.Entries)
+                ? currentState
+                : new VehicleLocationState { Version = newVersion, Entries = newEntries };
+        }
+    }
+}
