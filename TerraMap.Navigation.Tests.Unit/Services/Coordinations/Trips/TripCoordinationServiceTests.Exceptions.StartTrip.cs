@@ -175,5 +175,53 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Coordinations.Trips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedTripCoordinationServiceException =
+                new FailedTripCoordinationServiceException(
+                    message: "Failed trip coordination service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedTripCoordinationServiceException =
+                new TripCoordinationServiceException(
+                    message: "Trip coordination service error occurred, contact support.",
+                    innerException: failedTripCoordinationServiceException);
+
+            this.tripGuidanceOrchestrationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripCoordinationService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripCoordinationServiceException actualTripCoordinationServiceException =
+                await Assert.ThrowsAsync<TripCoordinationServiceException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripCoordinationServiceException.Should().BeEquivalentTo(
+                expectedTripCoordinationServiceException);
+
+            this.tripGuidanceOrchestrationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripCoordinationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
