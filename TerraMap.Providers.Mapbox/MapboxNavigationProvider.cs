@@ -14,9 +14,12 @@ using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Brokers.Voices;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Orchestrations.MapboxTrips.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips;
 using TerraMap.Providers.Mapbox.Services.Foundations.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -63,7 +66,8 @@ namespace TerraMap.Providers.Mapbox
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            return this.mapboxTripOrchestrationService.StartTripAsync(navigationRequest, cancellationToken);
+            return TryCatch(() =>
+                this.mapboxTripOrchestrationService.StartTripAsync(navigationRequest, cancellationToken));
         }
 
         /// <inheritdoc />
@@ -71,7 +75,8 @@ namespace TerraMap.Providers.Mapbox
             Guid navigationSessionId,
             CancellationToken cancellationToken = default)
         {
-            return this.mapboxTripOrchestrationService.GuideTripByIdAsync(navigationSessionId, cancellationToken);
+            return TryCatch(() =>
+                this.mapboxTripOrchestrationService.GuideTripByIdAsync(navigationSessionId, cancellationToken));
         }
 
         /// <inheritdoc />
@@ -79,7 +84,59 @@ namespace TerraMap.Providers.Mapbox
             Guid navigationSessionId,
             CancellationToken cancellationToken = default)
         {
-            return this.mapboxTripOrchestrationService.StopTripByIdAsync(navigationSessionId, cancellationToken);
+            return TryCatch(() =>
+                this.mapboxTripOrchestrationService.StopTripByIdAsync(navigationSessionId, cancellationToken));
+        }
+
+        private static async ValueTask<T> TryCatch<T>(Func<ValueTask<T>> returningFunction)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (MapboxTripOrchestrationDependencyValidationException
+                mapboxTripOrchestrationDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxTripOrchestrationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxTripOrchestrationDependencyException mapboxTripOrchestrationDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxTripOrchestrationDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxTripOrchestrationServiceException mapboxTripOrchestrationServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxTripOrchestrationServiceException.InnerException as Xeption);
+            }
+        }
+
+        private static MapboxNavigationProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxNavigationProviderValidationException(
+                message: "Mapbox navigation provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxNavigationProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxNavigationProviderDependencyException(
+                message: "Mapbox navigation provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxNavigationProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxNavigationProviderServiceException(
+                message: "Mapbox navigation provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
