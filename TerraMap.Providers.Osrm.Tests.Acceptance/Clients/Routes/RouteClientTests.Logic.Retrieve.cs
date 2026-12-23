@@ -1,0 +1,91 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
+using FluentAssertions;
+using TerraMap.Abstractions.Routes;
+
+namespace TerraMap.Providers.Osrm.Tests.Acceptance.Clients.Routes
+{
+    public sealed partial class RouteClientTests
+    {
+        private const string RoutesJson = """
+            {
+              "code": "Ok",
+              "routes": [
+                {
+                  "geometry": { "coordinates": [[7.4246, 43.7384], [7.4197, 43.7311]], "type": "LineString" },
+                  "legs": [
+                    {
+                      "steps": [
+                        {
+                          "geometry": { "coordinates": [[7.4246, 43.7384], [7.4197, 43.7311]], "type": "LineString" },
+                          "maneuver": {
+                            "bearing_after": 200, "bearing_before": 0,
+                            "location": [7.4246, 43.7384], "modifier": "left", "type": "depart"
+                          },
+                          "mode": "driving", "driving_side": "right", "name": "Boulevard Albert 1er",
+                          "intersections": [], "weight": 300, "duration": 300, "distance": 1200.5
+                        }
+                      ],
+                      "summary": "", "weight": 300, "duration": 300, "distance": 1200.5
+                    }
+                  ],
+                  "weight_name": "routability", "weight": 300, "duration": 300, "distance": 1200.5
+                },
+                {
+                  "geometry": { "coordinates": [[7.4246, 43.7384], [7.4197, 43.7311]], "type": "LineString" },
+                  "legs": [{ "steps": [], "summary": "", "weight": 200, "duration": 240, "distance": 1500 }],
+                  "weight_name": "routability", "weight": 200, "duration": 240, "distance": 1500
+                }
+              ],
+              "waypoints": []
+            }
+            """;
+
+        [Fact]
+        public async Task ShouldRetrieveRoutesAsync()
+        {
+            // given
+            SetupResponse(CreateJsonResponse(HttpStatusCode.OK, RoutesJson));
+
+            // when
+            List<Route> actualRoutes = await this.terraMapClient.RouteClient.RetrieveRoutesAsync(
+                CreateRouteRequest(),
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRoutes.Select(route => route.DistanceInMeters).Should().Equal(1200.5, 1500);
+            actualRoutes[0].Path.Coordinates.Should().HaveCount(2);
+            RouteStep actualStep = actualRoutes[0].Legs.Single().Steps.Single();
+            actualStep.RoadName.Should().Be("Boulevard Albert 1er");
+            actualStep.ManeuverType.Should().Be(RouteManeuverType.Depart);
+            actualStep.ManeuverDirection.Should().Be(RouteManeuverDirection.Left);
+            actualStep.ManeuverCoordinate.Latitude.Should().Be(43.7384);
+
+            this.wireMockServer.LogEntries.Single().RequestMessage
+                .Headers["User-Agent"].Should().Equal(UserAgent);
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveFastestRouteAsync()
+        {
+            // given
+            SetupResponse(CreateJsonResponse(HttpStatusCode.OK, RoutesJson));
+
+            // when
+            Route actualRoute = await this.terraMapClient.RouteClient.RetrieveFastestRouteAsync(
+                CreateRouteRequest(),
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRoute.Duration.Should().Be(TimeSpan.FromMinutes(4));
+        }
+    }
+}
