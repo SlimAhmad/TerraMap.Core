@@ -220,6 +220,26 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
             actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
+        [Fact]
+        public void ShouldDescribeWhatTheFeedSupports()
+        {
+            // given
+            var vehicleLocationFeedConfiguration = new VehicleLocationFeedConfiguration();
+
+            var expectedLocationCapabilities = new LocationCapabilities
+            {
+                IsHeadingSupported = true,
+                IsSpeedSupported = true
+            };
+
+            // when
+            var vehicleLocationFeedProvider = new VehicleLocationFeedProvider(vehicleLocationFeedConfiguration);
+
+            // then
+            vehicleLocationFeedProvider.Name.Should().Be("VehicleLocationFeed");
+            vehicleLocationFeedProvider.Capabilities.Should().BeEquivalentTo(expectedLocationCapabilities);
+        }
+
         private static VehicleLocationUpdate CreateVehicleLocationUpdate()
         {
             return new VehicleLocationUpdate
