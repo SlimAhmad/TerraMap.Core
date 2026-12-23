@@ -149,6 +149,42 @@ namespace TerraMap.Rendering.Raster.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldDrawAndTapTurnedMapAsync()
+        {
+            // given
+            var turnedCornerPoint = new ScreenPoint(X: 270, Y: 150);
+            var northUpCornerPoint = new ScreenPoint(X: 250, Y: 200);
+            var tappedFeatureIds = new List<string>();
+            this.rasterMapRenderer.FeatureTapped += (_, arguments) => tappedFeatureIds.Add(arguments.FeatureId);
+            await AddRasterLayerAsync(FirstSourceId);
+            await AddFeaturesAsync();
+            await WaitForColorsAsync(SKColors.Red, northUpCornerPoint);
+            MapCamera turnedMapCamera = CreateMapCamera(longitude: 0);
+            turnedMapCamera.Bearing = 45;
+
+            // when
+            await this.rasterMapRenderer.SetCameraAsync(
+                turnedMapCamera,
+                cancellationToken: TestContext.Current.CancellationToken);
+
+            // then
+            this.rasterMapRenderer.Capabilities.IsBearingSupported.Should().BeTrue();
+            await WaitForColorsAsync(SKColors.Red, turnedCornerPoint);
+
+            await WaitForColorsAsync(
+                firstColor,
+                northUpCornerPoint,
+                new ScreenPoint(X: 0, Y: 0),
+                new ScreenPoint(X: 399, Y: 0),
+                new ScreenPoint(X: 0, Y: 299),
+                new ScreenPoint(X: 399, Y: 299));
+
+            await this.rasterMapRenderer.TapAsync(turnedCornerPoint, TestContext.Current.CancellationToken);
+            await this.rasterMapRenderer.TapAsync(northUpCornerPoint, TestContext.Current.CancellationToken);
+            tappedFeatureIds.Should().Equal("zone");
+        }
+
+        [Fact]
         public async Task ShouldDrawFeaturesWhenServerFailsAsync()
         {
             // given
@@ -163,15 +199,15 @@ namespace TerraMap.Rendering.Raster.Tests.Acceptance
         }
 
         [Fact]
-        public async Task ShouldThrowValidationExceptionIfCameraIsTurnedAsync()
+        public async Task ShouldThrowValidationExceptionIfCameraIsTiltedAsync()
         {
             // given
-            MapCamera turnedMapCamera = CreateMapCamera(longitude: 0);
-            turnedMapCamera.Bearing = 90;
+            MapCamera tiltedMapCamera = CreateMapCamera(longitude: 0);
+            tiltedMapCamera.Pitch = 45;
 
             // when
             ValueTask setCameraTask = this.rasterMapRenderer.SetCameraAsync(
-                turnedMapCamera,
+                tiltedMapCamera,
                 cancellationToken: TestContext.Current.CancellationToken);
 
             // then
