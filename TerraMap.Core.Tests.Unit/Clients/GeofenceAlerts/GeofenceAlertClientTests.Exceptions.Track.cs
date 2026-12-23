@@ -88,5 +88,64 @@ namespace TerraMap.Core.Tests.Unit.Clients.GeofenceAlerts
 
             this.geofenceAlertProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnTrackIfServiceErrorOccursAsync()
+        {
+            // given
+            GeofenceAlertRequest someGeofenceAlertRequest = CreateRandomGeofenceAlertRequest();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedGeofenceAlertClientServiceException =
+                new GeofenceAlertClientServiceException(
+                    message: "Geofence alert client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.geofenceAlertProcessingServiceMock.Setup(service =>
+                service.TrackVehicleLocationsAsync(someGeofenceAlertRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<GeofenceAlert>> trackTask = this.geofenceAlertClient.TrackVehicleLocationsAsync(
+                someGeofenceAlertRequest,
+                TestContext.Current.CancellationToken);
+
+            GeofenceAlertClientServiceException actualException =
+                await Assert.ThrowsAsync<GeofenceAlertClientServiceException>(trackTask.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedGeofenceAlertClientServiceException);
+
+            this.geofenceAlertProcessingServiceMock.Verify(service =>
+                service.TrackVehicleLocationsAsync(someGeofenceAlertRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.geofenceAlertProcessingServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnTrackAsync()
+        {
+            // given
+            GeofenceAlertRequest someGeofenceAlertRequest = CreateRandomGeofenceAlertRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.geofenceAlertProcessingServiceMock.Setup(service =>
+                service.TrackVehicleLocationsAsync(someGeofenceAlertRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<GeofenceAlert>> trackTask =
+                this.geofenceAlertClient.TrackVehicleLocationsAsync(someGeofenceAlertRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(trackTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
