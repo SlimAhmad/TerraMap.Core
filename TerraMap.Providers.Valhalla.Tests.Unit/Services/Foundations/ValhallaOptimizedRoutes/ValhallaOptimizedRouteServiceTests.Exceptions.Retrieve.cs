@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -69,6 +70,59 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaOp
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
                     expectedValhallaOptimizedRouteDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(CriticalDependencyExceptions))]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerCannotBeUsedAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateOptimizedRouteRequest();
+
+            var failedValhallaOptimizedRouteDependencyException =
+                new FailedValhallaOptimizedRouteDependencyException(
+                    message: "Failed Valhalla optimized route dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedValhallaOptimizedRouteDependencyException =
+                new ValhallaOptimizedRouteDependencyException(
+                    message: "Valhalla optimized route dependency error occurred, contact support.",
+                    innerException: failedValhallaOptimizedRouteDependencyException);
+
+            this.valhallaBrokerMock.Setup(broker =>
+                broker.PostTripRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.valhallaOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            ValhallaOptimizedRouteDependencyException actualValhallaOptimizedRouteDependencyException =
+                await Assert.ThrowsAsync<ValhallaOptimizedRouteDependencyException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualValhallaOptimizedRouteDependencyException.Should().BeEquivalentTo(
+                expectedValhallaOptimizedRouteDependencyException);
+
+            this.valhallaBrokerMock.Verify(broker =>
+                broker.PostTripRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedValhallaOptimizedRouteDependencyException))),
                         Times.Once);
 
             VerifyNoOtherCalls();
