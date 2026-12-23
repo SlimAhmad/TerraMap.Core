@@ -189,7 +189,8 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit
                 service.ListenToTileFailuresAsync(
                     It.IsAny<Action<MapTileFailure>>(),
                     It.IsAny<CancellationToken>()))
-                        .Callback((Action<MapTileFailure> handler, CancellationToken _) => tileFailureHandler = handler);
+                        .Callback((Action<MapTileFailure> handler, CancellationToken _) =>
+                            tileFailureHandler = handler);
 
             // when
             await mapLibreMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);

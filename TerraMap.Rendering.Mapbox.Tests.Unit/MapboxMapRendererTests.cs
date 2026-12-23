@@ -208,7 +208,8 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit
                 service.ListenToTileFailuresAsync(
                     It.IsAny<Action<MapTileFailure>>(),
                     It.IsAny<CancellationToken>()))
-                        .Callback((Action<MapTileFailure> handler, CancellationToken _) => tileFailureHandler = handler);
+                        .Callback((Action<MapTileFailure> handler, CancellationToken _) =>
+                            tileFailureHandler = handler);
 
             // when
             await mapboxMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
