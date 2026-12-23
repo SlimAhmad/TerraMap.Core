@@ -51,8 +51,12 @@ namespace TerraMap.Providers.Mapbox
         /// <inheritdoc />
         public ValueTask<List<PlaceSuggestion>> GetPlaceSuggestionsAsync(
             PlaceSuggestionRequest placeSuggestionRequest,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return this.mapboxPlaceSuggestionService.RetrievePlaceSuggestionsAsync(
+                placeSuggestionRequest,
+                cancellationToken);
+        }
 
         /// <inheritdoc />
         public ValueTask<Place> GetPlaceAsync(
