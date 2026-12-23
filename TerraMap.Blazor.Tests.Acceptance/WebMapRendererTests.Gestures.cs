@@ -37,6 +37,24 @@ namespace TerraMap.Blazor.Tests.Acceptance
             countWithoutGesture.Should().Be(0);
         }
 
+        [Fact]
+        public async Task ShouldNotRaiseMapGesturedIfWindowChangesSizeAsync()
+        {
+            // given
+            int gestureCount = 0;
+            this.webMapRenderer.MapGestured += (_, _) => Interlocked.Increment(ref gestureCount);
+
+            // when
+            await this.page.SetViewportSizeAsync(width: 300, height: Height);
+            await Task.Delay(millisecondsDelay: 500, TestContext.Current.CancellationToken);
+            int countAfterChangeOfSize = gestureCount;
+            await DragMapAsync(moveX: 60);
+            await WaitUntilAsync(() => gestureCount > countAfterChangeOfSize);
+
+            // then
+            countAfterChangeOfSize.Should().Be(0);
+        }
+
         private async ValueTask DragMapAsync(float moveX)
         {
             await this.page.Mouse.MoveAsync((float)center.X, (float)center.Y);
