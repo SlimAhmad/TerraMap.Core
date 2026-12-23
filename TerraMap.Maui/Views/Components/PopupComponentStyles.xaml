@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Style x:Key="MapPopupFrame" TargetType="Border">
+        <Setter Property="MaximumWidthRequest" Value="260" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Stroke" Value="#33000000" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+    </Style>
+    <Style x:Key="MapPopupWithoutFrame" TargetType="Border">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="StrokeThickness" Value="0" />
+    </Style>
+    <Style x:Key="MapPopupArrow" TargetType="Polygon">
+        <Setter Property="HeightRequest" Value="8" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="Points" Value="0,0 8,8 16,0" />
+        <Setter Property="WidthRequest" Value="16" />
+    </Style>
+    <Style x:Key="MapPopupTitle" TargetType="Label">
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="Margin" Value="0,0,20,0" />
+    </Style>
+    <Style x:Key="MapPopupText" TargetType="Label">
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+    <Style x:Key="MapPopupClose" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="VerticalOptions" Value="Start" />
+        <Setter Property="WidthRequest" Value="44" />
+    </Style>
+</ResourceDictionary>
