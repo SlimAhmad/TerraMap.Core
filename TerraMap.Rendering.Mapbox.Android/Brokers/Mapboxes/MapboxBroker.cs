@@ -11,7 +11,9 @@ using Android.OS;
 using Com.Mapbox.Bindgen;
 using Com.Mapbox.Common;
 using Com.Mapbox.Maps;
+using Com.Mapbox.Maps.Plugins.Compass;
 using Com.Mapbox.Maps.Plugins.Gestures;
+using Com.Mapbox.Maps.Plugins.Scalebar;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Mapbox.Brokers.Mapboxes;
 using TerraMap.Rendering.Mapbox.Models.Brokers.Mapboxes.Exceptions;
@@ -55,6 +57,11 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                     cameraOptions: null,
                     textureView: false,
                     styleUri: null));
+
+            // Android draws these above the controls that an app puts over the map. The logo and the
+            // attribution stay, because Mapbox's terms require them.
+            ScaleBarUtils.GetScaleBar(this.MapView).Enabled = false;
+            CompassUtils.GetCompass(this.MapView).Enabled = false;
         }
 
         internal MapView MapView { get; }
