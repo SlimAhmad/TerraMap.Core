@@ -211,12 +211,20 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             ValidateMapStateExists(mapState);
             List<MapLayer> mapLayers = await this.sceneBroker.SelectAllLayersAsync();
             Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+            SceneStyle maybeSceneStyle = await this.sceneBroker.SelectStyleAsync();
+            List<MapLayer> shownLayers = GetShownLayers(mapLayers, sceneSources, mapState.Camera.Zoom);
+
+            if (maybeSceneStyle is not null)
+            {
+                sceneSources[StylePartId] = CreateStyleSource(maybeSceneStyle);
+                shownLayers.Insert(index: 0, CreateStyleLayer());
+            }
 
             return new Scene
             {
                 State = mapState,
                 Sources = sceneSources,
-                Layers = GetShownLayers(mapLayers, sceneSources, mapState.Camera.Zoom)
+                Layers = shownLayers
             };
         },
         cancellationToken);

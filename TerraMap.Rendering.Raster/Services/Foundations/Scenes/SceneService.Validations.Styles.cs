@@ -4,8 +4,6 @@
 // ---------------------------------------------------------------
 
 using System;
-using System.Collections.Generic;
-using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes.Exceptions;
@@ -30,19 +28,6 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             {
                 throw new NotSupportedSceneException(
                     message: "Tiles are not supported, the client of the style has no tile provider.");
-            }
-        }
-
-        private static void ValidateStyleSourceFitsSources(
-            Dictionary<string, SceneSource> sceneSources,
-            string tileSourceId)
-        {
-            if (sceneSources.TryGetValue(tileSourceId, out SceneSource maybeSceneSource)
-                && maybeSceneSource.Source.Type is not MapSourceType.RasterTiles)
-            {
-                throw new InvalidSceneException(
-                    message: $"Source {tileSourceId} has type {maybeSceneSource.Source.Type}, " +
-                        "remove it before using a style with the same source id.");
             }
         }
 
