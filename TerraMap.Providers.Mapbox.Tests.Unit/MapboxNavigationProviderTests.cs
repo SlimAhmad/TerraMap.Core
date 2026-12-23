@@ -85,5 +85,34 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldStopNavigationSessionAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Guid inputNavigationSessionId = Guid.NewGuid();
+            NavigationSession returnedValue = new Filler<NavigationSession>().WithDates().Create();
+            NavigationSession expectedValue = returnedValue.DeepClone();
+
+            this.mapboxTripOrchestrationServiceMock.Setup(service =>
+                service.StopTripByIdAsync(inputNavigationSessionId, cancellationToken))
+                    .ReturnsAsync(returnedValue);
+
+            // when
+            NavigationSession actualValue =
+                await this.mapboxNavigationProvider.StopNavigationSessionAsync(
+                    inputNavigationSessionId,
+                    cancellationToken);
+
+            // then
+            actualValue.Should().BeEquivalentTo(expectedValue);
+
+            this.mapboxTripOrchestrationServiceMock.Verify(service =>
+                service.StopTripByIdAsync(inputNavigationSessionId, cancellationToken),
+                    Times.Once);
+
+            this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
