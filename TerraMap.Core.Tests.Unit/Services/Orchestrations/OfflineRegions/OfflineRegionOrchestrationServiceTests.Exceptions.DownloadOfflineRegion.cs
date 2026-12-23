@@ -63,5 +63,50 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnDownloadIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            OfflineRegion someOfflineRegion = CreateRandomOfflineRegion();
+            IProgress<OfflineRegion> someProgress = new Progress<OfflineRegion>();
+
+            var expectedOfflineRegionOrchestrationDependencyException =
+                new OfflineRegionOrchestrationDependencyException(
+                    message: "Offline region orchestration dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<OfflineRegion> downloadOfflineRegionTask =
+                this.offlineRegionOrchestrationService.DownloadOfflineRegionAsync(
+                    someOfflineRegion,
+                    someProgress,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionOrchestrationDependencyException actualOfflineRegionOrchestrationDependencyException =
+                await Assert.ThrowsAsync<OfflineRegionOrchestrationDependencyException>(
+                    downloadOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedOfflineRegionOrchestrationDependencyException);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOfflineRegionOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }

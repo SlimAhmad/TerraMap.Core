@@ -68,6 +68,21 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new OfflineRegionDependencyException(GetRandomString(), innerException),
+                new OfflineRegionServiceException(GetRandomString(), innerException),
+                new TileDependencyException(GetRandomString(), innerException),
+                new TileServiceException(GetRandomString(), innerException),
+                new TileStorageDependencyException(GetRandomString(), innerException),
+                new TileStorageServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
