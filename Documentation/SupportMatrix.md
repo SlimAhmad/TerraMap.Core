@@ -14,7 +14,7 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | .NET MAUI, raster renderer | - | Not tried | Not tried | Tested | Not tried |
 | .NET MAUI, Mapbox renderer | - | - | - | Tested | Not written |
 | Blazor Server, MapLibre | Tested in Chromium | Tested in Chromium | Not tried | Not tried | Not tried |
-| Blazor Server, Mapbox | Loads, drawing not tested | Tested in Chromium | Not tried | Not allowed in apps | Not allowed in apps |
+| Blazor Server, Mapbox | Tested in Chromium | Tested in Chromium | Not tried | Not allowed in apps | Not allowed in apps |
 | Blazor WebAssembly and Hybrid | Not tried | Not tried | Not tried | Not tried | Not tried |
 
 "Builds" means that it compiles into an app, but nobody has checked it there yet.
@@ -28,6 +28,7 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
 | Moving markers (`TerraMap.Markers`) | Yes | Not tested | Yes | Not tested |
 | Popups and pins | Yes | Yes, not tried on Android | Yes | Yes in Blazor and .NET MAUI, not tried in Avalonia |
+| Change the map style | Raster tiles only | Yes | Yes | Yes in Blazor, not tried on Android |
 | Clustering | No | Yes | Yes | Yes |
 | Bearing | Yes | Yes | Yes | Yes |
 | Pitch | No | Yes | Yes | Yes |

@@ -18,6 +18,8 @@ Terms: [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
 If you point the provider at another server, that server's terms apply. Set `Attribution` to its credits.
 
+The samples use the tiles of [OpenTopoMap](https://opentopomap.org) for the terrain style, with the credits "© OpenStreetMap contributors, © OpenTopoMap.org (CC-BY-SA)". We couldn't read its usage policy, so read it before your app uses the server.
+
 ## Nominatim (`TerraMap.Providers.Nominatim`)
 
 Terms of the public server: [usage policy](https://operations.osmfoundation.org/policies/nominatim/). Your own server has no such limits, but its OpenStreetMap data still needs credits.
@@ -55,6 +57,8 @@ Terms: [Mapbox product terms](https://www.mapbox.com/legal/service-terms), dated
 ## MapLibre (`TerraMap.Rendering.MapLibre`, `TerraMap.Blazor`)
 
 MapLibre is open source and has no usage terms. Its notices are in [THIRD-PARTY-NOTICES](../../THIRD-PARTY-NOTICES). The styles and tiles that you load have terms of their own.
+
+The samples use the light and dark styles of [OpenFreeMap](https://openfreemap.org). Its [documentation](https://github.com/hyperknot/openfreemap#readme) says that the public server is free, needs no key and has no limit on requests. It asks for credits, which MapLibre shows by itself.
 
 ## Keys and personal data
 
