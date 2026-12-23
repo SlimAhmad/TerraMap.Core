@@ -110,6 +110,16 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
                 throw await CreateAndLogDependencyExceptionAsync(
                     tileStorageServiceException.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedOfflineRegionOrchestrationServiceException =
+                    new FailedOfflineRegionOrchestrationServiceException(
+                        message: "Failed offline region orchestration service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedOfflineRegionOrchestrationServiceException);
+            }
         }
 
         private async ValueTask<OfflineRegionOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -149,6 +159,19 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             await this.loggingBroker.LogErrorAsync(offlineRegionOrchestrationDependencyException);
 
             return offlineRegionOrchestrationDependencyException;
+        }
+
+        private async ValueTask<OfflineRegionOrchestrationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var offlineRegionOrchestrationServiceException =
+                new OfflineRegionOrchestrationServiceException(
+                    message: "Offline region orchestration service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(offlineRegionOrchestrationServiceException);
+
+            return offlineRegionOrchestrationServiceException;
         }
     }
 }
