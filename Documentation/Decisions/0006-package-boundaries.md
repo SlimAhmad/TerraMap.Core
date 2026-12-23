@@ -28,6 +28,7 @@ Each later project arrives with the phase that needs it:
 | 4 | `TerraMap.Rendering.Mapbox`, `TerraMap.Providers.Mapbox`, `TerraMap.Bindings.Mapbox.*` |
 | 5 | `TerraMap.Views`, `TerraMap.Maui`, `TerraMap.Maui.Android`, `TerraMap.Avalonia.Android`, and the full `TerraMap.Avalonia` and `TerraMap.Blazor` |
 | 6 | `TerraMap.Navigation` and the routing and geocoding providers |
+| After 7 | `TerraMap.Markers`, which works with every renderer, so that no renderer has to know about vehicles |
 
 A folder becomes its own package only when a second package needs it.
 

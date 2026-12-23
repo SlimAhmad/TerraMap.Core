@@ -26,6 +26,7 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Raster tiles | Yes | Yes | Yes | Yes |
 | Vector tiles | No | Yes | Yes | Yes |
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
+| Moving markers (`TerraMap.Markers`) | Yes | Not tested | Yes | Not tested |
 | Clustering | No | Yes | Yes | Yes |
 | Bearing and pitch | No | Yes | Yes | Yes |
 | Camera animations | No | Yes | Yes | Yes |
