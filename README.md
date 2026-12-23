@@ -57,6 +57,8 @@ Map.Renderer = rasterMapRenderer;
 dotnet run --project TerraMap.Samples.Avalonia
 ```
 
+Press **Try navigation** to drive a simulated trip in Lagos: search for a place or click the map, and press Start. The trip starts at your location, or at another place that you search for. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out. [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) has the same page on a **Navigation** tab, and guides you with your phone's GPS and voice.
+
 Set `TERRAMAP_STYLE_URL` to start with a MapLibre style, or `TERRAMAP_TILE_URL` to use another tile server, for example `http://localhost:8080/data/tiles/{z}/{x}/{y}.png`.
 
 ### Vector tiles, bearing and pitch
@@ -88,7 +90,7 @@ dotnet workload install maui-android
 dotnet build TerraMap.Samples.Maui --target:Run
 ```
 
-Its **Navigation** tab guides you with your phone's GPS and voice: tap the map to choose where to go, and press Start. Switch on **Simulate the drive** to try it without moving. The routes come from the public OSRM demo server, which is only for trying things out.
+Its **Navigation** tab guides you with your phone's GPS and voice: search for a place or tap the map, and press Start. Switch on **Simulate the drive** to try it without moving. A trip that starts at another place than your location is always simulated. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out.
 
 The sample runs on an Android emulator, but hasn't been tried on a phone yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
 

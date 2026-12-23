@@ -20,10 +20,13 @@
   <ItemGroup>
     <Compile Include="..\TerraMap.Samples.Avalonia\Brokers\Locations\ILocationBroker.cs" Link="Brokers\Locations\ILocationBroker.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Brokers\Navigations\NavigationBroker.cs" Link="Brokers\Navigations\NavigationBroker.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Brokers\Places\PlaceBroker.cs" Link="Brokers\Places\PlaceBroker.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripPlace.cs" Link="Models\Trips\TripPlace.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripStage.cs" Link="Models\Trips\TripStage.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripView.cs" Link="Models\Trips\TripView.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.cs" Link="Services\Views\TripViews\TripViewService.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Drawings.cs" Link="Services\Views\TripViews\TripViewService.Drawings.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Places.cs" Link="Services\Views\TripViews\TripViewService.Places.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Simulations.cs" Link="Services\Views\TripViews\TripViewService.Simulations.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Texts.cs" Link="Services\Views\TripViews\TripViewService.Texts.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\SampleLayers.cs" Link="Views\Pages\SampleLayers.cs" />
@@ -41,6 +44,7 @@
     <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
     <ProjectReference Include="..\TerraMap.Navigation\TerraMap.Navigation.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.LocationFeed\TerraMap.Providers.LocationFeed.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Nominatim\TerraMap.Providers.Nominatim.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Mapbox.Android\TerraMap.Rendering.Mapbox.Android.csproj" />

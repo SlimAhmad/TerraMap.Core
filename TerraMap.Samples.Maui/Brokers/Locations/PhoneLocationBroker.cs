@@ -30,7 +30,7 @@ namespace TerraMap.Samples.Maui.Brokers.Locations
 
             if (permissionStatus is not PermissionStatus.Granted)
             {
-                throw new PermissionException("Allow the app to use your location, and open it again.");
+                throw new PermissionException("Allow the app to use your location, or search for a start.");
             }
 
             Geolocation.Default.LocationChanged += OnLocationChanged;

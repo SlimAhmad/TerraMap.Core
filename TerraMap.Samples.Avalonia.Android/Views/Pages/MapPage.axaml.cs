@@ -16,10 +16,12 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
 {
     public partial class MapPage : UserControl
     {
-        public MapPage()
-        {
+        public MapPage() =>
             InitializeComponent();
-            var mapBroker = new MapBroker();
+
+        public MapPage(MapBroker mapBroker)
+            : this()
+        {
             IMapRenderer mapRenderer = mapBroker.CreateMapRenderer();
 
             mapRenderer.FeatureTapped += (_, eventArgs) =>
