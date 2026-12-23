@@ -96,5 +96,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
 
             this.fleetPlanServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = new Filler<FleetPlanRequest>().WithDates().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedFleetPlanClientServiceException =
+                new FleetPlanClientServiceException(
+                    message: "Fleet plan client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.fleetPlanServiceMock.Setup(service =>
+                service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanClient.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            FleetPlanClientServiceException actualFleetPlanClientServiceException =
+                await Assert.ThrowsAsync<FleetPlanClientServiceException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualFleetPlanClientServiceException.Should().BeEquivalentTo(
+                expectedFleetPlanClientServiceException);
+
+            this.fleetPlanServiceMock.Verify(service =>
+                service.RetrieveFleetPlanAsync(someFleetPlanRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.fleetPlanServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = new Filler<FleetPlanRequest>().WithDates().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.fleetPlanServiceMock.Setup(service =>
+                service.RetrieveFleetPlanAsync(someFleetPlanRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanClient.RetrieveFleetPlanAsync(someFleetPlanRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
