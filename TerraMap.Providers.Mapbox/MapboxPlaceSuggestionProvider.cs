@@ -14,7 +14,10 @@ using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaceSuggestions.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -53,9 +56,10 @@ namespace TerraMap.Providers.Mapbox
             PlaceSuggestionRequest placeSuggestionRequest,
             CancellationToken cancellationToken = default)
         {
-            return this.mapboxPlaceSuggestionService.RetrievePlaceSuggestionsAsync(
-                placeSuggestionRequest,
-                cancellationToken);
+            return TryCatch(() =>
+                this.mapboxPlaceSuggestionService.RetrievePlaceSuggestionsAsync(
+                    placeSuggestionRequest,
+                    cancellationToken));
         }
 
         /// <inheritdoc />
@@ -63,5 +67,61 @@ namespace TerraMap.Providers.Mapbox
             PlaceSuggestion placeSuggestion,
             CancellationToken cancellationToken = default) =>
             throw new NotImplementedException();
+
+        private static async ValueTask<T> TryCatch<T>(Func<ValueTask<T>> returningFunction)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (MapboxPlaceSuggestionValidationException mapboxPlaceSuggestionValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxPlaceSuggestionValidationException.InnerException as Xeption);
+            }
+            catch (MapboxPlaceSuggestionDependencyValidationException
+                mapboxPlaceSuggestionDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxPlaceSuggestionDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxPlaceSuggestionDependencyException mapboxPlaceSuggestionDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxPlaceSuggestionDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxPlaceSuggestionServiceException mapboxPlaceSuggestionServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxPlaceSuggestionServiceException.InnerException as Xeption);
+            }
+        }
+
+        private static MapboxPlaceSuggestionProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxPlaceSuggestionProviderValidationException(
+                message: "Mapbox place suggestion provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxPlaceSuggestionProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxPlaceSuggestionProviderDependencyException(
+                message: "Mapbox place suggestion provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxPlaceSuggestionProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxPlaceSuggestionProviderServiceException(
+                message: "Mapbox place suggestion provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
     }
 }
