@@ -6,6 +6,7 @@
 using System;
 
 using System.Threading.Tasks;
+using TerraMap.Abstractions.NavigationSessions.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.NavigationSessions.Exceptions;
 using Xeptions;
 
@@ -39,6 +40,17 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
 
                 throw await CreateAndLogValidationExceptionAsync(notSupportedNavigationSessionException);
             }
+            catch (Exception exception)
+                when (exception is INavigationProviderValidationException)
+            {
+                var rejectedNavigationSessionException =
+                    new RejectedNavigationSessionException(
+                        message: "Navigation request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedNavigationSessionException);
+            }
         }
 
         private async ValueTask<NavigationSessionValidationException> CreateAndLogValidationExceptionAsync(
@@ -52,6 +64,19 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationSessionValidationException);
 
             return navigationSessionValidationException;
+        }
+
+        private async ValueTask<NavigationSessionDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var navigationSessionDependencyValidationException =
+                new NavigationSessionDependencyValidationException(
+                    message: "Navigation session dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationSessionDependencyValidationException);
+
+            return navigationSessionDependencyValidationException;
         }
     }
 }
