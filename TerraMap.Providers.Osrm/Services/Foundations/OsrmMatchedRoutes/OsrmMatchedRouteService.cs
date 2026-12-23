@@ -25,10 +25,13 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
+        public ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateMatchedRouteRequestOnRetrieve(matchedRouteRequest);
+
             List<TracePoint> tracePoints = matchedRouteRequest.Points;
 
             OsrmMatchResponse osrmMatchResponse =
@@ -40,6 +43,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
                     cancellationToken);
 
             return MapToMatchedRoutes(osrmMatchResponse);
-        }
+        });
     }
 }
