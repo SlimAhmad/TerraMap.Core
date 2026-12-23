@@ -30,6 +30,7 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateVehicleId(vehicleId);
 
             return await this.geofencePresenceBroker.SelectGeofencePresenceByVehicleIdAsync(vehicleId, cancellationToken);

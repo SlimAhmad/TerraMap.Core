@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Foundations.GeofencePresences.Exceptions;
@@ -22,6 +23,24 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             {
                 return await returningFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutGeofencePresenceException =
+                    new TimeoutGeofencePresenceException(
+                        message: "Failed geofence presence timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutGeofencePresenceException);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (InvalidGeofencePresenceException invalidGeofencePresenceException)
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidGeofencePresenceException);
@@ -39,6 +58,19 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             await this.loggingBroker.LogErrorAsync(geofencePresenceValidationException);
 
             return geofencePresenceValidationException;
+        }
+
+        private async ValueTask<GeofencePresenceDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var geofencePresenceDependencyException =
+                new GeofencePresenceDependencyException(
+                    message: "Geofence presence dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(geofencePresenceDependencyException);
+
+            return geofencePresenceDependencyException;
         }
     }
 }
