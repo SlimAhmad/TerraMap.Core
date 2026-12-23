@@ -65,11 +65,11 @@ namespace TerraMap.Providers.Nominatim
         public PlaceCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<Place>> GetPlacesAsync(
+        public async ValueTask<List<Place>> GetPlacesAsync(
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.nominatimPlaceService.RetrievePlacesAsync(placeRequest, cancellationToken);
         }
 
         /// <summary>
