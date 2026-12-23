@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
@@ -39,6 +40,11 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
             }
         },
         cancellationToken);
+
+        public ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+            MapStyleType mapStyleType,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         // A new style takes everything off the map, so the parts of the app are put back afterwards.
         private async ValueTask ReplaceStyleAsync(

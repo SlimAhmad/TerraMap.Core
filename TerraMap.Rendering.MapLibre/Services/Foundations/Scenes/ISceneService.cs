@@ -40,6 +40,10 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             double bearingDelta,
             CancellationToken cancellationToken = default);
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+        ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+            MapStyleType mapStyleType,
+            CancellationToken cancellationToken = default);
+
         ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default);
 
         ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);

@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Foundations.Scenes
@@ -23,5 +25,10 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             await this.webMapBroker.UpdateStyleAsync(sceneStyle, CancellationToken.None);
         },
         cancellationToken);
+
+        public ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+            MapStyleType mapStyleType,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
     }
 }
