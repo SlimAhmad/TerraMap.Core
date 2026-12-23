@@ -70,6 +70,9 @@ namespace TerraMap.Rendering.Raster
         public event EventHandler Invalidated;
 
         /// <inheritdoc />
+        public event EventHandler PlacesMoved;
+
+        /// <inheritdoc />
         public string Name => "Raster";
 
         /// <inheritdoc />
@@ -226,6 +229,14 @@ namespace TerraMap.Rendering.Raster
                         sceneFeature.Coordinate));
             }
         });
+
+        /// <inheritdoc />
+        public ValueTask<ScreenPoint?> RetrieveScreenPointAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
 
         /// <inheritdoc />
         public ValueTask<Coordinate> RetrieveCoordinateAsync(
