@@ -1,0 +1,24 @@
+<bases:OverlayBase
+    x:Class="TerraMap.Avalonia.Views.Components.PopupComponent"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:bases="using:TerraMap.Avalonia.Views.Bases">
+    <bases:OverlayBase.Styles>
+        <StyleInclude Source="avares://TerraMap.Avalonia/Views/Components/PopupComponentStyles.axaml" />
+    </bases:OverlayBase.Styles>
+    <StackPanel>
+        <Panel>
+            <Border x:Name="Frame">
+                <Panel>
+                    <StackPanel x:Name="SimpleContent">
+                        <TextBlock x:Name="TitleText" Classes="map-popup-title" />
+                        <TextBlock x:Name="BodyText" Classes="map-popup-text" />
+                    </StackPanel>
+                    <Decorator x:Name="CustomContent" />
+                </Panel>
+            </Border>
+            <Button x:Name="CloseButton" Classes="map-popup-close" Content="&#215;" Click="OnCloseButtonClick" />
+        </Panel>
+        <Path x:Name="Arrow" Classes="map-popup-arrow" />
+    </StackPanel>
+</bases:OverlayBase>
