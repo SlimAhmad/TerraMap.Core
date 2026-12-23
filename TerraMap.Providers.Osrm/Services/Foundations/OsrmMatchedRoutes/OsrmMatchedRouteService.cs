@@ -45,6 +45,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             ValidateOsrmMatchResponse(osrmMatchResponse);
 
             return MapToMatchedRoutes(osrmMatchResponse);
-        });
+        }, cancellationToken);
     }
 }

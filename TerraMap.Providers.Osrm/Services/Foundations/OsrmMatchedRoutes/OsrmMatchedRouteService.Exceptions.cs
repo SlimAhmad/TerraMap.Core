@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmMatchedRoutes.Exceptions;
@@ -19,11 +21,26 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
         private delegate ValueTask<List<MatchedRoute>> ReturningMatchedRoutesFunction();
 
         private async ValueTask<List<MatchedRoute>> TryCatch(
-            ReturningMatchedRoutesFunction returningMatchedRoutesFunction)
+            ReturningMatchedRoutesFunction returningMatchedRoutesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningMatchedRoutesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutOsrmMatchedRouteException =
+                    new TimeoutOsrmMatchedRouteException(
+                        message: "Failed OSRM matched route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutOsrmMatchedRouteException);
             }
             catch (NullOsrmMatchedRouteRequestException nullOsrmMatchedRouteRequestException)
             {
