@@ -26,6 +26,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxAddressRequestException);
             }
+            catch (InvalidMapboxAddressRequestException invalidMapboxAddressRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidMapboxAddressRequestException);
+            }
         }
 
         private async ValueTask<MapboxAddressValidationException> CreateAndLogValidationExceptionAsync(
