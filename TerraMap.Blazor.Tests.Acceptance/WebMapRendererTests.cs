@@ -22,6 +22,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Models.Renderers.Exceptions;
 using TerraMap.Blazor.Tests.Acceptance.Brokers.Browsers;
 using TerraMap.Blazor.Tests.Acceptance.Models.MapTestSessions;
@@ -271,6 +272,91 @@ namespace TerraMap.Blazor.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldMoveOneFeatureSmoothlyAsync()
+        {
+            RequireDrawing();
+
+            // given
+            await AddFeaturesAsync();
+            await WaitForColorsAsync(SKColors.White, center);
+            var featureTransition = new FeatureTransition();
+            featureTransition.Duration = TimeSpan.FromSeconds(4);
+
+            // when
+            await this.webMapRenderer.MoveFeaturesAsync(
+                FeatureSourceId,
+                [new MapFeature { Id = "marker", Geometry = CreateCoordinate(latitude: 0, longitude: 10) }],
+                featureTransition,
+                TestContext.Current.CancellationToken);
+
+            // then
+            await WaitForColorsAsync(SKColors.White, new ScreenPoint(X: 250, Y: 150));
+            await WaitForColorsAsync(SKColors.White, new ScreenPoint(X: 314, Y: 150));
+            await WaitForColorsAsync(SKColors.Red, center);
+        }
+
+        [Fact]
+        public async Task ShouldTurnAndRemoveFeatureAsync()
+        {
+            RequireDrawing();
+
+            // given
+            var iconRotation = new FeaturePropertyValue();
+            iconRotation.PropertyName = "rotation";
+            var featureTransition = new FeatureTransition { RotationPropertyName = "rotation" };
+            featureTransition.Duration = TimeSpan.FromMilliseconds(300);
+            await AddFeaturesAsync();
+
+            await this.webMapRenderer.AddOrUpdateImageAsync(
+                new MapImage { Id = "car", Content = CreateCarImage(), PixelRatio = 1 },
+                TestContext.Current.CancellationToken);
+
+            await this.webMapRenderer.AddOrUpdateLayerAsync(
+                CreateMapLayer(
+                    id: "cars",
+                    FeatureSourceId,
+                    MapLayerType.Symbol,
+                    order: 3,
+                    (MapStyleProperties.IconImage, "car"),
+                    (MapStyleProperties.IconRotation, iconRotation)),
+                TestContext.Current.CancellationToken);
+
+            var front = new ScreenPoint(X: 200, Y: 138);
+            var side = new ScreenPoint(X: 212, Y: 150);
+
+            // when
+            await MoveCarAsync(rotation: 0);
+            await WaitForColorsAsync(secondColor, front);
+            await MoveCarAsync(rotation: 90);
+
+            // then
+            await WaitForColorsAsync(secondColor, side);
+
+            await this.webMapRenderer.RemoveFeaturesByIdsAsync(
+                FeatureSourceId,
+                ["marker"],
+                TestContext.Current.CancellationToken);
+
+            await WaitForColorsAsync(SKColors.Red, center, front, side);
+
+            async ValueTask MoveCarAsync(double rotation)
+            {
+                var car = new MapFeature
+                {
+                    Id = "marker",
+                    Geometry = CreateCoordinate(latitude: 0, longitude: 0),
+                    Properties = new Dictionary<string, object> { ["rotation"] = rotation }
+                };
+
+                await this.webMapRenderer.MoveFeaturesAsync(
+                    FeatureSourceId,
+                    [car],
+                    featureTransition,
+                    TestContext.Current.CancellationToken);
+            }
+        }
+
+        [Fact]
         public async Task ShouldDrawAndTapVectorTilesAsync()
         {
             RequireDrawing();
@@ -486,6 +572,21 @@ namespace TerraMap.Blazor.Tests.Acceptance
         {
             using var bitmap = new SKBitmap(width: size, height: size);
             bitmap.Erase(color);
+            using SKData content = bitmap.Encode(SKEncodedImageFormat.Png, quality: 100);
+
+            return content.ToArray();
+        }
+
+        /// <summary>
+        /// Creates an image with a blue front at the top and a green back.
+        /// </summary>
+        private static byte[] CreateCarImage()
+        {
+            using var bitmap = new SKBitmap(width: 32, height: 32);
+            using var canvas = new SKCanvas(bitmap);
+            using var paint = new SKPaint { Color = secondColor };
+            canvas.Clear(firstColor);
+            canvas.DrawRect(SKRect.Create(width: 32, height: 12), paint);
             using SKData content = bitmap.Encode(SKEncodedImageFormat.Png, quality: 100);
 
             return content.ToArray();
