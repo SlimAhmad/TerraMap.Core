@@ -53,7 +53,7 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
             actualException => actualException.SameExceptionAs(expectedException);
 
         private static VehicleLocationRequest CreateRandomVehicleLocationRequest() =>
-            new Filler<VehicleLocationRequest>().Create();
+            new VehicleLocationRequest { ChangedAfterVersion = GetRandomNumber() };
 
         private static LocationCapabilities CreateLocationCapabilities() =>
             new LocationCapabilities { IsHeadingSupported = true, IsSpeedSupported = true };

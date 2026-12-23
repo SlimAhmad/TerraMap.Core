@@ -51,5 +51,47 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfVehicleLocationRequestIsInvalidAndLogItAsync()
+        {
+            // given
+            var invalidVehicleLocationRequest = new VehicleLocationRequest();
+            invalidVehicleLocationRequest.ChangedAfterVersion = -1;
+
+            var invalidVehicleLocationRequestException =
+                new InvalidVehicleLocationRequestException(
+                    message: "Vehicle location request is invalid, fix the errors and try again.");
+
+            invalidVehicleLocationRequestException.AddData(
+                key: nameof(VehicleLocationRequest.ChangedAfterVersion),
+                values: "Value can't be below 0");
+
+            var expectedVehicleLocationValidationException =
+                new VehicleLocationValidationException(
+                    message: "Vehicle location validation error occurred, fix the errors and try again.",
+                    innerException: invalidVehicleLocationRequestException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(
+                    invalidVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationValidationException actualVehicleLocationValidationException =
+                await Assert.ThrowsAsync<VehicleLocationValidationException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationValidationException.Should().BeEquivalentTo(
+                expectedVehicleLocationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVehicleLocationValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
