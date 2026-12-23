@@ -4,9 +4,12 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Linq;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geofences;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
+using TerraMap.Samples.Blazor.Models.Drivers;
 using TerraMap.Samples.Blazor.Models.Routes;
 
 namespace TerraMap.Samples.Blazor.Views.Pages
@@ -20,6 +23,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
         private const string RideSourceId = "ride";
         private const string TripId = "trip";
         private const string FeatureSourceId = "shapes";
+        private const string GeofenceSourceId = "zones";
         private const string PinImageId = "pin";
 
         public static MapSource CreateFeatureSource()
@@ -132,6 +136,33 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             return CreateMapLayer(
                 id: "zone",
                 FeatureSourceId,
+                MapLayerType.Fill,
+                order: 1,
+                (MapStyleProperties.FillColor, "#1565C0"),
+                (MapStyleProperties.FillOpacity, 0.25),
+                (MapStyleProperties.FillOutlineColor, "#1565C0"));
+        }
+
+        public static MapSource CreateGeofenceSource(List<Geofence> geofences)
+        {
+            return new MapSource
+            {
+                Id = GeofenceSourceId,
+                Type = MapSourceType.Features,
+
+                Features = geofences.Select(geofence => new MapFeature
+                {
+                    Id = geofence.Id,
+                    Geometry = LagosZones.CreateOutline(geofence)
+                }).ToList()
+            };
+        }
+
+        public static MapLayer CreateGeofenceLayer()
+        {
+            return CreateMapLayer(
+                id: GeofenceSourceId,
+                GeofenceSourceId,
                 MapLayerType.Fill,
                 order: 1,
                 (MapStyleProperties.FillColor, "#1565C0"),

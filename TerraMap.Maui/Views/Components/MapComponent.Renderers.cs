@@ -18,6 +18,7 @@ namespace TerraMap.Maui.Views.Components
         private void ShowRenderer()
         {
             this.startedRenderer = null;
+            ShowRendererToOverlays();
             this.shownMapView = null;
             ShowState(ComponentState.Loading);
             Attribution.Renderer = Renderer as ICanvasMapRenderer;
@@ -71,6 +72,7 @@ namespace TerraMap.Maui.Views.Components
             if (sender == MapHost.Content)
             {
                 this.startedRenderer = Renderer;
+                ShowRendererToOverlays();
                 ShowTiles();
             }
         }

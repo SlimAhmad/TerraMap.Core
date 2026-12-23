@@ -30,12 +30,14 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
             Route appRoute = isRouteGiven ? CreateRoute(legCount: 2) : null;
             Route expectedRoute = appRoute ?? CreateRoute(legCount: 2);
             inputTrip.Request.Route = appRoute;
+            inputTrip.Request.Vehicle = new RouteVehicle { HeightInMeters = 3.8 };
             RouteRequest actualRouteRequest = null;
 
             var expectedRouteRequest = new RouteRequest
             {
                 Waypoints = [inputTrip.Location.Coordinate, .. inputTrip.Request.Waypoints],
                 Profile = inputTrip.Request.Profile,
+                Vehicle = inputTrip.Request.Vehicle,
                 Language = inputTrip.Request.Language
             };
 

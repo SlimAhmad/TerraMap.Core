@@ -25,10 +25,44 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             {
                 Locations = routeRequest.Waypoints.Select(ValhallaRouteMappings.MapToValhallaLocation).ToList(),
                 Costing = ValhallaRouteMappings.MapToCosting(routeRequest.Profile),
+                CostingOptions = MapToCostingOptions(routeRequest.Profile, routeRequest.Vehicle),
                 Alternates = MapToAlternateCount(routeRequest),
                 Language = routeRequest.Language,
                 Format = ResponseFormat,
                 ShapeFormat = ResponseShapeFormat
+            };
+        }
+
+        // Valhalla assumes a usual truck or car for each measure that isn't given.
+        private static ValhallaCostingOptions MapToCostingOptions(RouteProfile routeProfile, RouteVehicle routeVehicle)
+        {
+            return (routeProfile, routeVehicle) switch
+            {
+                (_, null) => null,
+
+                (RouteProfile.Trucking, _) => new ValhallaCostingOptions
+                {
+                    Truck = new ValhallaVehicleOptions
+                    {
+                        Height = routeVehicle.HeightInMeters,
+                        Width = routeVehicle.WidthInMeters,
+                        Length = routeVehicle.LengthInMeters,
+                        Weight = routeVehicle.WeightInTonnes,
+                        AxleLoad = routeVehicle.AxleLoadInTonnes,
+                        Hazmat = routeVehicle.IsCarryingHazardousGoods
+                    }
+                },
+
+                (RouteProfile.Driving, _) => new ValhallaCostingOptions
+                {
+                    Auto = new ValhallaVehicleOptions
+                    {
+                        Height = routeVehicle.HeightInMeters,
+                        Width = routeVehicle.WidthInMeters
+                    }
+                },
+
+                _ => null
             };
         }
 

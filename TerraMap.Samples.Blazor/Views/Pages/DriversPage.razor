@@ -1,0 +1,39 @@
+@page "/drivers"
+@using TerraMap.Abstractions.Geofences
+@using TerraMap.Blazor.Views.Components
+@using TerraMap.Samples.Blazor.Models.Drivers
+
+<div class="map">
+    <MapComponent Renderer="this.webMapRenderer"
+                  InitialCamera="this.mapCamera"
+                  MapViewService="this.mapViewService"
+                  MapSourceId="@this.mapSourceId"
+                  Ready="AddDriversAsync"
+                  Failed="ShowFailure"
+                  aria-label="Map of drivers and zones in Lagos">
+        @foreach (Geofence geofence in LagosZones.Geofences)
+        {
+            <PopupComponent @key="geofence.Id"
+                            Coordinate="LagosZones.GetLabelCoordinate(geofence)"
+                            HasFrame="false"
+                            HasCloseButton="false"
+                            Distance="4">
+                <span class="zone-name">@geofence.Name</span>
+            </PopupComponent>
+        }
+    </MapComponent>
+</div>
+<div class="panel">
+    <SampleNavigation />
+    <p>@this.status</p>
+    <ol role="log" aria-label="Zone alerts">
+        @foreach (GeofenceAlert geofenceAlert in this.geofenceAlerts)
+        {
+            <li @key="geofenceAlert" class="@(geofenceAlert.Type is GeofenceAlertType.Entered ? "entered" : "left")">
+                @geofenceAlert.VehicleId
+                @(geofenceAlert.Type is GeofenceAlertType.Entered ? "entered" : "left")
+                @geofenceAlert.Geofence.Name
+            </li>
+        }
+    </ol>
+</div>

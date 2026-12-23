@@ -1,0 +1,33 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="Border.map-popup-frame">
+        <Setter Property="BoxShadow" Value="0 2 8 0 #4D000000" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MaxWidth" Value="260" />
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="Path.map-popup-arrow">
+        <Setter Property="Data" Value="M0,0 L8,8 L16,0 Z" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,-1,0,0" />
+    </Style>
+    <Style Selector="TextBlock.map-popup-title">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,20,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.map-popup-text">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.map-popup-close">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Width" Value="28" />
+    </Style>
+</Styles>

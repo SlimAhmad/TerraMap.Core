@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Style x:Key="MapPinShape" TargetType="Path">
+        <Setter Property="Data"
+            Value="M16,1 C7.7,1 1,7.7 1,16 C1,27 16,41 16,41 C16,41 31,27 31,16 C31,7.7 24.3,1 16,1 Z" />
+        <Setter Property="HeightRequest" Value="42" />
+        <Setter Property="Stroke" Value="White" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="WidthRequest" Value="32" />
+    </Style>
+    <Style x:Key="MapPinDot" TargetType="Ellipse">
+        <Setter Property="Fill" Value="White" />
+        <Setter Property="HeightRequest" Value="10" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,11,0,0" />
+        <Setter Property="VerticalOptions" Value="Start" />
+        <Setter Property="WidthRequest" Value="10" />
+    </Style>
+</ResourceDictionary>

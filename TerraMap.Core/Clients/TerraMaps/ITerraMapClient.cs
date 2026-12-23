@@ -5,6 +5,7 @@
 
 using System;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.GeofenceAlerts;
 using TerraMap.Core.Clients.Geofences;
 using TerraMap.Core.Clients.FleetPlans;
 using TerraMap.Core.Clients.Locations;
@@ -74,6 +75,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for geofences.
         /// </summary>
         IGeofenceClient GeofenceClient { get; }
+
+        /// <summary>
+        /// Gets the client that tells when vehicles enter and leave geofences.
+        /// </summary>
+        IGeofenceAlertClient GeofenceAlertClient { get; }
 
         /// <summary>
         /// Gets the client for maps that work without a network.

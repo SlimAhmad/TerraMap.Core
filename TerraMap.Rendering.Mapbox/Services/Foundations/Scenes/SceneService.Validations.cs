@@ -79,6 +79,12 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
                 (Rule: IsNotFinite(number.Number), number.Parameter)).ToArray());
         }
 
+        private static void ValidateMapAnchor(MapAnchor mapAnchor)
+        {
+            ValidateIsNotNull(mapAnchor, name: "Map anchor");
+            Validate((Rule: IsInvalid(mapAnchor), Parameter: nameof(MapAnchor)));
+        }
+
         private static void ValidateId(string id) =>
             Validate((Rule: IsInvalid(id), Parameter: "Id"));
 
@@ -237,6 +243,15 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
                 && (!(clusterOptions.RadiusInPixels > 0) || !(clusterOptions.MaximumZoom >= 1)),
 
             Message = "Radius must be more than 0, and the maximum zoom must be 1 or more"
+        };
+
+        private static dynamic IsInvalid(MapAnchor mapAnchor) => new
+        {
+            Condition = mapAnchor.Coordinate is null
+                ? string.IsNullOrWhiteSpace(mapAnchor.SourceId) || string.IsNullOrWhiteSpace(mapAnchor.FeatureId)
+                : IsValidCoordinate(mapAnchor.Coordinate) is false,
+
+            Message = "Valid coordinate, or ids of a source and a feature, are required"
         };
 
         private static dynamic IsInvalid(Coordinate coordinate) => new

@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
-using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 
@@ -16,9 +15,9 @@ namespace TerraMap.Rendering.Skia
 {
     /// <summary>
     /// Defines a map renderer that draws on a SkiaSharp canvas. The UI control that owns the
-    /// canvas calls the members that <see cref="IMapRenderer"/> doesn't have.
+    /// canvas calls the members that <see cref="IOverlayMapRenderer"/> doesn't have.
     /// </summary>
-    public interface ICanvasMapRenderer : IMapRenderer
+    public interface ICanvasMapRenderer : IOverlayMapRenderer
     {
         /// <summary>
         /// Occurs when the map must be drawn again. It can be raised on any thread.
@@ -57,13 +56,6 @@ namespace TerraMap.Rendering.Skia
         /// Raises <see cref="IMapRenderer.FeatureTapped"/> if a feature that can be tapped is at a point.
         /// </summary>
         ValueTask TapAsync(ScreenPoint screenPoint, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Retrieves the position on the earth that a point shows.
-        /// </summary>
-        ValueTask<Coordinate> RetrieveCoordinateAsync(
-            ScreenPoint screenPoint,
-            CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retrieves the credits that must be visible for the layers on the screen.

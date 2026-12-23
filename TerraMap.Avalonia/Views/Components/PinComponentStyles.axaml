@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="Border.map-pin">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Border.map-pin-draggable">
+        <Setter Property="Cursor" Value="SizeAll" />
+    </Style>
+    <Style Selector="Border.map-pin:focus-visible">
+        <Setter Property="Background" Value="#66005FCC" />
+    </Style>
+    <Style Selector="Canvas.map-pin-default">
+        <Setter Property="Height" Value="42" />
+        <Setter Property="Width" Value="32" />
+    </Style>
+    <Style Selector="Path.map-pin-shape">
+        <Setter Property="Data"
+                Value="M16,1 C7.7,1 1,7.7 1,16 C1,27 16,41 16,41 S31,27 31,16 C31,7.7 24.3,1 16,1 z" />
+        <Setter Property="Stroke" Value="White" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+    <Style Selector="Ellipse.map-pin-dot">
+        <Setter Property="Canvas.Left" Value="11" />
+        <Setter Property="Canvas.Top" Value="11" />
+        <Setter Property="Fill" Value="White" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Width" Value="10" />
+    </Style>
+</Styles>

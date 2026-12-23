@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<bases:OverlayBase
+    x:Class="TerraMap.Maui.Views.Components.PopupComponent"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:bases="clr-namespace:TerraMap.Maui.Views.Bases">
+    <bases:OverlayBase.Resources>
+        <ResourceDictionary Source="PopupComponentStyles.xaml" />
+    </bases:OverlayBase.Resources>
+    <bases:OverlayBase.Content>
+        <VerticalStackLayout>
+            <Grid>
+                <Border x:Name="PopupFrame" Style="{StaticResource MapPopupFrame}">
+                    <!-- Without a gesture, Android gives the touches on the popup to the map below it. -->
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer />
+                    </Border.GestureRecognizers>
+                    <Grid>
+                        <VerticalStackLayout x:Name="SimpleContent">
+                            <Label x:Name="TitleLabel" Style="{StaticResource MapPopupTitle}" />
+                            <Label x:Name="BodyLabel" Style="{StaticResource MapPopupText}" />
+                        </VerticalStackLayout>
+                        <ContentView x:Name="CustomContent" />
+                    </Grid>
+                </Border>
+                <Button
+                    x:Name="CloseButton"
+                    Clicked="OnCloseButtonClicked"
+                    Style="{StaticResource MapPopupClose}"
+                    Text="&#215;" />
+            </Grid>
+            <Polygon x:Name="Arrow" Style="{StaticResource MapPopupArrow}" />
+        </VerticalStackLayout>
+    </bases:OverlayBase.Content>
+</bases:OverlayBase>

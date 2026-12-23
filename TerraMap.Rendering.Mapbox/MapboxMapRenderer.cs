@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
@@ -25,7 +26,7 @@ namespace TerraMap.Rendering.Mapbox
     /// You need a Mapbox account, and Mapbox bills it for the use of the map. Don't hide the Mapbox logo
     /// or the credits on the map.
     /// </remarks>
-    public abstract partial class MapboxMapRenderer : IMapRenderer
+    public abstract partial class MapboxMapRenderer : IOverlayMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
@@ -56,6 +57,9 @@ namespace TerraMap.Rendering.Mapbox
 
         /// <inheritdoc />
         public event EventHandler<MapTappedEventArgs> MapTapped;
+
+        /// <inheritdoc />
+        public event EventHandler PlacesMoved;
 
         /// <inheritdoc />
         public string Name => "Mapbox";
@@ -161,6 +165,24 @@ namespace TerraMap.Rendering.Mapbox
             return ChangeAsync(
                 () => this.mapOrchestrationService.AddOrModifyImageAsync(mapImage, cancellationToken),
                 cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask<ScreenPoint?> RetrieveScreenPointAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken));
+        }
+
+        /// <inheritdoc />
+        public ValueTask<Coordinate> RetrieveCoordinateAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken));
         }
     }
 }

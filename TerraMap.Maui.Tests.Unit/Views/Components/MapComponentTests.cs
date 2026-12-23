@@ -26,7 +26,7 @@ using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Maui.Tests.Unit.Views.Components
 {
-    public class MapComponentTests
+    public partial class MapComponentTests
     {
         private readonly Mock<INativeMapRenderer> mapRendererMock;
         private readonly Mock<IMapViewService> mapViewServiceMock;

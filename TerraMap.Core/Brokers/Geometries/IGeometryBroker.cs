@@ -15,6 +15,7 @@ namespace TerraMap.Core.Brokers.Geometries
         ValueTask<double> GetDistanceInMetersAsync(Coordinate startCoordinate, Coordinate endCoordinate);
         ValueTask<double> GetBearingInDegreesAsync(Coordinate startCoordinate, Coordinate endCoordinate);
         ValueTask<bool> ContainsCoordinateAsync(Polygon polygon, Coordinate coordinate);
+        ValueTask<double> GetDistanceToPolygonInMetersAsync(Polygon polygon, Coordinate coordinate);
         ValueTask<WorldPoint> ProjectCoordinateAsync(Coordinate coordinate, double zoom, int tileSize);
         ValueTask<Coordinate> UnprojectWorldPointAsync(WorldPoint worldPoint, double zoom, int tileSize);
         ValueTask<double> GetGroundResolutionAsync(double latitude, double zoom, int tileSize);

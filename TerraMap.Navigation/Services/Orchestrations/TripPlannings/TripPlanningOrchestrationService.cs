@@ -78,6 +78,7 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             {
                 Waypoints = [trip.Location.Coordinate, .. waypoints],
                 Profile = trip.Request.Profile,
+                Vehicle = trip.Request.Vehicle,
                 Language = trip.Request.Language
             };
 

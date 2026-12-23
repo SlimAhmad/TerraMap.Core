@@ -37,19 +37,25 @@ A renderer throws an exception if you ask for something that it can't do. `Capab
 
 ## Providers
 
-| | OpenStreetMap | OSRM | Valhalla | Nominatim | Mapbox |
-| --- | --- | --- | --- | --- | --- |
-| Tiles | Yes | - | - | - | Yes |
-| Offline regions | On your own server | - | - | - | No |
-| Routes | - | Yes | Yes, also for trucks | - | Yes |
-| Travel-time tables | - | Yes | No | - | Yes |
-| Matching traces to roads | - | Yes | No | - | Yes |
-| Addresses and places | - | - | - | Yes | Yes |
+| | OpenStreetMap | OSRM | Valhalla | VROOM | Nominatim | Mapbox |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tiles | Yes | - | - | - | - | Yes |
+| Offline regions | On your own server | - | - | - | - | No |
+| Routes | - | Yes | Yes, also for trucks | - | - | Yes |
+| Vehicle limits in routes | - | No | All for trucks, height and width for cars | - | - | Height, width and weight |
+| Stop ordering for one vehicle | - | Yes | Yes | - | - | Yes, up to 12 stops |
+| Fleet plans | - | - | - | Yes | - | No |
+| Travel-time tables | - | Yes | No | - | - | Yes |
+| Matching traces to roads | - | Yes | No | - | - | Yes |
+| Addresses and places | - | - | - | - | Yes | Yes |
 
-The OSRM, Valhalla and Nominatim providers are tested against real servers with a small made-up town. The Mapbox provider is tested against an imitation of its server, not with a real token. The public OpenStreetMap server hasn't been tested.
+The OSRM, Valhalla, VROOM and Nominatim providers are tested against real servers with a small made-up town. The Mapbox provider is tested against an imitation of its server, not with a real token. The public OpenStreetMap server hasn't been tested.
 
 ## Known limits
 
+- Vehicle limits apply to routes and navigation, not to stop ordering or fleet plans.
+- Fleet plans have no breaks for drivers.
+- Valhalla 3.3.0 can order stops badly if they are exactly on a crossing.
 - Navigation has been tested with generated location traces, not with recorded ones or on the road.
 - The .NET bindings of MapLibre are an early version, so an update can break them. TerraMap pins the exact version.
 - On Linux, the MapLibre renderer needs a Vulkan driver.

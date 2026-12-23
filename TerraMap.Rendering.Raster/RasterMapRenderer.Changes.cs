@@ -79,6 +79,7 @@ namespace TerraMap.Rendering.Raster
 
             StartTileLoaders();
             Invalidated?.Invoke(this, EventArgs.Empty);
+            PlacesMoved?.Invoke(this, EventArgs.Empty);
         });
 
         private void StartTileLoaders()

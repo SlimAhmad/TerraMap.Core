@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "TerraMap.Samples.Logistics": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5190",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "VROOM_URL": "http://localhost:3000"
+      }
+    }
+  }
+}

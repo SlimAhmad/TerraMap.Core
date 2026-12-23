@@ -30,12 +30,14 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
             var location = new Location();
             location.Coordinate = new Coordinate { Latitude = 6.4, Longitude = 3.3 };
             Route retrievedRoute = new Filler<Route>().Create();
+            inputNavigationRequest.Vehicle = new RouteVehicle { HeightInMeters = 3.8 };
             RouteRequest actualRouteRequest = null;
 
             var expectedRouteRequest = new RouteRequest
             {
                 Waypoints = [location.Coordinate, .. inputNavigationRequest.Waypoints],
                 Profile = inputNavigationRequest.Profile,
+                Vehicle = inputNavigationRequest.Vehicle,
                 Language = inputNavigationRequest.Language
             };
 
