@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
@@ -45,6 +46,19 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             return await this.tripProcessingService.StartTripAsync(trip, cancellationToken);
         }, cancellationToken);
 
+        public ValueTask<Trip> RerouteTripAsync(
+            Trip trip,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Route route =
+                await RetrieveRouteAsync(trip, GetRemainingWaypoints(trip), cancellationToken);
+
+            return await this.tripProcessingService.RerouteTripAsync(trip, route, cancellationToken);
+        }, cancellationToken);
+
         private async ValueTask<Route> RetrieveRouteAsync(
             Trip trip,
             IEnumerable<Coordinate> waypoints,
@@ -60,6 +74,27 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripPlannings
             return await this.routeProcessingService.RetrieveFastestRouteAsync(
                 routeRequest,
                 cancellationToken);
+        }
+
+        // Each leg of a route ends at a waypoint, so the waypoints of finished legs are behind.
+        private static IEnumerable<Coordinate> GetRemainingWaypoints(Trip trip)
+        {
+            double routeLengthInMeters =
+                trip.TravelledDistanceInMeters + trip.RemainingDistanceInMeters;
+
+            List<RouteLeg> legs = trip.Route.Legs ?? [];
+            double legsLengthInMeters = legs.Sum(leg => leg.DistanceInMeters);
+            double scale = legsLengthInMeters > 0 ? routeLengthInMeters / legsLengthInMeters : 0;
+            double legEndInMeters = 0;
+
+            int finishedLegCount = legs.TakeWhile(leg =>
+            {
+                legEndInMeters += leg.DistanceInMeters * scale;
+
+                return legEndInMeters <= trip.TravelledDistanceInMeters;
+            }).Count();
+
+            return trip.Request.Waypoints.TakeLast(Math.Max(1, legs.Count - finishedLegCount));
         }
     }
 }
