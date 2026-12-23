@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -39,5 +40,12 @@ namespace TerraMap.Core.Services.Orchestrations.Places
 
             return await this.placeService.RetrievePlacesAsync(placeRequest, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<List<Address>> RetrieveAddressesAsync(
+            AddressRequest addressRequest,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

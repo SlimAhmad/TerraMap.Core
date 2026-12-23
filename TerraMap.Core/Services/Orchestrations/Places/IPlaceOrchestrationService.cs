@@ -16,5 +16,9 @@ namespace TerraMap.Core.Services.Orchestrations.Places
         ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<List<Address>> RetrieveAddressesAsync(
+            AddressRequest addressRequest,
+            CancellationToken cancellationToken = default);
     }
 }
