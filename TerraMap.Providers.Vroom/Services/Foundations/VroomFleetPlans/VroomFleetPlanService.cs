@@ -23,16 +23,19 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<FleetPlan> RetrieveFleetPlanAsync(
+        public ValueTask<FleetPlan> RetrieveFleetPlanAsync(
             FleetPlanRequest fleetPlanRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateFleetPlanRequestOnRetrieve(fleetPlanRequest);
+
             VroomPlanResponse vroomPlanResponse =
                 await this.vroomBroker.PostPlanRequestAsync(
                     MapToVroomPlanRequest(fleetPlanRequest),
                     cancellationToken);
 
             return MapToFleetPlan(vroomPlanResponse, fleetPlanRequest);
-        }
+        });
     }
 }
