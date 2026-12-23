@@ -11,7 +11,10 @@ using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Geofences;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Locations;
+using TerraMap.Core.Models.Clients.Geofences.Exceptions;
+using TerraMap.Core.Models.Services.Processings.Geofences.Exceptions;
 using TerraMap.Core.Services.Processings.Geofences;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.Geofences
 {
@@ -42,13 +45,35 @@ namespace TerraMap.Core.Clients.Geofences
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IGeofenceProcessingService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IGeofenceProcessingService geofenceProcessingService =
-                serviceScope.ServiceProvider.GetRequiredService<IGeofenceProcessingService>();
+                IGeofenceProcessingService geofenceProcessingService =
+                    serviceScope.ServiceProvider.GetRequiredService<IGeofenceProcessingService>();
 
-            return await returningFunction(geofenceProcessingService);
+                return await returningFunction(geofenceProcessingService);
+            }
+            catch (GeofenceProcessingValidationException geofenceProcessingValidationException)
+            {
+                throw CreateGeofenceClientValidationException(
+                    geofenceProcessingValidationException.InnerException as Xeption);
+            }
+            catch (GeofenceProcessingDependencyValidationException geofenceProcessingDependencyValidationException)
+            {
+                throw CreateGeofenceClientValidationException(
+                    geofenceProcessingDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static GeofenceClientValidationException CreateGeofenceClientValidationException(
+            Xeption innerException)
+        {
+            return new GeofenceClientValidationException(
+                message: "Geofence client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
