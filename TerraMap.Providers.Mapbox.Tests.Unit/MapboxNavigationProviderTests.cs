@@ -10,8 +10,11 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.NavigationSessions.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Orchestrations.MapboxTrips.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox.Tests.Unit
 {
@@ -26,6 +29,28 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxNavigationProvider =
                 new MapboxNavigationProvider(this.mapboxTripOrchestrationServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new MapboxTripOrchestrationDependencyValidationException(GetRandomString(), innerException),
+                    typeof(INavigationProviderValidationException)
+                },
+                {
+                    new MapboxTripOrchestrationDependencyException(GetRandomString(), innerException),
+                    typeof(INavigationProviderDependencyException)
+                },
+                {
+                    new MapboxTripOrchestrationServiceException(GetRandomString(), innerException),
+                    typeof(INavigationProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -57,6 +82,34 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
             this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
         }
 
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnStartIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            NavigationRequest someNavigationRequest = new Filler<NavigationRequest>().Create();
+
+            this.mapboxTripOrchestrationServiceMock.Setup(service =>
+                service.StartTripAsync(someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionTask =
+                this.mapboxNavigationProvider.StartNavigationSessionAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(startNavigationSessionTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
         [Fact]
         public async Task ShouldGetNavigationProgressAsync()
         {
@@ -84,6 +137,34 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
                     Times.Once);
 
             this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetProgressIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            Guid someNavigationSessionId = Guid.NewGuid();
+
+            this.mapboxTripOrchestrationServiceMock.Setup(service =>
+                service.GuideTripByIdAsync(someNavigationSessionId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationProgress> getNavigationProgressTask =
+                this.mapboxNavigationProvider.GetNavigationProgressAsync(
+                    someNavigationSessionId,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getNavigationProgressTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
@@ -114,5 +195,36 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             this.mapboxTripOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnStopIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            Guid someNavigationSessionId = Guid.NewGuid();
+
+            this.mapboxTripOrchestrationServiceMock.Setup(service =>
+                service.StopTripByIdAsync(someNavigationSessionId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationSession> stopNavigationSessionTask =
+                this.mapboxNavigationProvider.StopNavigationSessionAsync(
+                    someNavigationSessionId,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(stopNavigationSessionTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
     }
 }
