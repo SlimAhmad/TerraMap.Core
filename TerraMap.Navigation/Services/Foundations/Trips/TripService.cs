@@ -54,9 +54,13 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
 
         public ValueTask<Trip> ModifyTripAsync(
             Trip trip,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTrip(trip);
+
+            return await this.tripStorageBroker.UpdateTripAsync(trip, cancellationToken);
+        }, cancellationToken);
     }
 }
