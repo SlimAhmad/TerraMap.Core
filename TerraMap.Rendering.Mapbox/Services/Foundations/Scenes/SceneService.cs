@@ -209,6 +209,11 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>

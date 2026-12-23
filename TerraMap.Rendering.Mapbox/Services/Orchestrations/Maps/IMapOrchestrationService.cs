@@ -7,6 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -43,6 +44,10 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyImageAsync(MapImage mapImage, CancellationToken cancellationToken = default);
+
+        ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default);
 
         ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,

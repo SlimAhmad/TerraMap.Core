@@ -1,0 +1,42 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
+
+namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Orchestrations.Maps
+{
+    public partial class MapOrchestrationServiceTests
+    {
+        [Fact]
+        public async Task ShouldRetrieveCoordinateByPointAsync()
+        {
+            // given
+            ScreenPoint inputScreenPoint = CreateRandomScreenPoint();
+            Coordinate expectedCoordinate = CreateRandomCoordinate();
+
+            this.sceneServiceMock.Setup(service =>
+                service.RetrieveCoordinateByPointAsync(inputScreenPoint, TestContext.Current.CancellationToken))
+                    .ReturnsAsync(expectedCoordinate);
+
+            // when
+            Coordinate actualCoordinate = await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(
+                inputScreenPoint,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualCoordinate.Should().BeSameAs(expectedCoordinate);
+
+            this.sceneServiceMock.Verify(service =>
+                service.RetrieveCoordinateByPointAsync(inputScreenPoint, TestContext.Current.CancellationToken),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
