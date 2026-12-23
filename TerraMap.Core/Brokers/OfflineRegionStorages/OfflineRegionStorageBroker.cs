@@ -33,6 +33,10 @@ namespace TerraMap.Core.Brokers.OfflineRegionStorages
             SELECT Content FROM OfflineRegions WHERE Source = $source ORDER BY rowid;
             """;
 
+        private const string DeleteOfflineRegionSql = """
+            DELETE FROM OfflineRegions WHERE Source = $source AND Id = $id;
+            """;
+
         private readonly string connectionString;
         private readonly string source;
 
@@ -77,6 +81,21 @@ namespace TerraMap.Core.Brokers.OfflineRegionStorages
             }
 
             return offlineRegions;
+        }
+
+        public async ValueTask<OfflineRegion> DeleteOfflineRegionAsync(
+            OfflineRegion offlineRegion,
+            CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqliteConnection(this.connectionString);
+            await OpenConnectionAsync(connection, cancellationToken);
+            await using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = DeleteOfflineRegionSql;
+            command.Parameters.AddWithValue("$source", this.source);
+            command.Parameters.AddWithValue("$id", offlineRegion.Id.ToString());
+            await command.ExecuteNonQueryAsync(cancellationToken);
+
+            return offlineRegion;
         }
 
         public void Dispose()
