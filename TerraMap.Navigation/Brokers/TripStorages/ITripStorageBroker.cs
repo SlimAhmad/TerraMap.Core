@@ -14,5 +14,6 @@ namespace TerraMap.Navigation.Brokers.TripStorages
     {
         ValueTask<Trip> InsertTripAsync(Trip trip, CancellationToken cancellationToken = default);
         ValueTask<Trip> SelectTripByIdAsync(Guid tripId, CancellationToken cancellationToken = default);
+        ValueTask<Trip> UpdateTripAsync(Trip trip, CancellationToken cancellationToken = default);
     }
 }
