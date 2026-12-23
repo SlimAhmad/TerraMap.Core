@@ -155,5 +155,25 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnStartAsync()
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripPlanningOrchestrationService.StartTripAsync(
+                    someTrip,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                startTripTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
