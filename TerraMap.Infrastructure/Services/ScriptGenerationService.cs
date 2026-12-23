@@ -186,6 +186,11 @@ namespace TerraMap.Infrastructure.Services
                         name: "Test - Maui Unit",
                         command:
                             "dotnet test TerraMap.Maui.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Packages Acceptance",
+                        command:
+                            "dotnet test TerraMap.Packages.Tests.Acceptance " +
                             "--no-build --verbosity normal"))
 
                 .SaveToFile($"{WorkflowsPath}/build.yml");

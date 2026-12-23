@@ -1,0 +1,66 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using FluentAssertions;
+
+namespace TerraMap.Packages.Tests.Acceptance
+{
+    public partial class PackageTests
+    {
+        [Fact]
+        public void ShouldIncludeThirdPartyNoticesInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutNotices = FindPackagesWithoutFile("THIRD-PARTY-NOTICES");
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutNotices.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void ShouldIncludeReadmeInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutReadme = FindPackagesWithoutFile("README.md");
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutReadme.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void ShouldIncludeCodeDocumentationInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutDocumentation = this.packageFixture.PackagePaths
+                .Where(packagePath => !PackageFixture.ReadFileNames(packagePath)
+                    .Any(fileName => fileName.StartsWith("lib/") && fileName.EndsWith(".xml")))
+                        .Select(Path.GetFileName)
+                            .ToList();
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutDocumentation.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void ShouldCreateSymbolPackageForEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutSymbols = this.packageFixture.PackagePaths
+                .Where(packagePath => !File.Exists(Path.ChangeExtension(packagePath, ".snupkg")))
+                    .Select(Path.GetFileName)
+                        .ToList();
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutSymbols.Should().BeEmpty();
+        }
+    }
+}
