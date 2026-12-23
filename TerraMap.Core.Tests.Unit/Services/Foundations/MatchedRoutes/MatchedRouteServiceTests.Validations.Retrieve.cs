@@ -3,11 +3,13 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Core.Models.Services.Foundations.MatchedRoutes.Exceptions;
@@ -16,6 +18,61 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.MatchedRoutes
 {
     public partial class MatchedRouteServiceTests
     {
+        public static TheoryData<MatchedRouteRequest, string, string> InvalidMatchedRouteRequests()
+        {
+            const string pointMessage =
+                "At least 2 points are required, with latitude between -90 and 90, " +
+                    "longitude between -180 and 180 and an accuracy above 0";
+
+            var time = new DateTimeOffset(2026, 12, 22, 8, 0, 0, TimeSpan.Zero);
+            TracePoint point = CreateTracePoint(latitude: 6.5, longitude: 3.4);
+            TracePoint inaccuratePoint = CreateTracePoint(latitude: 6.5, longitude: 3.4);
+            inaccuratePoint.AccuracyInMeters = 0;
+            TracePoint firstPoint = CreateTracePoint(latitude: 6.5, longitude: 3.4);
+            firstPoint.RecordedAt = time;
+            TracePoint secondPoint = CreateTracePoint(latitude: 6.5, longitude: 3.4);
+            secondPoint.RecordedAt = time;
+            var invalidMatchedRouteRequests = new TheoryData<MatchedRouteRequest, string, string>();
+
+            foreach (List<TracePoint> points in new List<TracePoint>[]
+            {
+                null,
+                [],
+                [point],
+                [point, null],
+                [point, new TracePoint()],
+                [point, inaccuratePoint],
+                [point, CreateTracePoint(latitude: 90.1, longitude: 0)],
+                [point, CreateTracePoint(latitude: 0, longitude: double.NaN)]
+            })
+            {
+                invalidMatchedRouteRequests.Add(
+                    new MatchedRouteRequest { Points = points },
+                    nameof(MatchedRouteRequest.Points),
+                    pointMessage);
+            }
+
+            invalidMatchedRouteRequests.Add(
+                new MatchedRouteRequest { Points = [firstPoint, point, secondPoint] },
+                nameof(MatchedRouteRequest.Points),
+                "Points must be in the order of their times");
+
+            invalidMatchedRouteRequests.Add(
+                new MatchedRouteRequest { Points = [point, point], Profile = (RouteProfile)99 },
+                nameof(MatchedRouteRequest.Profile),
+                "Value is not recognized");
+
+            return invalidMatchedRouteRequests;
+        }
+
+        private static TracePoint CreateTracePoint(double latitude, double longitude)
+        {
+            var tracePoint = new TracePoint();
+            tracePoint.Coordinate = new Coordinate { Latitude = latitude, Longitude = longitude };
+
+            return tracePoint;
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfMatchedRouteRequestIsNullAndLogItAsync()
         {
@@ -35,6 +92,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.MatchedRoutes
             ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
                 this.matchedRouteService.RetrieveMatchedRoutesAsync(
                     nullMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MatchedRouteValidationException actualMatchedRouteValidationException =
+                await Assert.ThrowsAsync<MatchedRouteValidationException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualMatchedRouteValidationException.Should().BeEquivalentTo(
+                expectedMatchedRouteValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMatchedRouteValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidMatchedRouteRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfMatchedRouteRequestIsInvalidAndLogItAsync(
+            MatchedRouteRequest invalidMatchedRouteRequest,
+            string invalidParameter,
+            string expectedMessage)
+        {
+            // given
+            var invalidMatchedRouteRequestException =
+                new InvalidMatchedRouteRequestException(
+                    message: "Matched route request is invalid, fix the errors and try again.");
+
+            invalidMatchedRouteRequestException.AddData(
+                key: invalidParameter,
+                values: expectedMessage);
+
+            var expectedMatchedRouteValidationException =
+                new MatchedRouteValidationException(
+                    message: "Matched route validation error occurred, fix the errors and try again.",
+                    innerException: invalidMatchedRouteRequestException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.matchedRouteService.RetrieveMatchedRoutesAsync(
+                    invalidMatchedRouteRequest,
                     TestContext.Current.CancellationToken);
 
             MatchedRouteValidationException actualMatchedRouteValidationException =
