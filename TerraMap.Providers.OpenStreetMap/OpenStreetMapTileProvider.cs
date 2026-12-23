@@ -107,7 +107,6 @@ namespace TerraMap.Providers.OpenStreetMap
         public void Dispose() =>
             this.openStreetMapBroker?.Dispose();
 
-        // The OpenStreetMap tile policy forbids downloading whole areas in advance.
         private static TileCapabilities CreateCapabilities(
             OpenStreetMapConfiguration openStreetMapConfiguration)
         {
@@ -117,7 +116,7 @@ namespace TerraMap.Providers.OpenStreetMap
                 MaximumZoom = openStreetMapConfiguration.MaximumZoom,
                 TileSize = TileSize,
                 IsPersistentCachingAllowed = true,
-                IsOfflineDownloadAllowed = false,
+                IsOfflineDownloadAllowed = openStreetMapConfiguration.IsOfflineDownloadAllowed,
                 Attribution = openStreetMapConfiguration.Attribution
             };
         }
