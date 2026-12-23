@@ -128,17 +128,29 @@
                 Grid.ColumnSpan="2"
                 FontSize="16"
                 TextColor="#1F1F1F" />
-            <Label
-                x:Name="SimulateLabel"
-                Grid.Row="2"
-                Text="Simulate the drive"
-                TextColor="#1F1F1F"
-                VerticalOptions="Center" />
-            <Switch
-                x:Name="Simulate"
-                Grid.Row="2"
-                Grid.Column="1"
-                SemanticProperties.Description="Simulate the drive" />
+            <VerticalStackLayout x:Name="Choices" Grid.Row="2" Grid.ColumnSpan="2">
+                <Grid x:Name="SimulateChoice" ColumnDefinitions="*,Auto">
+                    <Label Text="Simulate the drive" TextColor="#1F1F1F" VerticalOptions="Center" />
+                    <Switch
+                        x:Name="Simulate"
+                        Grid.Column="1"
+                        SemanticProperties.Description="Simulate the drive" />
+                </Grid>
+                <Grid x:Name="DriveIn3DChoice" ColumnDefinitions="*,Auto">
+                    <Label Text="3D view while driving" TextColor="#1F1F1F" VerticalOptions="Center" />
+                    <Switch
+                        x:Name="DriveIn3D"
+                        Grid.Column="1"
+                        SemanticProperties.Description="3D view while driving" />
+                </Grid>
+                <Grid x:Name="NightChoice" ColumnDefinitions="*,Auto">
+                    <Label Text="Night" TextColor="#1F1F1F" VerticalOptions="Center" />
+                    <Switch
+                        x:Name="Night"
+                        Grid.Column="1"
+                        SemanticProperties.Description="Night" />
+                </Grid>
+            </VerticalStackLayout>
             <Button
                 x:Name="FollowAgain"
                 Grid.Row="2"

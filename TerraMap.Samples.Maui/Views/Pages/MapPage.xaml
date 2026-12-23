@@ -42,6 +42,12 @@
                     ItemDisplayBinding="{Binding Name, x:DataType=maps:MapStyle}"
                     SelectedIndexChanged="ShowStyle"
                     TextColor="#1F1F1F" />
+                <Picker
+                    x:Name="LightPicker"
+                    Title="Light"
+                    IsVisible="False"
+                    SelectedIndexChanged="ShowLight"
+                    TextColor="#1F1F1F" />
                 <Label x:Name="Status" Text="Tap the map to choose a pickup point, or tap a shape." TextColor="#1F1F1F" />
                 <Label x:Name="TileFailure" IsVisible="False" TextColor="#B3261E" />
             </VerticalStackLayout>

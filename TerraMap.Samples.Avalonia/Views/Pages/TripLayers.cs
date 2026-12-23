@@ -22,14 +22,15 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
         private const string StartSourceId = "trip-start";
         private const string DestinationSourceId = "trip-destination";
 
-        public static MarkerRoute CreateRoute(string markerId, List<Coordinate> path)
+        public static MarkerRoute CreateRoute(string markerId, List<Coordinate> path, bool isIn3D)
         {
             return new MarkerRoute
             {
                 MarkerId = markerId,
                 Coordinates = path,
                 RemainingColor = "#6A1B9A",
-                Width = 7
+                Width = isIn3D ? 16 : 7,
+                IsOnGround = true
             };
         }
 

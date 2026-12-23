@@ -63,6 +63,11 @@ namespace TerraMap.Samples.Blazor.Brokers.Maps
             Environment.GetEnvironmentVariable("TERRAMAP_STYLE_URL")
                 ?? (mapboxAccessToken is null ? null : "mapbox://styles/mapbox/standard");
 
+        /// <summary>
+        /// Gets a value indicating whether the map can show the light of the night.
+        /// </summary>
+        public bool IsLightSupported { get; } = mapboxAccessToken is not null;
+
         public IMapViewService CreateMapViewService(string mapSourceId) =>
             this.terraMapClients[mapSourceId].CreateMapViewService();
 

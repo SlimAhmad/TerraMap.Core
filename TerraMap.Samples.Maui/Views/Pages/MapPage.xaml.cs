@@ -42,6 +42,8 @@ namespace TerraMap.Samples.Maui.Views.Pages
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
             StylePicker.ItemsSource = ((IStyledMapRenderer)mapRenderer).MapStyles;
             StylePicker.SelectedIndex = 0;
+            LightPicker.ItemsSource = Enum.GetValues<MapLightType>();
+            LightPicker.SelectedIndex = 0;
             Map.Renderer = mapRenderer;
         }
 
@@ -83,6 +85,7 @@ namespace TerraMap.Samples.Maui.Views.Pages
             {
                 await ((IStyledMapRenderer)Map.Renderer).SetStyleAsync(selectedMapStyle);
                 this.shownMapStyle = selectedMapStyle;
+                LightPicker.IsVisible = selectedMapStyle.IsAdjustable;
             }
             catch (Exception exception)
             {
@@ -92,6 +95,26 @@ namespace TerraMap.Samples.Maui.Views.Pages
             }
 
             StylePicker.IsEnabled = true;
+        }
+
+        private async void ShowLight(object sender, EventArgs eventArgs)
+        {
+            if (this.isReady is false || Map.Renderer is not IAdjustableMapRenderer adjustableMapRenderer)
+            {
+                return;
+            }
+
+            var mapStyleOptions = new MapStyleOptions();
+            mapStyleOptions.Light = (MapLightType)LightPicker.SelectedItem;
+
+            try
+            {
+                await adjustableMapRenderer.SetStyleOptionsAsync(mapStyleOptions);
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
+            }
         }
 
         // An app would look up the address of the coordinate here.

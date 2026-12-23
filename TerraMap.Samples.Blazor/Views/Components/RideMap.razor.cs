@@ -12,6 +12,7 @@ using Microsoft.JSInterop;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor;
 using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Cameras;
@@ -33,6 +34,10 @@ namespace TerraMap.Samples.Blazor.Views.Components
     {
         private const string CarId = "car";
         private const double DriverPitch = 45;
+        private const double PitchIn3D = 60;
+
+        // Mapbox shows the lanes of a road from zoom 18 and the arrows on them from zoom 19.
+        private const double ZoomIn3D = 19;
         private IWebMapRenderer webMapRenderer;
         private IMapViewService mapViewService;
         private MarkerClient markerClient;
@@ -42,10 +47,22 @@ namespace TerraMap.Samples.Blazor.Views.Components
         private RidePosition waitingRidePosition;
         private bool isShowingPositions;
         private bool isFollowing = true;
+        private bool isShownIn3D;
+        private MapLightType shownLight;
         private string status = "Waiting for the car";
 
         [Parameter]
         public bool IsDriver { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the map looks at the car from close by, with
+        /// buildings, trees and lanes if the map has them.
+        /// </summary>
+        [Parameter]
+        public bool IsIn3D { get; set; }
+
+        [Parameter]
+        public MapLightType Light { get; set; }
 
         [Inject]
         public MapBroker MapBroker { get; set; }
@@ -84,6 +101,25 @@ namespace TerraMap.Samples.Blazor.Views.Components
             this.mapSourceId = MapBroker.StyleUrl is null ? MapBroker.StreetSourceId : null;
         }
 
+        protected override async Task OnParametersSetAsync()
+        {
+            bool isViewChanged = IsIn3D != this.isShownIn3D;
+
+            // The map shows the choices itself once it's ready.
+            if (this.markerClient is null || (isViewChanged is false && Light == this.shownLight))
+            {
+                return;
+            }
+
+            await ShowStyleOptionsAsync();
+
+            if (isViewChanged)
+            {
+                await FollowCarAsync();
+                await ShowRouteAsync();
+            }
+        }
+
         private async Task AddRideAsync()
         {
             byte[] car = await File.ReadAllBytesAsync(Path.Combine(WebHostEnvironment.WebRootPath, "car.png"));
@@ -92,8 +128,36 @@ namespace TerraMap.Samples.Blazor.Views.Components
             await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateStopLayer());
             this.markerClient = new MarkerClient(this.webMapRenderer);
             this.markerClient.FollowingStopped += OnFollowingStopped;
+            await ShowStyleOptionsAsync();
             await FollowCarAsync();
             RideBroker.PositionChanged += OnPositionChanged;
+        }
+
+        private async Task ShowStyleOptionsAsync()
+        {
+            this.isShownIn3D = IsIn3D;
+            this.shownLight = Light;
+
+            if (this.webMapRenderer is not IAdjustableMapRenderer adjustableMapRenderer)
+            {
+                return;
+            }
+
+            var mapStyleOptions = new MapStyleOptions
+            {
+                Light = Light,
+                AreFacadesShown = IsIn3D,
+                AreLanesShown = IsIn3D
+            };
+
+            try
+            {
+                await adjustableMapRenderer.SetStyleOptionsAsync(mapStyleOptions);
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
+            }
         }
 
         /// <summary>
@@ -104,8 +168,8 @@ namespace TerraMap.Samples.Blazor.Views.Components
             var markerCamera = new MarkerCamera
             {
                 MarkerId = CarId,
-                Zoom = 16,
-                Pitch = IsDriver ? DriverPitch : 0,
+                Zoom = IsIn3D ? ZoomIn3D : 16,
+                Pitch = GetPitch(),
                 IsHeadingUp = IsDriver
             };
 
@@ -118,6 +182,16 @@ namespace TerraMap.Samples.Blazor.Views.Components
             {
                 ShowFailure(exception);
             }
+        }
+
+        private double GetPitch()
+        {
+            if (IsIn3D)
+            {
+                return PitchIn3D;
+            }
+
+            return IsDriver ? DriverPitch : 0;
         }
 
         // The user moved the map, so the button to follow the car again appears.
@@ -194,12 +268,32 @@ namespace TerraMap.Samples.Blazor.Views.Components
             StateHasChanged();
         }
 
+        // The road looks wider from close by, so the route gets a wider line.
+        private async Task ShowRouteAsync()
+        {
+            if (this.rideStage is null or RideStage.Arrived)
+            {
+                return;
+            }
+
+            try
+            {
+                await this.markerClient.AddOrModifyRouteAsync(CreateRoute(this.rideStage.Value));
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
+            }
+        }
+
         // A real app gets the route from its route provider, for example OSRM.
-        private static MarkerRoute CreateRoute(RideStage rideStage)
+        private MarkerRoute CreateRoute(RideStage rideStage)
         {
             return new MarkerRoute
             {
                 MarkerId = CarId,
+                IsOnGround = true,
+                Width = IsIn3D ? 16 : 6,
 
                 Coordinates = rideStage is RideStage.DriverOnTheWay
                     ? LagosRoutes.Pickup
