@@ -5,6 +5,7 @@
 
 using System;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Geofences;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.Places;
@@ -48,6 +49,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for the location of a device or vehicle.
         /// </summary>
         ILocationClient LocationClient { get; }
+
+        /// <summary>
+        /// Gets the client for geofences.
+        /// </summary>
+        IGeofenceClient GeofenceClient { get; }
 
         /// <summary>
         /// Gets the client for map tiles.

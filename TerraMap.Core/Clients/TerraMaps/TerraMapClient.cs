@@ -22,6 +22,7 @@ using TerraMap.Core.Brokers.TileMemoryCaches;
 using TerraMap.Core.Brokers.Tiles;
 using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Geofences;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.Places;
@@ -41,6 +42,7 @@ using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
 using TerraMap.Core.Services.Orchestrations.Places;
 using TerraMap.Core.Services.Orchestrations.Tiles;
+using TerraMap.Core.Services.Processings.Geofences;
 using TerraMap.Core.Services.Processings.Locations;
 using TerraMap.Core.Services.Processings.Routes;
 
@@ -74,6 +76,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             RouteMatrixClient = this.serviceProvider.GetRequiredService<IRouteMatrixClient>();
             MatchedRouteClient = this.serviceProvider.GetRequiredService<IMatchedRouteClient>();
             LocationClient = this.serviceProvider.GetRequiredService<ILocationClient>();
+            GeofenceClient = this.serviceProvider.GetRequiredService<IGeofenceClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
         }
 
@@ -94,6 +97,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public ILocationClient LocationClient { get; }
+
+        /// <inheritdoc />
+        public IGeofenceClient GeofenceClient { get; }
 
         /// <inheritdoc />
         public ITileClient TileClient { get; }
@@ -220,6 +226,7 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         private static void RegisterProcessingServices(IServiceCollection services)
         {
+            services.AddTransient<IGeofenceProcessingService, GeofenceProcessingService>();
             services.AddTransient<ILocationProcessingService, LocationProcessingService>();
             services.AddTransient<IRouteProcessingService, RouteProcessingService>();
         }
@@ -227,6 +234,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         private static void RegisterClients(IServiceCollection services)
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
+            services.AddSingleton<IGeofenceClient, GeofenceClient>();
             services.AddSingleton<ILocationClient, LocationClient>();
             services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
             services.AddSingleton<IPlaceClient, PlaceClient>();
