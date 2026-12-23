@@ -180,5 +180,23 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateRandomFleetPlanRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanService.RetrieveFleetPlanAsync(someFleetPlanRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveFleetPlanTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
