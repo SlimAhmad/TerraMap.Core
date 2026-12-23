@@ -102,5 +102,56 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnStartIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutNavigationSessionProcessingException =
+                new TimeoutNavigationSessionProcessingException(
+                    message: "Failed navigation session processing timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedNavigationSessionProcessingDependencyException =
+                new NavigationSessionProcessingDependencyException(
+                    message: "Navigation session processing dependency error occurred, contact support.",
+                    innerException: timeoutNavigationSessionProcessingException);
+
+            this.navigationSessionServiceMock.Setup(service =>
+                service.StartNavigationSessionAsync(someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionTask =
+                this.navigationSessionProcessingService.StartNavigationSessionAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationSessionProcessingDependencyException actualNavigationSessionProcessingDependencyException =
+                await Assert.ThrowsAsync<NavigationSessionProcessingDependencyException>(
+                    startNavigationSessionTask.AsTask);
+
+            // then
+            actualNavigationSessionProcessingDependencyException.Should().BeEquivalentTo(
+                expectedNavigationSessionProcessingDependencyException);
+
+            this.navigationSessionServiceMock.Verify(service =>
+                service.StartNavigationSessionAsync(someNavigationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationSessionProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
