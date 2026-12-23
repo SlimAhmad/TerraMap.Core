@@ -29,6 +29,6 @@ namespace TerraMap.Core.Services.Processings.Routes
         TryCatch(async () =>
         {
             return await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
