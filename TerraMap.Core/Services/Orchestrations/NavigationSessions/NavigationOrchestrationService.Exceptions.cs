@@ -5,6 +5,9 @@
 
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Orchestrations.NavigationSessions.Exceptions;
+using TerraMap.Core.Models.Services.Processings.Locations.Exceptions;
+using TerraMap.Core.Models.Services.Processings.NavigationSessions.Exceptions;
+using TerraMap.Core.Models.Services.Processings.Routes.Exceptions;
 using Xeptions;
 
 namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
@@ -23,6 +26,22 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             {
                 throw await CreateAndLogValidationExceptionAsync(nullNavigationOrchestrationException);
             }
+            catch (LocationProcessingDependencyValidationException locationProcessingDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    locationProcessingDependencyValidationException.InnerException as Xeption);
+            }
+            catch (NavigationSessionProcessingDependencyValidationException
+                navigationSessionProcessingDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    navigationSessionProcessingDependencyValidationException.InnerException as Xeption);
+            }
+            catch (RouteProcessingDependencyValidationException routeProcessingDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    routeProcessingDependencyValidationException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<NavigationOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -36,6 +55,19 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationOrchestrationValidationException);
 
             return navigationOrchestrationValidationException;
+        }
+
+        private async ValueTask<NavigationOrchestrationDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var navigationOrchestrationDependencyValidationException =
+                new NavigationOrchestrationDependencyValidationException(
+                    message: "Navigation orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationOrchestrationDependencyValidationException);
+
+            return navigationOrchestrationDependencyValidationException;
         }
     }
 }
