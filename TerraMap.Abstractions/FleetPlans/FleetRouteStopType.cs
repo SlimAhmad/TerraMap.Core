@@ -28,6 +28,11 @@ namespace TerraMap.Abstractions.FleetPlans
         /// <summary>
         /// The vehicle ends its route.
         /// </summary>
-        End
+        End,
+
+        /// <summary>
+        /// The driver takes a break.
+        /// </summary>
+        Break
     }
 }

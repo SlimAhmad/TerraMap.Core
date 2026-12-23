@@ -19,12 +19,13 @@ namespace TerraMap.Abstractions.FleetPlans
         public FleetRouteStopType Type { get; set; }
 
         /// <summary>
-        /// Gets or sets the name of the job, or null at the start and the end of the route.
+        /// Gets or sets the name of the job, or null at a break and at the start and the end of the route.
         /// </summary>
         public string JobId { get; set; }
 
         /// <summary>
-        /// Gets or sets where the vehicle stops.
+        /// Gets or sets where the vehicle stops, or null at a break, which the driver takes somewhere between
+        /// the stops before and after it.
         /// </summary>
         public Coordinate Location { get; set; }
 

@@ -24,6 +24,12 @@ namespace TerraMap.Abstractions.RouteMatrices
         public int MaximumCoordinateCount { get; set; }
 
         /// <summary>
+        /// Gets or sets which limits of roads the provider can respect for each way to travel, or null
+        /// for none.
+        /// </summary>
+        public Dictionary<RouteProfile, List<RouteVehicleLimit>> VehicleLimits { get; set; }
+
+        /// <summary>
         /// Gets or sets the credit that must be visible with the results, or null.
         /// </summary>
         public string Attribution { get; set; }
