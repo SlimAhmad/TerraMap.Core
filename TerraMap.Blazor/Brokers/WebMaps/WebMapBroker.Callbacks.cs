@@ -36,6 +36,17 @@ namespace TerraMap.Blazor.Brokers.WebMaps
             this.gestureHandler();
 
         [JSInvokable]
+        public async Task OnTileFailedAsync(string sourceId, int? statusCode)
+        {
+            this.tileFailureHandler?.Invoke(
+                new MapTileFailure
+                {
+                    SourceId = sourceId,
+                    StatusCode = statusCode
+                });
+        }
+
+        [JSInvokable]
         public async Task OnTappedAsync(double x, double y) =>
             await this.tapHandler(new ScreenPoint(x, y));
     }

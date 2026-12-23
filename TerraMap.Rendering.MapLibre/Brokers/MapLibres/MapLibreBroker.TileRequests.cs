@@ -39,15 +39,23 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 
                 requestHandle.Complete(new Native.ResourceResponse
                 {
-                    Status = sceneTileResponse.IsSuccessful
-                        ? Native.ResourceResponseStatus.Ok
-                        : Native.ResourceResponseStatus.Error,
+                    Status = GetResponseStatus(sceneTileResponse),
 
                     ErrorReason = Native.ResourceErrorReason.Server,
                     Bytes = ImmutableCollectionsMarshal.AsImmutableArray(sceneTileResponse.Content ?? []),
                     NoStore = true
                 });
             }
+        }
+
+        private static Native.ResourceResponseStatus GetResponseStatus(SceneTileResponse sceneTileResponse)
+        {
+            return sceneTileResponse switch
+            {
+                { IsSuccessful: false } => Native.ResourceResponseStatus.Error,
+                { Content: null or { Length: 0 } } => Native.ResourceResponseStatus.NoContent,
+                _ => Native.ResourceResponseStatus.Ok
+            };
         }
     }
 }
