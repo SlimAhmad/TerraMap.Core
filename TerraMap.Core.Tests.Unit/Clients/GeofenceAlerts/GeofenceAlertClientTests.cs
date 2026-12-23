@@ -8,8 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TerraMap.Abstractions.Geofences;
 using TerraMap.Core.Clients.GeofenceAlerts;
+using TerraMap.Core.Models.Services.Processings.GeofenceAlerts.Exceptions;
 using TerraMap.Core.Services.Processings.GeofenceAlerts;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Core.Tests.Unit.Clients.GeofenceAlerts
 {
@@ -27,6 +29,18 @@ namespace TerraMap.Core.Tests.Unit.Clients.GeofenceAlerts
                     .BuildServiceProvider();
 
             this.geofenceAlertClient = new GeofenceAlertClient(serviceProvider);
+        }
+
+        public static TheoryData<Xeption> ValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new GeofenceAlertProcessingValidationException(GetRandomString(), innerException),
+                new GeofenceAlertProcessingDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
