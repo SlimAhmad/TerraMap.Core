@@ -40,6 +40,6 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             ValidateOptimizedRouteExists(optimizedRoute);
 
             return optimizedRoute;
-        });
+        }, cancellationToken);
     }
 }
