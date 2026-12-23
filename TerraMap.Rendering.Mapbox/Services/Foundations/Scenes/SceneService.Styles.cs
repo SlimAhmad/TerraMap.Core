@@ -16,8 +16,12 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
 {
     internal partial class SceneService
     {
-        public async ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default)
+        public ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneStyleOnModify(sceneStyle);
+            await ValidateMapIsCreatedAsync();
             SceneStyle currentSceneStyle = await this.mapboxBroker.SelectStyleAsync();
             Dictionary<string, SceneSource> sceneSources = await this.mapboxBroker.SelectAllSourcesAsync();
             List<MapLayer> mapLayers = await this.mapboxBroker.SelectAllLayersAsync();
@@ -33,7 +37,8 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
 
                 throw;
             }
-        }
+        },
+        cancellationToken);
 
         // A new style takes everything off the map, so the parts of the app are put back afterwards.
         private async ValueTask ReplaceStyleAsync(

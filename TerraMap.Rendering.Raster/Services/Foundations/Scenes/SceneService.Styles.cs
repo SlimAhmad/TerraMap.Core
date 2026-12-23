@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
@@ -11,9 +12,15 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
 {
     internal partial class SceneService
     {
-        public async ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default)
+        public ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneStyleOnModify(sceneStyle);
+            Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+            ValidateStyleSourceFitsSources(sceneSources, sceneStyle.Style.TileSourceId);
             await this.sceneBroker.UpdateStyleAsync(sceneStyle);
-        }
+        },
+        cancellationToken);
     }
 }

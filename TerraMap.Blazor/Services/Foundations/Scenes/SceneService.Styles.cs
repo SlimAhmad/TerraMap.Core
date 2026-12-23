@@ -11,10 +11,17 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 {
     internal partial class SceneService
     {
-        public async ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default)
+        public ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateSceneStyleOnModify(sceneStyle);
+            await ValidateMapIsCreatedAsync();
+            await ValidateStyleIsSupportedAsync(sceneStyle.Style);
+
             // The browser finishes a change that has begun, so waiting for it keeps the map and .NET in step.
             await this.webMapBroker.UpdateStyleAsync(sceneStyle, CancellationToken.None);
-        }
+        },
+        cancellationToken);
     }
 }
