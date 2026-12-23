@@ -29,6 +29,7 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidatePlaceSuggestionRequestOnRetrieve(placeSuggestionRequest);
 
             PlaceSuggestionCapabilities placeSuggestionCapabilities =
