@@ -67,5 +67,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+
+            var failedRouteDependencyException =
+                new FailedRouteDependencyException(
+                    message: "Failed route dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedRouteDependencyException =
+                new RouteDependencyException(
+                    message: "Route dependency error occurred, contact support.",
+                    innerException: failedRouteDependencyException);
+
+            SetupCapabilities(CreateRouteCapabilities());
+
+            this.routeBrokerMock.Setup(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteDependencyException actualRouteDependencyException =
+                await Assert.ThrowsAsync<RouteDependencyException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteDependencyException.Should().BeEquivalentTo(
+                expectedRouteDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteDependencyException))),
+                        Times.Once);
+
+            this.routeBrokerMock.Verify(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
