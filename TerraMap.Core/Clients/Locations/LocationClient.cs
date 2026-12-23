@@ -47,6 +47,16 @@ namespace TerraMap.Core.Clients.Locations
                 throw CreateLocationClientValidationException(
                     locationProcessingDependencyValidationException.InnerException as Xeption);
             }
+            catch (LocationProcessingDependencyException locationProcessingDependencyException)
+            {
+                throw CreateLocationClientDependencyException(
+                    locationProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (LocationProcessingServiceException locationProcessingServiceException)
+            {
+                throw CreateLocationClientDependencyException(
+                    locationProcessingServiceException.InnerException as Xeption);
+            }
         }
 
         private static LocationClientValidationException CreateLocationClientValidationException(
@@ -54,6 +64,15 @@ namespace TerraMap.Core.Clients.Locations
         {
             return new LocationClientValidationException(
                 message: "Location client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static LocationClientDependencyException CreateLocationClientDependencyException(
+            Xeption innerException)
+        {
+            return new LocationClientDependencyException(
+                message: "Location client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
