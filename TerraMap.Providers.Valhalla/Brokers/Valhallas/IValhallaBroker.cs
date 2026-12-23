@@ -14,5 +14,9 @@ namespace TerraMap.Providers.Valhalla.Brokers.Valhallas
         ValueTask<ValhallaRouteResponse> PostRouteRequestAsync(
             ValhallaRouteRequest valhallaRouteRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<ValhallaTripResponse> PostTripRequestAsync(
+            ValhallaRouteRequest valhallaRouteRequest,
+            CancellationToken cancellationToken = default);
     }
 }
