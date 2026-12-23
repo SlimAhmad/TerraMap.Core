@@ -1,0 +1,72 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using System.Threading;
+using KellermanSoftware.CompareNetObjects;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Valhalla.Brokers.Loggings;
+using TerraMap.Providers.Valhalla.Brokers.Valhallas;
+using TerraMap.Providers.Valhalla.Models.Brokers.Valhallas;
+using TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes;
+using Tynamix.ObjectFiller;
+using Xeptions;
+
+namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaRoutes
+{
+    public partial class ValhallaRouteServiceTests
+    {
+        private readonly Mock<IValhallaBroker> valhallaBrokerMock;
+        private readonly Mock<ILoggingBroker> loggingBrokerMock;
+        private readonly IValhallaRouteService valhallaRouteService;
+
+        public ValhallaRouteServiceTests()
+        {
+            this.valhallaBrokerMock = new Mock<IValhallaBroker>();
+            this.loggingBrokerMock = new Mock<ILoggingBroker>();
+
+            this.valhallaRouteService = new ValhallaRouteService(
+                valhallaBroker: this.valhallaBrokerMock.Object,
+                loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
+
+        private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
+            actualException => actualException.SameExceptionAs(expectedException);
+
+        private static Expression<Func<ValhallaRouteRequest, bool>> SameValhallaRouteRequestAs(
+            ValhallaRouteRequest expectedValhallaRouteRequest)
+        {
+            return actualValhallaRouteRequest => new CompareLogic()
+                .Compare(expectedValhallaRouteRequest, actualValhallaRouteRequest).AreEqual;
+        }
+
+        private static RouteRequest CreateRouteRequest()
+        {
+            return new RouteRequest
+            {
+                Waypoints =
+                [
+                    new Coordinate { Latitude = 6.5, Longitude = 3.4 },
+                    new Coordinate { Latitude = -6.25, Longitude = -0.0000001 }
+                ],
+
+                Profile = RouteProfile.Cycling
+            };
+        }
+
+        private void VerifyNoOtherCalls()
+        {
+            this.valhallaBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+    }
+}
