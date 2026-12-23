@@ -49,5 +49,51 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        public async Task ShouldThrowValidationExceptionOnRetrievePlaceIfPlaceSuggestionIsInvalidAndLogItAsync(
+            string invalidId)
+        {
+            // given
+            PlaceSuggestion invalidPlaceSuggestion = CreateRandomPlaceSuggestion();
+            invalidPlaceSuggestion.Id = invalidId;
+
+            var invalidPlaceSuggestionException =
+                new InvalidPlaceSuggestionException(
+                    message: "Place suggestion is invalid, fix the errors and try again.");
+
+            invalidPlaceSuggestionException.AddData(
+                key: nameof(PlaceSuggestion.Id),
+                values: "Text is required");
+
+            var expectedPlaceSuggestionValidationException =
+                new PlaceSuggestionValidationException(
+                    message: "Place suggestion validation error occurred, fix the errors and try again.",
+                    innerException: invalidPlaceSuggestionException);
+
+            // when
+            ValueTask<Place> retrievePlaceTask =
+                this.placeSuggestionService.RetrievePlaceAsync(
+                    invalidPlaceSuggestion,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionValidationException actualPlaceSuggestionValidationException =
+                await Assert.ThrowsAsync<PlaceSuggestionValidationException>(
+                    retrievePlaceTask.AsTask);
+
+            // then
+            actualPlaceSuggestionValidationException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
