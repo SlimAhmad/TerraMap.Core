@@ -29,6 +29,7 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTrip(trip);
 
 

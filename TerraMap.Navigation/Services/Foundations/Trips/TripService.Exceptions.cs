@@ -38,6 +38,10 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTripException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullTripException nullTripException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullTripException);
