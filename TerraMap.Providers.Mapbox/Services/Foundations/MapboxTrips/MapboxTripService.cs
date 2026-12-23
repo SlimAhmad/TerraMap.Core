@@ -30,6 +30,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateNavigationRequestOnStart(navigationRequest);
 
             MapboxTrip startedTrip =

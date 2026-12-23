@@ -40,6 +40,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxTripException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullMapboxTripRequestException nullMapboxTripRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxTripRequestException);
