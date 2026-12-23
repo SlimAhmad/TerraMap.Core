@@ -79,6 +79,14 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             List<string> mapFeatureIds,
             CancellationToken cancellationToken = default);
 
+        ValueTask FollowFeatureAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            FeatureCamera featureCamera,
+            CancellationToken cancellationToken = default);
+
+        ValueTask StopFollowingAsync(CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
         ValueTask RemoveLayerByIdAsync(string mapLayerId, CancellationToken cancellationToken = default);
 

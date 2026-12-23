@@ -181,6 +181,30 @@ namespace TerraMap.Blazor
         }
 
         /// <inheritdoc />
+        public ValueTask FollowFeatureAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            FeatureCamera featureCamera,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.FollowFeatureAsync(
+                    mapSourceId,
+                    mapFeatureId,
+                    featureCamera,
+                    cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask StopFollowingAsync(CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.StopFollowingAsync(cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
         public ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default)
         {
             return ChangeAsync(

@@ -141,6 +141,13 @@ class WebMap {
     #images = new Map();
     #featureSources = new Map();
     #frame = null;
+    #followedFeature = null;
+    #isTouched = false;
+    #container;
+    #onRelease = () => {
+        this.#isTouched = false;
+        this.#placeCamera();
+    };
     #map;
     #overlayLayer;
     #release;
@@ -196,6 +203,13 @@ class WebMap {
 
         this.#map.on("wheel", () => this.#reportGesture());
 
+        // A change of the camera would break off a gesture that has just begun, so the camera waits
+        // while the user touches the map.
+        this.#container = this.#map.getCanvasContainer();
+        this.#container.addEventListener("pointerdown", () => this.#isTouched = true, { capture: true });
+        window.addEventListener("pointerup", this.#onRelease);
+        window.addEventListener("pointercancel", this.#onRelease);
+
         this.#map.on("click", event =>
             this.#listener.invokeMethodAsync("OnTappedAsync", event.point.x, event.point.y));
     }
@@ -235,6 +249,9 @@ class WebMap {
         this.#overlayLayer.clear();
         this.#featureSources.clear();
         cancelAnimationFrame(this.#frame);
+        this.#followedFeature = null;
+        window.removeEventListener("pointerup", this.#onRelease);
+        window.removeEventListener("pointercancel", this.#onRelease);
         this.#map.remove();
         this.#release();
     }
@@ -283,6 +300,15 @@ class WebMap {
         return { latitude: coordinate.lat, longitude: coordinate.lng };
     }
 
+    updateFollowedFeature(sourceId, featureId, zoom, pitch, bearingProperty) {
+        this.#followedFeature = { sourceId, featureId, zoom, pitch, bearingProperty };
+        this.#placeCamera();
+    }
+
+    deleteFollowedFeature() {
+        this.#followedFeature = null;
+    }
+
     updateOverlay(id, element, anchor, isDraggable) {
         this.#overlayLayer.updateOverlay(id, element, anchor, isDraggable);
     }
@@ -303,7 +329,7 @@ class WebMap {
 
         if (options.type === "geojson") {
             this.#featureSources.set(id, new FeatureSource(options.data));
-            this.#overlayLayer.place();
+            this.#placeFeatures();
         }
     }
 
@@ -311,14 +337,14 @@ class WebMap {
         const featureCollection = JSON.parse(features);
         this.#change(() => this.#map.getSource(id).setData(featureCollection));
         this.#featureSources.set(id, new FeatureSource(featureCollection));
-        this.#overlayLayer.place();
+        this.#placeFeatures();
     }
 
     updateFeatures(id, features, duration, rotationProperty) {
         const featureSource = this.#featureSources.get(id);
         featureSource.updateFeatures(JSON.parse(features), duration, rotationProperty, performance.now());
         this.#change(() => this.#map.getSource(id).setData(featureSource.data));
-        this.#overlayLayer.place();
+        this.#placeFeatures();
 
         if (featureSource.isMoving) {
             this.#frame ??= requestAnimationFrame(time => this.#moveFeatures(time));
@@ -449,7 +475,7 @@ class WebMap {
             }
         }
 
-        this.#overlayLayer.place();
+        this.#placeFeatures();
 
         if ([...this.#featureSources.values()].some(featureSource => featureSource.isMoving)) {
             this.#frame = requestAnimationFrame(nextTime => this.#moveFeatures(nextTime));
@@ -485,7 +511,32 @@ class WebMap {
         return content;
     }
 
+    #placeFeatures() {
+        this.#placeCamera();
+        this.#overlayLayer.place();
+    }
+
+    // The feature may be away for a moment, and the camera then waits for it.
+    #placeCamera() {
+        if (this.#followedFeature === null || this.#isTouched) {
+            return;
+        }
+
+        const { sourceId, featureId, zoom, pitch, bearingProperty } = this.#followedFeature;
+        const feature = this.#featureSources.get(sourceId)?.findFeature(featureId);
+
+        if (feature?.geometry.type === "Point") {
+            this.#map.jumpTo({
+                center: feature.geometry.coordinates,
+                zoom,
+                pitch,
+                bearing: getRotation(feature, bearingProperty) ?? 0
+            });
+        }
+    }
+
     #reportGesture() {
+        this.#followedFeature = null;
         this.#listener.invokeMethodAsync("OnGesturedAsync");
     }
 

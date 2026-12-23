@@ -6,6 +6,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Markers.Models.Services.Foundations.MarkerCameras.Exceptions;
 using TerraMap.Markers.Models.Services.Foundations.MarkerLayers.Exceptions;
 using TerraMap.Markers.Models.Services.Foundations.MarkerMovements.Exceptions;
 using TerraMap.Markers.Models.Services.Orchestrations.Markers.Exceptions;
@@ -73,6 +74,16 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     markerLayerDependencyValidationException.InnerException as Xeption);
             }
+            catch (MarkerCameraValidationException markerCameraValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    markerCameraValidationException.InnerException as Xeption);
+            }
+            catch (MarkerCameraDependencyValidationException markerCameraDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    markerCameraDependencyValidationException.InnerException as Xeption);
+            }
             catch (MarkerMovementDependencyException markerMovementDependencyException)
             {
                 throw await CreateAndLogDependencyExceptionAsync(
@@ -92,6 +103,16 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
             {
                 throw await CreateAndLogDependencyExceptionAsync(
                     markerLayerServiceException.InnerException as Xeption);
+            }
+            catch (MarkerCameraDependencyException markerCameraDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    markerCameraDependencyException.InnerException as Xeption);
+            }
+            catch (MarkerCameraServiceException markerCameraServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    markerCameraServiceException.InnerException as Xeption);
             }
             catch (Exception exception)
             {
