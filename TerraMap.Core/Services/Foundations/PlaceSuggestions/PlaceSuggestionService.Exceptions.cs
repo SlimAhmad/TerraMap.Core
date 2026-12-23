@@ -61,6 +61,16 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
 
                 throw await CreateAndLogDependencyExceptionAsync(failedPlaceSuggestionDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedPlaceSuggestionServiceException =
+                    new FailedPlaceSuggestionServiceException(
+                        message: "Failed place suggestion service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedPlaceSuggestionServiceException);
+            }
         }
 
         private async ValueTask<PlaceSuggestionValidationException> CreateAndLogValidationExceptionAsync(
@@ -100,6 +110,19 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             await this.loggingBroker.LogErrorAsync(placeSuggestionDependencyException);
 
             return placeSuggestionDependencyException;
+        }
+
+        private async ValueTask<PlaceSuggestionServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var placeSuggestionServiceException =
+                new PlaceSuggestionServiceException(
+                    message: "Place suggestion service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(placeSuggestionServiceException);
+
+            return placeSuggestionServiceException;
         }
     }
 }
