@@ -115,6 +115,14 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             Coordinate coordinate,
             double marginInMeters)
         {
+            if (geofence.Area is null)
+            {
+                double distanceInMeters =
+                    await this.geometryBroker.GetDistanceInMetersAsync(geofence.Center, coordinate);
+
+                return distanceInMeters <= geofence.RadiusInMeters + marginInMeters;
+            }
+
             if (marginInMeters > 0)
             {
                 double distanceInMeters =
