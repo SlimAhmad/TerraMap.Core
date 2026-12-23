@@ -30,7 +30,9 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
         public VehicleLocationFeedProviderTests()
         {
             this.vehicleLocationFeedServiceMock = new Mock<IVehicleLocationFeedService>();
-            this.vehicleLocationFeedProvider = new VehicleLocationFeedProvider(this.vehicleLocationFeedServiceMock.Object);
+
+            this.vehicleLocationFeedProvider =
+                new VehicleLocationFeedProvider(this.vehicleLocationFeedServiceMock.Object);
         }
 
         public static TheoryData<Xeption, Type> ServiceExceptions()

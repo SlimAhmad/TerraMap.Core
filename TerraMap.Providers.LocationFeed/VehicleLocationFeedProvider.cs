@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.VehicleLocations;
+using TerraMap.Abstractions.VehicleLocations.Exceptions;
 using TerraMap.Providers.LocationFeed.Brokers.Loggings;
 using TerraMap.Providers.LocationFeed.Brokers.VehicleLocationFeeds;
 using TerraMap.Providers.LocationFeed.Models.Configurations;
@@ -81,7 +82,7 @@ namespace TerraMap.Providers.LocationFeed
         /// A token that can be used to cancel the asynchronous operation.
         /// </param>
         /// <returns>The newest location of each vehicle that was passed.</returns>
-        /// <exception cref="TerraMap.Abstractions.VehicleLocations.Exceptions.IVehicleLocationProviderValidationException">
+        /// <exception cref="IVehicleLocationProviderValidationException">
         /// Thrown when a location is invalid. Its data names the position of each invalid location in
         /// the list.
         /// </exception>
@@ -102,7 +103,7 @@ namespace TerraMap.Providers.LocationFeed
         /// A token that can be used to cancel the asynchronous operation.
         /// </param>
         /// <returns>The last location of the vehicle, or null if it was never known.</returns>
-        /// <exception cref="TerraMap.Abstractions.VehicleLocations.Exceptions.IVehicleLocationProviderValidationException">
+        /// <exception cref="IVehicleLocationProviderValidationException">
         /// Thrown when the id is missing.
         /// </exception>
         public ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
@@ -119,7 +120,9 @@ namespace TerraMap.Providers.LocationFeed
             CancellationToken cancellationToken = default)
         {
             return TryCatch(() =>
-                this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(vehicleLocationRequest, cancellationToken));
+                this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(
+                    vehicleLocationRequest,
+                    cancellationToken));
         }
 
         private static async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
