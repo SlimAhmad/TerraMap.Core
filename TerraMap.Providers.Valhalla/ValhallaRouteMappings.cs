@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Routes;
@@ -23,6 +24,57 @@ namespace TerraMap.Providers.Valhalla
             RouteProfile.Trucking => "truck",
             _ => "auto"
         };
+
+        // Valhalla assumes a usual truck or car for each measure that isn't given.
+        internal static ValhallaCostingOptions MapToCostingOptions(RouteProfile routeProfile, RouteVehicle routeVehicle)
+        {
+            return (routeProfile, routeVehicle) switch
+            {
+                (_, null) => null,
+
+                (RouteProfile.Trucking, _) => new ValhallaCostingOptions
+                {
+                    Truck = new ValhallaVehicleOptions
+                    {
+                        Height = routeVehicle.HeightInMeters,
+                        Width = routeVehicle.WidthInMeters,
+                        Length = routeVehicle.LengthInMeters,
+                        Weight = routeVehicle.WeightInTonnes,
+                        AxleLoad = routeVehicle.AxleLoadInTonnes,
+                        Hazmat = routeVehicle.IsCarryingHazardousGoods
+                    }
+                },
+
+                (RouteProfile.Driving, _) => new ValhallaCostingOptions
+                {
+                    Auto = new ValhallaVehicleOptions
+                    {
+                        Height = routeVehicle.HeightInMeters,
+                        Width = routeVehicle.WidthInMeters
+                    }
+                },
+
+                _ => null
+            };
+        }
+
+        internal static Dictionary<RouteProfile, List<RouteVehicleLimit>> CreateVehicleLimits()
+        {
+            return new Dictionary<RouteProfile, List<RouteVehicleLimit>>
+            {
+                [RouteProfile.Driving] = [RouteVehicleLimit.Height, RouteVehicleLimit.Width],
+
+                [RouteProfile.Trucking] =
+                [
+                    RouteVehicleLimit.Height,
+                    RouteVehicleLimit.Width,
+                    RouteVehicleLimit.Length,
+                    RouteVehicleLimit.Weight,
+                    RouteVehicleLimit.AxleLoad,
+                    RouteVehicleLimit.HazardousGoods
+                ]
+            };
+        }
 
         internal static Route MapToRoute(ValhallaRoute valhallaRoute)
         {

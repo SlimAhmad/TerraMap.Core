@@ -36,6 +36,12 @@ namespace TerraMap.Providers.Valhalla.Models.Configurations
         public int MaximumWaypointCount { get; set; } = 20;
 
         /// <summary>
+        /// Gets or sets how many origins and destinations the server allows in a route matrix together.
+        /// The default fits Valhalla's own default of 2500 pairs.
+        /// </summary>
+        public int MaximumMatrixCoordinateCount { get; set; } = 100;
+
+        /// <summary>
         /// Gets or sets the credit that must be visible with the results.
         /// </summary>
         public string Attribution { get; set; } = "© OpenStreetMap contributors";
