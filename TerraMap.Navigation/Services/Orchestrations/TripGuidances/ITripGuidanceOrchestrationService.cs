@@ -18,5 +18,9 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
         ValueTask<Location> RetrieveLocationAsync(
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Trip> GuideTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default);
     }
 }

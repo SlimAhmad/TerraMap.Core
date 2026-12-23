@@ -11,6 +11,7 @@ using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Navigation.Brokers.Loggings;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Processings.VoiceInstructions.Exceptions;
 using TerraMap.Navigation.Services.Processings.Locations;
 using TerraMap.Navigation.Services.Processings.Trips;
 using TerraMap.Navigation.Services.Processings.VoiceInstructions;
@@ -47,5 +48,49 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
                 locationRequest,
                 cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Trip> GuideTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Trip trip =
+                await this.tripProcessingService.RetrieveTripByIdAsync(tripId, cancellationToken);
+
+            var locationRequest = new LocationRequest();
+            locationRequest.RecordedAfter = trip.Location.RecordedAt;
+
+            Location location =
+                await this.locationProcessingService.RetrieveLocationAsync(
+                    locationRequest,
+                    cancellationToken);
+
+            Trip advancedTrip =
+                await this.tripProcessingService.AdvanceTripAsync(tripId, location, cancellationToken);
+
+            await SpeakVoiceInstructionAsync(advancedTrip.VoiceInstruction, cancellationToken);
+
+            return advancedTrip;
+        }, cancellationToken);
+
+        // A trip goes on when its voice fails. The voice services have logged the failure by then.
+        private async ValueTask SpeakVoiceInstructionAsync(
+            VoiceInstruction voiceInstruction,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.voiceInstructionProcessingService.SpeakVoiceInstructionAsync(
+                    voiceInstruction,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is VoiceInstructionProcessingDependencyValidationException
+                    or VoiceInstructionProcessingDependencyException
+                    or VoiceInstructionProcessingServiceException)
+            { }
+        }
     }
 }
