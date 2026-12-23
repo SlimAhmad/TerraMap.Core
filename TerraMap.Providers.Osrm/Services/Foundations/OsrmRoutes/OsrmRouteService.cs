@@ -3,13 +3,13 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
 {
@@ -24,11 +24,20 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Route>> RetrieveRoutesAsync(
+        public async ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            string coordinates = MapToOsrmCoordinates(routeRequest.Waypoints);
+
+            OsrmRouteResponse osrmRouteResponse =
+                await this.osrmBroker.GetRouteResponseAsync(
+                    routeRequest.Profile,
+                    coordinates,
+                    routeRequest.IsAlternativesIncluded,
+                    cancellationToken);
+
+            return MapToRoutes(osrmRouteResponse);
         }
     }
 }
