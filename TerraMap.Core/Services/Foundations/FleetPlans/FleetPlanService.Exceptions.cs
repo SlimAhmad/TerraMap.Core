@@ -25,6 +25,10 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             {
                 throw await CreateAndLogValidationExceptionAsync(nullFleetPlanRequestException);
             }
+            catch (InvalidFleetPlanRequestException invalidFleetPlanRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidFleetPlanRequestException);
+            }
         }
 
         private async ValueTask<FleetPlanValidationException> CreateAndLogValidationExceptionAsync(
