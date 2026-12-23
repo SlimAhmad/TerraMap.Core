@@ -81,13 +81,21 @@ namespace TerraMap.Markers.Clients.Markers
         public ValueTask AddOrModifyRouteAsync(
             MarkerRoute markerRoute,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatchAsync(async () =>
+        {
+            await this.markerCoordinationService.AddOrModifyRouteAsync(markerRoute, cancellationToken);
+        },
+        cancellationToken);
 
         /// <inheritdoc />
         public ValueTask RemoveRouteByMarkerIdAsync(
             string markerId,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatchAsync(async () =>
+        {
+            await this.markerCoordinationService.RemoveRouteByMarkerIdAsync(markerId, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask FollowMarkerAsync(
             MarkerCamera markerCamera,
