@@ -23,10 +23,13 @@ namespace TerraMap.Core.Services.Foundations.Places
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Place>> RetrievePlacesAsync(
+        public ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidatePlaceRequestOnRetrieve(placeRequest);
+
             PlaceCapabilities placeCapabilities =
                 await this.placeBroker.GetPlaceCapabilitiesAsync(cancellationToken);
 
@@ -34,6 +37,6 @@ namespace TerraMap.Core.Services.Foundations.Places
                 await this.placeBroker.GetPlacesAsync(placeRequest, cancellationToken);
 
             return places;
-        }
+        });
     }
 }
