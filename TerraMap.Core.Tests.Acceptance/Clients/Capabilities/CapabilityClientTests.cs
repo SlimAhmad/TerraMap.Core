@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
@@ -81,6 +82,9 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
                 AddressProviderName = "Addresss",
                 Addresses = new AddressCapabilities(),
 
+                FleetPlanProviderName = "FleetPlans",
+                FleetPlans = new FleetPlanCapabilities(),
+
                 LocationProviderName = "Locations",
                 Locations = new LocationCapabilities(),
 
@@ -108,6 +112,10 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
                 AddressProvider = Mock.Of<IAddressProvider>(provider =>
                     provider.Name == expectedMapCapabilities.AddressProviderName
                         && provider.Capabilities == expectedMapCapabilities.Addresses),
+
+                FleetPlanProvider = Mock.Of<IFleetPlanProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.FleetPlanProviderName
+                        && provider.Capabilities == expectedMapCapabilities.FleetPlans),
 
                 LocationProvider = Mock.Of<ILocationProvider>(provider =>
                     provider.Name == expectedMapCapabilities.LocationProviderName

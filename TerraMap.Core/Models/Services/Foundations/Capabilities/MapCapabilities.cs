@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
@@ -40,6 +41,16 @@ namespace TerraMap.Core.Models.Services.Foundations.Capabilities
         /// Gets or sets what the registered address provider can do, or null.
         /// </summary>
         public AddressCapabilities Addresses { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered fleet plan provider, or null.
+        /// </summary>
+        public string FleetPlanProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered fleet plan provider can do, or null.
+        /// </summary>
+        public FleetPlanCapabilities FleetPlans { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the registered location provider, or null.
