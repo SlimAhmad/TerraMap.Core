@@ -18,6 +18,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
     internal interface ISceneService
     {
         ValueTask ListenToRedrawsAsync(Action redrawHandler, CancellationToken cancellationToken = default);
+        ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default);
         ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
             CancellationToken cancellationToken = default);
