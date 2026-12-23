@@ -46,6 +46,17 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedRouteMatrixException);
             }
+            catch (Exception exception)
+                when (exception is IRouteMatrixProviderDependencyException or IRouteMatrixProviderServiceException)
+            {
+                var failedRouteMatrixDependencyException =
+                    new FailedRouteMatrixDependencyException(
+                        message: "Failed route matrix dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedRouteMatrixDependencyException);
+            }
         }
 
         private async ValueTask<RouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -72,6 +83,19 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             await this.loggingBroker.LogErrorAsync(routeMatrixDependencyValidationException);
 
             return routeMatrixDependencyValidationException;
+        }
+
+        private async ValueTask<RouteMatrixDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var routeMatrixDependencyException =
+                new RouteMatrixDependencyException(
+                    message: "Route matrix dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(routeMatrixDependencyException);
+
+            return routeMatrixDependencyException;
         }
     }
 }
