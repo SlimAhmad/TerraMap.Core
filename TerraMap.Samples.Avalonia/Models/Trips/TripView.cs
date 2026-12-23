@@ -24,6 +24,12 @@ namespace TerraMap.Samples.Avalonia.Models.Trips
         /// </summary>
         public string DestinationName { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the user has moved the map, so that it doesn't
+        /// follow the car.
+        /// </summary>
+        public bool IsMapMoved { get; set; }
+
         public bool IsRunning =>
             Stage is TripStage.FindingRoute or TripStage.Driving;
 
