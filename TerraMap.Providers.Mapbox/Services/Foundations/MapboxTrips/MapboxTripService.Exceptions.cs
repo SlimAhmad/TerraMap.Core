@@ -1,0 +1,48 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
+{
+    internal partial class MapboxTripService
+    {
+        private delegate ValueTask<T> ReturningFunction<T>();
+
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (NullMapboxTripRequestException nullMapboxTripRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullMapboxTripRequestException);
+            }
+        }
+
+        private async ValueTask<MapboxTripValidationException> CreateAndLogValidationExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTripValidationException =
+                new MapboxTripValidationException(
+                    message: "Mapbox trip validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxTripValidationException);
+
+            return mapboxTripValidationException;
+        }
+    }
+}
