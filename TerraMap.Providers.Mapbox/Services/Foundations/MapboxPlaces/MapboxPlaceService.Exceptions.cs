@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaces.Exceptions;
@@ -19,11 +21,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
         private delegate ValueTask<List<Place>> ReturningPlacesFunction();
 
         private async ValueTask<List<Place>> TryCatch(
-            ReturningPlacesFunction returningPlacesFunction)
+            ReturningPlacesFunction returningPlacesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningPlacesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxPlaceException =
+                    new TimeoutMapboxPlaceException(
+                        message: "Failed Mapbox place timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxPlaceException);
             }
             catch (NullMapboxPlaceRequestException nullMapboxPlaceRequestException)
             {

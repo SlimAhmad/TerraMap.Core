@@ -40,6 +40,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             ValidateMapboxFeatureResponse(mapboxFeatureResponse);
 
             return mapboxFeatureResponse.Features.Select(MapToPlace).ToList();
-        });
+        }, cancellationToken);
     }
 }
