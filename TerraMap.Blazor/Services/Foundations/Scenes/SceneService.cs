@@ -17,6 +17,7 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Brokers.WebMaps;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Foundations.Scenes
@@ -67,6 +68,11 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             await this.webMapBroker.ListenToTapsAsync(tapHandler);
         },
         cancellationToken);
+
+        public ValueTask ListenToOverlayMovesAsync(
+            Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         public ValueTask ModifyElementAsync(
             ElementReference mapElement,
@@ -267,6 +273,21 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask AddOrModifyOverlayAsync(
+            WebMapOverlay webMapOverlay,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public ValueTask RemoveOverlayByIdAsync(
+            string webMapOverlayId,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
@@ -321,6 +342,20 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             catch (JSDisconnectedException)
             {
                 // The user has left the page, so the browser has already removed the map.
+            }
+        }
+
+        private async ValueTask DeleteOverlayByIdAsync(
+            string webMapOverlayId,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.webMapBroker.DeleteOverlayByIdAsync(webMapOverlayId, cancellationToken);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The user has left the page, so the browser has already removed the overlay.
             }
         }
 
