@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
+using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.PlaceSuggestions.Exceptions;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaceSuggestions.Exceptions;
@@ -109,6 +110,63 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
 
             Xeption actualException =
                 await Assert.ThrowsAnyAsync<Xeption>(getPlaceSuggestionsTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        [Fact]
+        public async Task ShouldGetPlaceAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            PlaceSuggestion inputPlaceSuggestion = new Filler<PlaceSuggestion>().Create();
+            Place returnedValue = new Filler<Place>().Create();
+            Place expectedValue = returnedValue.DeepClone();
+
+            this.mapboxPlaceSuggestionServiceMock.Setup(service =>
+                service.RetrievePlaceAsync(inputPlaceSuggestion, cancellationToken))
+                    .ReturnsAsync(returnedValue);
+
+            // when
+            Place actualValue =
+                await this.mapboxPlaceSuggestionProvider.GetPlaceAsync(
+                    inputPlaceSuggestion,
+                    cancellationToken);
+
+            // then
+            actualValue.Should().BeEquivalentTo(expectedValue);
+
+            this.mapboxPlaceSuggestionServiceMock.Verify(service =>
+                service.RetrievePlaceAsync(inputPlaceSuggestion, cancellationToken),
+                    Times.Once);
+
+            this.mapboxPlaceSuggestionServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetPlaceIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            PlaceSuggestion somePlaceSuggestion = new Filler<PlaceSuggestion>().Create();
+
+            this.mapboxPlaceSuggestionServiceMock.Setup(service =>
+                service.RetrievePlaceAsync(somePlaceSuggestion, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Place> getPlaceTask =
+                this.mapboxPlaceSuggestionProvider.GetPlaceAsync(
+                    somePlaceSuggestion,
+                    TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getPlaceTask.AsTask);
 
             // then
             actualException.Should().BeAssignableTo(expectedExceptionType);
