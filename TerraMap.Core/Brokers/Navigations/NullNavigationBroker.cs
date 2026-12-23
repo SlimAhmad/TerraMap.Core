@@ -28,5 +28,12 @@ namespace TerraMap.Core.Brokers.Navigations
         {
             throw new NotSupportedException("No navigation provider is registered.");
         }
+
+        public async ValueTask<NavigationSession> StopNavigationSessionAsync(
+            Guid navigationSessionId,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException("No navigation provider is registered.");
+        }
     }
 }
