@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -67,6 +68,59 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaces
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
                     expectedMapboxPlaceDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(CriticalDependencyExceptions))]
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveIfServerCannotBeUsedAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreatePlaceRequest();
+
+            var failedMapboxPlaceDependencyException =
+                new FailedMapboxPlaceDependencyException(
+                    message: "Failed Mapbox place dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedMapboxPlaceDependencyException =
+                new MapboxPlaceDependencyException(
+                    message: "Mapbox place dependency error occurred, contact support.",
+                    innerException: failedMapboxPlaceDependencyException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.mapboxPlaceService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceDependencyException actualMapboxPlaceDependencyException =
+                await Assert.ThrowsAsync<MapboxPlaceDependencyException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualMapboxPlaceDependencyException.Should().BeEquivalentTo(
+                expectedMapboxPlaceDependencyException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceDependencyException))),
                         Times.Once);
 
             VerifyNoOtherCalls();
