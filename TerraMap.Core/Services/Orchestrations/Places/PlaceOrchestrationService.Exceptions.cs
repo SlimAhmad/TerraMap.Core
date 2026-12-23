@@ -83,6 +83,16 @@ namespace TerraMap.Core.Services.Orchestrations.Places
                 throw await CreateAndLogDependencyExceptionAsync(
                     placeServiceException.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedPlaceOrchestrationServiceException =
+                    new FailedPlaceOrchestrationServiceException(
+                        message: "Failed place orchestration service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedPlaceOrchestrationServiceException);
+            }
         }
 
         private async ValueTask<PlaceOrchestrationDependencyValidationException>
@@ -109,6 +119,19 @@ namespace TerraMap.Core.Services.Orchestrations.Places
             await this.loggingBroker.LogErrorAsync(placeOrchestrationDependencyException);
 
             return placeOrchestrationDependencyException;
+        }
+
+        private async ValueTask<PlaceOrchestrationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var placeOrchestrationServiceException =
+                new PlaceOrchestrationServiceException(
+                    message: "Place orchestration service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(placeOrchestrationServiceException);
+
+            return placeOrchestrationServiceException;
         }
     }
 }
