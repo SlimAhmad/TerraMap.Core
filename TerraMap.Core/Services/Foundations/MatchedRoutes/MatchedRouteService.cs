@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,11 +23,17 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
+        public async ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            MatchedRouteCapabilities matchedRouteCapabilities =
+                await this.matchedRouteBroker.GetMatchedRouteCapabilitiesAsync(cancellationToken);
+
+            List<MatchedRoute> matchedRoutes =
+                await this.matchedRouteBroker.GetMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
+
+            return matchedRoutes;
         }
     }
 }
