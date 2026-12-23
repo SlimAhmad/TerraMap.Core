@@ -36,11 +36,7 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             PlaceSuggestionRequest placeSuggestionRequest,
             PlaceSuggestionCapabilities placeSuggestionCapabilities)
         {
-            if (placeSuggestionCapabilities is null)
-            {
-                throw new NotSupportedPlaceSuggestionException(
-                    message: "Place suggestions are not supported, no place suggestion provider is registered.");
-            }
+            ValidatePlaceSuggestionsAreSupported(placeSuggestionCapabilities);
 
             if (placeSuggestionRequest.Center is not null && placeSuggestionCapabilities.IsCenterSupported is false)
             {
@@ -137,6 +133,16 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             if (placeSuggestion is null)
             {
                 throw new NullPlaceSuggestionException(message: "Place suggestion is null.");
+            }
+        }
+
+        private static void ValidatePlaceSuggestionsAreSupported(
+            PlaceSuggestionCapabilities placeSuggestionCapabilities)
+        {
+            if (placeSuggestionCapabilities is null)
+            {
+                throw new NotSupportedPlaceSuggestionException(
+                    message: "Place suggestions are not supported, no place suggestion provider is registered.");
             }
         }
     }

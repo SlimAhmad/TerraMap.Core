@@ -53,6 +53,8 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             PlaceSuggestionCapabilities placeSuggestionCapabilities =
                 await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
 
+            ValidatePlaceSuggestionsAreSupported(placeSuggestionCapabilities);
+
             return await this.placeSuggestionBroker.GetPlaceAsync(placeSuggestion, cancellationToken);
         }, cancellationToken);
     }
