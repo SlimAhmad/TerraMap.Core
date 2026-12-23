@@ -13,8 +13,13 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
 {
     internal partial class MapOrchestrationService
     {
-        public async ValueTask ModifyStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default) =>
+        public ValueTask ModifyStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             await ModifySceneStyleAsync(mapStyle, cancellationToken);
+        },
+        cancellationToken);
 
         private async ValueTask ModifySceneStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken)
         {
