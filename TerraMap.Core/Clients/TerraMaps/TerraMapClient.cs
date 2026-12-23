@@ -12,17 +12,21 @@ using TerraMap.Core.Brokers.Capabilities;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Brokers.Routes;
 using TerraMap.Core.Brokers.TileMemoryCaches;
 using TerraMap.Core.Brokers.Tiles;
 using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Routes;
 using TerraMap.Core.Clients.Tiles;
 using TerraMap.Core.Models.Configurations;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using TerraMap.Core.Services.Foundations.Routes;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
 using TerraMap.Core.Services.Orchestrations.Tiles;
+using TerraMap.Core.Services.Processings.Routes;
 
 namespace TerraMap.Core.Clients.TerraMaps
 {
@@ -49,11 +53,15 @@ namespace TerraMap.Core.Clients.TerraMaps
             ArgumentNullException.ThrowIfNull(terraMapConfiguration);
             this.serviceProvider = ConfigureDependencies(terraMapConfiguration);
             CapabilityClient = this.serviceProvider.GetRequiredService<ICapabilityClient>();
+            RouteClient = this.serviceProvider.GetRequiredService<IRouteClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
         }
 
         /// <inheritdoc />
         public ICapabilityClient CapabilityClient { get; }
+
+        /// <inheritdoc />
+        public IRouteClient RouteClient { get; }
 
         /// <inheritdoc />
         public ITileClient TileClient { get; }
@@ -77,6 +85,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             RegisterTileStorageBroker(services, terraMapConfiguration);
             RegisterFoundationServices(services);
             RegisterOrchestrationServices(services);
+            RegisterProcessingServices(services);
             RegisterClients(services);
 
             return services.BuildServiceProvider();
@@ -94,6 +103,11 @@ namespace TerraMap.Core.Clients.TerraMaps
             {
                 services.AddSingleton(terraMapConfiguration.TileProvider);
             }
+
+            if (terraMapConfiguration.RouteProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.RouteProvider);
+            }
         }
 
         private static void RegisterBrokers(IServiceCollection services)
@@ -102,6 +116,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
+            services.AddTransient<IRouteBroker, RouteBroker>();
             services.AddTransient<ITileBroker, TileBroker>();
             services.AddSingleton<ITileMemoryCacheBroker, TileMemoryCacheBroker>();
         }
@@ -124,6 +139,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         private static void RegisterFoundationServices(IServiceCollection services)
         {
             services.AddTransient<ICapabilityService, CapabilityService>();
+            services.AddTransient<IRouteService, RouteService>();
             services.AddTransient<ITileMemoryCacheService, TileMemoryCacheService>();
             services.AddTransient<ITileService, TileService>();
             services.AddTransient<ITileStorageService, TileStorageService>();
@@ -132,9 +148,13 @@ namespace TerraMap.Core.Clients.TerraMaps
         private static void RegisterOrchestrationServices(IServiceCollection services) =>
             services.AddTransient<ITileOrchestrationService, TileOrchestrationService>();
 
+        private static void RegisterProcessingServices(IServiceCollection services) =>
+            services.AddTransient<IRouteProcessingService, RouteProcessingService>();
+
         private static void RegisterClients(IServiceCollection services)
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
+            services.AddSingleton<IRouteClient, RouteClient>();
             services.AddSingleton<ITileClient, TileClient>();
         }
     }
