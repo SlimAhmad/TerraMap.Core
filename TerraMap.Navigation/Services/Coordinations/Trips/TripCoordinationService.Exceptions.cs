@@ -39,6 +39,10 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTripCoordinationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (TripGuidanceOrchestrationDependencyValidationException
                 tripGuidanceOrchestrationDependencyValidationException)
             {

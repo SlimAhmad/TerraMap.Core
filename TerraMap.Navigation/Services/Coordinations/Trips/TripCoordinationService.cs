@@ -37,6 +37,8 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             trip.Location = await this.tripGuidanceOrchestrationService.RetrieveLocationAsync(
                 new LocationRequest(),
                 cancellationToken);
