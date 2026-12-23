@@ -64,10 +64,13 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
 
         public ValueTask<Trip> StopTripByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.tripPlanningOrchestrationService.StopTripByIdAsync(tripId, cancellationToken);
+        }, cancellationToken);
 
         // Without a new route the trip stays off its route, and the next location tries again.
         private async ValueTask<Trip> RerouteTripAsync(Trip trip, CancellationToken cancellationToken)
