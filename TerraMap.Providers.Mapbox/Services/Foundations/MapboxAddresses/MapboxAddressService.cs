@@ -30,6 +30,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateAddressRequestOnRetrieve(addressRequest);
 
             MapboxFeatureResponse mapboxFeatureResponse = addressRequest.Coordinate is null
