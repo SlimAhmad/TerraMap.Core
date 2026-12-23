@@ -37,6 +37,7 @@ namespace TerraMap.Markers.Services.Foundations.MarkerCameras
         {
             cancellationToken.ThrowIfCancellationRequested();
             ValidateMarkerCameraOnFollow(markerCamera, gestureHandler);
+            await ValidatePitchIsSupportedAsync(markerCamera);
             await this.mapBroker.UpdateMarkerCameraAsync(markerCamera);
             await this.mapBroker.UpdateGestureHandlerAsync(gestureHandler);
 

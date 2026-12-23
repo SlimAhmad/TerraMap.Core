@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Markers.Models.Cameras;
 using TerraMap.Markers.Models.Services.Foundations.MarkerCameras.Exceptions;
@@ -28,6 +29,15 @@ namespace TerraMap.Markers.Services.Foundations.MarkerCameras
                 (Rule: IsInvalidZoom(markerCamera.Zoom), Parameter: nameof(MarkerCamera.Zoom)),
                 (Rule: IsInvalidPitch(markerCamera.Pitch), Parameter: nameof(MarkerCamera.Pitch)),
                 (Rule: IsInvalid(gestureHandler), Parameter: "GestureHandler"));
+        }
+
+        private async ValueTask ValidatePitchIsSupportedAsync(MarkerCamera markerCamera)
+        {
+            if (markerCamera.Pitch != 0 && await this.mapBroker.SelectIsPitchSupportedAsync() is false)
+            {
+                throw new InvalidMarkerCameraException(
+                    message: "This map does not support pitch, set it to 0.");
+            }
         }
 
         private static void ValidateMarkers(List<MarkerAnnotation> markers)
