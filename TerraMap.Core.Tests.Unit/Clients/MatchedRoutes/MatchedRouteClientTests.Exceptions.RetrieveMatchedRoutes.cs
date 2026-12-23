@@ -57,5 +57,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.MatchedRoutes
 
             this.matchedRouteServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = new Filler<MatchedRouteRequest>().WithDates().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedMatchedRouteClientDependencyException =
+                new MatchedRouteClientDependencyException(
+                    message: "Matched route client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.matchedRouteServiceMock.Setup(service =>
+                service.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.matchedRouteClient.RetrieveMatchedRoutesAsync(
+                    someMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MatchedRouteClientDependencyException actualMatchedRouteClientDependencyException =
+                await Assert.ThrowsAsync<MatchedRouteClientDependencyException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualMatchedRouteClientDependencyException.Should().BeEquivalentTo(
+                expectedMatchedRouteClientDependencyException);
+
+            this.matchedRouteServiceMock.Verify(service =>
+                service.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.matchedRouteServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
