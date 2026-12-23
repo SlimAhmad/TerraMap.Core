@@ -59,5 +59,48 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+
+            var expectedLocationProcessingDependencyException =
+                new LocationProcessingDependencyException(
+                    message: "Location processing dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationProcessingService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationProcessingDependencyException actualLocationProcessingDependencyException =
+                await Assert.ThrowsAsync<LocationProcessingDependencyException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationProcessingDependencyException.Should().BeEquivalentTo(
+                expectedLocationProcessingDependencyException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
