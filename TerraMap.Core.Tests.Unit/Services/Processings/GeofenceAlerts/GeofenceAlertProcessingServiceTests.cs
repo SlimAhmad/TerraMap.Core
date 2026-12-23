@@ -16,6 +16,7 @@ using TerraMap.Abstractions.VehicleLocations;
 using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Models.Services.Foundations.GeofencePresences;
+using TerraMap.Core.Models.Services.Foundations.GeofencePresences.Exceptions;
 using TerraMap.Core.Services.Foundations.GeofencePresences;
 using TerraMap.Core.Services.Processings.GeofenceAlerts;
 using Tynamix.ObjectFiller;
@@ -40,6 +41,17 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
                 geofencePresenceService: this.geofencePresenceServiceMock.Object,
                 geometryBroker: this.geometryBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new GeofencePresenceDependencyException(GetRandomString(), innerException),
+                new GeofencePresenceServiceException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
