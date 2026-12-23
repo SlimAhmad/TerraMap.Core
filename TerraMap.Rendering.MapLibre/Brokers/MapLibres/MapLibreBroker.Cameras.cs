@@ -87,6 +87,15 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
             return CreateCoordinate(coordinates[0]);
         }
 
+        public async ValueTask<ScreenPoint> SelectScreenPointAsync(Coordinate coordinate)
+        {
+            Native.ScreenPoint[] screenPoints = this.map.PixelsForLatLngs(
+                view: null,
+                [CreateLatLng(coordinate.Latitude, coordinate.Longitude)]);
+
+            return new ScreenPoint(screenPoints[0].X, screenPoints[0].Y);
+        }
+
         private static Coordinate CreateCoordinate(Native.LatLng latLng)
         {
             return new Coordinate
