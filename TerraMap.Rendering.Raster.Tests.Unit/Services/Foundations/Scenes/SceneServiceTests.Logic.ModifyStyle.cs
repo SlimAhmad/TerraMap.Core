@@ -18,14 +18,11 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
         {
             // given
             SceneStyle inputSceneStyle = CreateRandomSceneStyle();
-            SetupSources();
 
             // when
             await this.sceneService.ModifyStyleAsync(inputSceneStyle, TestContext.Current.CancellationToken);
 
             // then
-            VerifySourcesRead();
-
             this.sceneBrokerMock.Verify(broker =>
                 broker.UpdateStyleAsync(inputSceneStyle),
                     Times.Once);

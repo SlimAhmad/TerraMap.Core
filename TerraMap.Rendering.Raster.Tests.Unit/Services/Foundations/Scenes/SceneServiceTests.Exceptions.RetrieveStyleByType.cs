@@ -31,8 +31,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
-        public async Task ShouldThrowServiceExceptionOnRetrieveStyleByTypeIfServiceErrorOccursAndLogItAsync(
-            )
+        public async Task ShouldThrowServiceExceptionOnRetrieveStyleByTypeIfServiceErrorOccursAndLogItAsync()
         {
             // given
             var serviceException = new Exception(GetRandomString());

@@ -5,6 +5,7 @@
 
 using System.Threading.Tasks;
 using FluentAssertions;
+using Moq;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
@@ -46,7 +47,47 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             VerifyMapStateRead();
             VerifySourcesRead();
             VerifyLayersRead();
+            VerifyStyleRead();
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldRetrieveSceneWithStyleBelowLayersAsync()
+        {
+            // given
+            MapState mapState = CreateRandomMapState();
+            mapState.Camera.Zoom = 5;
+            SceneSource sceneSource = CreateRandomSceneSource();
+            MapLayer mapLayer = CreateRandomMapLayer(sceneSource.Source.Id);
+            mapLayer.Order = int.MinValue;
+            SceneStyle sceneStyle = CreateRandomSceneStyle();
+            SetupMapState(mapState);
+            SetupSources(sceneSource);
+            SetupLayers(mapLayer);
+
+            this.sceneBrokerMock.Setup(broker =>
+                broker.SelectStyleAsync())
+                    .ReturnsAsync(sceneStyle);
+
+            // when
+            Scene actualScene = await this.sceneService.RetrieveSceneAsync(TestContext.Current.CancellationToken);
+
+            // then
+            actualScene.Layers.Should().HaveCount(2);
+            actualScene.Layers[0].Type.Should().Be(MapLayerType.Raster);
+            actualScene.Layers[1].Should().BeSameAs(mapLayer);
+            SceneSource styleSource = actualScene.Sources[actualScene.Layers[0].SourceId];
+            styleSource.Source.Id.Should().Be(sceneStyle.Style.TileSourceId);
+            styleSource.Source.Type.Should().Be(MapSourceType.RasterTiles);
+            styleSource.TileCapabilities.Should().BeSameAs(sceneStyle.TileCapabilities);
+            VerifyMapStateRead();
+            VerifySourcesRead();
+            VerifyLayersRead();
+            VerifyStyleRead();
+            VerifyNoOtherCalls();
+        }
+
+        private void VerifyStyleRead() =>
+            this.sceneBrokerMock.Verify(broker => broker.SelectStyleAsync(), Times.Once);
     }
 }
