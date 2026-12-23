@@ -33,6 +33,10 @@ namespace TerraMap.Core.Services.Foundations.Locations
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedLocationException);
             }
+            catch (NotFoundLocationException notFoundLocationException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notFoundLocationException);
+            }
         }
 
         private async ValueTask<LocationValidationException> CreateAndLogValidationExceptionAsync(
