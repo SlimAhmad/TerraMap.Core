@@ -5,6 +5,8 @@
 
 using System;
 using System.Linq.Expressions;
+using System.Net;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using Moq;
@@ -35,6 +37,20 @@ namespace TerraMap.Providers.Vroom.Tests.Unit.Services.Foundations.VroomFleetPla
                 vroomBroker: this.vroomBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
         }
+
+        public static TheoryData<Exception> CriticalDependencyExceptions()
+        {
+            return new TheoryData<Exception>
+            {
+                CreateHttpRequestException(statusCode: null),
+                CreateHttpRequestException(HttpStatusCode.Unauthorized),
+                CreateHttpRequestException(HttpStatusCode.Forbidden),
+                CreateHttpRequestException(HttpStatusCode.NotFound)
+            };
+        }
+
+        private static HttpRequestException CreateHttpRequestException(HttpStatusCode? statusCode) =>
+            new HttpRequestException(GetRandomString(), inner: null, statusCode);
 
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
