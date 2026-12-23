@@ -104,7 +104,9 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
 
             // when
             ValueTask<OptimizedRoute> getOptimizedRouteTask =
-                this.osrmOptimizedRouteProvider.GetOptimizedRouteAsync(someOptimizedRouteRequest, TestContext.Current.CancellationToken);
+                this.osrmOptimizedRouteProvider.GetOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
 
             Xeption actualException =
                 await Assert.ThrowsAnyAsync<Xeption>(getOptimizedRouteTask.AsTask);
