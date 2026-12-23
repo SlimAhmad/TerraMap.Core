@@ -32,7 +32,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
         }
 
         [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnListenToGesturesIfMapLibreRejectsChangeAndLogItAsync()
+        public async Task ShouldThrowDependencyValidationExceptionOnListenToGesturesIfMapLibreRejectsItAndLogItAsync()
         {
             // given
             Action someGestureHandler = () => { };

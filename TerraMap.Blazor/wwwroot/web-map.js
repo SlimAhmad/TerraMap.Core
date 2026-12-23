@@ -186,12 +186,15 @@ class WebMap {
 
         this.#map.on("resize", () => this.#overlayLayer.place());
 
-        // Only a movement by the user comes from an event of the browser.
+        // Only a movement by the user comes from an event of the browser. The libraries don't pass on
+        // that event for one step of the mouse wheel.
         this.#map.on("movestart", event => {
             if (event.originalEvent) {
-                this.#listener.invokeMethodAsync("OnGesturedAsync");
+                this.#reportGesture();
             }
         });
+
+        this.#map.on("wheel", () => this.#reportGesture());
 
         this.#map.on("click", event =>
             this.#listener.invokeMethodAsync("OnTappedAsync", event.point.x, event.point.y));
@@ -480,6 +483,10 @@ class WebMap {
         }
 
         return content;
+    }
+
+    #reportGesture() {
+        this.#listener.invokeMethodAsync("OnGesturedAsync");
     }
 
     // The next camera waits until .NET has taken the last one, so a slow connection skips steps

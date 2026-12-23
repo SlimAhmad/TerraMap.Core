@@ -35,7 +35,7 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Orchestrations.Maps
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnListenToGesturesIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnListenToGesturesIfValidationErrorAndLogItAsync(
             Xeption dependencyValidationException)
         {
             // given
