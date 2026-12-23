@@ -4,12 +4,14 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Services.Foundations.MapTiles;
@@ -128,6 +130,19 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             await this.sceneService.RemoveSourceByIdAsync(mapSourceId, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask ModifyFeaturesAsync(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public ValueTask RemoveFeaturesByIdsAsync(
+            string mapSourceId,
+            List<string> mapFeatureIds,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
