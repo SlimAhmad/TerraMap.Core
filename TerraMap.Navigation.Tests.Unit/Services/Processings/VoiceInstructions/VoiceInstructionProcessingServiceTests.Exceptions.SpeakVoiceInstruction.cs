@@ -59,5 +59,48 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.VoiceInstructions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnSpeakIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            VoiceInstruction someVoiceInstruction = CreateRandomVoiceInstruction();
+
+            var expectedVoiceInstructionProcessingDependencyException =
+                new VoiceInstructionProcessingDependencyException(
+                    message: "Voice instruction processing dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.voiceInstructionServiceMock.Setup(service =>
+                service.SpeakVoiceInstructionAsync(someVoiceInstruction, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<VoiceInstruction> speakVoiceInstructionTask =
+                this.voiceInstructionProcessingService.SpeakVoiceInstructionAsync(
+                    someVoiceInstruction,
+                    TestContext.Current.CancellationToken);
+
+            VoiceInstructionProcessingDependencyException actualVoiceInstructionProcessingDependencyException =
+                await Assert.ThrowsAsync<VoiceInstructionProcessingDependencyException>(
+                    speakVoiceInstructionTask.AsTask);
+
+            // then
+            actualVoiceInstructionProcessingDependencyException.Should().BeEquivalentTo(
+                expectedVoiceInstructionProcessingDependencyException);
+
+            this.voiceInstructionServiceMock.Verify(service =>
+                service.SpeakVoiceInstructionAsync(someVoiceInstruction, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVoiceInstructionProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }

@@ -45,6 +45,17 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.VoiceInstructions
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new VoiceInstructionDependencyException(GetRandomString(), innerException),
+                new VoiceInstructionServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
