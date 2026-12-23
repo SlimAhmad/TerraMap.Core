@@ -64,11 +64,12 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             MapBroker.TileRequested += OnTileRequested;
             this.styledMapRenderer = (IStyledMapRenderer)this.webMapRenderer;
             this.mapStyles = this.styledMapRenderer.MapStyles;
-            this.mapStyleId = this.mapStyles[0].Id;
 
             // The renderer starts with this address, so the style is already there.
             this.shownMapStyle = this.mapStyles.Find(style =>
                 style.StyleUrl is not null && style.StyleUrl == MapBroker.StyleUrl);
+
+            this.mapStyleId = (this.shownMapStyle ?? this.mapStyles[0]).Id;
         }
 
         private async Task AddMapAsync()
