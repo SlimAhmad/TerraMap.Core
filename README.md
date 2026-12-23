@@ -450,6 +450,43 @@ The list that comes with Mapbox:
 - If the new style can't be loaded, the map keeps the one that it had and `SetStyleAsync` throws an exception. The same happens for a type that no style in the list has.
 - Leave `MapSourceId` of `MapComponent` empty when you use styles. Its tiles are a layer of the app, so they would cover the style.
 - Terrain means a map with relief and contour lines. TerraMap doesn't raise the ground in 3D itself.
+
+### Night light and 3D with Mapbox
+
+The two Standard styles of Mapbox can change their light and detail without loading again. The Mapbox renderers implement `IAdjustableMapRenderer` for this:
+
+```csharp
+var mapStyleOptions = new MapStyleOptions
+{
+    Light = MapLightType.Night,
+    AreFacadesShown = true,
+    AreLanesShown = true
+};
+
+await adjustableMapRenderer.SetStyleOptionsAsync(mapStyleOptions);
+```
+
+Set `StyleOptions` of the configuration to start with them.
+
+| Option | What it shows | Without it |
+| --- | --- | --- |
+| `Light` | The light of the day, dawn, dusk or night | Day |
+| `AreObjectsShown` | Buildings, trees and landmarks in 3D | Shown |
+| `AreFacadesShown` | Detailed walls with windows | Not shown |
+| `AreLanesShown` | Lanes, arrows and crossings on the road, in the cities where Mapbox has them | Not shown |
+
+Standard has all of them. Standard Satellite only has the light. The other styles have none and ignore the options, but the renderer keeps them for the next style. `MapStyle.IsAdjustable` tells a menu which styles have options.
+
+A map looks 3D when the camera is close and tilted. For a ride, follow the car like this when it starts:
+
+```csharp
+await markerClient.FollowMarkerAsync(
+    new MarkerCamera { MarkerId = "driver-42", Zoom = 19, Pitch = 60, IsHeadingUp = true });
+```
+
+- Buildings and trees appear from zoom 16, lanes from zoom 18, and the arrows on the lanes from zoom 19.
+- Set `IsOnGround` of a `MarkerRoute` or a `MapLayer` to let trees, buildings and street names stand in front of it. Otherwise it's drawn over them.
+- The colors of your layers stay the same in every light. To let the map darken a layer, set a lower value for its emissive strength, for example `["line-emissive-strength"] = 0.5`.
 - Mapbox still offers Outdoors, Satellite, Light and Dark, but no longer develops them. It recommends the two Standard styles.
 
 A server can also accept the style and refuse its tiles, for example because of your token. The map then stays empty, and `SetStyleAsync` doesn't throw. Every renderer has an event for that:
