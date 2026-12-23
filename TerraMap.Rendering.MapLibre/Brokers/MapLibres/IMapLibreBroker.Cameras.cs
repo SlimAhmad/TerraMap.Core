@@ -17,5 +17,6 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
         ValueTask UpdateCameraByRotationAsync(ScreenPoint screenPoint, double bearingDelta);
         ValueTask<MapCamera> SelectCameraAsync();
         ValueTask<Coordinate> SelectCoordinateAsync(ScreenPoint screenPoint);
+        ValueTask<ScreenPoint> SelectScreenPointAsync(Coordinate coordinate);
     }
 }

@@ -65,6 +65,19 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 cancellationToken);
         }
 
+        public ValueTask<ScreenPoint> SelectScreenPointAsync(
+            Coordinate coordinate,
+            CancellationToken cancellationToken = default)
+        {
+            // PixelForCoordinate returns -1 for places outside the view, and this method doesn't.
+            return RunAsync(
+                map => CreateScreenPoint(map.PixelsForCoordinates([CreatePoint(coordinate)])[0]),
+                cancellationToken);
+        }
+
+        private ScreenPoint CreateScreenPoint(ScreenCoordinate screenCoordinate) =>
+            new ScreenPoint(screenCoordinate.GetX() / this.density, screenCoordinate.GetY() / this.density);
+
         private ScreenCoordinate CreateScreenCoordinate(ScreenPoint screenPoint) =>
             new ScreenCoordinate(screenPoint.X * this.density, screenPoint.Y * this.density);
 
