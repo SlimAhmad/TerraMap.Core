@@ -124,5 +124,58 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxAddres
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfServerFailsAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            AddressRequest someAddressRequest = CreateAddressRequest();
+
+            var failedMapboxAddressDependencyException =
+                new FailedMapboxAddressDependencyException(
+                    message: "Failed Mapbox address dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedMapboxAddressDependencyException =
+                new MapboxAddressDependencyException(
+                    message: "Mapbox address dependency error occurred, contact support.",
+                    innerException: failedMapboxAddressDependencyException);
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetAddressesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.mapboxAddressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxAddressDependencyException actualMapboxAddressDependencyException =
+                await Assert.ThrowsAsync<MapboxAddressDependencyException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualMapboxAddressDependencyException.Should().BeEquivalentTo(
+                expectedMapboxAddressDependencyException);
+
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetAddressesAsync(
+                    It.IsAny<MapboxSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxAddressDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
