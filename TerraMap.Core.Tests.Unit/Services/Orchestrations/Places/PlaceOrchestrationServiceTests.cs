@@ -15,6 +15,7 @@ using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Models.Services.Foundations.Addresses.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.Places.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.PlaceSuggestions.Exceptions;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Foundations.PlaceSuggestions;
@@ -55,7 +56,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
                 new AddressValidationException(GetRandomString(), innerException),
                 new AddressDependencyValidationException(GetRandomString(), innerException),
                 new PlaceValidationException(GetRandomString(), innerException),
-                new PlaceDependencyValidationException(GetRandomString(), innerException)
+                new PlaceDependencyValidationException(GetRandomString(), innerException),
+                new PlaceSuggestionValidationException(GetRandomString(), innerException),
+                new PlaceSuggestionDependencyValidationException(GetRandomString(), innerException)
             };
         }
 
@@ -68,7 +71,9 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
                 new AddressDependencyException(GetRandomString(), innerException),
                 new AddressServiceException(GetRandomString(), innerException),
                 new PlaceDependencyException(GetRandomString(), innerException),
-                new PlaceServiceException(GetRandomString(), innerException)
+                new PlaceServiceException(GetRandomString(), innerException),
+                new PlaceSuggestionDependencyException(GetRandomString(), innerException),
+                new PlaceSuggestionServiceException(GetRandomString(), innerException)
             };
         }
 
