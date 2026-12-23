@@ -16,6 +16,7 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
     internal partial class OsrmRouteMatrixService
     {
         private const string SuccessCode = "Ok";
+        private const string NoTableCode = "NoTable";
 
         private static string MapToOsrmCoordinates(IEnumerable<Coordinate> coordinates)
         {

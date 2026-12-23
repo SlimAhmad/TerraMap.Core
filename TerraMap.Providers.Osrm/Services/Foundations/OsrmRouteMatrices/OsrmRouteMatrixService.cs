@@ -45,6 +45,8 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
                     destinations: MapToOsrmIndexes(start: originCount, destinationCount),
                     cancellationToken);
 
+            ValidateOsrmTableResponse(osrmTableResponse);
+
             return MapToRouteMatrix(osrmTableResponse, originCount, destinationCount);
         });
     }

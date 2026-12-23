@@ -29,6 +29,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidOsrmRouteMatrixRequestException);
             }
+            catch (RejectedOsrmRouteMatrixException rejectedOsrmRouteMatrixException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOsrmRouteMatrixException);
+            }
         }
 
         private async ValueTask<OsrmRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -42,6 +46,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             await this.loggingBroker.LogErrorAsync(osrmRouteMatrixValidationException);
 
             return osrmRouteMatrixValidationException;
+        }
+
+        private async ValueTask<OsrmRouteMatrixDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var osrmRouteMatrixDependencyValidationException =
+                new OsrmRouteMatrixDependencyValidationException(
+                    message: "OSRM route matrix dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(osrmRouteMatrixDependencyValidationException);
+
+            return osrmRouteMatrixDependencyValidationException;
         }
     }
 }

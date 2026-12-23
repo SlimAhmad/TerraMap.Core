@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRouteMatrices.Exceptions;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
@@ -30,6 +31,16 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
 
                 (Rule: IsInvalid(routeMatrixRequest.Destinations),
                     Parameter: nameof(RouteMatrixRequest.Destinations)));
+        }
+
+        private static void ValidateOsrmTableResponse(OsrmTableResponse osrmTableResponse)
+        {
+            if (osrmTableResponse.Code is not (SuccessCode or NoTableCode))
+            {
+                throw new RejectedOsrmRouteMatrixException(
+                    message: "OSRM route matrix request was rejected by the server: " +
+                        $"{osrmTableResponse.Code} {osrmTableResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> coordinates) => new
