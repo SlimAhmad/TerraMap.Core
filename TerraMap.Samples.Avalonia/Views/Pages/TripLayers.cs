@@ -30,7 +30,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 MarkerId = markerId,
                 Coordinates = path,
                 RemainingColor = "#6A1B9A",
-                Width = isIn3D ? 16 : 7,
+                Width = isIn3D ? 10 : 7,
                 IsOnGround = true
             };
         }

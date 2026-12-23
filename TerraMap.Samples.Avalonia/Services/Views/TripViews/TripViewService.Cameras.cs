@@ -16,9 +16,10 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
     {
         private const double DrivingZoom = 17;
 
-        // Mapbox shows the lanes of a road from zoom 18 and the arrows on them from zoom 19.
-        private const double DrivingZoomIn3D = 19;
-        private const double DrivingPitchIn3D = 60;
+        // Mapbox shows the lanes of a road from zoom 18. It hides the names of the streets ahead when
+        // the pitch comes close to 60.
+        private const double DrivingZoomIn3D = 18;
+        private const double DrivingPitchIn3D = 50;
         private volatile bool isMapMoved;
         private bool isDrivingIn3D;
         private bool isNight;
