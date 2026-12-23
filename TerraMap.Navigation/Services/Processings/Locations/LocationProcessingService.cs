@@ -23,9 +23,10 @@ namespace TerraMap.Navigation.Services.Processings.Locations
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Location> RetrieveLocationAsync(
+        public ValueTask<Location> RetrieveLocationAsync(
             LocationRequest locationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             Location location =
                 await this.locationService.RetrieveLocationAsync(locationRequest, cancellationToken);
@@ -43,6 +44,6 @@ namespace TerraMap.Navigation.Services.Processings.Locations
             }
 
             return location;
-        }
+        });
     }
 }
