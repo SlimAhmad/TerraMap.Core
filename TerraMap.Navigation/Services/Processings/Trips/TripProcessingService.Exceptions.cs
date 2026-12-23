@@ -38,6 +38,10 @@ namespace TerraMap.Navigation.Services.Processings.Trips
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutTripProcessingException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (InvalidTripProcessingException invalidTripProcessingException)
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidTripProcessingException);

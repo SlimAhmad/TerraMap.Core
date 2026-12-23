@@ -44,6 +44,7 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateTripRoute(trip?.Route);
 
             trip.Id = Guid.NewGuid();
