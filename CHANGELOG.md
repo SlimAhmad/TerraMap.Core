@@ -10,5 +10,7 @@ The first version. Nothing is published on NuGet yet.
 - Providers for OpenStreetMap, OSRM, Valhalla, Nominatim, Mapbox and locations that the app passes in.
 - Map controls for Avalonia, Blazor and .NET MAUI.
 - Markers and moving vehicles, which move smoothly, turn and update one at a time.
+- Popups and pins for Blazor. A popup can have your own content and follow a moving vehicle, and a pin lets the user choose a place, such as a pickup point.
+- Every renderer reports taps on the map with their coordinate.
 - Renderers for raster tiles, MapLibre and Mapbox.
 - Bindings for the Mapbox SDKs for Android.
