@@ -34,6 +34,10 @@ namespace TerraMap.Core.Services.Foundations.Routes
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedRouteException);
             }
+            catch (NotFoundRouteException notFoundRouteException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notFoundRouteException);
+            }
         }
 
         private async ValueTask<RouteValidationException> CreateAndLogValidationExceptionAsync(
