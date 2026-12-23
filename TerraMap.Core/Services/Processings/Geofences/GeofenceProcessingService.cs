@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,6 +46,14 @@ namespace TerraMap.Core.Services.Processings.Geofences
 
             return await GetGeofencesAtCoordinateAsync(geofences, location.Coordinate);
         }, cancellationToken);
+
+        public ValueTask<List<Geofence>> RetrieveGeofencesByCoordinateAsync(
+            List<Geofence> geofences,
+            Coordinate coordinate,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
 
         private async ValueTask<List<Geofence>> GetGeofencesAtCoordinateAsync(
             List<Geofence> geofences,

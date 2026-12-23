@@ -21,6 +21,21 @@ namespace TerraMap.Core.Services.Processings.Geofences
                 (Rule: IsInvalid(geofences), Parameter: nameof(geofences)));
         }
 
+        private static void ValidateGeofencesOnRetrieve(List<Geofence> geofences, Coordinate coordinate)
+        {
+            Validate(
+                (Rule: IsInvalid(geofences), Parameter: nameof(geofences)),
+                (Rule: IsInvalid(coordinate), Parameter: nameof(coordinate)));
+        }
+
+        private static dynamic IsInvalid(Coordinate coordinate) => new
+        {
+            Condition = coordinate is not { Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 },
+
+            Message = "A coordinate with latitude between -90 and 90 and longitude between " +
+                "-180 and 180 is required"
+        };
+
         private static dynamic IsInvalid(List<Geofence> geofences) => new
         {
             Condition = geofences is null || geofences.All(IsValid) is false,

@@ -18,5 +18,10 @@ namespace TerraMap.Core.Services.Processings.Geofences
             List<Geofence> geofences,
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<List<Geofence>> RetrieveGeofencesByCoordinateAsync(
+            List<Geofence> geofences,
+            Coordinate coordinate,
+            CancellationToken cancellationToken = default);
     }
 }
