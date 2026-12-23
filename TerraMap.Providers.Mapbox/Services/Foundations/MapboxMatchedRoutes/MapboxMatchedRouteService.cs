@@ -3,13 +3,14 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
 {
@@ -24,11 +25,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
+        public async ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            List<TracePoint> tracePoints = matchedRouteRequest.Points;
+
+            MapboxMatchResponse mapboxMatchResponse =
+                await this.mapboxBroker.GetMatchResponseAsync(
+                    matchedRouteRequest.Profile,
+                    coordinates: MapToMapboxCoordinates(tracePoints.Select(point => point.Coordinate)),
+                    timestamps: MapToMapboxTimestamps(tracePoints),
+                    radiuses: MapToMapboxRadiuses(tracePoints),
+                    cancellationToken);
+
+            return MapToMatchedRoutes(mapboxMatchResponse);
         }
     }
 }
