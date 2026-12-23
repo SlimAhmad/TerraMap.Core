@@ -81,6 +81,16 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
 
                 throw await CreateAndLogDependencyExceptionAsync(failedOptimizedRouteDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedOptimizedRouteServiceException =
+                    new FailedOptimizedRouteServiceException(
+                        message: "Failed optimized route service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedOptimizedRouteServiceException);
+            }
         }
 
         private async ValueTask<OptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -120,6 +130,19 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             await this.loggingBroker.LogErrorAsync(optimizedRouteDependencyException);
 
             return optimizedRouteDependencyException;
+        }
+
+        private async ValueTask<OptimizedRouteServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var optimizedRouteServiceException =
+                new OptimizedRouteServiceException(
+                    message: "Optimized route service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(optimizedRouteServiceException);
+
+            return optimizedRouteServiceException;
         }
     }
 }
