@@ -26,7 +26,26 @@ namespace TerraMap.Core.Clients.VehicleLocations
             VehicleLocationRequest vehicleLocationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(vehicleLocationService =>
+                vehicleLocationService.RetrieveVehicleLocationsAsync(vehicleLocationRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IVehicleLocationService, ValueTask<T>> returningFunction)
+        {
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
+
+                IVehicleLocationService vehicleLocationService =
+                    serviceScope.ServiceProvider.GetRequiredService<IVehicleLocationService>();
+
+                return await returningFunction(vehicleLocationService);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
         }
     }
 }
