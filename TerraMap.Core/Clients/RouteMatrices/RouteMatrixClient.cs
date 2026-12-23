@@ -62,6 +62,14 @@ namespace TerraMap.Core.Clients.RouteMatrices
                 throw CreateRouteMatrixClientDependencyException(
                     routeMatrixServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateRouteMatrixClientServiceException(exception);
+            }
         }
 
         private static RouteMatrixClientValidationException CreateRouteMatrixClientValidationException(
@@ -80,6 +88,17 @@ namespace TerraMap.Core.Clients.RouteMatrices
                 message: "Route matrix client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static RouteMatrixClientServiceException CreateRouteMatrixClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new RouteMatrixClientServiceException(
+                message: "Route matrix client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
