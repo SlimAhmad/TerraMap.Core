@@ -1,0 +1,65 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Core.Models.Services.Orchestrations.NavigationSessions.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
+{
+    public partial class NavigationOrchestrationServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveRouteIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+
+            var expectedNavigationOrchestrationDependencyValidationException =
+                new NavigationOrchestrationDependencyValidationException(
+                    message: "Navigation orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<Route> retrieveNavigationRouteTask =
+                this.navigationOrchestrationService.RetrieveNavigationRouteAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationOrchestrationDependencyValidationException actualNavigationOrchestrationDependencyValidationException =
+                await Assert.ThrowsAsync<NavigationOrchestrationDependencyValidationException>(
+                    retrieveNavigationRouteTask.AsTask);
+
+            // then
+            actualNavigationOrchestrationDependencyValidationException.Should().BeEquivalentTo(
+                expectedNavigationOrchestrationDependencyValidationException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationOrchestrationDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
