@@ -187,7 +187,18 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             double fraction,
             TimeSpan duration,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            await this.sceneService.TrimLineAsync(
+                mapSourceId,
+                mapFeatureId,
+                fraction,
+                duration,
+                cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask FollowFeatureAsync(
             string mapSourceId,
