@@ -36,6 +36,6 @@ namespace TerraMap.Core.Services.Orchestrations.Places
         TryCatch(async () =>
         {
             return await this.placeService.RetrievePlacesAsync(placeRequest, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
