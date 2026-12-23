@@ -14,7 +14,7 @@ namespace TerraMap.Blazor
     /// Defines a map renderer that draws in an element of a web page. The base component that owns
     /// the element calls the member that <see cref="IMapRenderer"/> doesn't have.
     /// </summary>
-    public interface IWebMapRenderer : IMapRenderer
+    public interface IWebMapRenderer : IAnimatedMapRenderer
     {
         /// <summary>
         /// Sets the element that shows the map. Call it before
