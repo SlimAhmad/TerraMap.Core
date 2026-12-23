@@ -161,5 +161,56 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnStartIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateNavigationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutMapboxTripException =
+                new TimeoutMapboxTripException(
+                    message: "Failed Mapbox trip timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedMapboxTripDependencyException =
+                new MapboxTripDependencyException(
+                    message: "Mapbox trip dependency error occurred, contact support.",
+                    innerException: timeoutMapboxTripException);
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<NavigationSession> startTripTask =
+                this.mapboxTripService.StartTripAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTripDependencyException actualMapboxTripDependencyException =
+                await Assert.ThrowsAsync<MapboxTripDependencyException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualMapboxTripDependencyException.Should().BeEquivalentTo(
+                expectedMapboxTripDependencyException);
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTripDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
