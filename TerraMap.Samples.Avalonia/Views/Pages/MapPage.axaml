@@ -60,6 +60,12 @@
                     Content="Try navigation" />
                 <TextBlock x:Name="TileRequests" Text="Tiles downloaded: 0" />
                 <TextBlock x:Name="Status" Text="Tap the map to choose a pickup point, or tap a shape." TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="TileFailure"
+                    AutomationProperties.LiveSetting="Polite"
+                    Foreground="#B3261E"
+                    IsVisible="False"
+                    TextWrapping="Wrap" />
             </StackPanel>
         </Border>
     </components:MapComponent>

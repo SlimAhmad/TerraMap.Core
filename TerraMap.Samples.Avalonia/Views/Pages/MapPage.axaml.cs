@@ -71,6 +71,10 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             canvasMapRenderer.FeatureTapped += (_, eventArgs) =>
                 Dispatcher.UIThread.Post(() => Status.Text = $"Tapped: {eventArgs.FeatureId}");
 
+            canvasMapRenderer.TileFailed += (_, eventArgs) =>
+                Dispatcher.UIThread.Post(() => ShowTileFailure(eventArgs.TileFailure));
+
+            TileFailure.IsVisible = false;
             Tilt.IsEnabled = canvasMapRenderer.Capabilities.IsPitchSupported;
             Tilt.IsChecked = false;
             MapLibre.IsEnabled = false;
@@ -135,6 +139,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             }
 
             StylePicker.IsEnabled = false;
+            TileFailure.IsVisible = false;
 
             try
             {
@@ -252,6 +257,19 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
 
         private void ShowTileRequests() =>
             TileRequests.Text = $"Tiles downloaded: {this.mapBroker.GetTileRequestCount()}";
+
+        private void ShowTileFailure(MapTileFailure mapTileFailure)
+        {
+            TileFailure.Text = DescribeTileFailure(mapTileFailure);
+            TileFailure.IsVisible = true;
+        }
+
+        private static string DescribeTileFailure(MapTileFailure mapTileFailure)
+        {
+            return mapTileFailure.StatusCode is null
+                ? "Some pictures of this map can't be loaded."
+                : $"Some pictures of this map can't be loaded. The server answered {mapTileFailure.StatusCode}.";
+        }
 
         private void ShowFailure(Exception exception)
         {
