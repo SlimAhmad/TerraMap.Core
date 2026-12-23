@@ -14,7 +14,7 @@ using Aspire.Hosting.Testing;
 namespace TerraMap.Tests.Integration.Brokers
 {
     /// <summary>
-    /// Runs OSRM, Valhalla and Nominatim with a made-up town in containers for all tests of the
+    /// Runs OSRM, Valhalla, VROOM and Nominatim with a made-up town in containers for all tests of the
     /// collection.
     /// </summary>
     public sealed class MapServerBroker : IAsyncLifetime
@@ -25,6 +25,7 @@ namespace TerraMap.Tests.Integration.Brokers
 
         public string OsrmUrl => GetUrl("osrm");
         public string ValhallaUrl => GetUrl("valhalla");
+        public string VroomUrl => GetUrl("vroom");
         public string NominatimUrl => GetUrl("nominatim");
 
         public async ValueTask InitializeAsync()
@@ -41,7 +42,7 @@ namespace TerraMap.Tests.Integration.Brokers
             this.application = await builder.BuildAsync(tokenSource.Token);
             await this.application.StartAsync(tokenSource.Token);
 
-            foreach (string resourceName in new[] { "osrm", "valhalla", "nominatim" })
+            foreach (string resourceName in new[] { "osrm", "valhalla", "vroom", "nominatim" })
             {
                 await this.application.ResourceNotifications.WaitForResourceHealthyAsync(
                     resourceName,
