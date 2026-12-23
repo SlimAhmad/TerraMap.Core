@@ -1,0 +1,56 @@
+<UserControl
+    x:Class="TerraMap.Samples.Avalonia.Views.Pages.TripPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:TerraMap.Avalonia.Views.Components">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Padding="16,12" Background="#1565C0">
+            <TextBlock
+                x:Name="Instruction"
+                MinHeight="56"
+                AutomationProperties.LiveSetting="Polite"
+                FontSize="22"
+                FontWeight="Bold"
+                Foreground="White"
+                TextWrapping="Wrap" />
+        </Border>
+        <components:MapComponent
+            x:Name="Map"
+            Grid.Row="1"
+            AutomationProperties.Name="Map of the trip" />
+        <Grid
+            Grid.Row="2"
+            Margin="16,12"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="12"
+            RowDefinitions="Auto,Auto,Auto"
+            RowSpacing="8">
+            <TextBlock
+                x:Name="Detail"
+                Grid.ColumnSpan="2"
+                FontSize="16"
+                TextWrapping="Wrap" />
+            <CheckBox
+                x:Name="Simulate"
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
+                Content="Simulate the drive" />
+            <TextBlock
+                Grid.Row="2"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="#5F5F5F"
+                Text="Routes: OSRM, © OpenStreetMap contributors. For trying out only: watch the road."
+                TextWrapping="Wrap" />
+            <Button
+                x:Name="StartOrStop"
+                Grid.Row="2"
+                Grid.Column="1"
+                MinWidth="110"
+                MinHeight="44"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Content="Start" />
+        </Grid>
+    </Grid>
+</UserControl>

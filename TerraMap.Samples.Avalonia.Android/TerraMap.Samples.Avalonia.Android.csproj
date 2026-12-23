@@ -16,19 +16,37 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\TerraMap.Samples.Avalonia\Brokers\Locations\ILocationBroker.cs" Link="Brokers\Locations\ILocationBroker.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Brokers\Navigations\NavigationBroker.cs" Link="Brokers\Navigations\NavigationBroker.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripStage.cs" Link="Models\Trips\TripStage.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Models\Trips\TripView.cs" Link="Models\Trips\TripView.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.cs" Link="Services\Views\TripViews\TripViewService.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Drawings.cs" Link="Services\Views\TripViews\TripViewService.Drawings.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Simulations.cs" Link="Services\Views\TripViews\TripViewService.Simulations.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Services\Views\TripViews\TripViewService.Texts.cs" Link="Services\Views\TripViews\TripViewService.Texts.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\SampleLayers.cs" Link="Views\Pages\SampleLayers.cs" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\TripLayers.cs" Link="Views\Pages\TripLayers.cs" />
+    <AvaloniaXaml Include="..\TerraMap.Samples.Avalonia\Views\Pages\TripPage.axaml" Link="Views\Pages\TripPage.axaml" />
+    <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\TripPage.axaml.cs" Link="Views\Pages\TripPage.axaml.cs" />
+    <Compile Include="..\TerraMap.Samples.Maui\Brokers\Locations\PhoneLocationBroker.cs" Link="Brokers\Locations\PhoneLocationBroker.cs" />
+    <Compile Include="..\TerraMap.Samples.Maui\Brokers\Voices\PhoneVoiceBroker.cs" Link="Brokers\Voices\PhoneVoiceBroker.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Microsoft.Maui.Essentials" />
     <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" />
     <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Avalonia.Android\TerraMap.Avalonia.Android.csproj" />
+    <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
+    <ProjectReference Include="..\TerraMap.Navigation\TerraMap.Navigation.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.LocationFeed\TerraMap.Providers.LocationFeed.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Mapbox.Android\TerraMap.Rendering.Mapbox.Android.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
   </ItemGroup>
