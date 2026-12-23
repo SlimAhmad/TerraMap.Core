@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Data.Common;
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Foundations.OfflineRegions.Exceptions;
 using Xeptions;
@@ -38,6 +39,16 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
 
                 throw await CreateAndLogValidationExceptionAsync(notSupportedOfflineRegionException);
             }
+            catch (DbException dbException)
+            {
+                var failedOfflineRegionDependencyException =
+                    new FailedOfflineRegionDependencyException(
+                        message: "Failed offline region dependency error occurred, contact support.",
+                        innerException: dbException,
+                        data: dbException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(failedOfflineRegionDependencyException);
+            }
         }
 
         private async ValueTask<OfflineRegionValidationException> CreateAndLogValidationExceptionAsync(
@@ -51,6 +62,19 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
             await this.loggingBroker.LogErrorAsync(offlineRegionValidationException);
 
             return offlineRegionValidationException;
+        }
+
+        private async ValueTask<OfflineRegionDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var offlineRegionDependencyException =
+                new OfflineRegionDependencyException(
+                    message: "Offline region dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(offlineRegionDependencyException);
+
+            return offlineRegionDependencyException;
         }
     }
 }
