@@ -56,5 +56,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.OptimizedRoutes
 
             this.optimizedRouteServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = new Filler<OptimizedRouteRequest>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedOptimizedRouteClientDependencyException =
+                new OptimizedRouteClientDependencyException(
+                    message: "Optimized route client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.optimizedRouteServiceMock.Setup(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteClient.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OptimizedRouteClientDependencyException actualOptimizedRouteClientDependencyException =
+                await Assert.ThrowsAsync<OptimizedRouteClientDependencyException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualOptimizedRouteClientDependencyException.Should().BeEquivalentTo(
+                expectedOptimizedRouteClientDependencyException);
+
+            this.optimizedRouteServiceMock.Verify(service =>
+                service.RetrieveOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.optimizedRouteServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
