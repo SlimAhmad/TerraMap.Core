@@ -39,7 +39,7 @@ namespace TerraMap.Markers.Brokers.Maps
                 GetRemainingRouteId(markerId),
                 markerRoute.RemainingColor,
                 this.markerConfiguration.RouteLayerOrder + 1,
-                markerRoute.Width,
+                markerRoute,
                 cancellationToken);
 
             await UpdateLineAsync(GetRouteId(markerId), markerRoute.Coordinates, cancellationToken);
@@ -48,7 +48,7 @@ namespace TerraMap.Markers.Brokers.Maps
                 GetRouteId(markerId),
                 markerRoute.TravelledColor,
                 this.markerConfiguration.RouteLayerOrder,
-                markerRoute.Width,
+                markerRoute,
                 cancellationToken);
 
             this.createdRoutes[markerId] = true;
@@ -92,7 +92,7 @@ namespace TerraMap.Markers.Brokers.Maps
             string lineId,
             string color,
             int order,
-            double width,
+            MarkerRoute markerRoute,
             CancellationToken cancellationToken)
         {
             var mapLayer = new MapLayer
@@ -102,12 +102,13 @@ namespace TerraMap.Markers.Brokers.Maps
                 Type = MapLayerType.Line,
                 IsVisible = true,
                 Order = order,
+                IsOnGround = markerRoute.IsOnGround,
                 MaximumZoom = MaximumZoom,
 
                 StyleProperties = new Dictionary<string, object>
                 {
                     [MapStyleProperties.LineColor] = color,
-                    [MapStyleProperties.LineWidth] = width
+                    [MapStyleProperties.LineWidth] = markerRoute.Width
                 }
             };
 
