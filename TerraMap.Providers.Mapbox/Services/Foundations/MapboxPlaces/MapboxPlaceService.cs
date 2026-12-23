@@ -25,16 +25,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Place>> RetrievePlacesAsync(
+        public ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidatePlaceRequestOnRetrieve(placeRequest);
+
             MapboxFeatureResponse mapboxFeatureResponse =
                 await this.mapboxBroker.GetPlacesAsync(
                     MapToMapboxSearch(placeRequest),
                     cancellationToken);
 
             return mapboxFeatureResponse.Features.Select(MapToPlace).ToList();
-        }
+        });
     }
 }
