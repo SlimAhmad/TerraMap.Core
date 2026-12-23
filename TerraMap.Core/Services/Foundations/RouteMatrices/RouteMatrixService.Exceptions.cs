@@ -77,6 +77,16 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
 
                 throw await CreateAndLogDependencyExceptionAsync(failedRouteMatrixDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedRouteMatrixServiceException =
+                    new FailedRouteMatrixServiceException(
+                        message: "Failed route matrix service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedRouteMatrixServiceException);
+            }
         }
 
         private async ValueTask<RouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -116,6 +126,19 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             await this.loggingBroker.LogErrorAsync(routeMatrixDependencyException);
 
             return routeMatrixDependencyException;
+        }
+
+        private async ValueTask<RouteMatrixServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var routeMatrixServiceException =
+                new RouteMatrixServiceException(
+                    message: "Route matrix service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(routeMatrixServiceException);
+
+            return routeMatrixServiceException;
         }
     }
 }
