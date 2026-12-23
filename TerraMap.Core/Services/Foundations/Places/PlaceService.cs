@@ -33,6 +33,8 @@ namespace TerraMap.Core.Services.Foundations.Places
             PlaceCapabilities placeCapabilities =
                 await this.placeBroker.GetPlaceCapabilitiesAsync(cancellationToken);
 
+            ValidatePlaceRequestIsSupported(placeRequest, placeCapabilities);
+
             List<Place> places =
                 await this.placeBroker.GetPlacesAsync(placeRequest, cancellationToken);
 

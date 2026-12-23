@@ -30,6 +30,10 @@ namespace TerraMap.Core.Services.Foundations.Places
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidPlaceRequestException);
             }
+            catch (NotSupportedPlaceException notSupportedPlaceException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedPlaceException);
+            }
         }
 
         private async ValueTask<PlaceValidationException> CreateAndLogValidationExceptionAsync(
