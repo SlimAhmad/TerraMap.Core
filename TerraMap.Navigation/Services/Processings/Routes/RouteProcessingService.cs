@@ -33,6 +33,6 @@ namespace TerraMap.Navigation.Services.Processings.Routes
                 await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
 
             return routes.MinBy(route => route.Duration);
-        });
+        }, cancellationToken);
     }
 }
