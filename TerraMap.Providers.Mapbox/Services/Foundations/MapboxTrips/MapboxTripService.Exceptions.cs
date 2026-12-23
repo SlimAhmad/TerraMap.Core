@@ -26,6 +26,20 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             {
                 return await returningFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxTripException =
+                    new TimeoutMapboxTripException(
+                        message: "Failed Mapbox trip timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxTripException);
+            }
             catch (NullMapboxTripRequestException nullMapboxTripRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxTripRequestException);
