@@ -9,11 +9,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Blazor.Brokers.Loggings;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Services.Foundations.MapTiles;
 using TerraMap.Blazor.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -53,6 +55,16 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         {
             cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.ListenToTapsAsync(tapHandler, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask ListenToOverlayMovesAsync(
+            Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ListenToOverlayMovesAsync(overlayMoveHandler, cancellationToken);
         },
         cancellationToken);
 
@@ -180,6 +192,37 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         {
             cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.AddOrModifyImageAsync(mapImage, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask AddOrModifyOverlayAsync(
+            WebMapOverlay webMapOverlay,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.AddOrModifyOverlayAsync(webMapOverlay, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask RemoveOverlayByIdAsync(
+            string webMapOverlayId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.RemoveOverlayByIdAsync(webMapOverlayId, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
         },
         cancellationToken);
 
