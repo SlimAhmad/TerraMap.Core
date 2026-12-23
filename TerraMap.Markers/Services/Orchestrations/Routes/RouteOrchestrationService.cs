@@ -35,6 +35,7 @@ namespace TerraMap.Markers.Services.Orchestrations.Routes
 
         public ValueTask AddOrModifyRouteAsync(
             MarkerRoute markerRoute,
+            List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {

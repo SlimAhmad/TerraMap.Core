@@ -4,10 +4,12 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using TerraMap.Abstractions.Annotations;
 using TerraMap.Markers.Models.Routes;
 using TerraMap.Markers.Models.Services.Orchestrations.Routes.Exceptions;
 using Xeptions;
@@ -21,11 +23,15 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
         {
             // given
             var someMarkerRoute = new MarkerRoute();
+            List<MarkerAnnotation> noMarkers = [];
             var canceledToken = new CancellationToken(canceled: true);
 
             // when
             ValueTask actualTask =
-                this.routeOrchestrationService.AddOrModifyRouteAsync(someMarkerRoute, canceledToken);
+                this.routeOrchestrationService.AddOrModifyRouteAsync(
+                    someMarkerRoute,
+                    noMarkers,
+                    canceledToken);
 
             // then
             await Assert.ThrowsAsync<OperationCanceledException>(actualTask.AsTask);
@@ -37,6 +43,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
         {
             // given
             var someMarkerRoute = new MarkerRoute();
+            List<MarkerAnnotation> noMarkers = [];
             var timeoutException = new TimeoutException("The dependency operation timed out.");
 
             this.routeProgressServiceMock.Setup(service =>
@@ -58,6 +65,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
             ValueTask actualTask =
                 this.routeOrchestrationService.AddOrModifyRouteAsync(
                     someMarkerRoute,
+                    noMarkers,
                     TestContext.Current.CancellationToken);
 
             RouteOrchestrationDependencyException actualRouteOrchestrationDependencyException =
@@ -84,6 +92,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
         {
             // given
             var someMarkerRoute = new MarkerRoute();
+            List<MarkerAnnotation> noMarkers = [];
             var serviceException = new Exception(GetRandomString());
 
             this.routeProgressServiceMock.Setup(service =>
@@ -105,6 +114,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
             ValueTask actualTask =
                 this.routeOrchestrationService.AddOrModifyRouteAsync(
                     someMarkerRoute,
+                    noMarkers,
                     TestContext.Current.CancellationToken);
 
             RouteOrchestrationServiceException actualRouteOrchestrationServiceException =
@@ -133,6 +143,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
         {
             // given
             var someMarkerRoute = new MarkerRoute();
+            List<MarkerAnnotation> noMarkers = [];
 
             this.routeProgressServiceMock.Setup(service =>
                 service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
@@ -147,6 +158,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
             ValueTask actualTask =
                 this.routeOrchestrationService.AddOrModifyRouteAsync(
                     someMarkerRoute,
+                    noMarkers,
                     TestContext.Current.CancellationToken);
 
             RouteOrchestrationDependencyValidationException actualRouteOrchestrationDependencyValidationException =
@@ -175,6 +187,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
         {
             // given
             var someMarkerRoute = new MarkerRoute();
+            List<MarkerAnnotation> noMarkers = [];
 
             this.routeProgressServiceMock.Setup(service =>
                 service.AddOrModifyRouteAsync(someMarkerRoute, It.IsAny<CancellationToken>()))
@@ -189,6 +202,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
             ValueTask actualTask =
                 this.routeOrchestrationService.AddOrModifyRouteAsync(
                     someMarkerRoute,
+                    noMarkers,
                     TestContext.Current.CancellationToken);
 
             RouteOrchestrationDependencyException actualRouteOrchestrationDependencyException =
