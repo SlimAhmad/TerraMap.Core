@@ -51,5 +51,50 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaceS
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(" ")]
+        public async Task ShouldThrowValidationExceptionOnRetrievePlaceIfPlaceSuggestionIsInvalidAndLogItAsync(
+            string invalidId)
+        {
+            // given
+            PlaceSuggestion invalidPlaceSuggestion = CreatePlaceSuggestion();
+            invalidPlaceSuggestion.Id = invalidId;
+
+            var invalidMapboxPlaceSuggestionException =
+                new InvalidMapboxPlaceSuggestionException(
+                    message: "Mapbox place suggestion is invalid, fix the errors and try again.");
+
+            invalidMapboxPlaceSuggestionException.AddData(
+                key: nameof(PlaceSuggestion.Id),
+                values: "Text is required");
+
+            var expectedMapboxPlaceSuggestionValidationException =
+                new MapboxPlaceSuggestionValidationException(
+                    message: "Mapbox place suggestion validation error occurred, fix the errors and try again.",
+                    innerException: invalidMapboxPlaceSuggestionException);
+
+            // when
+            ValueTask<Place> retrievePlaceTask =
+                this.mapboxPlaceSuggestionService.RetrievePlaceAsync(
+                    invalidPlaceSuggestion,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceSuggestionValidationException actualMapboxPlaceSuggestionValidationException =
+                await Assert.ThrowsAsync<MapboxPlaceSuggestionValidationException>(
+                    retrievePlaceTask.AsTask);
+
+            // then
+            actualMapboxPlaceSuggestionValidationException.Should().BeEquivalentTo(
+                expectedMapboxPlaceSuggestionValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceSuggestionValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
