@@ -60,12 +60,15 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             return mapboxTripUpdate.Progress;
         }, cancellationToken);
 
-        public async ValueTask<NavigationSession> StopTripByIdAsync(
+        public ValueTask<NavigationSession> StopTripByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.mapboxTripService.StopTripByIdAsync(tripId, cancellationToken);
-        }
+        }, cancellationToken);
 
         // A trip goes on when its voice fails. The voice service has logged the failure by then.
         private async ValueTask SpeakVoiceInstructionAsync(
