@@ -28,6 +28,7 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateOfflineRegionOnAdd(offlineRegion);
 
 
