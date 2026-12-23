@@ -18,7 +18,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.MarkerMovements
     public partial class MarkerMovementServiceTests
     {
         [Fact]
-        public async Task ShouldThrowOperationCanceledExceptionOnRetrieveCurrentMarkerFrameIfCancellationRequestedAsync()
+        public async Task ShouldThrowOperationCanceledExceptionOnRetrieveMarkerFrameIfCanceledAsync()
         {
             // given
             var canceledToken = new CancellationToken(canceled: true);
