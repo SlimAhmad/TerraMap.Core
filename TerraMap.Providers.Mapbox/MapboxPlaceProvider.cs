@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaces.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -70,7 +73,30 @@ namespace TerraMap.Providers.Mapbox
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.mapboxPlaceService.RetrievePlacesAsync(placeRequest, cancellationToken);
+            try
+            {
+                return await this.mapboxPlaceService.RetrievePlacesAsync(placeRequest, cancellationToken);
+            }
+            catch (MapboxPlaceValidationException mapboxPlaceValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxPlaceValidationException.InnerException as Xeption);
+            }
+            catch (MapboxPlaceDependencyValidationException mapboxPlaceDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxPlaceDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxPlaceDependencyException mapboxPlaceDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxPlaceDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxPlaceServiceException mapboxPlaceServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxPlaceServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -88,6 +114,33 @@ namespace TerraMap.Providers.Mapbox
                 MaximumResultCount = 10,
                 Attribution = mapboxConfiguration.Attribution
             };
+        }
+
+        private static MapboxPlaceProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxPlaceProviderValidationException(
+                message: "Mapbox place provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxPlaceProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxPlaceProviderDependencyException(
+                message: "Mapbox place provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxPlaceProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxPlaceProviderServiceException(
+                message: "Mapbox place provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
