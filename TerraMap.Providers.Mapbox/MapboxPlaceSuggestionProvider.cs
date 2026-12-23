@@ -40,6 +40,9 @@ namespace TerraMap.Providers.Mapbox
             this.mapboxPlaceSuggestionService = new MapboxPlaceSuggestionService(
                 mapboxSuggestionBroker,
                 loggingBroker: new LoggingBroker(loggerFactory.CreateLogger<LoggingBroker>()));
+
+            Name = "Mapbox";
+            Capabilities = CreateCapabilities(mapboxConfiguration);
         }
 
         internal MapboxPlaceSuggestionProvider(IMapboxPlaceSuggestionService mapboxPlaceSuggestionService) =>
@@ -69,6 +72,17 @@ namespace TerraMap.Providers.Mapbox
         {
             return TryCatch(() =>
                 this.mapboxPlaceSuggestionService.RetrievePlaceAsync(placeSuggestion, cancellationToken));
+        }
+
+        private static PlaceSuggestionCapabilities CreateCapabilities(MapboxConfiguration mapboxConfiguration)
+        {
+            return new PlaceSuggestionCapabilities
+            {
+                IsCenterSupported = true,
+                IsBoundsSupported = true,
+                MaximumResultCount = 10,
+                Attribution = mapboxConfiguration.Attribution
+            };
         }
 
         private static async ValueTask<T> TryCatch<T>(Func<ValueTask<T>> returningFunction)
