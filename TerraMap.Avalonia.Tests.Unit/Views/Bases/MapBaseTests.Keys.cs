@@ -59,5 +59,22 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
                 renderer.ZoomAsync(center, expectedZoomChange, It.IsAny<CancellationToken>()),
                     Times.Once);
         }
+
+        [AvaloniaTheory]
+        [InlineData(RawInputModifiers.Control)]
+        [InlineData(RawInputModifiers.Alt)]
+        [InlineData(RawInputModifiers.Meta)]
+        public void ShouldLeaveShortcutsToApp(RawInputModifiers shortcutModifier)
+        {
+            // given
+            Window window = ShowMapWindow();
+            ((MapBase)window.Content).Focus();
+
+            // when
+            window.KeyPress(Key.Left, shortcutModifier, PhysicalKey.None, keySymbol: null);
+
+            // then
+            VerifyPan(Times.Never());
+        }
     }
 }
