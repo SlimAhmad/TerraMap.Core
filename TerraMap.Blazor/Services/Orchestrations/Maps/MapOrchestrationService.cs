@@ -68,10 +68,10 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public ValueTask ListenToTileFailuresAsync(
+        public async ValueTask ListenToTileFailuresAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            await this.sceneService.ListenToTileFailuresAsync(tileFailureHandler, cancellationToken);
 
         public ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,

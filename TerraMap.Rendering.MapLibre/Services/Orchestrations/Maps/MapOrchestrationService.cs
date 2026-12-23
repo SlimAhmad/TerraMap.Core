@@ -51,10 +51,10 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public ValueTask ListenToTileFailuresAsync(
+        public async ValueTask ListenToTileFailuresAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            await this.sceneService.ListenToTileFailuresAsync(tileFailureHandler, cancellationToken);
 
         public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
