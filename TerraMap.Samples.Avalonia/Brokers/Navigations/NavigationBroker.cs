@@ -24,14 +24,16 @@ using TerraMap.Providers.Osrm.Models.Configurations;
 namespace TerraMap.Samples.Avalonia.Brokers.Navigations
 {
     /// <summary>
-    /// Navigates with routes from the public OSRM demo server. The server is for trying things out, with
-    /// one request a second at most. A real app needs its own server.
+    /// Navigates. Without providers it uses TerraMap's own engine with routes from the public OSRM demo
+    /// server, which is for trying things out, with one request a second at most. A real app needs its
+    /// own server.
     /// </summary>
     public sealed class NavigationBroker : IAsyncDisposable
     {
         private const string RouteServerUrl = "https://router.project-osrm.org";
         private const string UserAgent = "TerraMapSample/0.1 (+https://github.com/SlimAhmad/TerraMap.Core)";
         private readonly LocationFeedProvider locationFeedProvider;
+        private readonly Action<bool> simulationChanged;
         private readonly TerraMapClient terraMapClient;
 
         /// <param name="voiceProvider">Speaks the instructions. With null, the trips are silent.</param>
@@ -56,6 +58,24 @@ namespace TerraMap.Samples.Avalonia.Brokers.Navigations
             this.terraMapClient = new TerraMapClient(terraMapConfiguration);
         }
 
+        /// <param name="locationFeedProvider">Passes the locations of the app to the navigation.</param>
+        /// <param name="simulationChanged">
+        /// Learns before each trip whether its locations are simulated.
+        /// </param>
+        public NavigationBroker(
+            IRouteProvider routeProvider,
+            INavigationProvider navigationProvider,
+            LocationFeedProvider locationFeedProvider,
+            Action<bool> simulationChanged)
+        {
+            this.locationFeedProvider = locationFeedProvider;
+            this.simulationChanged = simulationChanged;
+            var terraMapConfiguration = new TerraMapConfiguration();
+            terraMapConfiguration.RouteProvider = routeProvider;
+            terraMapConfiguration.NavigationProvider = navigationProvider;
+            this.terraMapClient = new TerraMapClient(terraMapConfiguration);
+        }
+
         public async ValueTask AddLocationAsync(Location location) =>
             await this.locationFeedProvider.AddLocationAsync(location);
 
@@ -76,8 +96,11 @@ namespace TerraMap.Samples.Avalonia.Brokers.Navigations
 
         public ValueTask<NavigationSession> StartTripAsync(
             Coordinate destination,
+            bool isSimulated,
             CancellationToken cancellationToken)
         {
+            this.simulationChanged?.Invoke(isSimulated);
+
             var navigationRequest = new NavigationRequest
             {
                 Waypoints = new List<Coordinate> { destination },

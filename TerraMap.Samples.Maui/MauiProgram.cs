@@ -14,9 +14,8 @@ using TerraMap.Maui;
 using TerraMap.Maui.Android;
 using TerraMap.Providers.OpenStreetMap;
 using TerraMap.Providers.OpenStreetMap.Models.Configurations;
-using TerraMap.Samples.Avalonia.Brokers.Navigations;
-using TerraMap.Samples.Avalonia.Brokers.Places;
 using TerraMap.Samples.Maui.Brokers.Locations;
+using TerraMap.Samples.Maui.Brokers.Mapboxes;
 using TerraMap.Samples.Maui.Brokers.Maps;
 using TerraMap.Samples.Maui.Brokers.Voices;
 using TerraMap.Samples.Maui.Views.Pages;
@@ -45,8 +44,14 @@ namespace TerraMap.Samples.Maui
             mauiAppBuilder.Services.AddSingleton<MapBroker>();
             mauiAppBuilder.Services.AddSingleton<PhoneLocationBroker>();
             mauiAppBuilder.Services.AddSingleton<IVoiceProvider, PhoneVoiceBroker>();
-            mauiAppBuilder.Services.AddSingleton<NavigationBroker>();
-            mauiAppBuilder.Services.AddSingleton<PlaceBroker>();
+            mauiAppBuilder.Services.AddSingleton<MapboxBroker>();
+
+            mauiAppBuilder.Services.AddSingleton(serviceProvider =>
+                serviceProvider.GetRequiredService<MapboxBroker>().CreateNavigationBroker());
+
+            mauiAppBuilder.Services.AddSingleton(serviceProvider =>
+                serviceProvider.GetRequiredService<MapboxBroker>().CreatePlaceBroker());
+
             mauiAppBuilder.Services.AddTransient<MapPage>();
             mauiAppBuilder.Services.AddTransient<TripPage>();
 

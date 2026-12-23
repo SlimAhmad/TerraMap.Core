@@ -19,11 +19,14 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     {
         private static readonly TripPlace yourLocation = null;
         private static readonly List<TripPlace> noPlaces = new List<TripPlace>();
+        private static readonly TimeSpan typingDelay = TimeSpan.FromMilliseconds(300);
         private CancellationTokenSource searchCancellationTokenSource;
         private TextBox activeSearchBox;
 
         private void SetUpSearch()
         {
+            SearchCredit.Text = this.tripViewService.SearchCredit;
+            SearchCredit.IsVisible = this.tripViewService.SearchCredit is not null;
             UseLocation.Click += (_, _) => Run(() => ChoosePlaceAsync(yourLocation));
             Search.Click += (_, _) => Run(SearchAsync);
 
@@ -63,11 +66,16 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             this.searchCancellationTokenSource?.Cancel();
             Results.ItemsSource = noPlaces;
             SearchStatus.IsVisible = false;
-            Search.IsVisible = string.IsNullOrWhiteSpace(searchBox.Text) is false;
+            bool isTextEntered = string.IsNullOrWhiteSpace(searchBox.Text) is false;
+            Search.IsVisible = isTextEntered && this.tripViewService.AreSuggestionsSupported is false;
             Search.Content = $"Search for \"{searchBox.Text}\"";
+
+            if (isTextEntered && this.tripViewService.AreSuggestionsSupported)
+            {
+                Run(() => FindPlacesAsync(searchBox.Text, typingDelay));
+            }
         }
 
-        // Nominatim's policy doesn't allow searching while the user types.
         private async ValueTask SearchAsync()
         {
             string text = this.activeSearchBox?.Text;
@@ -77,15 +85,23 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 return;
             }
 
+            Focus();
+            await FindPlacesAsync(text, delay: TimeSpan.Zero);
+        }
+
+        // Mapbox suggests places while the user types. Nominatim's policy doesn't allow that.
+        private async ValueTask FindPlacesAsync(string text, TimeSpan delay)
+        {
             this.searchCancellationTokenSource?.Cancel();
             using var cancellationTokenSource = new CancellationTokenSource();
             this.searchCancellationTokenSource = cancellationTokenSource;
             Search.IsVisible = false;
-            Focus();
-            ShowSearchStatus("Searching");
 
             try
             {
+                await Task.Delay(delay, cancellationTokenSource.Token);
+                ShowSearchStatus("Searching");
+
                 List<TripPlace> tripPlaces =
                     await this.tripViewService.FindPlacesAsync(text, cancellationTokenSource.Token);
 
