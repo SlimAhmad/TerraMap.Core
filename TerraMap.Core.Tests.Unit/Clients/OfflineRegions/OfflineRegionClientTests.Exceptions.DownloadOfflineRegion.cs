@@ -58,5 +58,46 @@ namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
 
             this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnDownloadIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            OfflineRegion someOfflineRegion = new Filler<OfflineRegion>().WithDates().Create();
+            IProgress<OfflineRegion> someProgress = new Progress<OfflineRegion>();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedOfflineRegionClientDependencyException =
+                new OfflineRegionClientDependencyException(
+                    message: "Offline region client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.offlineRegionOrchestrationServiceMock.Setup(service =>
+                service.DownloadOfflineRegionAsync(someOfflineRegion, someProgress, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<OfflineRegion> downloadOfflineRegionTask =
+                this.offlineRegionClient.DownloadOfflineRegionAsync(
+                    someOfflineRegion, someProgress,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionClientDependencyException actualOfflineRegionClientDependencyException =
+                await Assert.ThrowsAsync<OfflineRegionClientDependencyException>(
+                    downloadOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionClientDependencyException.Should().BeEquivalentTo(
+                expectedOfflineRegionClientDependencyException);
+
+            this.offlineRegionOrchestrationServiceMock.Verify(service =>
+                service.DownloadOfflineRegionAsync(someOfflineRegion, someProgress, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }

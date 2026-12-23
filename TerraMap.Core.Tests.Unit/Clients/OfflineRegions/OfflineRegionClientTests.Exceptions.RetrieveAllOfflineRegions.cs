@@ -55,5 +55,43 @@ namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
 
             this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveAllIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedOfflineRegionClientDependencyException =
+                new OfflineRegionClientDependencyException(
+                    message: "Offline region client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.offlineRegionOrchestrationServiceMock.Setup(service =>
+                service.RetrieveAllOfflineRegionsAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<OfflineRegion>> retrieveAllOfflineRegionsTask =
+                this.offlineRegionClient.RetrieveAllOfflineRegionsAsync(
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionClientDependencyException actualOfflineRegionClientDependencyException =
+                await Assert.ThrowsAsync<OfflineRegionClientDependencyException>(
+                    retrieveAllOfflineRegionsTask.AsTask);
+
+            // then
+            actualOfflineRegionClientDependencyException.Should().BeEquivalentTo(
+                expectedOfflineRegionClientDependencyException);
+
+            this.offlineRegionOrchestrationServiceMock.Verify(service =>
+                service.RetrieveAllOfflineRegionsAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }

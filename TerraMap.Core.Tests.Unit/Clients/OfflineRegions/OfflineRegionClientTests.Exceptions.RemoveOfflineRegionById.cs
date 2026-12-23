@@ -57,5 +57,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.OfflineRegions
 
             this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRemoveByIdIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            Guid someOfflineRegionId = Guid.NewGuid();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedOfflineRegionClientDependencyException =
+                new OfflineRegionClientDependencyException(
+                    message: "Offline region client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.offlineRegionOrchestrationServiceMock.Setup(service =>
+                service.RemoveOfflineRegionByIdAsync(someOfflineRegionId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<OfflineRegion> removeOfflineRegionByIdTask =
+                this.offlineRegionClient.RemoveOfflineRegionByIdAsync(
+                    someOfflineRegionId,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionClientDependencyException actualOfflineRegionClientDependencyException =
+                await Assert.ThrowsAsync<OfflineRegionClientDependencyException>(
+                    removeOfflineRegionByIdTask.AsTask);
+
+            // then
+            actualOfflineRegionClientDependencyException.Should().BeEquivalentTo(
+                expectedOfflineRegionClientDependencyException);
+
+            this.offlineRegionOrchestrationServiceMock.Verify(service =>
+                service.RemoveOfflineRegionByIdAsync(someOfflineRegionId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.offlineRegionOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
