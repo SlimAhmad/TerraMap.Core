@@ -52,6 +52,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxPlaceSuggestionRequestException);
             }
+            catch (NullMapboxPlaceSuggestionException nullMapboxPlaceSuggestionException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullMapboxPlaceSuggestionException);
+            }
             catch (HttpRequestException httpRequestException)
                 when (httpRequestException.StatusCode is null
                     or HttpStatusCode.Unauthorized

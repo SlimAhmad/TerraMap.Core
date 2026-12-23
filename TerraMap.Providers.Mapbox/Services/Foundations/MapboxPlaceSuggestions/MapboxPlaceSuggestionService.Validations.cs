@@ -39,6 +39,14 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
                     Parameter: nameof(PlaceSuggestionRequest.Bounds)));
         }
 
+        private static void ValidatePlaceSuggestionIsNotNull(PlaceSuggestion placeSuggestion)
+        {
+            if (placeSuggestion is null)
+            {
+                throw new NullMapboxPlaceSuggestionException(message: "Mapbox place suggestion is null.");
+            }
+        }
+
         private static dynamic IsInvalid(string text) => new
         {
             Condition = string.IsNullOrWhiteSpace(text),

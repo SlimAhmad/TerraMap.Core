@@ -52,6 +52,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
+            ValidatePlaceSuggestionIsNotNull(placeSuggestion);
+
             MapboxFeatureResponse mapboxFeatureResponse =
                 await this.mapboxSuggestionBroker.GetFeaturesBySuggestionIdAsync(
                     placeSuggestion.Id,
