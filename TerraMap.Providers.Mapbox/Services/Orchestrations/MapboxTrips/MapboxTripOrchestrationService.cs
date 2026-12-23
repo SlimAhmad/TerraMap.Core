@@ -7,7 +7,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips;
 using TerraMap.Providers.Mapbox.Services.Foundations.VoiceInstructions;
 
@@ -39,11 +41,16 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             return await this.mapboxTripService.StartTripAsync(navigationRequest, cancellationToken);
         }, cancellationToken);
 
-        public ValueTask<NavigationProgress> GuideTripByIdAsync(
+        public async ValueTask<NavigationProgress> GuideTripByIdAsync(
             Guid tripId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            MapboxTripUpdate mapboxTripUpdate =
+                await this.mapboxTripService.RetrieveTripUpdateByIdAsync(tripId, cancellationToken);
+
+            await SpeakVoiceInstructionAsync(mapboxTripUpdate.VoiceInstruction, cancellationToken);
+
+            return mapboxTripUpdate.Progress;
         }
 
         public ValueTask<NavigationSession> StopTripByIdAsync(
@@ -51,6 +58,15 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             CancellationToken cancellationToken = default)
         {
             throw new NotImplementedException();
+        }
+
+        private async ValueTask SpeakVoiceInstructionAsync(
+            VoiceInstruction voiceInstruction,
+            CancellationToken cancellationToken)
+        {
+            await this.voiceInstructionService.SpeakVoiceInstructionAsync(
+                voiceInstruction,
+                cancellationToken);
         }
     }
 }
