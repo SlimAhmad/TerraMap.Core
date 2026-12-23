@@ -138,7 +138,13 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,

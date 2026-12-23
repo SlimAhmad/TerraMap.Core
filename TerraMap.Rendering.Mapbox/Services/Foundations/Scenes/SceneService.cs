@@ -212,7 +212,15 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
+            await ValidateMapIsCreatedAsync();
+
+            return await this.mapboxBroker.SelectCoordinateAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
