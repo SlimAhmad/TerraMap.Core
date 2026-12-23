@@ -23,7 +23,19 @@ namespace TerraMap.Core.Clients.FleetPlans
             FleetPlanRequest fleetPlanRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(fleetPlanService =>
+                fleetPlanService.RetrieveFleetPlanAsync(fleetPlanRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IFleetPlanService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IFleetPlanService fleetPlanService =
+                serviceScope.ServiceProvider.GetRequiredService<IFleetPlanService>();
+
+            return await returningFunction(fleetPlanService);
         }
     }
 }
