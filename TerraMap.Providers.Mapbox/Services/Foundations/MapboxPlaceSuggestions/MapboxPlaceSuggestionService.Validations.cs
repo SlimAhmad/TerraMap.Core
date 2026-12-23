@@ -47,6 +47,17 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             }
         }
 
+        private static void ValidatePlaceSuggestionOnRetrieve(PlaceSuggestion placeSuggestion)
+        {
+            ValidatePlaceSuggestionIsNotNull(placeSuggestion);
+
+            Validate(
+                new InvalidMapboxPlaceSuggestionException(
+                    message: "Mapbox place suggestion is invalid, fix the errors and try again."),
+
+                (Rule: IsInvalid(placeSuggestion.Id), Parameter: nameof(PlaceSuggestion.Id)));
+        }
+
         private static dynamic IsInvalid(string text) => new
         {
             Condition = string.IsNullOrWhiteSpace(text),
