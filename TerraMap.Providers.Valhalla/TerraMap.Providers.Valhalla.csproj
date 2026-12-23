@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Providers.Valhalla</PackageId>
+    <Description>Valhalla routing provider for TerraMap.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TerraMap.Providers.Valhalla.Tests.Unit" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Xeption" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Abstractions\TerraMap.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

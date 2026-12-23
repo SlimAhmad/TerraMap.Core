@@ -28,6 +28,7 @@
     <ProjectReference Include="..\TerraMap.Providers.Mapbox\TerraMap.Providers.Mapbox.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Nominatim\TerraMap.Providers.Nominatim.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Valhalla\TerraMap.Providers.Valhalla.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Mapbox\TerraMap.Rendering.Mapbox.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.MapLibre\TerraMap.Rendering.MapLibre.csproj" />
