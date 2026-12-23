@@ -34,7 +34,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
 
             if (mapLayer.Type is MapLayerType.Raster)
             {
-                await DrawTilesAsync(canvas, scene.State, mapLayer, sceneSource, currentDate);
+                await DrawTurnedTilesAsync(canvas, scene.State, mapLayer, sceneSource, currentDate);
 
                 return;
             }
@@ -44,6 +44,30 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             foreach (MapFeature mapFeature in sceneSource.Source.Features)
             {
                 await DrawFeatureAsync(canvas, scene.State, mapLayer, mapFeature.Geometry, worldOffsets);
+            }
+        }
+
+        private async ValueTask DrawTurnedTilesAsync(
+            SKCanvas canvas,
+            MapState mapState,
+            MapLayer mapLayer,
+            SceneSource sceneSource,
+            DateTimeOffset currentDate)
+        {
+            ScreenPoint anchor = await this.geometryBroker.GetAnchorAsync(mapState);
+
+            await this.surfaceBroker.BeginTurningAsync(
+                canvas,
+                center: new SKPoint(x: (float)anchor.X, y: (float)anchor.Y),
+                degrees: -mapState.Camera.Bearing);
+
+            try
+            {
+                await DrawTilesAsync(canvas, mapState, mapLayer, sceneSource, currentDate);
+            }
+            finally
+            {
+                await this.surfaceBroker.EndTurningAsync(canvas);
             }
         }
 
