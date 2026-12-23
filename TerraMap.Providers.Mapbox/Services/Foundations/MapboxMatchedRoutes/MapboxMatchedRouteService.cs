@@ -42,6 +42,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
                     radiuses: MapToMapboxRadiuses(tracePoints),
                     cancellationToken);
 
+            ValidateMapboxMatchResponse(mapboxMatchResponse);
+
             return MapToMatchedRoutes(mapboxMatchResponse);
         });
     }

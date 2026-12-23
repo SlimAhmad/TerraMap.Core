@@ -5,6 +5,7 @@
 
 using System.Collections.Generic;
 using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxMatchedRoutes.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
@@ -26,6 +27,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             Validate(
                 (Rule: IsInvalid(matchedRouteRequest.Points),
                     Parameter: nameof(MatchedRouteRequest.Points)));
+        }
+
+        private static void ValidateMapboxMatchResponse(MapboxMatchResponse mapboxMatchResponse)
+        {
+            if (mapboxMatchResponse.Code is not (SuccessCode or NoMatchCode or NoSegmentCode))
+            {
+                throw new RejectedMapboxMatchedRouteException(
+                    message: "Mapbox matched route request was rejected by the server: " +
+                        $"{mapboxMatchResponse.Code} {mapboxMatchResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<TracePoint> tracePoints) => new

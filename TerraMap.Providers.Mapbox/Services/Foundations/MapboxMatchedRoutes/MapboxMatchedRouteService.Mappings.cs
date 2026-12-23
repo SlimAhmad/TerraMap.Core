@@ -16,6 +16,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
     internal partial class MapboxMatchedRouteService
     {
         private const string SuccessCode = "Ok";
+        private const string NoMatchCode = "NoMatch";
+        private const string NoSegmentCode = "NoSegment";
         private const double DefaultRadiusInMeters = 5;
         private const double MaximumRadiusInMeters = 50;
 
