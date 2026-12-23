@@ -33,6 +33,10 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidVehicleLocationRequestException);
             }
+            catch (NotSupportedVehicleLocationException notSupportedVehicleLocationException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedVehicleLocationException);
+            }
         }
 
         private async ValueTask<VehicleLocationValidationException> CreateAndLogValidationExceptionAsync(

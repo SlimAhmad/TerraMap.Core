@@ -28,6 +28,15 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             }
         }
 
+        private static void ValidateVehicleLocationsAreSupported(LocationCapabilities locationCapabilities)
+        {
+            if (locationCapabilities is null)
+            {
+                throw new NotSupportedVehicleLocationException(
+                    message: "Vehicle locations are not supported, no vehicle location provider is registered.");
+            }
+        }
+
         private static dynamic IsInvalid(long? version) => new
         {
             Condition = version < 0,

@@ -33,6 +33,8 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             LocationCapabilities locationCapabilities =
                 await this.vehicleLocationBroker.GetVehicleLocationCapabilitiesAsync(cancellationToken);
 
+            ValidateVehicleLocationsAreSupported(locationCapabilities);
+
             VehicleLocationUpdate vehicleLocationUpdate =
                 await this.vehicleLocationBroker.GetVehicleLocationsAsync(vehicleLocationRequest, cancellationToken);
 
