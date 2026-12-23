@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Abstractions.RouteMatrices.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.RouteMatrices.Exceptions;
 using Xeptions;
 
@@ -33,6 +35,17 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedRouteMatrixException);
             }
+            catch (Exception exception)
+                when (exception is IRouteMatrixProviderValidationException)
+            {
+                var rejectedRouteMatrixException =
+                    new RejectedRouteMatrixException(
+                        message: "Route matrix request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedRouteMatrixException);
+            }
         }
 
         private async ValueTask<RouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -46,6 +59,19 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             await this.loggingBroker.LogErrorAsync(routeMatrixValidationException);
 
             return routeMatrixValidationException;
+        }
+
+        private async ValueTask<RouteMatrixDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var routeMatrixDependencyValidationException =
+                new RouteMatrixDependencyValidationException(
+                    message: "Route matrix dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(routeMatrixDependencyValidationException);
+
+            return routeMatrixDependencyValidationException;
         }
     }
 }
