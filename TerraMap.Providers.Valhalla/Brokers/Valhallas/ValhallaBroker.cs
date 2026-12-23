@@ -51,6 +51,16 @@ namespace TerraMap.Providers.Valhalla.Brokers.Valhallas
                 cancellationToken);
         }
 
+        public async ValueTask<ValhallaTripResponse> PostTripRequestAsync(
+            ValhallaRouteRequest valhallaRouteRequest,
+            CancellationToken cancellationToken = default)
+        {
+            return await PostAsync<ValhallaRouteRequest, ValhallaTripResponse>(
+                relativeUrl: "optimized_route",
+                valhallaRouteRequest,
+                cancellationToken);
+        }
+
         public void Dispose() =>
             this.httpClient.Dispose();
 

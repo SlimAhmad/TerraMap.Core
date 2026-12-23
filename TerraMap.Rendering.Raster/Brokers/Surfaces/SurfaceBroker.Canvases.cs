@@ -26,6 +26,15 @@ namespace TerraMap.Rendering.Raster.Brokers.Surfaces
         public async ValueTask EndDrawingAsync(SKCanvas canvas) =>
             canvas.Restore();
 
+        public async ValueTask BeginTurningAsync(SKCanvas canvas, SKPoint center, double degrees)
+        {
+            canvas.Save();
+            canvas.RotateDegrees((float)degrees, center.X, center.Y);
+        }
+
+        public async ValueTask EndTurningAsync(SKCanvas canvas) =>
+            canvas.Restore();
+
         public async ValueTask DrawImageAsync(
             SKCanvas canvas,
             SKImage image,

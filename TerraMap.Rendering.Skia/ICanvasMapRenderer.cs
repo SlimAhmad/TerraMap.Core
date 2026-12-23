@@ -45,6 +45,15 @@ namespace TerraMap.Rendering.Skia
             CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Adds degrees to the bearing while the position under a point stays in place. More than 0
+        /// turns the map counterclockwise.
+        /// </summary>
+        ValueTask RotateAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Raises <see cref="IMapRenderer.FeatureTapped"/> if a feature that can be tapped is at a point.
         /// </summary>
         ValueTask TapAsync(ScreenPoint screenPoint, CancellationToken cancellationToken = default);

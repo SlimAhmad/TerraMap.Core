@@ -138,6 +138,20 @@ namespace TerraMap.Rendering.MapLibre
         }
 
         /// <inheritdoc />
+        public ValueTask RotateAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.ModifyCameraByRotationAsync(
+                    screenPoint,
+                    bearingDelta,
+                    cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
         public ValueTask AddOrUpdateSourceAsync(MapSource mapSource, CancellationToken cancellationToken = default)
         {
             return ChangeAsync(

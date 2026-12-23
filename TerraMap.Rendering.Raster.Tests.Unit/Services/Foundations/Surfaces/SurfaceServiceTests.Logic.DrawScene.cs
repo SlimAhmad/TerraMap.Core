@@ -69,6 +69,53 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
         }
 
         [Fact]
+        public async Task ShouldTurnTilesAgainstBearingAsync()
+        {
+            // given
+            using SKCanvas inputCanvas = CreateCanvas();
+            using SKImage image = CreateImage();
+            Scene inputScene = CreateRasterScene();
+            inputScene.State.Camera = new MapCamera { Bearing = 30 };
+            VisibleTile visibleTile = CreateVisibleTile(zoom: 4, x: 5, y: 6);
+            TileImageKey tileImageKey = CreateKey(inputScene, visibleTile);
+            SetupVisibleTiles(inputScene, visibleTile);
+            SetupTileImages();
+            SetupTileImage(CreateTileImage(tileImageKey, TileImageStatus.Loaded, image));
+            var calls = new List<string>();
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetAnchorAsync(inputScene.State))
+                    .ReturnsAsync(new ScreenPoint(X: 40, Y: 50));
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.BeginTurningAsync(inputCanvas, new SKPoint(40, 50), -30))
+                    .Callback(() => calls.Add("begin"));
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.DrawImageAsync(
+                    inputCanvas,
+                    image,
+                    It.IsAny<SKRect>(),
+                    It.IsAny<SKRect>(),
+                    It.IsAny<double>()))
+                        .Callback(() => calls.Add("draw"));
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.EndTurningAsync(inputCanvas))
+                    .Callback(() => calls.Add("end"));
+
+            // when
+            await this.surfaceService.DrawSceneAsync(
+                inputCanvas,
+                inputScene,
+                TestContext.Current.CancellationToken);
+
+            // then
+            calls.Should().Equal("begin", "draw", "end");
+            VerifyDrawingBeginsAndEnds(inputCanvas);
+        }
+
+        [Fact]
         public async Task ShouldDrawPolygonAsync()
         {
             // given
@@ -124,7 +171,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
                 (MapStyleProperties.LineColor, "#FF0000"),
                 (MapStyleProperties.LineWidth, 5));
 
-            SetupWorldOffsets(0, 100);
+            SetupWorldOffsets(new ScreenPoint(X: 0, Y: 0), new ScreenPoint(X: 100, Y: 50));
 
             // when
             await this.surfaceService.DrawSceneAsync(
@@ -134,7 +181,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
 
             // then
             VerifyLine(inputCanvas, CreatePoints((1, 2), (3, 4)));
-            VerifyLine(inputCanvas, CreatePoints((101, 2), (103, 4)));
+            VerifyLine(inputCanvas, CreatePoints((101, 52), (103, 54)));
             VerifyDrawingBeginsAndEnds(inputCanvas);
         }
 
@@ -224,6 +271,59 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
             VerifyDrawingBeginsAndEnds(inputCanvas);
         }
 
+        [Theory]
+        [InlineData("map", 60)]
+        [InlineData("viewport", 90)]
+        [InlineData(null, 90)]
+        public async Task ShouldTurnSymbolWithMapIfAlignedToMapAsync(
+            string iconRotationAlignment,
+            double expectedRotation)
+        {
+            // given
+            using SKCanvas inputCanvas = CreateCanvas();
+            using SKImage image = CreateImage(width: 20, height: 20);
+
+            var surfaceImage = new SurfaceImage
+            {
+                Id = GetRandomString(),
+                Image = image,
+                PixelRatio = 1
+            };
+
+            Scene inputScene = CreateFeatureScene(
+                CreateCoordinate(50, 100),
+                MapLayerType.Symbol,
+                (MapStyleProperties.IconImage, surfaceImage.Id),
+                (MapStyleProperties.IconRotation, 90),
+                (MapStyleProperties.IconRotationAlignment, iconRotationAlignment));
+
+            inputScene.State.Camera.Bearing = 30;
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.SelectSurfaceImageByIdAsync(surfaceImage.Id))
+                    .ReturnsAsync(surfaceImage);
+
+            // when
+            await this.surfaceService.DrawSceneAsync(
+                inputCanvas,
+                inputScene,
+                TestContext.Current.CancellationToken);
+
+            // then
+            this.surfaceBrokerMock.Verify(broker =>
+                broker.DrawRotatedImageAsync(
+                    inputCanvas,
+                    image,
+                    It.IsAny<SKRect>(),
+                    It.IsAny<SKRect>(),
+                    new SKPoint(50, 100),
+                    expectedRotation,
+                    1),
+                        Times.Once);
+
+            VerifyDrawingBeginsAndEnds(inputCanvas);
+        }
+
         [Fact]
         public async Task ShouldRemoveOldestUnusedTileImagesAboveLimitAsync()
         {
@@ -284,7 +384,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
                 Features = [new MapFeature { Id = GetRandomString(), Geometry = geometry }]
             };
 
-            SetupWorldOffsets(0);
+            SetupWorldOffsets(new ScreenPoint(X: 0, Y: 0));
             SetupTileImages();
 
             this.geometryBrokerMock.Setup(broker =>
@@ -296,7 +396,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
             return CreateScene(sceneSource, mapLayerType, styles);
         }
 
-        private void SetupWorldOffsets(params double[] worldOffsets)
+        private void SetupWorldOffsets(params ScreenPoint[] worldOffsets)
         {
             this.geometryBrokerMock.Setup(broker =>
                 broker.GetWorldOffsetsAsync(It.IsAny<MapState>()))

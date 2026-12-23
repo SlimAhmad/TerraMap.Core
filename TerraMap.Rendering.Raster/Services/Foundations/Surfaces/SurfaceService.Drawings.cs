@@ -34,17 +34,41 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
 
             if (mapLayer.Type is MapLayerType.Raster)
             {
-                await DrawTilesAsync(canvas, scene.State, mapLayer, sceneSource, currentDate);
+                await DrawTurnedTilesAsync(canvas, scene.State, mapLayer, sceneSource, currentDate);
 
                 return;
             }
 
-            double[] worldOffsets = await this.geometryBroker.GetWorldOffsetsAsync(scene.State);
+            ScreenPoint[] worldOffsets = await this.geometryBroker.GetWorldOffsetsAsync(scene.State);
 
             foreach (MapFeature mapFeature in sceneSource.Source.Features)
             {
                 MapLayer featureLayer = LayerStyle.CreateFeatureLayer(mapLayer, mapFeature);
                 await DrawFeatureAsync(canvas, scene.State, featureLayer, mapFeature.Geometry, worldOffsets);
+            }
+        }
+
+        private async ValueTask DrawTurnedTilesAsync(
+            SKCanvas canvas,
+            MapState mapState,
+            MapLayer mapLayer,
+            SceneSource sceneSource,
+            DateTimeOffset currentDate)
+        {
+            ScreenPoint anchor = await this.geometryBroker.GetAnchorAsync(mapState);
+
+            await this.surfaceBroker.BeginTurningAsync(
+                canvas,
+                center: new SKPoint(x: (float)anchor.X, y: (float)anchor.Y),
+                degrees: -mapState.Camera.Bearing);
+
+            try
+            {
+                await DrawTilesAsync(canvas, mapState, mapLayer, sceneSource, currentDate);
+            }
+            finally
+            {
+                await this.surfaceBroker.EndTurningAsync(canvas);
             }
         }
 
@@ -73,7 +97,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                         canvas,
                         tileImage.Image,
                         sourceBounds: GetSourceBounds(tileImage.Image, visibleTile.Coordinate, level),
-                        targetBounds: GetTargetBounds(visibleTile, mapState.Viewport.PixelRatio),
+                        targetBounds: GetTargetBounds(visibleTile, mapState),
                         opacity);
                 }
             }
@@ -115,13 +139,18 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 height);
         }
 
-        private static SKRect GetTargetBounds(VisibleTile visibleTile, double pixelRatio)
+        private static SKRect GetTargetBounds(VisibleTile visibleTile, MapState mapState)
         {
+            double pixelRatio = mapState.Viewport.PixelRatio;
+
+            // The edges of turned tiles cross pixels, so tiles overlap by a pixel to leave no gaps.
+            double overlap = mapState.Camera.Bearing == 0 ? 0 : 1 / pixelRatio;
+
             return new SKRect(
                 left: SnapToPixel(visibleTile.Left, pixelRatio),
                 top: SnapToPixel(visibleTile.Top, pixelRatio),
-                right: SnapToPixel(visibleTile.Left + visibleTile.Size, pixelRatio),
-                bottom: SnapToPixel(visibleTile.Top + visibleTile.Size, pixelRatio));
+                right: SnapToPixel(visibleTile.Left + visibleTile.Size + overlap, pixelRatio),
+                bottom: SnapToPixel(visibleTile.Top + visibleTile.Size + overlap, pixelRatio));
         }
 
         private static float SnapToPixel(double position, double pixelRatio) =>
@@ -132,7 +161,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             IGeometry geometry,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             switch ((mapLayer.Type, geometry))
             {
@@ -167,7 +196,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             Polygon polygon,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             SKColor fillColor = LayerStyle.GetColor(
                 mapLayer,
@@ -188,7 +217,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 rings.Add(await this.geometryBroker.GetScreenPointsAsync(mapState, [.. ring, ring[0]]));
             }
 
-            foreach (double worldOffset in worldOffsets)
+            foreach (ScreenPoint worldOffset in worldOffsets)
             {
                 SKPoint[][] surfaceRings =
                     rings.Select(ring => GetSurfacePoints(ring, worldOffset)).ToArray();
@@ -210,7 +239,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             LineString lineString,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             SKColor color = LayerStyle.GetColor(
                 mapLayer,
@@ -223,7 +252,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             ScreenPoint[] screenPoints =
                 await this.geometryBroker.GetScreenPointsAsync(mapState, lineString.Coordinates);
 
-            foreach (double worldOffset in worldOffsets)
+            foreach (ScreenPoint worldOffset in worldOffsets)
             {
                 await this.surfaceBroker.DrawLineAsync(
                     canvas,
@@ -238,7 +267,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             Coordinate coordinate,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             SKColor color = LayerStyle.GetColor(
                 mapLayer,
@@ -278,7 +307,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             MapState mapState,
             MapLayer mapLayer,
             Coordinate coordinate,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             string surfaceImageId =
                 LayerStyle.GetText(mapLayer, MapStyleProperties.IconImage) ?? string.Empty;
@@ -294,6 +323,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
             double opacity = LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconOpacity, defaultNumber: 1);
 
             double rotation = LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconRotation, defaultNumber: 0);
+
+            // Such an icon points in a direction on the map, so it turns together with the map.
+            if (LayerStyle.GetText(mapLayer, MapStyleProperties.IconRotationAlignment) is "map")
+            {
+                rotation -= mapState.Camera.Bearing;
+            }
 
             double scale =
                 LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconSize, defaultNumber: 1) / surfaceImage.PixelRatio;
@@ -322,17 +357,19 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
         private async ValueTask<IEnumerable<SKPoint>> GetCopiesAsync(
             MapState mapState,
             Coordinate coordinate,
-            double[] worldOffsets)
+            ScreenPoint[] worldOffsets)
         {
             ScreenPoint[] screenPoints = await this.geometryBroker.GetScreenPointsAsync(mapState, [coordinate]);
 
             return worldOffsets.Select(worldOffset => GetSurfacePoints(screenPoints, worldOffset)[0]);
         }
 
-        private static SKPoint[] GetSurfacePoints(ScreenPoint[] screenPoints, double worldOffset)
+        private static SKPoint[] GetSurfacePoints(ScreenPoint[] screenPoints, ScreenPoint worldOffset)
         {
             return Array.ConvertAll(screenPoints, screenPoint =>
-                new SKPoint(x: (float)(screenPoint.X + worldOffset), y: (float)screenPoint.Y));
+                new SKPoint(
+                    x: (float)(screenPoint.X + worldOffset.X),
+                    y: (float)(screenPoint.Y + worldOffset.Y)));
         }
     }
 }

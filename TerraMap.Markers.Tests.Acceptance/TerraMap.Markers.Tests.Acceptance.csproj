@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.MapLibre\TerraMap.Rendering.MapLibre.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
   </ItemGroup>
 

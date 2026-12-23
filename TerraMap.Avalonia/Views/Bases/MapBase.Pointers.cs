@@ -19,9 +19,17 @@ namespace TerraMap.Avalonia.Views.Bases
         {
             base.OnPointerPressed(eventArgs);
 
-            if (eventArgs.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            PointerPointProperties properties = eventArgs.GetCurrentPoint(this).Properties;
+
+            if (properties.IsLeftButtonPressed)
             {
                 this.mapGestures.Press(eventArgs.Pointer.Id, GetScreenPoint(eventArgs));
+                eventArgs.Pointer.Capture(this);
+                eventArgs.Handled = true;
+            }
+            else if (properties.IsRightButtonPressed)
+            {
+                this.mapGestures.PressToTurn(eventArgs.Pointer.Id, GetScreenPoint(eventArgs));
                 eventArgs.Pointer.Capture(this);
                 eventArgs.Handled = true;
             }

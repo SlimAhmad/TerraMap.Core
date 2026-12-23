@@ -86,7 +86,7 @@ namespace TerraMap.Rendering.Raster
                 MapLayerType.Symbol
             ],
 
-            IsBearingSupported = false,
+            IsBearingSupported = true,
             IsPitchSupported = false,
             IsClusteringSupported = false,
             IsCameraAnimationSupported = false
@@ -131,6 +131,20 @@ namespace TerraMap.Rendering.Raster
         {
             return ChangeCameraAsync(
                 () => this.mapOrchestrationService.ModifyCameraByZoomAsync(screenPoint, zoomDelta, cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask RotateAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeCameraAsync(
+                () => this.mapOrchestrationService.ModifyCameraByRotationAsync(
+                    screenPoint,
+                    bearingDelta,
+                    cancellationToken),
                 cancellationToken);
         }
 
