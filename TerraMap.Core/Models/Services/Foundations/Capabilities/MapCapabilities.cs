@@ -110,5 +110,15 @@ namespace TerraMap.Core.Models.Services.Foundations.Capabilities
         /// Gets or sets what the registered route provider can do, or null.
         /// </summary>
         public RouteCapabilities Routes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered vehicle location provider, or null.
+        /// </summary>
+        public string VehicleLocationProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered vehicle location provider can do, or null.
+        /// </summary>
+        public LocationCapabilities VehicleLocations { get; set; }
     }
 }

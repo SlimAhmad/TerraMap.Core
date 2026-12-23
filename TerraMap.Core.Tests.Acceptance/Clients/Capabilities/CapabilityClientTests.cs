@@ -16,6 +16,7 @@ using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Abstractions.VehicleLocations;
 using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Core.Models.Configurations;
 using TerraMap.Core.Models.Services.Foundations.Capabilities;
@@ -100,7 +101,10 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
                 RouteMatrices = new RouteMatrixCapabilities(),
 
                 RouteProviderName = "Routes",
-                Routes = new RouteCapabilities()
+                Routes = new RouteCapabilities(),
+
+                VehicleLocationProviderName = "VehicleLocations",
+                VehicleLocations = new LocationCapabilities()
             };
 
             var terraMapConfiguration = new TerraMapConfiguration
@@ -135,7 +139,11 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Capabilities
 
                 RouteProvider = Mock.Of<IRouteProvider>(provider =>
                     provider.Name == expectedMapCapabilities.RouteProviderName
-                        && provider.Capabilities == expectedMapCapabilities.Routes)
+                        && provider.Capabilities == expectedMapCapabilities.Routes),
+
+                VehicleLocationProvider = Mock.Of<IVehicleLocationProvider>(provider =>
+                    provider.Name == expectedMapCapabilities.VehicleLocationProviderName
+                        && provider.Capabilities == expectedMapCapabilities.VehicleLocations)
             };
 
             await using var terraMapClient = new TerraMapClient(terraMapConfiguration);
