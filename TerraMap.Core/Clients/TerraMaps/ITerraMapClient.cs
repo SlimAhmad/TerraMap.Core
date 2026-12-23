@@ -6,6 +6,7 @@
 using System;
 using TerraMap.Core.Clients.Capabilities;
 using TerraMap.Core.Clients.Places;
+using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
 using TerraMap.Core.Clients.Tiles;
 
@@ -30,6 +31,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for places and addresses.
         /// </summary>
         IPlaceClient PlaceClient { get; }
+
+        /// <summary>
+        /// Gets the client for route matrices.
+        /// </summary>
+        IRouteMatrixClient RouteMatrixClient { get; }
 
         /// <summary>
         /// Gets the client for map tiles.
