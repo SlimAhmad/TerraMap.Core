@@ -79,3 +79,5 @@ jobs:
       run: dotnet test TerraMap.Blazor.Tests.Acceptance --no-build --verbosity normal
     - name: Test - Maui Unit
       run: dotnet test TerraMap.Maui.Tests.Unit --no-build --verbosity normal
+    - name: Test - Packages Acceptance
+      run: dotnet test TerraMap.Packages.Tests.Acceptance --no-build --verbosity normal
