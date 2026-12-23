@@ -60,5 +60,48 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrievePlacesIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+
+            var expectedPlaceOrchestrationDependencyException =
+                new PlaceOrchestrationDependencyException(
+                    message: "Place orchestration dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeOrchestrationService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationDependencyException actualPlaceOrchestrationDependencyException =
+                await Assert.ThrowsAsync<PlaceOrchestrationDependencyException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationDependencyException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
