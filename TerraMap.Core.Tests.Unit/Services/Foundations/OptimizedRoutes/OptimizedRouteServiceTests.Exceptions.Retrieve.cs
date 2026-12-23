@@ -66,5 +66,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateRandomOptimizedRouteRequest();
+
+            var failedOptimizedRouteDependencyException =
+                new FailedOptimizedRouteDependencyException(
+                    message: "Failed optimized route dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedOptimizedRouteDependencyException =
+                new OptimizedRouteDependencyException(
+                    message: "Optimized route dependency error occurred, contact support.",
+                    innerException: failedOptimizedRouteDependencyException);
+
+            SetupCapabilities(CreateOptimizedRouteCapabilities());
+
+            this.optimizedRouteBrokerMock.Setup(broker =>
+                broker.GetOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OptimizedRouteDependencyException actualOptimizedRouteDependencyException =
+                await Assert.ThrowsAsync<OptimizedRouteDependencyException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualOptimizedRouteDependencyException.Should().BeEquivalentTo(
+                expectedOptimizedRouteDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOptimizedRouteDependencyException))),
+                        Times.Once);
+
+            this.optimizedRouteBrokerMock.Verify(broker =>
+                broker.GetOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
