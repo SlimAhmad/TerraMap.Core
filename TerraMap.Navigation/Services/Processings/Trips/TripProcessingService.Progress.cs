@@ -152,8 +152,10 @@ namespace TerraMap.Navigation.Services.Processings.Trips
                         .DefaultIfEmpty(0)
                             .Min();
 
-            bool isAnnounced = trip.AnnouncedStepIndex == nextStepIndex
-                && trip.AnnouncedDistanceInMeters <= announcedDistanceInMeters;
+            // A location that jumps back over a turn makes the turn the next step again.
+            bool isAnnounced = trip.AnnouncedStepIndex > nextStepIndex
+                || (trip.AnnouncedStepIndex == nextStepIndex
+                    && trip.AnnouncedDistanceInMeters <= announcedDistanceInMeters);
 
             if (trip.NextStep is null || announcedDistanceInMeters is 0 || isAnnounced)
             {
