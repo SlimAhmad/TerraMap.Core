@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -74,6 +75,29 @@ namespace TerraMap.Rendering.Skia.Tests.Unit
 
             // then
             VerifyZoom(x: 110, y: 105, zoomDelta: 1);
+            this.canvasMapRendererMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldZoomMapTwiceWithoutTappingWhenPointerTapsFourTimesAsync()
+        {
+            // given
+            var tapTasks = new List<Task>();
+
+            // when
+            for (int tapIndex = 0; tapIndex < 4; tapIndex++)
+            {
+                this.mapGestures.Press(FirstPointerId, new ScreenPoint(100, 100));
+                tapTasks.Add(ReleaseAsync(FirstPointerId, x: 100, y: 100).AsTask());
+            }
+
+            await Task.WhenAll(tapTasks);
+
+            // then
+            this.canvasMapRendererMock.Verify(renderer =>
+                renderer.ZoomAsync(new ScreenPoint(100, 100), 1, It.IsAny<CancellationToken>()),
+                    Times.Exactly(2));
+
             this.canvasMapRendererMock.VerifyNoOtherCalls();
         }
 
