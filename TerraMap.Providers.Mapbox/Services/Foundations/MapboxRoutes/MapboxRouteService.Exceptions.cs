@@ -30,6 +30,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxRouteRequestException);
             }
+            catch (RejectedMapboxRouteException rejectedMapboxRouteException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxRouteException);
+            }
         }
 
         private async ValueTask<MapboxRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -43,6 +47,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             await this.loggingBroker.LogErrorAsync(mapboxRouteValidationException);
 
             return mapboxRouteValidationException;
+        }
+
+        private async ValueTask<MapboxRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var mapboxRouteDependencyValidationException =
+                new MapboxRouteDependencyValidationException(
+                    message: "Mapbox route dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxRouteDependencyValidationException);
+
+            return mapboxRouteDependencyValidationException;
         }
     }
 }

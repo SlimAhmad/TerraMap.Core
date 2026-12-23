@@ -41,6 +41,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
                     routeRequest.Language,
                     cancellationToken);
 
+            ValidateMapboxRouteResponse(mapboxRouteResponse);
+
             return MapToRoutes(mapboxRouteResponse);
         });
     }

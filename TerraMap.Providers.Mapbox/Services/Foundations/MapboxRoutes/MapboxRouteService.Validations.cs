@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRoutes.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
@@ -26,6 +27,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
 
             Validate(
                 (Rule: IsInvalid(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)));
+        }
+
+        private static void ValidateMapboxRouteResponse(MapboxRouteResponse mapboxRouteResponse)
+        {
+            if (mapboxRouteResponse.Code is not (SuccessCode or NoRouteCode or NoSegmentCode))
+            {
+                throw new RejectedMapboxRouteException(
+                    message: "Mapbox route request was rejected by the server: " +
+                        $"{mapboxRouteResponse.Code} {mapboxRouteResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new

@@ -16,6 +16,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
     internal partial class MapboxRouteService
     {
         private const string SuccessCode = "Ok";
+        private const string NoRouteCode = "NoRoute";
+        private const string NoSegmentCode = "NoSegment";
 
         // Mapbox has no alternatives on foot.
         private static bool IsAlternativesPossible(RouteRequest routeRequest) =>
