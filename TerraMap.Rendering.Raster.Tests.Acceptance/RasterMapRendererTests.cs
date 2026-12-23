@@ -214,6 +214,57 @@ namespace TerraMap.Rendering.Raster.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldRetrieveScreenPointThatShowsCoordinateAsync()
+        {
+            // given
+            var expectedPoint = new ScreenPoint(X: 300, Y: 60);
+
+            await this.rasterMapRenderer.RotateAsync(
+                center,
+                bearingDelta: 30,
+                TestContext.Current.CancellationToken);
+
+            var mapAnchor = new MapAnchor();
+
+            mapAnchor.Coordinate = await this.rasterMapRenderer.RetrieveCoordinateAsync(
+                expectedPoint,
+                TestContext.Current.CancellationToken);
+
+            // when
+            ScreenPoint? actualPoint = await this.rasterMapRenderer.RetrieveScreenPointAsync(
+                mapAnchor,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualPoint.Value.X.Should().BeApproximately(expectedPoint.X, 0.01);
+            actualPoint.Value.Y.Should().BeApproximately(expectedPoint.Y, 0.01);
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveScreenPointInNearestWorldAsync()
+        {
+            // given
+            await SetCameraAsync(longitude: 179.9);
+            var westernAnchor = new MapAnchor();
+            var easternAnchor = new MapAnchor();
+            westernAnchor.Coordinate = CreateCoordinate(latitude: 0, longitude: 179.8);
+            easternAnchor.Coordinate = CreateCoordinate(latitude: 0, longitude: -180);
+
+            // when
+            ScreenPoint? westernPoint = await this.rasterMapRenderer.RetrieveScreenPointAsync(
+                westernAnchor,
+                TestContext.Current.CancellationToken);
+
+            ScreenPoint? easternPoint = await this.rasterMapRenderer.RetrieveScreenPointAsync(
+                easternAnchor,
+                TestContext.Current.CancellationToken);
+
+            // then
+            westernPoint.Value.X.Should().BeLessThan(center.X);
+            easternPoint.Value.X.Should().BeApproximately(2 * center.X - westernPoint.Value.X, 0.01);
+        }
+
+        [Fact]
         public async Task ShouldDrawFeaturesWhenServerFailsAsync()
         {
             // given
