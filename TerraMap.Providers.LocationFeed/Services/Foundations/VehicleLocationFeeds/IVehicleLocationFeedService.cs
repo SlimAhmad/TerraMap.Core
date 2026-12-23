@@ -15,5 +15,9 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
         ValueTask<List<VehicleLocation>> AddVehicleLocationsAsync(
             List<VehicleLocation> vehicleLocations,
             CancellationToken cancellationToken = default);
+
+        ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
+            string vehicleId,
+            CancellationToken cancellationToken = default);
     }
 }

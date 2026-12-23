@@ -46,6 +46,21 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
                     .ToList();
         }, cancellationToken);
 
+        public ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
+            string vehicleId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateVehicleIdOnRemove(vehicleId);
+
+            VehicleLocationState newState = await UpdateStateAsync(
+                currentState => CreateStateWithoutVehicle(currentState, vehicleId),
+                cancellationToken);
+
+            return newState.Entries.GetValueOrDefault(vehicleId)?.VehicleLocation;
+        }, cancellationToken);
+
         // Starts again from the newest state if another caller changed it in the meantime.
         private async ValueTask<VehicleLocationState> UpdateStateAsync(
             Func<VehicleLocationState, VehicleLocationState> createState,
@@ -96,6 +111,32 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             return ReferenceEquals(newEntries, currentState.Entries)
                 ? currentState
                 : new VehicleLocationState { Version = newVersion, Entries = newEntries };
+        }
+
+        private static VehicleLocationState CreateStateWithoutVehicle(
+            VehicleLocationState currentState,
+            string vehicleId)
+        {
+            long newVersion = currentState.Version + 1;
+            VehicleLocationEntry knownEntry = currentState.Entries.GetValueOrDefault(vehicleId);
+
+            if (knownEntry is null or { IsRemoved: true })
+            {
+                return currentState;
+            }
+
+            var removedEntry = new VehicleLocationEntry
+            {
+                Version = newVersion,
+                VehicleLocation = knownEntry.VehicleLocation,
+                IsRemoved = true
+            };
+
+            return new VehicleLocationState
+            {
+                Version = newVersion,
+                Entries = currentState.Entries.SetItem(vehicleId, removedEntry)
+            };
         }
     }
 }
