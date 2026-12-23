@@ -66,6 +66,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateVehicleLocationRequestIsNotNull(vehicleLocationRequest);
 
             VehicleLocationState state =
