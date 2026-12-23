@@ -43,6 +43,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             ValidateOsrmRouteResponse(osrmRouteResponse);
 
             return MapToRoutes(osrmRouteResponse);
-        });
+        }, cancellationToken);
     }
 }
