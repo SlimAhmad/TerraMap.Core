@@ -144,6 +144,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
             if (this.isSimulated)
             {
+                await RemoveCarAsync();
                 await UseLocationAsync(CreateSimulatedLocation(StartCoordinate));
             }
 

@@ -162,6 +162,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
             if (this.deviceLocation is not null)
             {
+                await RemoveCarAsync();
                 await ShowCarAsync(this.deviceLocation.Coordinate);
             }
         }
