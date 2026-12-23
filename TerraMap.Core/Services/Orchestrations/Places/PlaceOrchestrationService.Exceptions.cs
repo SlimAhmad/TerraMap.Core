@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Orchestrations.Places
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutPlaceOrchestrationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (AddressValidationException addressValidationException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(

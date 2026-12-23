@@ -35,6 +35,8 @@ namespace TerraMap.Core.Services.Orchestrations.Places
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             return await this.placeService.RetrievePlacesAsync(placeRequest, cancellationToken);
         }, cancellationToken);
     }
