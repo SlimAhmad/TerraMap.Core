@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
+using TerraMap.Abstractions.Layers;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
@@ -49,6 +51,29 @@ namespace TerraMap.Blazor.Brokers.WebMaps
                 FeatureDocument.Create(sceneSource.Source.Features));
 
             await UpdateSourceAsync(sceneSource);
+        }
+
+        public ValueTask UpdateFeaturesAsync(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default)
+        {
+            return this.map.InvokeVoidAsync(
+                "updateFeatures",
+                cancellationToken,
+                mapSourceId,
+                FeatureDocument.Create(mapFeatures),
+                featureTransition.Duration.TotalMilliseconds,
+                featureTransition.RotationPropertyName);
+        }
+
+        public ValueTask DeleteFeaturesByIdsAsync(
+            string mapSourceId,
+            List<string> mapFeatureIds,
+            CancellationToken cancellationToken = default)
+        {
+            return this.map.InvokeVoidAsync("deleteFeatures", cancellationToken, mapSourceId, mapFeatureIds);
         }
 
         public async ValueTask DeleteSourceByIdAsync(
