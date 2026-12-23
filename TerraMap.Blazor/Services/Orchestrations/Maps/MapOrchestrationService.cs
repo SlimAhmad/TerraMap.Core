@@ -136,13 +136,28 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             List<MapFeature> mapFeatures,
             FeatureTransition featureTransition,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            await this.sceneService.ModifyFeaturesAsync(
+                mapSourceId,
+                mapFeatures,
+                featureTransition,
+                cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask RemoveFeaturesByIdsAsync(
             string mapSourceId,
             List<string> mapFeatureIds,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.RemoveFeaturesByIdsAsync(mapSourceId, mapFeatureIds, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
