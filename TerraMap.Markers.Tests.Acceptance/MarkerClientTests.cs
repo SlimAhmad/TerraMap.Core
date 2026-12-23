@@ -13,6 +13,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Markers.Clients.Markers;
+using TerraMap.Markers.Models.Cameras;
 using TerraMap.Markers.Models.Clients.Markers.Exceptions;
 using TerraMap.Markers.Models.Configurations;
 using TerraMap.Rendering.Skia;
@@ -100,6 +101,42 @@ namespace TerraMap.Markers.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldFollowMarkerUntilUserMovesMapAsync()
+        {
+            // given
+            MapCamera actualMapCamera = null;
+            var longitudes = new List<double>();
+            var stoppedSource = new TaskCompletionSource();
+            var markerCamera = new MarkerCamera { MarkerId = MarkerId, Zoom = 5, IsHeadingUp = true };
+            this.markerClient.FollowingStopped += (_, _) => stoppedSource.TrySetResult();
+
+            this.mapRenderer.CameraChanged += (_, arguments) =>
+            {
+                actualMapCamera = arguments.Camera;
+                longitudes.Add(arguments.Camera.Center.Longitude);
+            };
+
+            // when
+            await this.markerClient.FollowMarkerAsync(markerCamera, TestContext.Current.CancellationToken);
+            await ShowMarkerAsync(longitude: 0);
+            await ShowMarkerAsync(longitude: 10);
+
+            // then
+            await WaitForMarkerAsync(frontX: CenterX, frontY: CenterY - 5, backX: CenterX, backY: CenterY + 5);
+            await WaitUntilAsync(() => actualMapCamera.Center.Longitude > 9.999);
+            actualMapCamera.Zoom.Should().Be(5);
+            actualMapCamera.Bearing.Should().BeApproximately(expectedValue: 90, precision: 0.001);
+            longitudes.Should().Contain(longitude => longitude > 2 && longitude < 8);
+
+            await this.mapRenderer.PanAsync(deltaX: 50, deltaY: 0, TestContext.Current.CancellationToken);
+            await stoppedSource.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            Coordinate expectedCenter = actualMapCamera.Center;
+            await ShowMarkerAsync(longitude: 20);
+            await Task.Delay(millisecondsDelay: 300, TestContext.Current.CancellationToken);
+            actualMapCamera.Center.Should().BeEquivalentTo(expectedCenter);
+        }
+
+        [Fact]
         public async Task ShouldThrowValidationExceptionIfMarkerHasNoIdAsync()
         {
             // given
@@ -174,6 +211,18 @@ namespace TerraMap.Markers.Tests.Acceptance
         {
             await WaitAsync(bitmap =>
                 bitmap.GetPixel(frontX, frontY) == frontColor && bitmap.GetPixel(backX, backY) == backColor);
+        }
+
+        private static async ValueTask WaitUntilAsync(Func<bool> condition)
+        {
+            DateTimeOffset endDate = DateTimeOffset.UtcNow.AddSeconds(10);
+
+            while (condition() is false && DateTimeOffset.UtcNow < endDate)
+            {
+                await Task.Delay(millisecondsDelay: 5, TestContext.Current.CancellationToken);
+            }
+
+            condition().Should().BeTrue();
         }
 
         private async ValueTask WaitAsync(Func<SKBitmap, bool> isDrawn)
