@@ -25,16 +25,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Place>> RetrievePlacesAsync(
+        public ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidatePlaceRequestOnRetrieve(placeRequest);
+
             NominatimSearch nominatimSearch = MapToNominatimSearch(placeRequest);
 
             List<NominatimPlace> nominatimPlaces =
                 await this.nominatimBroker.GetPlacesAsync(nominatimSearch, cancellationToken);
 
             return nominatimPlaces.Select(MapToPlace).ToList();
-        }
+        });
     }
 }
