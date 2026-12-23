@@ -54,6 +54,16 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             {
                 throw await CreateAndLogValidationExceptionAsync(nullLocationFeedRequestException);
             }
+            catch (Exception exception)
+            {
+                var failedLocationFeedServiceException =
+                    new FailedLocationFeedServiceException(
+                        message: "Failed location feed service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedLocationFeedServiceException);
+            }
         }
 
         private async ValueTask<LocationFeedValidationException> CreateAndLogValidationExceptionAsync(
@@ -80,6 +90,19 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             await this.loggingBroker.LogErrorAsync(locationFeedDependencyException);
 
             return locationFeedDependencyException;
+        }
+
+        private async ValueTask<LocationFeedServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var locationFeedServiceException =
+                new LocationFeedServiceException(
+                    message: "Location feed service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(locationFeedServiceException);
+
+            return locationFeedServiceException;
         }
     }
 }
