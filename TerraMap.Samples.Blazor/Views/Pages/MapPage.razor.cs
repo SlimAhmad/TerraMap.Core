@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -14,21 +15,23 @@ using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor;
+using TerraMap.Blazor.Models.Renderers.Exceptions;
 using TerraMap.Samples.Blazor.Brokers.Maps;
-using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Samples.Blazor.Views.Pages
 {
     public partial class MapPage : ComponentBase, IAsyncDisposable
     {
         private IWebMapRenderer webMapRenderer;
-        private IMapViewService mapViewService;
+        private IStyledMapRenderer styledMapRenderer;
+        private List<MapStyle> mapStyles;
+        private MapStyle shownMapStyle;
+        private string mapStyleId;
+        private bool isReady;
         private MapCamera mapCamera;
-        private string mapSourceId;
         private bool isMarkerShown = true;
         private bool isRouteShown = true;
         private bool isZoneShown = true;
-        private bool isTopographic;
         private bool isTilted;
         private string status = "Tap a shape on the map.";
 
@@ -59,11 +62,18 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             this.webMapRenderer.CameraChanged += (_, arguments) => this.mapCamera = arguments.Camera;
             this.webMapRenderer.FeatureTapped += OnFeatureTapped;
             MapBroker.TileRequested += OnTileRequested;
-            ShowTiles();
+            this.styledMapRenderer = (IStyledMapRenderer)this.webMapRenderer;
+            this.mapStyles = this.styledMapRenderer.MapStyles;
+            this.mapStyleId = this.mapStyles[0].Id;
+
+            // The renderer starts with this address, so the style is already there.
+            this.shownMapStyle = this.mapStyles.Find(style =>
+                style.StyleUrl is not null && style.StyleUrl == MapBroker.StyleUrl);
         }
 
         private async Task AddMapAsync()
         {
+            await ShowStyleAsync();
             string pinFilePath = Path.Combine(WebHostEnvironment.WebRootPath, "pin.png");
             byte[] pin = await File.ReadAllBytesAsync(pinFilePath);
             await this.webMapRenderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
@@ -71,6 +81,39 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             await ShowMarkerAsync();
             await ShowRouteAsync();
             await ShowZoneAsync();
+            this.isReady = true;
+        }
+
+        private async Task ShowStyleAsync()
+        {
+            MapStyle selectedMapStyle = this.mapStyles.Find(style => style.Id == this.mapStyleId);
+
+            if (selectedMapStyle == this.shownMapStyle)
+            {
+                return;
+            }
+
+            try
+            {
+                await this.styledMapRenderer.SetStyleAsync(selectedMapStyle);
+                this.shownMapStyle = selectedMapStyle;
+                this.status = $"Style: {selectedMapStyle.Name}";
+            }
+            catch (WebMapRendererValidationException exception)
+            {
+                ShowStyleFailure(exception);
+            }
+            catch (WebMapRendererDependencyException exception)
+            {
+                ShowStyleFailure(exception);
+            }
+        }
+
+        // The map keeps its style when a change fails, so the list goes back to it.
+        private void ShowStyleFailure(Exception exception)
+        {
+            this.mapStyleId = this.shownMapStyle?.Id ?? this.mapStyleId;
+            ShowFailure(exception);
         }
 
         private Task ShowMarkerAsync() =>
@@ -92,16 +135,6 @@ namespace TerraMap.Samples.Blazor.Views.Pages
             {
                 await this.webMapRenderer.RemoveLayerByIdAsync(mapLayer.Id);
             }
-        }
-
-        private void ShowTiles()
-        {
-            string selectedSourceId = this.isTopographic
-                ? MapBroker.TopographicSourceId
-                : MapBroker.StreetSourceId;
-
-            this.mapViewService = MapBroker.CreateMapViewService(selectedSourceId);
-            this.mapSourceId = MapBroker.StyleUrl is null ? selectedSourceId : null;
         }
 
         private async Task TiltAsync()
