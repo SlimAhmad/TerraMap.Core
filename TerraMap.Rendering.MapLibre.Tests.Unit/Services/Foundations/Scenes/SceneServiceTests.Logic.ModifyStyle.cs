@@ -44,6 +44,7 @@ namespace TerraMap.Rendering.MapLibre.Tests.Unit.Services.Foundations.Scenes
             await this.sceneService.ModifyStyleAsync(inputSceneStyle, TestContext.Current.CancellationToken);
 
             // then
+            VerifyMapIsCreatedRead();
             VerifyPartsOfAppRead();
 
             this.mapLibreBrokerMock.Verify(broker =>

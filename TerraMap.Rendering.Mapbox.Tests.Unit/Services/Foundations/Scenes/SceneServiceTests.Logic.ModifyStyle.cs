@@ -45,6 +45,7 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Foundations.Scenes
             await this.sceneService.ModifyStyleAsync(inputSceneStyle, TestContext.Current.CancellationToken);
 
             // then
+            VerifyMapIsCreatedRead();
             VerifyPartsOfAppRead();
 
             this.mapboxBrokerMock.Verify(broker =>

@@ -25,6 +25,8 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             await this.sceneService.ModifyStyleAsync(inputSceneStyle, TestContext.Current.CancellationToken);
 
             // then
+            VerifyMapIsCreatedRead();
+
             this.webMapBrokerMock.Verify(broker =>
                 broker.UpdateStyleAsync(inputSceneStyle, CancellationToken.None),
                     Times.Once);
