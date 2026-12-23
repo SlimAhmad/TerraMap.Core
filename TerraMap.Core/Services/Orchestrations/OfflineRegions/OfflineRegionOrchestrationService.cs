@@ -110,6 +110,13 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             return await this.offlineRegionService.RetrieveAllOfflineRegionsAsync(cancellationToken);
         }, cancellationToken);
 
+        public ValueTask<OfflineRegion> RemoveOfflineRegionByIdAsync(
+            Guid offlineRegionId,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
         private async ValueTask<List<TileCoordinate>> GetTileCoordinatesAsync(OfflineRegion offlineRegion)
         {
             var tileCoordinates = new List<TileCoordinate>();
