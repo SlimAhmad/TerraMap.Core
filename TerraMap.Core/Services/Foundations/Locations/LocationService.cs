@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Locations;
@@ -23,11 +22,17 @@ namespace TerraMap.Core.Services.Foundations.Locations
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Location> RetrieveLocationAsync(
+        public async ValueTask<Location> RetrieveLocationAsync(
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            LocationCapabilities locationCapabilities =
+                await this.locationBroker.GetLocationCapabilitiesAsync(cancellationToken);
+
+            Location location =
+                await this.locationBroker.GetLocationAsync(locationRequest, cancellationToken);
+
+            return location;
         }
     }
 }
