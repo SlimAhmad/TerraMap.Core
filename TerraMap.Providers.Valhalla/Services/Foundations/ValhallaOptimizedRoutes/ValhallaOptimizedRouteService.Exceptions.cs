@@ -94,6 +94,16 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedValhallaOptimizedRouteDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedValhallaOptimizedRouteServiceException =
+                    new FailedValhallaOptimizedRouteServiceException(
+                        message: "Failed Valhalla optimized route service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedValhallaOptimizedRouteServiceException);
+            }
         }
 
         private async ValueTask<ValhallaOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             await this.loggingBroker.LogErrorAsync(valhallaOptimizedRouteDependencyException);
 
             return valhallaOptimizedRouteDependencyException;
+        }
+
+        private async ValueTask<ValhallaOptimizedRouteServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var valhallaOptimizedRouteServiceException =
+                new ValhallaOptimizedRouteServiceException(
+                    message: "Valhalla optimized route service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(valhallaOptimizedRouteServiceException);
+
+            return valhallaOptimizedRouteServiceException;
         }
     }
 }
