@@ -183,5 +183,55 @@ namespace TerraMap.Core.Tests.Unit.Services.Coordinations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartToPlaceIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedNavigationCoordinationServiceException =
+                new FailedNavigationCoordinationServiceException(
+                    message: "Failed navigation coordination service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedNavigationCoordinationServiceException =
+                new NavigationCoordinationServiceException(
+                    message: "Navigation coordination service error occurred, contact support.",
+                    innerException: failedNavigationCoordinationServiceException);
+
+            this.placeOrchestrationServiceMock.Setup(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
+                this.navigationCoordinationService.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest,
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationCoordinationServiceException actualNavigationCoordinationServiceException =
+                await Assert.ThrowsAsync<NavigationCoordinationServiceException>(
+                    startNavigationSessionToPlaceTask.AsTask);
+
+            // then
+            actualNavigationCoordinationServiceException.Should().BeEquivalentTo(
+                expectedNavigationCoordinationServiceException);
+
+            this.placeOrchestrationServiceMock.Verify(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationCoordinationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
