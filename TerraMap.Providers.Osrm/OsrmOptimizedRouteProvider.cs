@@ -71,11 +71,13 @@ namespace TerraMap.Providers.Osrm
         public OptimizedRouteCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<OptimizedRoute> GetOptimizedRouteAsync(
+        public async ValueTask<OptimizedRoute> GetOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.osrmOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    optimizedRouteRequest,
+                    cancellationToken);
         }
 
         /// <summary>
