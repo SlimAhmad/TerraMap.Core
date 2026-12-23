@@ -43,6 +43,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             ValidateMapboxTripResponse(mapboxTripResponse);
 
             return MapToOptimizedRoute(mapboxTripResponse);
-        });
+        }, cancellationToken);
     }
 }

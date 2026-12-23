@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxOptimizedRoutes.Exceptions;
@@ -18,11 +20,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
         private delegate ValueTask<OptimizedRoute> ReturningOptimizedRouteFunction();
 
         private async ValueTask<OptimizedRoute> TryCatch(
-            ReturningOptimizedRouteFunction returningOptimizedRouteFunction)
+            ReturningOptimizedRouteFunction returningOptimizedRouteFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningOptimizedRouteFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxOptimizedRouteException =
+                    new TimeoutMapboxOptimizedRouteException(
+                        message: "Failed Mapbox optimized route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxOptimizedRouteException);
             }
             catch (NullMapboxOptimizedRouteRequestException nullMapboxOptimizedRouteRequestException)
             {
