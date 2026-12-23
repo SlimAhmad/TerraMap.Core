@@ -1,0 +1,60 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Core.Models.Clients.Locations.Exceptions;
+using Tynamix.ObjectFiller;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Clients.Locations
+{
+    public partial class LocationClientTests
+    {
+        [Theory]
+        [MemberData(nameof(ValidationExceptions))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfValidationErrorOccursAsync(
+            Xeption validationException)
+        {
+            // given
+            LocationRequest someLocationRequest = new Filler<LocationRequest>().WithDates().Create();
+            var innerException = validationException.InnerException as Xeption;
+
+            var expectedLocationClientValidationException =
+                new LocationClientValidationException(
+                    message: "Location client validation error occurred, fix the errors and try again.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(validationException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationClient.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationClientValidationException actualLocationClientValidationException =
+                await Assert.ThrowsAsync<LocationClientValidationException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationClientValidationException.Should().BeEquivalentTo(
+                expectedLocationClientValidationException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.locationProcessingServiceMock.VerifyNoOtherCalls();
+        }
+    }
+}
