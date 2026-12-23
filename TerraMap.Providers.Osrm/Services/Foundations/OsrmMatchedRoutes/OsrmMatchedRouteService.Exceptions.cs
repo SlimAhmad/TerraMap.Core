@@ -26,6 +26,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOsrmMatchedRouteRequestException);
             }
+            catch (InvalidOsrmMatchedRouteRequestException invalidOsrmMatchedRouteRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidOsrmMatchedRouteRequestException);
+            }
         }
 
         private async ValueTask<OsrmMatchedRouteValidationException> CreateAndLogValidationExceptionAsync(
