@@ -30,6 +30,7 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateMatchedRouteRequestOnRetrieve(matchedRouteRequest);
 
             List<TracePoint> tracePoints = matchedRouteRequest.Points;

@@ -42,6 +42,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmMatchedRoutes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutOsrmMatchedRouteException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullOsrmMatchedRouteRequestException nullOsrmMatchedRouteRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOsrmMatchedRouteRequestException);
