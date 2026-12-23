@@ -10,8 +10,10 @@ using Avalonia.Threading;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Rendering.Skia;
 using TerraMap.Samples.Avalonia.Brokers.Locations;
 using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Avalonia.Brokers.Places;
 using TerraMap.Samples.Avalonia.Models.Trips;
 using TerraMap.Samples.Avalonia.Services.Views.TripViews;
 using TerraMap.Views.Services.Views.MapViews;
@@ -21,6 +23,8 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     public partial class TripPage : UserControl, IAsyncDisposable
     {
         private readonly NavigationBroker navigationBroker;
+        private readonly PlaceBroker placeBroker;
+        private readonly bool isSimulationOnly;
         private readonly TripViewService tripViewService;
 
         public TripPage() =>
@@ -34,19 +38,25 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             string mapSourceId,
             ILocationBroker locationBroker,
             NavigationBroker navigationBroker,
+            PlaceBroker placeBroker,
             bool isSimulationOnly)
             : this()
         {
             this.navigationBroker = navigationBroker;
-            this.tripViewService = new TripViewService(mapRenderer, locationBroker, navigationBroker);
+            this.placeBroker = placeBroker;
+            this.isSimulationOnly = isSimulationOnly;
+
+            this.tripViewService =
+                new TripViewService(mapRenderer, locationBroker, navigationBroker, placeBroker);
+
             this.tripViewService.TripChanged += (_, trip) => ShowTrip(trip);
             ShowTrip(this.tripViewService.Trip);
             Simulate.IsChecked = isSimulationOnly;
-            Simulate.IsVisible = isSimulationOnly is false;
+            SetUpSearch();
 
             mapRenderer.MapTapped += (_, eventArgs) =>
                 Dispatcher.UIThread.Post(() =>
-                    Run(() => this.tripViewService.ChooseDestinationAsync(eventArgs.Coordinate)));
+                    Run(() => ChoosePlaceOnMapAsync(eventArgs.Coordinate)));
 
             StartOrStop.Click += (_, _) => Run(StartOrStopAsync);
 
@@ -61,6 +71,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Map.MapViewService = mapViewService;
             Map.MapSourceId = mapSourceId;
             Map.Renderer = mapRenderer;
+            PlaceMap(isCoverable: mapRenderer is ICanvasMapRenderer);
         }
 
         /// <summary>
@@ -73,6 +84,14 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             await this.tripViewService.DisposeAsync();
             await Map.Renderer.DisposeAsync();
             await this.navigationBroker.DisposeAsync();
+            await this.placeBroker.DisposeAsync();
+        }
+
+        // On Android, the view of a native map hides the controls that are on top of it.
+        private void PlaceMap(bool isCoverable)
+        {
+            Grid.SetRow(Map, isCoverable ? 0 : 1);
+            Grid.SetRowSpan(Map, isCoverable ? 2 : 1);
         }
 
         private async ValueTask StartOrStopAsync()
@@ -83,6 +102,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             }
             else
             {
+                CloseSearch();
                 await this.tripViewService.DriveAsync(isSimulated: Simulate.IsChecked is true);
             }
         }
@@ -90,10 +110,16 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
         private void ShowTrip(TripView trip)
         {
             Instruction.Text = trip.Title;
+            Heading.Text = trip.Title;
+            Heading.IsVisible = trip.IsRunning is false;
             Detail.Text = trip.Detail;
+            Banner.IsVisible = trip.IsRunning;
+            SearchCard.IsVisible = trip.IsRunning is false;
+            ShowPlaceNames(trip);
             StartOrStop.Content = trip.IsRunning ? "Stop" : "Start";
             StartOrStop.IsEnabled = trip.IsRunning || trip.IsStartPossible;
             Simulate.IsEnabled = trip.IsRunning is false;
+            Simulate.IsVisible = this.isSimulationOnly is false && trip.IsSimulationRequired is false;
             TripChanged?.Invoke(this, trip);
         }
 

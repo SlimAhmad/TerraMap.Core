@@ -40,13 +40,15 @@ namespace TerraMap.Samples.Avalonia.Brokers.Navigations
             var osrmConfiguration = new OsrmConfiguration();
             osrmConfiguration.UserAgent = UserAgent;
             osrmConfiguration.ServerUrls[RouteProfile.Driving] = RouteServerUrl;
+            var routeProvider = new OsrmRouteProvider(osrmConfiguration);
             this.locationFeedProvider = new LocationFeedProvider(new LocationFeedConfiguration());
             var terraMapConfiguration = new TerraMapConfiguration();
+            terraMapConfiguration.RouteProvider = routeProvider;
 
             terraMapConfiguration.NavigationProvider =
                 new ManagedNavigationProvider(new NavigationConfiguration
                 {
-                    RouteProvider = new OsrmRouteProvider(osrmConfiguration),
+                    RouteProvider = routeProvider,
                     LocationProvider = this.locationFeedProvider,
                     VoiceProvider = voiceProvider
                 });
@@ -56,6 +58,21 @@ namespace TerraMap.Samples.Avalonia.Brokers.Navigations
 
         public async ValueTask AddLocationAsync(Location location) =>
             await this.locationFeedProvider.AddLocationAsync(location);
+
+        public ValueTask<Route> GetFastestRouteAsync(
+            Coordinate start,
+            Coordinate destination,
+            CancellationToken cancellationToken)
+        {
+            var routeRequest = new RouteRequest
+            {
+                Waypoints = new List<Coordinate> { start, destination },
+                Profile = RouteProfile.Driving,
+                Language = "en"
+            };
+
+            return this.terraMapClient.RouteClient.RetrieveFastestRouteAsync(routeRequest, cancellationToken);
+        }
 
         public ValueTask<NavigationSession> StartTripAsync(
             Coordinate destination,

@@ -29,25 +29,31 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 {
                     drivenDistance += SimulatedMetersPerSecond * locationInterval.TotalSeconds;
 
-                    await UseLocationAsync(new Location
-                    {
-                        Coordinate = GetCoordinate(path, drivenDistance),
-                        RecordedAt = GetNextRecordedAt(),
-                        AccuracyInMeters = 5
-                    });
+                    await UseLocationAsync(
+                        CreateSimulatedLocation(GetCoordinate(path, drivenDistance)));
                 }
             }
             catch (OperationCanceledException)
             { }
         }
 
+        private Location CreateSimulatedLocation(Coordinate coordinate)
+        {
+            return new Location
+            {
+                Coordinate = coordinate,
+                RecordedAt = GetNextRecordedAt(),
+                AccuracyInMeters = 5
+            };
+        }
+
         // The clock of the GPS can be ahead of the clock of the device.
         private DateTimeOffset GetNextRecordedAt()
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
-            DateTimeOffset afterLastLocation = this.location.RecordedAt.AddMilliseconds(1);
+            DateTimeOffset? afterLastLocation = this.location?.RecordedAt.AddMilliseconds(1);
 
-            return now > afterLastLocation ? now : afterLastLocation;
+            return afterLastLocation > now ? afterLastLocation.Value : now;
         }
 
         private static Coordinate GetCoordinate(List<Coordinate> path, double distanceInMeters)
