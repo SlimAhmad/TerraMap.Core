@@ -21,5 +21,9 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
         ValueTask<Trip> RetrieveTripByIdAsync(
             Guid tripId,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Trip> ModifyTripAsync(
+            Trip trip,
+            CancellationToken cancellationToken = default);
     }
 }

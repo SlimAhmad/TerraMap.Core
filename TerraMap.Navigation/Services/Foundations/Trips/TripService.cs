@@ -51,5 +51,12 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
 
             return maybeTrip;
         }, cancellationToken);
+
+        public ValueTask<Trip> ModifyTripAsync(
+            Trip trip,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
