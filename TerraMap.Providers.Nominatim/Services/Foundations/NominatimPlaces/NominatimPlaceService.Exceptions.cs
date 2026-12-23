@@ -103,6 +103,16 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedNominatimPlaceDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedNominatimPlaceServiceException =
+                    new FailedNominatimPlaceServiceException(
+                        message: "Failed Nominatim place service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedNominatimPlaceServiceException);
+            }
         }
 
         private async ValueTask<NominatimPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -155,6 +165,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
             await this.loggingBroker.LogErrorAsync(nominatimPlaceDependencyException);
 
             return nominatimPlaceDependencyException;
+        }
+
+        private async ValueTask<NominatimPlaceServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var nominatimPlaceServiceException =
+                new NominatimPlaceServiceException(
+                    message: "Nominatim place service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(nominatimPlaceServiceException);
+
+            return nominatimPlaceServiceException;
         }
     }
 }
