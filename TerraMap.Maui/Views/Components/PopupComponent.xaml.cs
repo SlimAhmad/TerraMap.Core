@@ -226,10 +226,42 @@ namespace TerraMap.Maui.Views.Components
 
         private void ShowContent()
         {
+            Anchor = CreateAnchor();
+            TitleLabel.Text = Title;
+            TitleLabel.TextColor = TextColor;
+            TitleLabel.IsVisible = Title is not null;
+            BodyLabel.Text = Text;
+            BodyLabel.TextColor = TextColor;
+            BodyLabel.IsVisible = Text is not null;
+            SimpleContent.IsVisible = PopupContent is null;
+            CustomContent.Content = PopupContent;
+            CloseButton.IsVisible = HasCloseButton;
+            CloseButton.TextColor = TextColor;
+            SemanticProperties.SetDescription(CloseButton, CloseText);
+            ShowFrame();
         }
 
-        private void OnCloseButtonClicked(object sender, EventArgs eventArgs)
+        private void ShowFrame()
         {
+            PopupFrame.Style = (Style)Resources[HasFrame ? "MapPopupFrame" : "MapPopupWithoutFrame"];
+            PopupFrame.BackgroundColor = HasFrame ? FrameColor : Colors.Transparent;
+            Arrow.Fill = new SolidColorBrush(FrameColor);
+            Arrow.IsVisible = HasFrame;
         }
+
+        private MapAnchor CreateAnchor()
+        {
+            return IsOpen is false || (Coordinate is null && MarkerId is null)
+                ? null
+                : new MapAnchor
+                {
+                    Coordinate = Coordinate,
+                    SourceId = MarkerSourceId,
+                    FeatureId = MarkerId
+                };
+        }
+
+        private void OnCloseButtonClicked(object sender, EventArgs eventArgs) =>
+            IsOpen = false;
     }
 }
