@@ -348,7 +348,7 @@ The Blazor sample shows 48 simulated drivers and the alerts of four zones in Lag
 
 ## Popups and pickup points
 
-In Blazor, put a `PopupComponent` or a `PinComponent` inside `MapComponent`. Both are elements of the page, so you can style them with CSS.
+Put a `PopupComponent` or a `PinComponent` inside `MapComponent`. Avalonia, Blazor and .NET MAUI have the same two controls. This is Blazor:
 
 ```razor
 <MapComponent Renderer="this.webMapRenderer">
@@ -363,11 +363,31 @@ In Blazor, put a `PopupComponent` or a `PinComponent` inside `MapComponent`. Bot
 ```
 
 - A popup stays at a coordinate, or follows a marker of `TerraMap.Markers` while it moves. For a feature of your own source, also set `MarkerSourceId`.
-- Your own content replaces the title and the text. Set the CSS variables `--terramap-popup-background`, `--terramap-popup-color` and `--terramap-popup-max-width` to change the box, or `HasFrame="false"` to draw everything yourself.
-- The user moves a pin by dragging it, with the arrow keys, or with a tap on the map if `IsMovedByTap` is set. `CoordinateChanged` occurs all the time while it moves, and `Chosen` only when the user has chosen a place.
+- Your own content replaces the title and the text. Set `HasFrame` to false to draw everything yourself.
+- The user moves a pin by dragging it, or with a tap on the map if `IsMovedByTap` is set. In Avalonia and Blazor, the arrow keys move it too. `Coordinate` changes all the time while the pin moves, and `Chosen` occurs only when the user has chosen a place.
 - For anything else that should happen at a tap, use the `MapTapped` event, which every renderer has.
 
-The Blazor sample has a popup that follows a car at http://localhost:5180/cars, and a pickup point at http://localhost:5180/pickup.
+This is Avalonia. .NET MAUI looks the same, except for the names of the colors:
+
+```xml
+<components:MapComponent x:Name="Map">
+    <components:PopupComponent Coordinate="{Binding Shop}" Background="#10231A" Foreground="White">
+        <local:ShopCard />
+    </components:PopupComponent>
+
+    <components:PinComponent Coordinate="{Binding Pickup}" IsMovedByTap="True" Chosen="FindAddress" />
+</components:MapComponent>
+```
+
+| To change | Avalonia | Blazor | .NET MAUI |
+| --- | --- | --- | --- |
+| The box of the popup | `Background` | `--terramap-popup-background` | `FrameColor` |
+| The text of the popup | `Foreground` | `--terramap-popup-color` | `TextColor`, not for your own view |
+| The default pin | `Fill` | `--terramap-pin-color` | `PinColor` |
+
+With the Mapbox renderer in Avalonia on Android, popups and pins don't show, because Android draws the map above the controls of Avalonia. Use the raster renderer there, or .NET MAUI.
+
+The samples for Avalonia and .NET MAUI let you choose a pickup point. The Blazor sample has a popup that follows a car at http://localhost:5180/cars, and a pickup point at http://localhost:5180/pickup.
 
 ## Deliveries and trucks
 
