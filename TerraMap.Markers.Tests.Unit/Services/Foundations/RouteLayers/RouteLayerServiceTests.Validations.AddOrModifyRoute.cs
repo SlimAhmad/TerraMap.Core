@@ -3,12 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
-using TerraMap.Markers.Models.Routes;
 using TerraMap.Markers.Models.Services.Foundations.RouteLayers.Exceptions;
+using TerraMap.Markers.Models.Services.Foundations.RouteProgresses;
 
 namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
 {
@@ -18,7 +17,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
         public async Task ShouldThrowValidationExceptionOnAddOrModifyRouteIfRouteIsNullAndLogItAsync()
         {
             // given
-            MarkerRoute nullMarkerRoute = null;
+            RouteProgress nullRouteProgress = null;
 
             var nullRouteLayerException =
                 new NullRouteLayerException(
@@ -32,7 +31,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteLayers
             // when
             ValueTask actualTask =
                 this.routeLayerService.AddOrModifyRouteAsync(
-                    nullMarkerRoute,
+                    nullRouteProgress,
                     TestContext.Current.CancellationToken);
 
             RouteLayerValidationException actualRouteLayerValidationException =

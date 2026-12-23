@@ -36,7 +36,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
                     Times.Once);
 
             this.routeLayerServiceMock.Verify(service =>
-                service.AddOrModifyRouteAsync(routeProgress.Route, TestContext.Current.CancellationToken),
+                service.AddOrModifyRouteAsync(routeProgress, TestContext.Current.CancellationToken),
                     Times.Once);
 
             VerifyNoOtherCalls();

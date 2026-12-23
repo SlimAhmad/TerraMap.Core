@@ -34,13 +34,13 @@ namespace TerraMap.Markers.Services.Foundations.RouteLayers
         }
 
         public ValueTask AddOrModifyRouteAsync(
-            MarkerRoute markerRoute,
+            RouteProgress routeProgress,
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ValidateRoute(markerRoute);
-            await this.mapBroker.InsertOrUpdateRouteAsync(markerRoute, cancellationToken);
+            ValidateRouteProgress(routeProgress);
+            await this.mapBroker.InsertOrUpdateRouteAsync(routeProgress.Route, cancellationToken);
         },
         cancellationToken);
 
