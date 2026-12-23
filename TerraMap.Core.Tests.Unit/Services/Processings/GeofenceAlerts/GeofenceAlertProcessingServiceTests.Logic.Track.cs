@@ -133,5 +133,39 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
             actualGeofenceAlerts.Should().BeEmpty();
             VerifyTryModify(expectedGeofencePresence, previousGeofencePresence, Times.Once());
         }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        public async Task ShouldIgnoreLateVehicleLocationAsync(int secondsLate)
+        {
+            // given
+            VehicleLocation inputVehicleLocation = CreateRandomVehicleLocation();
+            Geofence geofence = CreateAreaGeofence();
+
+            GeofenceAlertRequest inputGeofenceAlertRequest =
+                CreateGeofenceAlertRequest(inputVehicleLocation, geofence);
+
+            var newerGeofencePresence = new GeofencePresence
+            {
+                VehicleId = inputVehicleLocation.VehicleId,
+                RecordedAt = inputVehicleLocation.Location.RecordedAt.AddSeconds(secondsLate),
+                GeofenceIds = []
+            };
+
+            SetupGeofencePresence(inputVehicleLocation.VehicleId, newerGeofencePresence);
+            SetupContains(geofence, isInside: true);
+
+            // when
+            List<GeofenceAlert> actualGeofenceAlerts =
+                await this.geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    inputGeofenceAlertRequest,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualGeofenceAlerts.Should().BeEmpty();
+            VerifyRetrieve(inputVehicleLocation.VehicleId, Times.Once());
+            VerifyNoOtherCalls();
+        }
     }
 }
