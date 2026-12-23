@@ -48,7 +48,10 @@ namespace TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips
             MapboxTripUpdate mapboxTripUpdate =
                 await this.mapboxTripService.RetrieveTripUpdateByIdAsync(tripId, cancellationToken);
 
-            await SpeakVoiceInstructionAsync(mapboxTripUpdate.VoiceInstruction, cancellationToken);
+            if (mapboxTripUpdate.VoiceInstruction is not null)
+            {
+                await SpeakVoiceInstructionAsync(mapboxTripUpdate.VoiceInstruction, cancellationToken);
+            }
 
             return mapboxTripUpdate.Progress;
         }
