@@ -1,0 +1,65 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Orchestrations.TripPlannings.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
+{
+    public partial class TripPlanningOrchestrationServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnStartIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+
+            var expectedTripPlanningOrchestrationDependencyValidationException =
+                new TripPlanningOrchestrationDependencyValidationException(
+                    message: "Trip planning orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.routeProcessingServiceMock.Setup(service =>
+                service.RetrieveFastestRouteAsync(It.IsAny<RouteRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripPlanningOrchestrationService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripPlanningOrchestrationDependencyValidationException actualTripPlanningOrchestrationDependencyValidationException =
+                await Assert.ThrowsAsync<TripPlanningOrchestrationDependencyValidationException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripPlanningOrchestrationDependencyValidationException.Should().BeEquivalentTo(
+                expectedTripPlanningOrchestrationDependencyValidationException);
+
+            this.routeProcessingServiceMock.Verify(service =>
+                service.RetrieveFastestRouteAsync(It.IsAny<RouteRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripPlanningOrchestrationDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}

@@ -14,6 +14,8 @@ using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Navigation.Brokers.Loggings;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Processings.Routes.Exceptions;
+using TerraMap.Navigation.Models.Services.Processings.Trips.Exceptions;
 using TerraMap.Navigation.Services.Orchestrations.TripPlannings;
 using TerraMap.Navigation.Services.Processings.Routes;
 using TerraMap.Navigation.Services.Processings.Trips;
@@ -39,6 +41,18 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
                 routeProcessingService: this.routeProcessingServiceMock.Object,
                 tripProcessingService: this.tripProcessingServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new RouteProcessingDependencyValidationException(GetRandomString(), innerException),
+                new TripProcessingValidationException(GetRandomString(), innerException),
+                new TripProcessingDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
