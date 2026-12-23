@@ -64,5 +64,50 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Geofences
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveByLocationIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            List<Geofence> someGeofences = CreateRandomGeofences();
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+
+            var expectedGeofenceProcessingDependencyException =
+                new GeofenceProcessingDependencyException(
+                    message: "Geofence processing dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceProcessingService.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceProcessingDependencyException actualGeofenceProcessingDependencyException =
+                await Assert.ThrowsAsync<GeofenceProcessingDependencyException>(
+                    retrieveGeofencesByLocationTask.AsTask);
+
+            // then
+            actualGeofenceProcessingDependencyException.Should().BeEquivalentTo(
+                expectedGeofenceProcessingDependencyException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedGeofenceProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
