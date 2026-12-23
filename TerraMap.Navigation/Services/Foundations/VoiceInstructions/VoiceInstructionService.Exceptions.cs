@@ -41,6 +41,17 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedVoiceInstructionException);
             }
+            catch (Exception exception)
+                when (exception is IVoiceProviderDependencyException or IVoiceProviderServiceException)
+            {
+                var failedVoiceInstructionDependencyException =
+                    new FailedVoiceInstructionDependencyException(
+                        message: "Failed voice instruction dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedVoiceInstructionDependencyException);
+            }
         }
 
         private async ValueTask<VoiceInstructionValidationException> CreateAndLogValidationExceptionAsync(
@@ -67,6 +78,19 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
             await this.loggingBroker.LogErrorAsync(voiceInstructionDependencyValidationException);
 
             return voiceInstructionDependencyValidationException;
+        }
+
+        private async ValueTask<VoiceInstructionDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var voiceInstructionDependencyException =
+                new VoiceInstructionDependencyException(
+                    message: "Voice instruction dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(voiceInstructionDependencyException);
+
+            return voiceInstructionDependencyException;
         }
     }
 }
