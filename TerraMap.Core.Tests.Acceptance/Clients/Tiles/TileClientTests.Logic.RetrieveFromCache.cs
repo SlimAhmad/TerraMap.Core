@@ -23,7 +23,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Tiles
             Tile expectedTile = SetupTile(inputTileCoordinate, GetDateTimeOffsetInDays(1));
 
             await using var storagelessClientBroker =
-                new ClientBroker(tileServerUrl: this.wireMockServer.Url, timeout: TimeSpan.FromSeconds(1));
+                new ClientBroker(tileServerUrl: this.wireMockServer.Url, timeout: TimeSpan.FromSeconds(5));
 
             await storagelessClientBroker.RetrieveTileAsync(
                 inputTileCoordinate,

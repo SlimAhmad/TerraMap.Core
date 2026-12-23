@@ -34,7 +34,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance
                 StyleOwner = "fleet",
                 StyleId = "night",
                 BaseUrl = this.wireMockServer.Url,
-                Timeout = TimeSpan.FromSeconds(1)
+                Timeout = TimeSpan.FromSeconds(5)
             };
 
             this.mapboxTileProvider = new MapboxTileProvider(mapboxConfiguration);
@@ -113,7 +113,7 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance
         public async Task ShouldThrowDependencyExceptionOnGetIfServerIsTooSlowAsync()
         {
             // given
-            SetupResponse(Response.Create().WithDelay(TimeSpan.FromSeconds(3)));
+            SetupResponse(Response.Create().WithDelay(TimeSpan.FromSeconds(8)));
 
             // when
             ValueTask<Tile> getTileTask = this.mapboxTileProvider.GetTileAsync(

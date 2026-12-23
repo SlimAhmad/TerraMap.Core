@@ -33,6 +33,9 @@
     <Project Path="TerraMap.Maui/TerraMap.Maui.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Providers/">
+    <Project Path="TerraMap.Providers.LocationFeed.Tests.Acceptance/TerraMap.Providers.LocationFeed.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.LocationFeed.Tests.Unit/TerraMap.Providers.LocationFeed.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.LocationFeed/TerraMap.Providers.LocationFeed.csproj" />
     <Project Path="TerraMap.Providers.Mapbox.Tests.Acceptance/TerraMap.Providers.Mapbox.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.Mapbox.Tests.Unit/TerraMap.Providers.Mapbox.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.Mapbox/TerraMap.Providers.Mapbox.csproj" />
@@ -45,6 +48,9 @@
     <Project Path="TerraMap.Providers.Osrm.Tests.Acceptance/TerraMap.Providers.Osrm.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.Osrm.Tests.Unit/TerraMap.Providers.Osrm.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.Osrm/TerraMap.Providers.Osrm.csproj" />
+    <Project Path="TerraMap.Providers.Valhalla.Tests.Acceptance/TerraMap.Providers.Valhalla.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Valhalla.Tests.Unit/TerraMap.Providers.Valhalla.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Valhalla/TerraMap.Providers.Valhalla.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Rendering/">
     <Project Path="TerraMap.Rendering.Mapbox.Tests.Unit/TerraMap.Rendering.Mapbox.Tests.Unit.csproj" />

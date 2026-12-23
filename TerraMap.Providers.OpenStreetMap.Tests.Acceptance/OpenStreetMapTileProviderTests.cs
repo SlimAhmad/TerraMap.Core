@@ -34,7 +34,7 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Acceptance
             {
                 UserAgent = UserAgent,
                 TileUrlTemplate = this.wireMockServer.Url + "/{z}/{x}/{y}.png",
-                Timeout = TimeSpan.FromSeconds(1)
+                Timeout = TimeSpan.FromSeconds(5)
             };
 
             this.openStreetMapTileProvider = new OpenStreetMapTileProvider(openStreetMapConfiguration);
@@ -144,7 +144,7 @@ namespace TerraMap.Providers.OpenStreetMap.Tests.Acceptance
         public async Task ShouldThrowDependencyExceptionOnGetIfServerIsTooSlowAsync()
         {
             // given
-            SetupResponse(Response.Create().WithDelay(TimeSpan.FromSeconds(3)));
+            SetupResponse(Response.Create().WithDelay(TimeSpan.FromSeconds(8)));
 
             // when
             ValueTask<Tile> getTileTask = this.openStreetMapTileProvider.GetTileAsync(

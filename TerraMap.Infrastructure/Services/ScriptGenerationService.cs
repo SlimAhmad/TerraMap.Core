@@ -83,6 +83,36 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Providers.Osrm.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - Nominatim Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.Nominatim.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Nominatim Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.Nominatim.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Valhalla Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.Valhalla.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Valhalla Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.Valhalla.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Location Feed Unit",
+                        command:
+                            "dotnet test TerraMap.Providers.LocationFeed.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Location Feed Acceptance",
+                        command:
+                            "dotnet test TerraMap.Providers.LocationFeed.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - Mapbox Renderer Unit",
                         command:
                             "dotnet test TerraMap.Rendering.Mapbox.Tests.Unit " +
