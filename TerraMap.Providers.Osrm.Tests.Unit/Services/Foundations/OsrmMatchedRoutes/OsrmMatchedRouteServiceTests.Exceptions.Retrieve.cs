@@ -198,5 +198,68 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmMatchedRou
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = CreateMatchedRouteRequest();
+
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: true));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutOsrmMatchedRouteException =
+                new TimeoutOsrmMatchedRouteException(
+                    message: "Failed OSRM matched route timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedOsrmMatchedRouteDependencyException =
+                new OsrmMatchedRouteDependencyException(
+                    message: "OSRM matched route dependency error occurred, contact support.",
+                    innerException: timeoutOsrmMatchedRouteException);
+
+            this.osrmBrokerMock.Setup(broker =>
+                broker.GetMatchResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(
+                    someMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmMatchedRouteDependencyException actualOsrmMatchedRouteDependencyException =
+                await Assert.ThrowsAsync<OsrmMatchedRouteDependencyException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualOsrmMatchedRouteDependencyException.Should().BeEquivalentTo(
+                expectedOsrmMatchedRouteDependencyException);
+
+            this.osrmBrokerMock.Verify(broker =>
+                broker.GetMatchResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOsrmMatchedRouteDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
