@@ -1,0 +1,68 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips.Exceptions;
+
+namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxTrips
+{
+    public partial class MapboxTripServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(CriticalDependencyExceptions))]
+        public async Task ShouldThrowCriticalDependencyExceptionOnStartIfMapboxCannotBeUsedAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateNavigationRequest();
+
+            var failedMapboxTripDependencyException =
+                new FailedMapboxTripDependencyException(
+                    message: "Failed Mapbox trip dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedMapboxTripDependencyException =
+                new MapboxTripDependencyException(
+                    message: "Mapbox trip dependency error occurred, contact support.",
+                    innerException: failedMapboxTripDependencyException);
+
+            this.mapboxTripBrokerMock.Setup(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<NavigationSession> startTripTask =
+                this.mapboxTripService.StartTripAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxTripDependencyException actualMapboxTripDependencyException =
+                await Assert.ThrowsAsync<MapboxTripDependencyException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualMapboxTripDependencyException.Should().BeEquivalentTo(
+                expectedMapboxTripDependencyException);
+
+            this.mapboxTripBrokerMock.Verify(broker =>
+                broker.StartTripAsync(It.IsAny<MapboxTrip>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogCriticalAsync(It.Is(SameExceptionAs(
+                    expectedMapboxTripDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
