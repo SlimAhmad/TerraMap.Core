@@ -104,5 +104,56 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveRouteIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutNavigationOrchestrationException =
+                new TimeoutNavigationOrchestrationException(
+                    message: "Failed navigation orchestration timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedNavigationOrchestrationDependencyException =
+                new NavigationOrchestrationDependencyException(
+                    message: "Navigation orchestration dependency error occurred, contact support.",
+                    innerException: timeoutNavigationOrchestrationException);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Route> retrieveNavigationRouteTask =
+                this.navigationOrchestrationService.RetrieveNavigationRouteAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationOrchestrationDependencyException actualNavigationOrchestrationDependencyException =
+                await Assert.ThrowsAsync<NavigationOrchestrationDependencyException>(
+                    retrieveNavigationRouteTask.AsTask);
+
+            // then
+            actualNavigationOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedNavigationOrchestrationDependencyException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
