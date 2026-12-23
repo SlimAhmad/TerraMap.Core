@@ -32,12 +32,26 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<NavigationSession> StartNavigationSessionToPlaceAsync(
+        public async ValueTask<NavigationSession> StartNavigationSessionToPlaceAsync(
             PlaceRequest placeRequest,
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            List<Place> places =
+                await this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
+                    placeRequest,
+                    cancellationToken);
+
+            var placeNavigationRequest = new NavigationRequest
+            {
+                Waypoints = [.. navigationRequest.Waypoints ?? [], places[0].Coordinate],
+                Profile = navigationRequest.Profile,
+                Language = navigationRequest.Language
+            };
+
+            return await this.navigationOrchestrationService.StartNavigationSessionAsync(
+                placeNavigationRequest,
+                cancellationToken);
         }
     }
 }
