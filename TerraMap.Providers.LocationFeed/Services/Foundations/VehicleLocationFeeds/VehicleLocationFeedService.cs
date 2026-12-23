@@ -54,7 +54,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
                 currentState => CreateStateWithoutVehicle(currentState, vehicleId),
                 cancellationToken);
 
-            return newState.Entries[vehicleId].VehicleLocation;
+            return newState.Entries.GetValueOrDefault(vehicleId)?.VehicleLocation;
         }
 
         // Starts again from the newest state if another caller changed it in the meantime.
@@ -114,7 +114,12 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             string vehicleId)
         {
             long newVersion = currentState.Version + 1;
-            VehicleLocationEntry knownEntry = currentState.Entries[vehicleId];
+            VehicleLocationEntry knownEntry = currentState.Entries.GetValueOrDefault(vehicleId);
+
+            if (knownEntry is null or { IsRemoved: true })
+            {
+                return currentState;
+            }
 
             var removedEntry = new VehicleLocationEntry
             {
