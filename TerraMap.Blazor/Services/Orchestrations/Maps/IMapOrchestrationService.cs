@@ -4,12 +4,14 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Orchestrations.Maps
@@ -44,6 +46,17 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
 
         ValueTask RemoveSourceByIdAsync(
             string mapSourceId,
+            CancellationToken cancellationToken = default);
+
+        ValueTask ModifyFeaturesAsync(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default);
+
+        ValueTask RemoveFeaturesByIdsAsync(
+            string mapSourceId,
+            List<string> mapFeatureIds,
             CancellationToken cancellationToken = default);
 
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);

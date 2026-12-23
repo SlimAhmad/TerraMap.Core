@@ -32,7 +32,7 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteRequestOnRetrieve(routeRequest);
 
-            string coordinates = MapToOsrmCoordinates(routeRequest.Waypoints);
+            string coordinates = OsrmRouteMappings.MapToOsrmCoordinates(routeRequest.Waypoints);
 
             OsrmRouteResponse osrmRouteResponse =
                 await this.osrmBroker.GetRouteResponseAsync(

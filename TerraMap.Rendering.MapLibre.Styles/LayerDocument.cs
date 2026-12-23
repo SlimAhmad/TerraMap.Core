@@ -123,9 +123,12 @@ namespace TerraMap.Rendering.MapLibre.Styles
 
         private static JsonNode CreateValue(object value)
         {
-            return value is string { Length: 9 } color && color[0] == '#'
-                ? CreateColor(color)
-                : JsonSerializer.SerializeToNode(value);
+            return value switch
+            {
+                string { Length: 9 } color when color[0] == '#' => CreateColor(color),
+                FeaturePropertyValue { PropertyName: var propertyName } => new JsonArray("get", propertyName),
+                _ => JsonSerializer.SerializeToNode(value)
+            };
         }
 
         private static JsonNode CreateColor(string color)

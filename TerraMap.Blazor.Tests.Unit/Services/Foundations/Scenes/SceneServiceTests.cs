@@ -14,6 +14,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Brokers.WebMaps;
 using TerraMap.Blazor.Services.Foundations.Scenes;
@@ -107,6 +108,15 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
             {
                 Id = GetRandomString(),
                 Geometry = geometry
+            };
+        }
+
+        private static FeatureTransition CreateRandomFeatureTransition()
+        {
+            return new FeatureTransition
+            {
+                Duration = TimeSpan.FromSeconds(GetRandomNumber()),
+                RotationPropertyName = GetRandomString()
             };
         }
 

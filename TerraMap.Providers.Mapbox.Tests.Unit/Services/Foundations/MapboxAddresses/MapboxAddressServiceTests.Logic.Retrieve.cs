@@ -81,16 +81,18 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxAddres
             // given
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             MapboxFeature mapboxFeature = CreateMapboxFeature(CreateMapboxFeatureContext());
+            MapboxFeature widerFeature = CreateMapboxFeature(CreateMapboxFeatureContext());
 
             var inputAddressRequest = new AddressRequest
             {
                 Coordinate = new Coordinate { Latitude = 6.45, Longitude = 3.39 },
-                Language = "yo"
+                Language = "yo",
+                MaximumResultCount = 1
             };
 
             this.mapboxBrokerMock.Setup(broker =>
                 broker.GetAddressesByCoordinateAsync(6.45, 3.39, "yo", cancellationToken))
-                    .ReturnsAsync(CreateMapboxFeatureResponse(mapboxFeature));
+                    .ReturnsAsync(CreateMapboxFeatureResponse(mapboxFeature, widerFeature));
 
             // when
             List<Address> actualAddresses =

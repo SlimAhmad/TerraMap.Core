@@ -14,6 +14,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -174,6 +175,42 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             List<MapLayer> mapLayers = await this.webMapBroker.SelectAllLayersAsync();
             ValidateSourceIsNotUsed(mapLayers, mapSourceId);
             await this.webMapBroker.DeleteSourceByIdAsync(mapSourceId, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask ModifyFeaturesAsync(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateFeaturesOnModify(mapSourceId, mapFeatures, featureTransition);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
+            ValidateSourceHasFeatures(sceneSources, mapSourceId);
+
+            await this.webMapBroker.UpdateFeaturesAsync(
+                mapSourceId,
+                mapFeatures,
+                featureTransition,
+                cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask RemoveFeaturesByIdsAsync(
+            string mapSourceId,
+            List<string> mapFeatureIds,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateFeatureIdsOnRemove(mapSourceId, mapFeatureIds);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
+            ValidateSourceHasFeatures(sceneSources, mapSourceId);
+            await this.webMapBroker.DeleteFeaturesByIdsAsync(mapSourceId, mapFeatureIds, cancellationToken);
         },
         cancellationToken);
 

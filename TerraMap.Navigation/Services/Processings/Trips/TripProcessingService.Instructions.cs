@@ -27,6 +27,26 @@ namespace TerraMap.Navigation.Services.Processings.Trips
                 : $"{char.ToUpperInvariant(maneuver[0])}{maneuver[1..]}.";
         }
 
+        // The provider's text has no distance. It can only be added to English text.
+        private static string AddDistance(string instruction, string language, double distanceInMeters)
+        {
+            bool isEnglish = language is null
+                || language.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+
+            if (distanceInMeters <= 0 || isEnglish is false)
+            {
+                return instruction;
+            }
+
+            bool isSentence = instruction.Length > 1 && char.IsLower(instruction[1]);
+
+            string text = isSentence
+                ? $"{char.ToLowerInvariant(instruction[0])}{instruction[1..]}"
+                : instruction;
+
+            return $"In {DescribeDistance(distanceInMeters)}, {text}";
+        }
+
         private static string DescribeDistance(double distanceInMeters)
         {
             double roundedDistanceInMeters = Math.Max(10, Math.Round(distanceInMeters / 10) * 10);
@@ -55,7 +75,7 @@ namespace TerraMap.Navigation.Services.Processings.Trips
 
                 _ when step.ManeuverDirection is RouteManeuverDirection.UTurn => "make a U-turn",
                 RouteManeuverType.Fork => $"keep {direction}",
-                RouteManeuverType.Turn => $"turn {direction}",
+                RouteManeuverType.Turn when direction is not "straight" => $"turn {direction}",
                 _ => $"continue {direction}"
             };
         }

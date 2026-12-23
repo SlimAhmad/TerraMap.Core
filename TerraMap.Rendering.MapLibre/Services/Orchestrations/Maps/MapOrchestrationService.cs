@@ -106,6 +106,18 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraByRotationAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.ModifyCameraByRotationAsync(screenPoint, bearingDelta, cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {

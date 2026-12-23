@@ -1,0 +1,17 @@
+@using TerraMap.Blazor.Views.Components
+
+<section>
+    <header>
+        <h2>@(this.IsDriver ? "Driver" : "Rider")</h2>
+        <p role="status">@this.status</p>
+    </header>
+    <div class="map">
+        <MapComponent Renderer="this.webMapRenderer"
+                      InitialCamera="this.mapCamera"
+                      MapViewService="this.mapViewService"
+                      MapSourceId="@this.mapSourceId"
+                      Ready="AddRideAsync"
+                      Failed="ShowFailure"
+                      aria-label="@(this.IsDriver ? "Map of the driver" : "Map of the rider")" />
+    </div>
+</section>

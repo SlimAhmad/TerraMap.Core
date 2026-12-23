@@ -32,7 +32,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteRequestOnRetrieve(routeRequest);
 
-            string coordinates = MapToMapboxCoordinates(routeRequest.Waypoints);
+            string coordinates = MapboxRouteMappings.MapToMapboxCoordinates(routeRequest.Waypoints);
 
             MapboxRouteResponse mapboxRouteResponse =
                 await this.mapboxBroker.GetRouteResponseAsync(

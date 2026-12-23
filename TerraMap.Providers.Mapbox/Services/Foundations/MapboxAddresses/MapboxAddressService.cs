@@ -45,7 +45,11 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
 
             ValidateMapboxFeatureResponse(mapboxFeatureResponse);
 
-            return mapboxFeatureResponse.Features.Select(MapToAddress).ToList();
+            // Mapbox's reverse search gives one result for each kind of area, whatever the limit is.
+            return mapboxFeatureResponse.Features
+                .Take(addressRequest.MaximumResultCount)
+                    .Select(MapToAddress)
+                        .ToList();
         }, cancellationToken);
     }
 }

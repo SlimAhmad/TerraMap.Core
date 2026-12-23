@@ -1,0 +1,139 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.JSInterop;
+using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Blazor;
+using TerraMap.Markers.Clients.Markers;
+using TerraMap.Samples.Blazor.Brokers.Maps;
+using TerraMap.Samples.Blazor.Brokers.Rides;
+using TerraMap.Samples.Blazor.Models.Rides;
+using TerraMap.Samples.Blazor.Views.Pages;
+using TerraMap.Views.Services.Views.MapViews;
+
+namespace TerraMap.Samples.Blazor.Views.Components
+{
+    /// <summary>
+    /// Shows the ride as the rider or the driver sees it. Each one has its own map and its own
+    /// marker client, and both get the same positions.
+    /// </summary>
+    public partial class RideMap : ComponentBase, IAsyncDisposable
+    {
+        private const string CarId = "car";
+        private IWebMapRenderer webMapRenderer;
+        private IMapViewService mapViewService;
+        private MarkerClient markerClient;
+        private MapCamera mapCamera;
+        private string mapSourceId;
+        private RideStage? rideStage;
+        private string status = "Waiting for the car";
+
+        [Parameter]
+        public bool IsDriver { get; set; }
+
+        [Inject]
+        public MapBroker MapBroker { get; set; }
+
+        [Inject]
+        public RideBroker RideBroker { get; set; }
+
+        [Inject]
+        public IJSRuntime JSRuntime { get; set; }
+
+        [Inject]
+        public IWebHostEnvironment WebHostEnvironment { get; set; }
+
+        public async ValueTask DisposeAsync()
+        {
+            RideBroker.PositionChanged -= OnPositionChanged;
+
+            if (this.markerClient is not null)
+            {
+                await this.markerClient.DisposeAsync();
+            }
+
+            await this.webMapRenderer.DisposeAsync();
+        }
+
+        protected override void OnInitialized()
+        {
+            this.mapCamera = new MapCamera
+            {
+                Center = new Coordinate { Latitude = 6.440, Longitude = 3.411 },
+                Zoom = 13
+            };
+
+            this.webMapRenderer = MapBroker.CreateWebMapRenderer(JSRuntime);
+            this.mapViewService = MapBroker.CreateMapViewService(MapBroker.StreetSourceId);
+            this.mapSourceId = MapBroker.StyleUrl is null ? MapBroker.StreetSourceId : null;
+        }
+
+        private async Task AddRideAsync()
+        {
+            byte[] car = await File.ReadAllBytesAsync(Path.Combine(WebHostEnvironment.WebRootPath, "car.png"));
+            await this.webMapRenderer.AddOrUpdateImageAsync(SampleLayers.CreateCarImage(car));
+            await this.webMapRenderer.AddOrUpdateSourceAsync(SampleLayers.CreateRideSource());
+            await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateTripLayer());
+            await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateStopLayer());
+            this.markerClient = new MarkerClient(this.webMapRenderer);
+            RideBroker.PositionChanged += OnPositionChanged;
+        }
+
+        private void OnPositionChanged(object sender, RidePosition ridePosition) =>
+            InvokeAsync(() => ShowPositionAsync(ridePosition));
+
+        private async Task ShowPositionAsync(RidePosition ridePosition)
+        {
+            var car = new MarkerAnnotation
+            {
+                Id = CarId,
+                Coordinate = ridePosition.Coordinate,
+                ImageId = SampleLayers.CarImageId
+            };
+
+            try
+            {
+                if (this.rideStage is RideStage.Arrived)
+                {
+                    // The next ride starts elsewhere, and the car must not glide there.
+                    await this.markerClient.RemoveMarkerByIdAsync(CarId);
+                }
+
+                await this.markerClient.AddOrModifyMarkersAsync([car]);
+                ShowStage(ridePosition.Stage);
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
+            }
+
+            StateHasChanged();
+        }
+
+        private void ShowStage(RideStage newRideStage)
+        {
+            this.rideStage = newRideStage;
+
+            this.status = (newRideStage, IsDriver) switch
+            {
+                (RideStage.DriverOnTheWay, true) => "Drive to the rider",
+                (RideStage.DriverOnTheWay, false) => "Your driver is on the way",
+                (RideStage.OnTheTrip, true) => "Drive to the destination",
+                (RideStage.OnTheTrip, false) => "You are on your way",
+                _ => "Arrived"
+            };
+        }
+
+        private void ShowFailure(Exception exception) =>
+            this.status = (exception.InnerException ?? exception).Message;
+    }
+}

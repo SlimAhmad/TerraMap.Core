@@ -8,6 +8,7 @@ using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
@@ -40,6 +41,11 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of places, or null if the app doesn't use places.
         /// </summary>
         public IPlaceProvider PlaceProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of optimized routes, or null if the app doesn't use them.
+        /// </summary>
+        public IOptimizedRouteProvider OptimizedRouteProvider { get; set; }
 
         /// <summary>
         /// Gets or sets the source of route matrices, or null if the app doesn't use them.
