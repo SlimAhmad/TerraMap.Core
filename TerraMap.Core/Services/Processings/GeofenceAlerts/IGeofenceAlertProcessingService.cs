@@ -15,5 +15,9 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
         ValueTask<List<GeofenceAlert>> TrackVehicleLocationsAsync(
             GeofenceAlertRequest geofenceAlertRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<List<string>> RemoveVehicleByIdAsync(
+            string vehicleId,
+            CancellationToken cancellationToken = default);
     }
 }
