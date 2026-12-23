@@ -11,6 +11,7 @@ using FluentAssertions;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
@@ -86,6 +87,38 @@ namespace TerraMap.Tests.Integration.Providers.Mapboxes
             actualRouteMatrix.Cells[0].DistanceInMeters.Should().BeInRange(10_000, 25_000);
             actualRouteMatrix.Cells[0].Duration.Should().BePositive();
             actualRouteMatrix.Cells[1].DistanceInMeters.Should().BeLessThan(100);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldGetOptimizedRouteFromMapboxAsync(bool isRoundTrip)
+        {
+            // given
+            using var mapboxOptimizedRouteProvider = new MapboxOptimizedRouteProvider(this.mapboxConfiguration);
+            var ebuteMetta = new Coordinate { Latitude = 6.4926, Longitude = 3.3786 };
+            var lagosIsland = new Coordinate { Latitude = 6.4541, Longitude = 3.3947 };
+
+            var optimizedRouteRequest = new OptimizedRouteRequest
+            {
+                Stops = [yaba, lagosIsland, ebuteMetta, victoriaIsland],
+                Profile = RouteProfile.Driving,
+                IsRoundTrip = isRoundTrip,
+                Language = "en"
+            };
+
+            // when
+            OptimizedRoute actualOptimizedRoute =
+                await mapboxOptimizedRouteProvider.GetOptimizedRouteAsync(
+                    optimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualOptimizedRoute.StopIndexes[0].Should().Be(0);
+            actualOptimizedRoute.StopIndexes.Should().BeEquivalentTo([0, 1, 2, 3]);
+            actualOptimizedRoute.Route.Legs.Should().HaveCount(isRoundTrip ? 4 : 3);
+            actualOptimizedRoute.Route.DistanceInMeters.Should().BeInRange(10_000, 60_000);
+            actualOptimizedRoute.Route.Duration.Should().BePositive();
         }
 
         [Fact]

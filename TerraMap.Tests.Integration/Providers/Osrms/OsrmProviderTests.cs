@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm;
@@ -80,6 +81,51 @@ namespace TerraMap.Tests.Integration.Providers.Osrms
             actualRouteMatrix.Cells[0].DistanceInMeters.Should().BeInRange(210, 225);
             actualRouteMatrix.Cells[1].DistanceInMeters.Should().BeInRange(2150, 2230);
             actualRouteMatrix.Cells[1].Duration.Should().BeGreaterThan(actualRouteMatrix.Cells[0].Duration.Value);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldGetOptimizedRouteFromOsrmAsync(bool isRoundTrip)
+        {
+            // given
+            using var osrmOptimizedRouteProvider = new OsrmOptimizedRouteProvider(this.osrmConfiguration);
+
+            var optimizedRouteRequest = new OptimizedRouteRequest
+            {
+                Stops =
+                [
+                    CreateCoordinate(row: 0, column: 0.25),
+                    CreateCoordinate(row: 0, column: 3.25),
+                    CreateCoordinate(row: 0, column: 1.25),
+                    CreateCoordinate(row: 0, column: 4.25)
+                ],
+
+                Profile = RouteProfile.Driving,
+                IsRoundTrip = isRoundTrip
+            };
+
+            // when
+            OptimizedRoute actualOptimizedRoute = await osrmOptimizedRouteProvider.GetOptimizedRouteAsync(
+                optimizedRouteRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            int expectedLegCount = isRoundTrip ? 4 : 3;
+            double expectedBlockCount = isRoundTrip ? 8 : 4;
+            Route actualRoute = actualOptimizedRoute.Route;
+            actualRoute.Legs.Should().HaveCount(expectedLegCount);
+            actualRoute.DistanceInMeters.Should().BeApproximately(expectedBlockCount * 219, precision: 60);
+
+            if (isRoundTrip)
+            {
+                actualOptimizedRoute.StopIndexes[0].Should().Be(0);
+                actualOptimizedRoute.StopIndexes.Should().BeEquivalentTo([0, 1, 2, 3]);
+            }
+            else
+            {
+                actualOptimizedRoute.StopIndexes.Should().Equal(0, 2, 1, 3);
+            }
         }
 
         [Fact]
