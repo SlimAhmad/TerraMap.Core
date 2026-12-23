@@ -62,9 +62,14 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
 
         public ValueTask<Route> RetrieveNavigationRouteAsync(
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.navigationOrchestrationService.RetrieveNavigationRouteAsync(
+                navigationRequest,
+                cancellationToken);
+        }, cancellationToken);
     }
 }
