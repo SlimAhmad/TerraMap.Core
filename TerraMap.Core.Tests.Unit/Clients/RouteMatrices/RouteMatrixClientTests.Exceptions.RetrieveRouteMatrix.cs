@@ -56,5 +56,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.RouteMatrices
 
             this.routeMatrixServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = new Filler<RouteMatrixRequest>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedRouteMatrixClientDependencyException =
+                new RouteMatrixClientDependencyException(
+                    message: "Route matrix client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.routeMatrixServiceMock.Setup(service =>
+                service.RetrieveRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixClient.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteMatrixClientDependencyException actualRouteMatrixClientDependencyException =
+                await Assert.ThrowsAsync<RouteMatrixClientDependencyException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualRouteMatrixClientDependencyException.Should().BeEquivalentTo(
+                expectedRouteMatrixClientDependencyException);
+
+            this.routeMatrixServiceMock.Verify(service =>
+                service.RetrieveRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.routeMatrixServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
