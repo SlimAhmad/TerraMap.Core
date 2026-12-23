@@ -24,16 +24,20 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+        public ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
             PlaceSuggestionRequest placeSuggestionRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
+            ValidatePlaceSuggestionRequestIsNotNull(placeSuggestionRequest);
+
+            PlaceSuggestionCapabilities placeSuggestionCapabilities =
+                await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
 
             return await this.placeSuggestionBroker.GetPlaceSuggestionsAsync(
                 placeSuggestionRequest,
                 cancellationToken);
-        }
+        }, cancellationToken);
 
         public ValueTask<Place> RetrievePlaceAsync(
             PlaceSuggestion placeSuggestion,
