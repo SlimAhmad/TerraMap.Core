@@ -3,13 +3,13 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
 {
@@ -24,11 +24,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Route>> RetrieveRoutesAsync(
+        public async ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            string coordinates = MapToMapboxCoordinates(routeRequest.Waypoints);
+
+            MapboxRouteResponse mapboxRouteResponse =
+                await this.mapboxBroker.GetRouteResponseAsync(
+                    routeRequest.Profile,
+                    coordinates,
+                    IsAlternativesPossible(routeRequest),
+                    routeRequest.Language,
+                    cancellationToken);
+
+            return MapToRoutes(mapboxRouteResponse);
         }
     }
 }
