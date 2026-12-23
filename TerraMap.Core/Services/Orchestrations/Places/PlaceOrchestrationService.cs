@@ -30,11 +30,12 @@ namespace TerraMap.Core.Services.Orchestrations.Places
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Place>> RetrievePlacesAsync(
+        public ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             return await this.placeService.RetrievePlacesAsync(placeRequest, cancellationToken);
-        }
+        });
     }
 }
