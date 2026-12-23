@@ -14,6 +14,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -176,6 +177,19 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             await this.webMapBroker.DeleteSourceByIdAsync(mapSourceId, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask ModifyFeaturesAsync(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public ValueTask RemoveFeaturesByIdsAsync(
+            string mapSourceId,
+            List<string> mapFeatureIds,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
