@@ -25,6 +25,24 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             {
                 return await returningVehicleLocationFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutVehicleLocationException =
+                    new TimeoutVehicleLocationException(
+                        message: "Failed vehicle location timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutVehicleLocationException);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullVehicleLocationRequestException nullVehicleLocationRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullVehicleLocationRequestException);
