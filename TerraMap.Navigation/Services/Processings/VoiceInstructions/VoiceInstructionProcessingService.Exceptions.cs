@@ -62,6 +62,16 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
                 throw await CreateAndLogDependencyExceptionAsync(
                     voiceInstructionServiceException.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedVoiceInstructionProcessingServiceException =
+                    new FailedVoiceInstructionProcessingServiceException(
+                        message: "Failed voice instruction processing service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedVoiceInstructionProcessingServiceException);
+            }
         }
 
         private async ValueTask<VoiceInstructionProcessingDependencyValidationException>
@@ -88,6 +98,19 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
             await this.loggingBroker.LogErrorAsync(voiceInstructionProcessingDependencyException);
 
             return voiceInstructionProcessingDependencyException;
+        }
+
+        private async ValueTask<VoiceInstructionProcessingServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var voiceInstructionProcessingServiceException =
+                new VoiceInstructionProcessingServiceException(
+                    message: "Voice instruction processing service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(voiceInstructionProcessingServiceException);
+
+            return voiceInstructionProcessingServiceException;
         }
     }
 }
