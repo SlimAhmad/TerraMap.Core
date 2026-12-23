@@ -127,6 +127,17 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
             {
                 Profiles = [RouteProfile.Driving, RouteProfile.Cycling, RouteProfile.Walking],
                 MaximumWaypointCount = 25,
+
+                VehicleLimits = new Dictionary<RouteProfile, List<RouteVehicleLimit>>
+                {
+                    [RouteProfile.Driving] =
+                    [
+                        RouteVehicleLimit.Height,
+                        RouteVehicleLimit.Width,
+                        RouteVehicleLimit.Weight
+                    ]
+                },
+
                 IsAlternativesSupported = true,
                 Attribution = "© Mapbox © OpenStreetMap"
             };
