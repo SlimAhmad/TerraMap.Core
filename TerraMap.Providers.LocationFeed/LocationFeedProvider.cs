@@ -76,19 +76,19 @@ namespace TerraMap.Providers.LocationFeed
         /// <exception cref="TerraMap.Abstractions.Locations.Exceptions.ILocationProviderValidationException">
         /// Thrown when the location is invalid.
         /// </exception>
-        public ValueTask<Location> AddLocationAsync(
+        public async ValueTask<Location> AddLocationAsync(
             Location location,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.locationFeedService.AddLocationAsync(location, cancellationToken);
         }
 
         /// <inheritdoc />
-        public ValueTask<Location> GetLocationAsync(
+        public async ValueTask<Location> GetLocationAsync(
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.locationFeedService.RetrieveLocationAsync(locationRequest, cancellationToken);
         }
     }
 }
