@@ -69,8 +69,10 @@ namespace TerraMap.Providers.Mapbox
         /// <inheritdoc />
         public ValueTask<NavigationProgress> GetNavigationProgressAsync(
             Guid navigationSessionId,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            return this.mapboxTripOrchestrationService.GuideTripByIdAsync(navigationSessionId, cancellationToken);
+        }
 
         /// <inheritdoc />
         public ValueTask<NavigationSession> StopNavigationSessionAsync(
