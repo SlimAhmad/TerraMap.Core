@@ -25,10 +25,13 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Address>> RetrieveAddressesAsync(
+        public ValueTask<List<Address>> RetrieveAddressesAsync(
             AddressRequest addressRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateAddressRequestOnRetrieve(addressRequest);
+
             MapboxFeatureResponse mapboxFeatureResponse = addressRequest.Coordinate is null
                 ? await this.mapboxBroker.GetAddressesAsync(
                     MapToMapboxSearch(addressRequest),
@@ -40,6 +43,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
                     cancellationToken);
 
             return mapboxFeatureResponse.Features.Select(MapToAddress).ToList();
-        }
+        });
     }
 }

@@ -1,0 +1,44 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxAddresses.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
+{
+    internal partial class MapboxAddressService
+    {
+        private delegate ValueTask<List<Address>> ReturningAddressesFunction();
+
+        private async ValueTask<List<Address>> TryCatch(
+            ReturningAddressesFunction returningAddressesFunction)
+        {
+            try
+            {
+                return await returningAddressesFunction();
+            }
+            catch (NullMapboxAddressRequestException nullMapboxAddressRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(nullMapboxAddressRequestException);
+            }
+        }
+
+        private async ValueTask<MapboxAddressValidationException> CreateAndLogValidationExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxAddressValidationException =
+                new MapboxAddressValidationException(
+                    message: "Mapbox address validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxAddressValidationException);
+
+            return mapboxAddressValidationException;
+        }
+    }
+}
