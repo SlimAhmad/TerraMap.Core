@@ -40,6 +40,10 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutOfflineRegionOrchestrationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullOfflineRegionOrchestrationException nullOfflineRegionOrchestrationException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOfflineRegionOrchestrationException);

@@ -55,6 +55,7 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateOfflineRegionOnDownload(offlineRegion);
 
             TileCapabilities tileCapabilities =
