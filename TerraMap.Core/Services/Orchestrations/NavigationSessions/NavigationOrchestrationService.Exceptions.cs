@@ -42,6 +42,36 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     routeProcessingDependencyValidationException.InnerException as Xeption);
             }
+            catch (LocationProcessingDependencyException locationProcessingDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    locationProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (LocationProcessingServiceException locationProcessingServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    locationProcessingServiceException.InnerException as Xeption);
+            }
+            catch (NavigationSessionProcessingDependencyException navigationSessionProcessingDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    navigationSessionProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (NavigationSessionProcessingServiceException navigationSessionProcessingServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    navigationSessionProcessingServiceException.InnerException as Xeption);
+            }
+            catch (RouteProcessingDependencyException routeProcessingDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    routeProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (RouteProcessingServiceException routeProcessingServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    routeProcessingServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<NavigationOrchestrationValidationException> CreateAndLogValidationExceptionAsync(
@@ -68,6 +98,19 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             await this.loggingBroker.LogErrorAsync(navigationOrchestrationDependencyValidationException);
 
             return navigationOrchestrationDependencyValidationException;
+        }
+
+        private async ValueTask<NavigationOrchestrationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var navigationOrchestrationDependencyException =
+                new NavigationOrchestrationDependencyException(
+                    message: "Navigation orchestration dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(navigationOrchestrationDependencyException);
+
+            return navigationOrchestrationDependencyException;
         }
     }
 }
