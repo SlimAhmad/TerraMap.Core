@@ -1,0 +1,21 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections;
+using TerraMap.Abstractions.MatchedRoutes.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Providers.Mapbox.Models.Providers.Exceptions
+{
+    public class MapboxMatchedRouteProviderValidationException : Xeption, IMatchedRouteProviderValidationException
+    {
+        public MapboxMatchedRouteProviderValidationException(
+            string message,
+            Xeption innerException,
+            IDictionary data)
+            : base(message, innerException, data)
+        { }
+    }
+}
