@@ -51,6 +51,6 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             await ResetProgressAsync(trip, NavigationStatus.OnRoute);
 
             return await this.tripService.AddTripAsync(trip, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
