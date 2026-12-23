@@ -5,6 +5,7 @@
 
 using Microsoft.Extensions.Logging;
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
@@ -45,6 +46,11 @@ namespace TerraMap.Core.Models.Configurations
         /// Gets or sets the source of optimized routes, or null if the app doesn't use them.
         /// </summary>
         public IOptimizedRouteProvider OptimizedRouteProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source of fleet plans, or null if the app doesn't use them.
+        /// </summary>
+        public IFleetPlanProvider FleetPlanProvider { get; set; }
 
         /// <summary>
         /// Gets or sets the source of route matrices, or null if the app doesn't use them.
