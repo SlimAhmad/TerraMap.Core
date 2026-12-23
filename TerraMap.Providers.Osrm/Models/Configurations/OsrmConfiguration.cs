@@ -45,6 +45,12 @@ namespace TerraMap.Providers.Osrm.Models.Configurations
         public int MaximumMatrixCoordinateCount { get; set; } = 100;
 
         /// <summary>
+        /// Gets or sets how many stops the server allows when it finds a fast order for them.
+        /// The default is OSRM's own default.
+        /// </summary>
+        public int MaximumTripStopCount { get; set; } = 100;
+
+        /// <summary>
         /// Gets or sets how many points the server allows in a trace.
         /// The default is OSRM's own default.
         /// </summary>
