@@ -2,7 +2,7 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 5. TerraMap has map components for Avalonia, .NET MAUI and Blazor, with markers, lines and polygons. They draw raster tiles, MapLibre maps, and Mapbox maps on Android and the web. Tiles are cached in memory and on disk. The Mapbox bindings for iOS are written but not built yet. Nothing is published on NuGet yet.
+**Status:** phase 6. TerraMap has map components for Avalonia, .NET MAUI and Blazor, and an engine for routes, travel times, address and place search, geofences, offline tiles and turn-by-turn navigation. The Mapbox bindings for iOS are written but not built yet. Nothing is published on NuGet yet.
 
 ## Show a map in Avalonia
 
@@ -196,9 +196,62 @@ Tile tile = await terraMapClient.TileClient.RetrieveTileAsync(
 
 Invalid, unsupported or missing tiles throw `TileClientValidationException`. Provider failures and timeouts throw `TileClientDependencyException`. Cancelling the token throws `OperationCanceledException`.
 
+## Routes, search and navigation
+
+TerraMap hosts nothing here either. Set the providers that you want in `TerraMapConfiguration`. Each one connects to a server or an account of yours:
+
+| Package | Provides | Needs |
+| --- | --- | --- |
+| `TerraMap.Providers.Osrm` | Routes, travel-time tables, matching traces to roads | An OSRM server for each way to travel |
+| `TerraMap.Providers.Valhalla` | Routes, also for trucks | A Valhalla server |
+| `TerraMap.Providers.Nominatim` | Addresses and places | A Nominatim server |
+| `TerraMap.Providers.Mapbox` | All of the above except truck routes | A Mapbox token |
+| `TerraMap.Providers.LocationFeed` | Locations that your app passes in | Nothing |
+| `TerraMap.Navigation` | Turn-by-turn navigation on top of the providers above | A route provider and a location provider |
+
+```csharp
+var osrmConfiguration = new OsrmConfiguration();
+osrmConfiguration.ServerUrls[RouteProfile.Driving] = "http://localhost:5000";
+var routeProvider = new OsrmRouteProvider(osrmConfiguration);
+var locationFeedProvider = new LocationFeedProvider(new LocationFeedConfiguration());
+
+var terraMapConfiguration = new TerraMapConfiguration
+{
+    RouteProvider = routeProvider,
+
+    NavigationProvider = new ManagedNavigationProvider(new NavigationConfiguration
+    {
+        RouteProvider = routeProvider,
+        LocationProvider = locationFeedProvider
+    })
+};
+```
+
+Pass every location of the device to `locationFeedProvider.AddLocationAsync`. Then start a trip, and ask for its progress until it arrives:
+
+```csharp
+NavigationSession navigationSession =
+    await terraMapClient.NavigationClient.StartNavigationSessionAsync(navigationRequest, cancellationToken);
+
+NavigationProgress navigationProgress =
+    await terraMapClient.NavigationClient.RetrieveNavigationProgressAsync(navigationSession.Id, cancellationToken);
+```
+
+- The engine asks for a new route when the traveller leaves the old one. Running trips are kept in memory only.
+- To speak the instructions, set a `VoiceProvider` in `NavigationConfiguration`. TerraMap doesn't include one yet.
+- Navigation has been tested with generated location traces, not with recorded ones or on the road. Don't rely on it for safety.
+- `CapabilityClient` tells what the providers that you set can do.
+- `OfflineRegionClient` downloads tiles only if the tile provider allows it. The public OpenStreetMap servers and Mapbox don't.
+
+If you use Mapbox for this:
+
+- Use `TerraMap.Providers.Mapbox` on desktop, web and servers only. In mobile apps, Mapbox's terms require its mobile SDKs.
+- Don't store routes, travel times or search results. The terms don't allow it.
+- Apps that are used in vehicles need an additional licence from Mapbox.
+
 ## Build and test
 
-You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts a tile server in a container. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
+You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
 
 ```bash
 dotnet build
