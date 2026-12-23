@@ -55,6 +55,9 @@ namespace TerraMap.Blazor
         public event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <inheritdoc />
+        public event EventHandler MapGestured;
+
+        /// <inheritdoc />
         public event EventHandler<WebMapOverlayMovedEventArgs> OverlayMoved;
 
         /// <inheritdoc />

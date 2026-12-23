@@ -59,6 +59,9 @@ namespace TerraMap.Rendering.Mapbox
         public event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <inheritdoc />
+        public event EventHandler MapGestured;
+
+        /// <inheritdoc />
         public event EventHandler PlacesMoved;
 
         /// <inheritdoc />

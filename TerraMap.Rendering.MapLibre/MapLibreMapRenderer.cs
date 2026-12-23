@@ -58,6 +58,9 @@ namespace TerraMap.Rendering.MapLibre
         public event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <inheritdoc />
+        public event EventHandler MapGestured;
+
+        /// <inheritdoc />
         public event EventHandler Invalidated;
 
         /// <inheritdoc />
