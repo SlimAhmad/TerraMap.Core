@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Locations;
@@ -24,11 +23,17 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<VehicleLocationUpdate> RetrieveVehicleLocationsAsync(
+        public async ValueTask<VehicleLocationUpdate> RetrieveVehicleLocationsAsync(
             VehicleLocationRequest vehicleLocationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            LocationCapabilities locationCapabilities =
+                await this.vehicleLocationBroker.GetVehicleLocationCapabilitiesAsync(cancellationToken);
+
+            VehicleLocationUpdate vehicleLocationUpdate =
+                await this.vehicleLocationBroker.GetVehicleLocationsAsync(vehicleLocationRequest, cancellationToken);
+
+            return vehicleLocationUpdate;
         }
     }
 }
