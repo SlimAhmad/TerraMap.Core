@@ -28,6 +28,7 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateVoiceInstructionOnSpeak(voiceInstruction);
 
 

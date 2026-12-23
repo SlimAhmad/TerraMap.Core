@@ -39,6 +39,10 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutVoiceInstructionException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullVoiceInstructionException nullVoiceInstructionException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullVoiceInstructionException);
