@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.RouteMatrices.Exceptions;
@@ -17,11 +18,26 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
         private delegate ValueTask<RouteMatrix> ReturningRouteMatrixFunction();
 
         private async ValueTask<RouteMatrix> TryCatch(
-            ReturningRouteMatrixFunction returningRouteMatrixFunction)
+            ReturningRouteMatrixFunction returningRouteMatrixFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningRouteMatrixFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutRouteMatrixException =
+                    new TimeoutRouteMatrixException(
+                        message: "Failed route matrix timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutRouteMatrixException);
             }
             catch (NullRouteMatrixRequestException nullRouteMatrixRequestException)
             {

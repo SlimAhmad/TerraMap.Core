@@ -38,6 +38,6 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
                 await this.routeMatrixBroker.GetRouteMatrixAsync(routeMatrixRequest, cancellationToken);
 
             return routeMatrix;
-        });
+        }, cancellationToken);
     }
 }
