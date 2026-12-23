@@ -49,6 +49,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
+            ValidateTripId(tripId);
+
             MapboxTripProgress mapboxTripProgress =
                 await this.mapboxTripBroker.GetTripProgressByIdAsync(tripId, cancellationToken);
 

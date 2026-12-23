@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.NavigationSessions;
@@ -44,10 +45,25 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             }
         }
 
+        private static void ValidateTripId(Guid tripId)
+        {
+            Validate(
+                new InvalidMapboxTripException(
+                    message: "Mapbox trip is invalid, fix the errors and try again."),
+
+                (Rule: IsInvalid(tripId), Parameter: nameof(MapboxTrip.Id)));
+        }
+
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new
         {
             Condition = waypoints is not { Count: > 0 } || waypoints.Contains(null),
             Message = "At least one coordinate is required"
+        };
+
+        private static dynamic IsInvalid(Guid id) => new
+        {
+            Condition = id == Guid.Empty,
+            Message = "Id is required"
         };
 
         private static void Validate(Xeption invalidException, params (dynamic Rule, string Parameter)[] validations)
