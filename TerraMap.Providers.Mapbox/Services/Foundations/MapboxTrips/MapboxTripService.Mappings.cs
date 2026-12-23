@@ -56,17 +56,33 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             return new NavigationProgress
             {
                 NavigationSessionId = tripId,
-                Status = NavigationStatus.OnRoute,
+                Status = MapToNavigationStatus(mapboxTripProgress),
                 Route = route,
                 Location = MapToLocation(mapboxTripProgress.RawLocation),
 
-                RouteCoordinate = MapToCoordinate(mapboxTripProgress.EnhancedLocation),
+                RouteCoordinate = mapboxTripProgress.State is MapboxTripState.OffRoute
+                    ? null
+                    : MapToCoordinate(mapboxTripProgress.EnhancedLocation),
 
                 CurrentStep = route.Legs[mapboxTripProgress.LegIndex].Steps[mapboxTripProgress.StepIndex],
                 NextStep = route.Legs[mapboxTripProgress.LegIndex].Steps[mapboxTripProgress.StepIndex + 1],
                 DistanceToNextStepInMeters = mapboxTripProgress.StepDistanceRemaining,
                 RemainingDistanceInMeters = mapboxTripProgress.DistanceRemaining,
                 RemainingDuration = TimeSpan.FromSeconds(mapboxTripProgress.DurationRemaining)
+            };
+        }
+
+        // Mapbox completes each leg of a trip, and only the last one ends at the destination.
+        private static NavigationStatus MapToNavigationStatus(MapboxTripProgress mapboxTripProgress)
+        {
+            bool isLastLeg = mapboxTripProgress.LegIndex == mapboxTripProgress.Route.Legs.Count - 1;
+
+            return mapboxTripProgress switch
+            {
+                { State: MapboxTripState.Complete } when isLastLeg => NavigationStatus.Arrived,
+                { State: MapboxTripState.OffRoute } => NavigationStatus.OffRoute,
+                { IsRerouted: true } => NavigationStatus.Rerouted,
+                _ => NavigationStatus.OnRoute
             };
         }
 
