@@ -57,7 +57,12 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         public ValueTask ListenToGesturesAsync(
             Action gestureHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ListenToGesturesAsync(gestureHandler, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>

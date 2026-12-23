@@ -103,6 +103,7 @@ namespace TerraMap.Rendering.Mapbox
                         cancellationToken);
 
                     await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
+                    await this.mapOrchestrationService.ListenToGesturesAsync(ReportGesture, cancellationToken);
                     await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
 
                     return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);

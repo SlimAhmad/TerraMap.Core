@@ -106,6 +106,7 @@ namespace TerraMap.Blazor
                         cancellationToken);
 
                     await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
+                    await this.mapOrchestrationService.ListenToGesturesAsync(ReportGesture, cancellationToken);
 
                     await this.mapOrchestrationService.ListenToOverlayMovesAsync(
                         ReportOverlayMove,

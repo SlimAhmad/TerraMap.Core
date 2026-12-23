@@ -186,6 +186,13 @@ class WebMap {
 
         this.#map.on("resize", () => this.#overlayLayer.place());
 
+        // Only a movement by the user comes from an event of the browser.
+        this.#map.on("movestart", event => {
+            if (event.originalEvent) {
+                this.#listener.invokeMethodAsync("OnGesturedAsync");
+            }
+        });
+
         this.#map.on("click", event =>
             this.#listener.invokeMethodAsync("OnTappedAsync", event.point.x, event.point.y));
     }
