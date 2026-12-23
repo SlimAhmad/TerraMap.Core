@@ -213,5 +213,54 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfRoutesAreNotFoundAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+
+            var notFoundRouteException =
+                new NotFoundRouteException(
+                    message: "Could not find a route through the waypoints.");
+
+            var expectedRouteValidationException =
+                new RouteValidationException(
+                    message: "Route validation error occurred, fix the errors and try again.",
+                    innerException: notFoundRouteException);
+
+            SetupCapabilities(CreateRouteCapabilities());
+
+            this.routeBrokerMock.Setup(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync([]);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteValidationException actualRouteValidationException =
+                await Assert.ThrowsAsync<RouteValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteValidationException.Should().BeEquivalentTo(
+                expectedRouteValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteValidationException))),
+                        Times.Once);
+
+            this.routeBrokerMock.Verify(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
