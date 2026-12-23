@@ -41,6 +41,26 @@ namespace TerraMap.Core.Services.Orchestrations.Places
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     placeDependencyValidationException.InnerException as Xeption);
             }
+            catch (AddressDependencyException addressDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    addressDependencyException.InnerException as Xeption);
+            }
+            catch (AddressServiceException addressServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    addressServiceException.InnerException as Xeption);
+            }
+            catch (PlaceDependencyException placeDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    placeDependencyException.InnerException as Xeption);
+            }
+            catch (PlaceServiceException placeServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    placeServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<PlaceOrchestrationDependencyValidationException>
@@ -54,6 +74,19 @@ namespace TerraMap.Core.Services.Orchestrations.Places
             await this.loggingBroker.LogErrorAsync(placeOrchestrationDependencyValidationException);
 
             return placeOrchestrationDependencyValidationException;
+        }
+
+        private async ValueTask<PlaceOrchestrationDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var placeOrchestrationDependencyException =
+                new PlaceOrchestrationDependencyException(
+                    message: "Place orchestration dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(placeOrchestrationDependencyException);
+
+            return placeOrchestrationDependencyException;
         }
     }
 }
