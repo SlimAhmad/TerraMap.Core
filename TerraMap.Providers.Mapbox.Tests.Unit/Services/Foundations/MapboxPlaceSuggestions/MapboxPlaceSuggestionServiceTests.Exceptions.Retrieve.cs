@@ -213,5 +213,25 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaceS
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreatePlaceSuggestionRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.mapboxPlaceSuggestionService.RetrievePlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrievePlaceSuggestionsTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
