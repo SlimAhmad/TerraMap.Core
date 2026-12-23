@@ -27,6 +27,7 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteMatrixRequestOnRetrieve(routeMatrixRequest);
 
             RouteMatrixCapabilities routeMatrixCapabilities =

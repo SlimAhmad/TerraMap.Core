@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutRouteMatrixException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullRouteMatrixRequestException nullRouteMatrixRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullRouteMatrixRequestException);
