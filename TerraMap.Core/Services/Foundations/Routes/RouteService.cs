@@ -23,6 +23,10 @@ namespace TerraMap.Core.Services.Foundations.Routes
             this.loggingBroker = loggingBroker;
         }
 
+        public ValueTask<RouteCapabilities> RetrieveRouteCapabilitiesAsync(
+            CancellationToken cancellationToken = default) =>
+            throw new System.NotImplementedException();
+
         public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default) =>

@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.FleetPlans;
+using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Core.Models.Services.Foundations.FleetPlans.Exceptions;
 
@@ -31,8 +32,19 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
                 "A location in the world, a service duration of 0 or more " +
                     "and time windows that end after they start are required";
 
+            const string breakMessage =
+                "A duration of more than 0 that fits in the working hours is required, and time windows " +
+                    "that end after they start, with at least one in the working hours";
+
+            const string matrixMessage = "Value must be the position of a route matrix";
             DateTimeOffset someDate = DateTimeOffset.UnixEpoch;
             var emptyTimeWindow = new TimeWindow { Start = someDate, End = someDate };
+
+            var beforeWorkTimeWindow =
+                new TimeWindow { Start = someDate.AddDays(-2), End = someDate.AddDays(-1) };
+
+            var afterWorkTimeWindow =
+                new TimeWindow { Start = someDate.AddDays(2), End = someDate.AddDays(3) };
 
             return new TheoryData<Action<FleetPlanRequest>, string, string>
             {
@@ -62,6 +74,34 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
                     "Vehicles[0].WorkingHours",
                     hoursMessage
                 },
+                { request => request.Vehicles[0].Breaks = [null], "Vehicles[0].Breaks", breakMessage },
+                {
+                    request => request.Vehicles[0].Breaks = [new FleetBreak()],
+                    "Vehicles[0].Breaks",
+                    breakMessage
+                },
+                {
+                    request => request.Vehicles[0].Breaks = [CreateFleetBreak(hours: 100)],
+                    "Vehicles[0].Breaks",
+                    breakMessage
+                },
+                {
+                    request => request.Vehicles[0].Breaks = [CreateFleetBreak(hours: 1, emptyTimeWindow)],
+                    "Vehicles[0].Breaks",
+                    breakMessage
+                },
+                {
+                    request => request.Vehicles[0].Breaks = [CreateFleetBreak(hours: 1, beforeWorkTimeWindow)],
+                    "Vehicles[0].Breaks",
+                    breakMessage
+                },
+                {
+                    request => request.Vehicles[0].Breaks = [CreateFleetBreak(hours: 1, afterWorkTimeWindow)],
+                    "Vehicles[0].Breaks",
+                    breakMessage
+                },
+                { request => request.Vehicles[0].RouteMatrixIndex = 0, "Vehicles[0].RouteMatrixIndex", matrixMessage },
+                { request => request.Vehicles[0].RouteMatrixIndex = -1, "Vehicles[0].RouteMatrixIndex", matrixMessage },
                 { request => request.Vehicles[0].Capacities = null, "Vehicles[0].Capacities", loadMessage },
                 { request => request.Vehicles[0].Capacities[1] = -1, "Vehicles[0].Capacities", loadMessage },
                 { request => request.Vehicles[0].Skills = [""], "Vehicles[0].Skills", skillMessage },
@@ -107,6 +147,11 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
             bigFleetPlanRequest.Vehicles.Add(CreateRandomFleetVehicle());
             FleetPlanCapabilities smallCapabilities = CreateFleetPlanCapabilities();
             smallCapabilities.MaximumJobCount = 1;
+            FleetPlanRequest breakFleetPlanRequest = CreateRandomFleetPlanRequest();
+            breakFleetPlanRequest.Vehicles[0].Breaks = [CreateFleetBreak(hours: 1)];
+            FleetPlanRequest matrixFleetPlanRequest = CreateRandomFleetPlanRequest();
+            matrixFleetPlanRequest.Vehicles[0].RouteMatrixIndex = 0;
+            matrixFleetPlanRequest.RouteMatrices = [new RouteMatrix()];
 
             return new TheoryData<FleetPlanRequest, FleetPlanCapabilities, string>
             {
@@ -129,6 +174,16 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
                     bigFleetPlanRequest,
                     CreateFleetPlanCapabilities(),
                     "2 vehicles are not supported, the provider supports up to 1."
+                },
+                {
+                    breakFleetPlanRequest,
+                    CreateFleetPlanCapabilities(),
+                    "Breaks are not supported by the provider."
+                },
+                {
+                    matrixFleetPlanRequest,
+                    CreateFleetPlanCapabilities(),
+                    "Vehicle limits are not supported by the provider, because it can't use route matrices."
                 }
             };
         }
