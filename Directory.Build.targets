@@ -2,6 +2,7 @@
 
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>terramap-icon.png</PackageIcon>
     <GenerateSBOM>true</GenerateSBOM>
   </PropertyGroup>
 
@@ -11,6 +12,7 @@
 
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)Assets/terramap-icon.png" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
