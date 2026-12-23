@@ -39,6 +39,10 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutLocationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullLocationRequestException nullLocationRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullLocationRequestException);

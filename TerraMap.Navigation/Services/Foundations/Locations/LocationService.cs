@@ -27,6 +27,7 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateLocationRequestOnRetrieve(locationRequest);
 
             LocationCapabilities locationCapabilities =
