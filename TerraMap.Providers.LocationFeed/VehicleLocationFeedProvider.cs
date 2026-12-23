@@ -91,7 +91,7 @@ namespace TerraMap.Providers.LocationFeed
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return this.vehicleLocationFeedService.RemoveVehicleLocationByIdAsync(vehicleId, cancellationToken);
         }
 
         /// <inheritdoc />
