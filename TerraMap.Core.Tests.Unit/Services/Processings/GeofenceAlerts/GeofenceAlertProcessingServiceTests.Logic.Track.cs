@@ -53,5 +53,85 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
             VerifyTryModify(expectedGeofencePresence, noGeofencePresence, Times.Once());
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldTrackVehicleThatLeavesGeofenceAsync()
+        {
+            // given
+            VehicleLocation inputVehicleLocation = CreateRandomVehicleLocation();
+            Geofence leftGeofence = CreateAreaGeofence();
+
+            GeofenceAlertRequest inputGeofenceAlertRequest =
+                CreateGeofenceAlertRequest(inputVehicleLocation, leftGeofence);
+
+            GeofencePresence previousGeofencePresence =
+                CreatePreviousGeofencePresence(inputVehicleLocation, leftGeofence.Id);
+
+            GeofenceAlert expectedGeofenceAlert =
+                CreateGeofenceAlert(GeofenceAlertType.Left, leftGeofence, inputVehicleLocation);
+
+            GeofencePresence expectedGeofencePresence = CreateGeofencePresence(inputVehicleLocation);
+            SetupGeofencePresence(inputVehicleLocation.VehicleId, previousGeofencePresence);
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetDistanceToPolygonInMetersAsync(
+                    leftGeofence.Area,
+                    inputVehicleLocation.Location.Coordinate))
+                        .ReturnsAsync(inputGeofenceAlertRequest.LeaveMarginInMeters + 1);
+
+            // when
+            List<GeofenceAlert> actualGeofenceAlerts =
+                await this.geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    inputGeofenceAlertRequest,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualGeofenceAlerts.Should().BeEquivalentTo([expectedGeofenceAlert]);
+            VerifyRetrieve(inputVehicleLocation.VehicleId, Times.Once());
+
+            this.geometryBrokerMock.Verify(broker =>
+                broker.GetDistanceToPolygonInMetersAsync(
+                    leftGeofence.Area,
+                    inputVehicleLocation.Location.Coordinate),
+                        Times.Once);
+
+            VerifyTryModify(expectedGeofencePresence, previousGeofencePresence, Times.Once());
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldKeepVehicleInGeofenceWithinLeaveMarginAsync()
+        {
+            // given
+            VehicleLocation inputVehicleLocation = CreateRandomVehicleLocation();
+            Geofence geofence = CreateAreaGeofence();
+
+            GeofenceAlertRequest inputGeofenceAlertRequest =
+                CreateGeofenceAlertRequest(inputVehicleLocation, geofence);
+
+            GeofencePresence previousGeofencePresence =
+                CreatePreviousGeofencePresence(inputVehicleLocation, geofence.Id);
+
+            GeofencePresence expectedGeofencePresence =
+                CreateGeofencePresence(inputVehicleLocation, geofence.Id);
+
+            SetupGeofencePresence(inputVehicleLocation.VehicleId, previousGeofencePresence);
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetDistanceToPolygonInMetersAsync(
+                    geofence.Area,
+                    inputVehicleLocation.Location.Coordinate))
+                        .ReturnsAsync(inputGeofenceAlertRequest.LeaveMarginInMeters);
+
+            // when
+            List<GeofenceAlert> actualGeofenceAlerts =
+                await this.geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    inputGeofenceAlertRequest,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualGeofenceAlerts.Should().BeEmpty();
+            VerifyTryModify(expectedGeofencePresence, previousGeofencePresence, Times.Once());
+        }
     }
 }
