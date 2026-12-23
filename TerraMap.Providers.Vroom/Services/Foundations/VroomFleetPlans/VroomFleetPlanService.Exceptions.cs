@@ -3,9 +3,11 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Providers.Vroom.Models.Services.Foundations.VroomFleetPlans.Exceptions;
@@ -18,11 +20,26 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
         private delegate ValueTask<FleetPlan> ReturningFleetPlanFunction();
 
         private async ValueTask<FleetPlan> TryCatch(
-            ReturningFleetPlanFunction returningFleetPlanFunction)
+            ReturningFleetPlanFunction returningFleetPlanFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFleetPlanFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutVroomFleetPlanException =
+                    new TimeoutVroomFleetPlanException(
+                        message: "Failed VROOM fleet plan timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutVroomFleetPlanException);
             }
             catch (NullVroomFleetPlanRequestException nullVroomFleetPlanRequestException)
             {
@@ -35,10 +52,6 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             catch (RejectedVroomFleetPlanException rejectedVroomFleetPlanException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedVroomFleetPlanException);
-            }
-            catch (UnplannedVroomFleetPlanException unplannedVroomFleetPlanException)
-            {
-                throw await CreateAndLogDependencyExceptionAsync(unplannedVroomFleetPlanException);
             }
             catch (HttpRequestException httpRequestException)
                 when (httpRequestException.StatusCode is null
