@@ -8,7 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Core.Models.Clients.RouteMatrices.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.RouteMatrices.Exceptions;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.RouteMatrices
 {
@@ -29,13 +32,35 @@ namespace TerraMap.Core.Clients.RouteMatrices
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IRouteMatrixService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IRouteMatrixService routeMatrixService =
-                serviceScope.ServiceProvider.GetRequiredService<IRouteMatrixService>();
+                IRouteMatrixService routeMatrixService =
+                    serviceScope.ServiceProvider.GetRequiredService<IRouteMatrixService>();
 
-            return await returningFunction(routeMatrixService);
+                return await returningFunction(routeMatrixService);
+            }
+            catch (RouteMatrixValidationException routeMatrixValidationException)
+            {
+                throw CreateRouteMatrixClientValidationException(
+                    routeMatrixValidationException.InnerException as Xeption);
+            }
+            catch (RouteMatrixDependencyValidationException routeMatrixDependencyValidationException)
+            {
+                throw CreateRouteMatrixClientValidationException(
+                    routeMatrixDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static RouteMatrixClientValidationException CreateRouteMatrixClientValidationException(
+            Xeption innerException)
+        {
+            return new RouteMatrixClientValidationException(
+                message: "Route matrix client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
