@@ -12,6 +12,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Markers.Models.Cameras;
 using TerraMap.Markers.Models.Configurations;
+using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
 using TerraMap.Markers.Services.Orchestrations.Markers;
 
 namespace TerraMap.Markers.Clients.Markers
@@ -58,10 +59,10 @@ namespace TerraMap.Markers.Clients.Markers
             CancellationToken cancellationToken = default) =>
         TryCatchAsync(async () =>
         {
-            bool hasMovingMarkers =
+            MarkerFrame markerFrame =
                 await this.markerOrchestrationService.AddOrModifyMarkersAsync(markers, cancellationToken);
 
-            if (hasMovingMarkers && this.isMoving is false)
+            if (markerFrame.IsMoving && this.isMoving is false)
             {
                 this.isMoving = true;
                 this.movementTask = MoveMarkersAsync(this.movementCancellationTokenSource.Token);
@@ -130,7 +131,10 @@ namespace TerraMap.Markers.Clients.Markers
 
             try
             {
-                this.isMoving = await this.markerOrchestrationService.RefreshMarkersAsync(cancellationToken);
+                MarkerFrame markerFrame =
+                    await this.markerOrchestrationService.RefreshMarkersAsync(cancellationToken);
+
+                this.isMoving = markerFrame.IsMoving;
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

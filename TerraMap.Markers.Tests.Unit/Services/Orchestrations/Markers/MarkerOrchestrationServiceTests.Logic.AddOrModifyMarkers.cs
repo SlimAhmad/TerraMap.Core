@@ -27,12 +27,13 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                     .ReturnsAsync(markerFrame);
 
             // when
-            bool actualIsMoving = await this.markerOrchestrationService.AddOrModifyMarkersAsync(
+            MarkerFrame actualMarkerFrame = await this.markerOrchestrationService.AddOrModifyMarkersAsync(
                 inputMarkers,
                 TestContext.Current.CancellationToken);
 
             // then
-            actualIsMoving.Should().BeFalse();
+            actualMarkerFrame.Should().BeSameAs(markerFrame);
+            actualMarkerFrame.IsMoving.Should().BeFalse();
             VerifyIsAnimatedRead();
 
             this.markerMovementServiceMock.Verify(service =>
@@ -52,12 +53,12 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public async Task ShouldShowCurrentMarkersIfMapIsNotAnimatedAsync(bool expectedIsMoving)
+        public async Task ShouldShowCurrentMarkersIfMapIsNotAnimatedAsync(bool isMoving)
         {
             // given
             List<MarkerAnnotation> inputMarkers = [CreateRandomMarker()];
-            MarkerFrame markerFrame = CreateRandomMarkerFrame(expectedIsMoving);
-            MarkerFrame currentMarkerFrame = CreateRandomMarkerFrame(expectedIsMoving);
+            MarkerFrame markerFrame = CreateRandomMarkerFrame(isMoving);
+            MarkerFrame currentMarkerFrame = CreateRandomMarkerFrame(isMoving);
             SetupIsAnimated(isAnimated: false);
             SetupCurrentMarkerFrame(currentMarkerFrame);
 
@@ -66,12 +67,12 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                     .ReturnsAsync(markerFrame);
 
             // when
-            bool actualIsMoving = await this.markerOrchestrationService.AddOrModifyMarkersAsync(
+            MarkerFrame actualMarkerFrame = await this.markerOrchestrationService.AddOrModifyMarkersAsync(
                 inputMarkers,
                 TestContext.Current.CancellationToken);
 
             // then
-            actualIsMoving.Should().Be(expectedIsMoving);
+            actualMarkerFrame.Should().BeSameAs(currentMarkerFrame);
             VerifyIsAnimatedRead();
             VerifyCurrentMarkersAreShown(currentMarkerFrame);
 

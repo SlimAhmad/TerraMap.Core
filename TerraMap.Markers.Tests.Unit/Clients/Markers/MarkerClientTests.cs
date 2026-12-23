@@ -10,6 +10,7 @@ using Moq;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Configurations;
+using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
 using TerraMap.Markers.Models.Services.Orchestrations.Markers.Exceptions;
 using TerraMap.Markers.Services.Orchestrations.Markers;
 using Tynamix.ObjectFiller;
@@ -26,6 +27,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
         public MarkerClientTests()
         {
             this.markerOrchestrationServiceMock = new Mock<IMarkerOrchestrationService>();
+            SetupHasMovingMarkers(hasMovingMarkers: false);
             var markerConfiguration = new MarkerConfiguration();
             markerConfiguration.FramesPerSecond = 120;
 
@@ -63,7 +65,15 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
         {
             this.markerOrchestrationServiceMock.Setup(service =>
                 service.AddOrModifyMarkersAsync(It.IsAny<List<MarkerAnnotation>>(), It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(hasMovingMarkers);
+                    .ReturnsAsync(CreateMarkerFrame(hasMovingMarkers));
+        }
+
+        private static MarkerFrame CreateMarkerFrame(bool isMoving)
+        {
+            var markerFrame = new MarkerFrame();
+            markerFrame.IsMoving = isMoving;
+
+            return markerFrame;
         }
     }
 }

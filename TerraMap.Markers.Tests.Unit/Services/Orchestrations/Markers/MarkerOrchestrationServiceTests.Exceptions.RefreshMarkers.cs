@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
 using TerraMap.Markers.Models.Services.Orchestrations.Markers.Exceptions;
 using Xeptions;
 
@@ -24,7 +25,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
             var canceledToken = new CancellationToken(canceled: true);
 
             // when
-            ValueTask<bool> actualTask =
+            ValueTask<MarkerFrame> actualTask =
                 this.markerOrchestrationService.RefreshMarkersAsync(canceledToken);
 
             // then
@@ -54,7 +55,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                     innerException: timeoutMarkerOrchestrationException);
 
             // when
-            ValueTask<bool> actualTask =
+            ValueTask<MarkerFrame> actualTask =
                 this.markerOrchestrationService.RefreshMarkersAsync(TestContext.Current.CancellationToken);
 
             MarkerOrchestrationDependencyException actualMarkerOrchestrationDependencyException =
@@ -98,7 +99,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                     innerException: failedMarkerOrchestrationServiceException);
 
             // when
-            ValueTask<bool> actualTask =
+            ValueTask<MarkerFrame> actualTask =
                 this.markerOrchestrationService.RefreshMarkersAsync(TestContext.Current.CancellationToken);
 
             MarkerOrchestrationServiceException actualMarkerOrchestrationServiceException =
@@ -137,7 +138,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                     innerException: dependencyException.InnerException as Xeption);
 
             // when
-            ValueTask<bool> actualTask =
+            ValueTask<MarkerFrame> actualTask =
                 this.markerOrchestrationService.RefreshMarkersAsync(TestContext.Current.CancellationToken);
 
             MarkerOrchestrationDependencyValidationException actualMarkerOrchestrationDependencyValidationException =
@@ -176,7 +177,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
                     innerException: dependencyException.InnerException as Xeption);
 
             // when
-            ValueTask<bool> actualTask =
+            ValueTask<MarkerFrame> actualTask =
                 this.markerOrchestrationService.RefreshMarkersAsync(TestContext.Current.CancellationToken);
 
             MarkerOrchestrationDependencyException actualMarkerOrchestrationDependencyException =

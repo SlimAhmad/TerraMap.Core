@@ -14,18 +14,18 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public async Task ShouldRefreshMarkersAsync(bool expectedIsMoving)
+        public async Task ShouldRefreshMarkersAsync(bool isMoving)
         {
             // given
-            MarkerFrame currentMarkerFrame = CreateRandomMarkerFrame(expectedIsMoving);
+            MarkerFrame currentMarkerFrame = CreateRandomMarkerFrame(isMoving);
             SetupCurrentMarkerFrame(currentMarkerFrame);
 
             // when
-            bool actualIsMoving = await this.markerOrchestrationService.RefreshMarkersAsync(
+            MarkerFrame actualMarkerFrame = await this.markerOrchestrationService.RefreshMarkersAsync(
                 TestContext.Current.CancellationToken);
 
             // then
-            actualIsMoving.Should().Be(expectedIsMoving);
+            actualMarkerFrame.Should().BeSameAs(currentMarkerFrame);
             VerifyCurrentMarkersAreShown(currentMarkerFrame);
             VerifyNoOtherCalls();
         }
