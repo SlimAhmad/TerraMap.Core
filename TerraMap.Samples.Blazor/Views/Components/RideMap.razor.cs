@@ -39,6 +39,8 @@ namespace TerraMap.Samples.Blazor.Views.Components
         private MapCamera mapCamera;
         private string mapSourceId;
         private RideStage? rideStage;
+        private RidePosition waitingRidePosition;
+        private bool isShowingPositions;
         private bool isFollowing = true;
         private string status = "Waiting for the car";
 
@@ -129,7 +131,32 @@ namespace TerraMap.Samples.Blazor.Views.Components
         }
 
         private void OnPositionChanged(object sender, RidePosition ridePosition) =>
-            InvokeAsync(() => ShowPositionAsync(ridePosition));
+            InvokeAsync(() => ShowNewestPositionsAsync(ridePosition));
+
+        /// <summary>
+        /// Shows one position at a time. On a slow connection the map may need longer than the time to the
+        /// next position, and then only the newest one counts.
+        /// </summary>
+        private async Task ShowNewestPositionsAsync(RidePosition ridePosition)
+        {
+            this.waitingRidePosition = ridePosition;
+
+            if (this.isShowingPositions)
+            {
+                return;
+            }
+
+            this.isShowingPositions = true;
+
+            while (this.waitingRidePosition is not null)
+            {
+                RidePosition newestRidePosition = this.waitingRidePosition;
+                this.waitingRidePosition = null;
+                await ShowPositionAsync(newestRidePosition);
+            }
+
+            this.isShowingPositions = false;
+        }
 
         private async Task ShowPositionAsync(RidePosition ridePosition)
         {
@@ -142,18 +169,21 @@ namespace TerraMap.Samples.Blazor.Views.Components
 
             try
             {
-                if (this.rideStage is RideStage.Arrived)
+                bool isNewStage = ridePosition.Stage != this.rideStage;
+
+                if (isNewStage && ridePosition.Stage is RideStage.DriverOnTheWay)
                 {
                     // The next ride starts elsewhere, and the car must not glide there.
                     await this.markerClient.RemoveMarkerByIdAsync(CarId);
                 }
 
-                if (ridePosition.Stage != this.rideStage && ridePosition.Stage is not RideStage.Arrived)
+                await this.markerClient.AddOrModifyMarkersAsync([car]);
+
+                if (isNewStage && ridePosition.Stage is not RideStage.Arrived)
                 {
                     await this.markerClient.AddOrModifyRouteAsync(CreateRoute(ridePosition.Stage));
                 }
 
-                await this.markerClient.AddOrModifyMarkersAsync([car]);
                 ShowStage(ridePosition.Stage);
             }
             catch (Exception exception)
