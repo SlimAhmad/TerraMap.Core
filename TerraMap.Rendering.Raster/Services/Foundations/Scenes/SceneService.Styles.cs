@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,9 +24,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+        public async ValueTask<MapStyle> RetrieveStyleByTypeAsync(
             MapStyleType mapStyleType,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            List<MapStyle> mapStyles = await this.sceneBroker.SelectAllStylesAsync();
+
+            return mapStyles.Find(style => style.Type == mapStyleType);
+        }
     }
 }
