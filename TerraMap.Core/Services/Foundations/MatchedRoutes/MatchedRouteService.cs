@@ -33,6 +33,8 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             MatchedRouteCapabilities matchedRouteCapabilities =
                 await this.matchedRouteBroker.GetMatchedRouteCapabilitiesAsync(cancellationToken);
 
+            ValidateMatchedRouteRequestIsSupported(matchedRouteRequest, matchedRouteCapabilities);
+
             List<MatchedRoute> matchedRoutes =
                 await this.matchedRouteBroker.GetMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
 

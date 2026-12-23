@@ -30,6 +30,10 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMatchedRouteRequestException);
             }
+            catch (NotSupportedMatchedRouteException notSupportedMatchedRouteException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedMatchedRouteException);
+            }
         }
 
         private async ValueTask<MatchedRouteValidationException> CreateAndLogValidationExceptionAsync(

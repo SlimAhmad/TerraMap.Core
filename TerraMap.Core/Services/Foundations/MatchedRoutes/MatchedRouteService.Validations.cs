@@ -37,6 +37,30 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             }
         }
 
+        private static void ValidateMatchedRouteRequestIsSupported(
+            MatchedRouteRequest matchedRouteRequest,
+            MatchedRouteCapabilities matchedRouteCapabilities)
+        {
+            if (matchedRouteCapabilities is null)
+            {
+                throw new NotSupportedMatchedRouteException(
+                    message: "Matched routes are not supported, no matched route provider is registered.");
+            }
+
+            if (matchedRouteCapabilities.Profiles.Contains(matchedRouteRequest.Profile) is false)
+            {
+                throw new NotSupportedMatchedRouteException(
+                    message: $"Route profile {matchedRouteRequest.Profile} is not supported by the provider.");
+            }
+
+            if (matchedRouteRequest.Points.Count > matchedRouteCapabilities.MaximumPointCount)
+            {
+                throw new NotSupportedMatchedRouteException(
+                    message: $"{matchedRouteRequest.Points.Count} points are not supported, " +
+                        $"the provider supports up to {matchedRouteCapabilities.MaximumPointCount}.");
+            }
+        }
+
         private static dynamic IsInvalid(List<TracePoint> tracePoints) => new
         {
             Condition = tracePoints is null
