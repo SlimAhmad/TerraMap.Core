@@ -1,0 +1,41 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
+using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Brokers.PlaceSuggestions;
+
+namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
+{
+    internal partial class PlaceSuggestionService : IPlaceSuggestionService
+    {
+        private readonly IPlaceSuggestionBroker placeSuggestionBroker;
+        private readonly ILoggingBroker loggingBroker;
+
+        public PlaceSuggestionService(IPlaceSuggestionBroker placeSuggestionBroker, ILoggingBroker loggingBroker)
+        {
+            this.placeSuggestionBroker = placeSuggestionBroker;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+            PlaceSuggestionRequest placeSuggestionRequest,
+            CancellationToken cancellationToken = default)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public ValueTask<Place> RetrievePlaceAsync(
+            PlaceSuggestion placeSuggestion,
+            CancellationToken cancellationToken = default)
+        {
+            throw new System.NotImplementedException();
+        }
+    }
+}
