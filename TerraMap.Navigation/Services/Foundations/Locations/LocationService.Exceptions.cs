@@ -81,6 +81,16 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
 
                 throw await CreateAndLogDependencyExceptionAsync(failedLocationDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedLocationServiceException =
+                    new FailedLocationServiceException(
+                        message: "Failed location service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedLocationServiceException);
+            }
         }
 
         private async ValueTask<LocationValidationException> CreateAndLogValidationExceptionAsync(
@@ -120,6 +130,19 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             await this.loggingBroker.LogErrorAsync(locationDependencyException);
 
             return locationDependencyException;
+        }
+
+        private async ValueTask<LocationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var locationServiceException =
+                new LocationServiceException(
+                    message: "Location service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(locationServiceException);
+
+            return locationServiceException;
         }
     }
 }
