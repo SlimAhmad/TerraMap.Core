@@ -86,7 +86,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Tiles
 
             SetupTileResponse(
                 someTileCoordinate,
-                Response.Create().WithDelay(TimeSpan.FromSeconds(3)));
+                Response.Create().WithDelay(TimeSpan.FromSeconds(8)));
 
             // when
             ValueTask<Tile> retrieveTileTask = this.clientBroker.RetrieveTileAsync(
@@ -108,7 +108,7 @@ namespace TerraMap.Core.Tests.Acceptance.Clients.Tiles
 
             SetupTileResponse(
                 someTileCoordinate,
-                Response.Create().WithDelay(TimeSpan.FromSeconds(3)));
+                Response.Create().WithDelay(TimeSpan.FromSeconds(8)));
 
             using var cancellationTokenSource =
                 new CancellationTokenSource(TimeSpan.FromMilliseconds(100));

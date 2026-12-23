@@ -85,7 +85,7 @@ namespace TerraMap.Providers.Osrm.Tests.Acceptance.Clients.Routes
         public async Task ShouldThrowDependencyExceptionOnRetrieveIfServerIsTooSlowAsync()
         {
             // given
-            SetupResponse(Response.Create().WithDelay(TimeSpan.FromSeconds(3)));
+            SetupResponse(Response.Create().WithDelay(TimeSpan.FromSeconds(8)));
 
             // when
             ValueTask<List<Route>> retrieveRoutesTask =
