@@ -28,6 +28,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
 
             string coordinates = MapboxRouteMappings.MapToMapboxCoordinates(optimizedRouteRequest.Stops);
