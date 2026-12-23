@@ -1,0 +1,64 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Places;
+using TerraMap.Core.Models.Services.Orchestrations.Places.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
+{
+    public partial class PlaceOrchestrationServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrievePlacesIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+
+            var expectedPlaceOrchestrationDependencyValidationException =
+                new PlaceOrchestrationDependencyValidationException(
+                    message: "Place orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeOrchestrationService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationDependencyValidationException actualPlaceOrchestrationDependencyValidationException =
+                await Assert.ThrowsAsync<PlaceOrchestrationDependencyValidationException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationDependencyValidationException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationDependencyValidationException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}

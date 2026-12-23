@@ -12,6 +12,8 @@ using Moq;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Places;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.Addresses.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.Places.Exceptions;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Orchestrations.Places;
@@ -37,6 +39,19 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
                 addressService: this.addressServiceMock.Object,
                 placeService: this.placeServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new AddressValidationException(GetRandomString(), innerException),
+                new AddressDependencyValidationException(GetRandomString(), innerException),
+                new PlaceValidationException(GetRandomString(), innerException),
+                new PlaceDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
