@@ -45,6 +45,17 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Routes
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new RouteDependencyException(GetRandomString(), innerException),
+                new RouteServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
