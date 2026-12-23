@@ -38,6 +38,10 @@ namespace TerraMap.Core.Services.Processings.Locations
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutLocationProcessingException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (LocationValidationException locationValidationException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(

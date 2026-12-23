@@ -28,6 +28,8 @@ namespace TerraMap.Core.Services.Processings.Locations
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             Location location =
                 await this.locationService.RetrieveLocationAsync(locationRequest, cancellationToken);
 
