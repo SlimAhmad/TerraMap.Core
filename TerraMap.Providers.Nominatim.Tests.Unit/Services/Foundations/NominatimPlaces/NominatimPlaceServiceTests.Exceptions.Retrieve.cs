@@ -182,5 +182,62 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreatePlaceRequest();
+
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: true));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutNominatimPlaceException =
+                new TimeoutNominatimPlaceException(
+                    message: "Failed Nominatim place timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedNominatimPlaceDependencyException =
+                new NominatimPlaceDependencyException(
+                    message: "Nominatim place dependency error occurred, contact support.",
+                    innerException: timeoutNominatimPlaceException);
+
+            this.nominatimBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.nominatimPlaceService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            NominatimPlaceDependencyException actualNominatimPlaceDependencyException =
+                await Assert.ThrowsAsync<NominatimPlaceDependencyException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualNominatimPlaceDependencyException.Should().BeEquivalentTo(
+                expectedNominatimPlaceDependencyException);
+
+            this.nominatimBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNominatimPlaceDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
