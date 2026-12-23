@@ -29,6 +29,10 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidLocationRequestException);
             }
+            catch (NotSupportedLocationException notSupportedLocationException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(notSupportedLocationException);
+            }
         }
 
         private async ValueTask<LocationValidationException> CreateAndLogValidationExceptionAsync(

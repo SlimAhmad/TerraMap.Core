@@ -32,6 +32,8 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             LocationCapabilities locationCapabilities =
                 await this.locationBroker.GetLocationCapabilitiesAsync(cancellationToken);
 
+            ValidateLocationRequestIsSupported(locationRequest, locationCapabilities);
+
             Location location =
                 await this.locationBroker.GetLocationAsync(locationRequest, cancellationToken);
 
