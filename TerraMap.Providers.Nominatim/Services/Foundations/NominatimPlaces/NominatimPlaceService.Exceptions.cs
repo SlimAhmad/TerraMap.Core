@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimPlaces.Exceptions;
@@ -30,6 +32,18 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidNominatimPlaceRequestException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is HttpStatusCode.BadRequest
+                    or HttpStatusCode.UnprocessableEntity)
+            {
+                var rejectedNominatimPlaceException =
+                    new RejectedNominatimPlaceException(
+                        message: "Nominatim place request was rejected by the server, fix the errors and try again.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedNominatimPlaceException);
+            }
         }
 
         private async ValueTask<NominatimPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -43,6 +57,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
             await this.loggingBroker.LogErrorAsync(nominatimPlaceValidationException);
 
             return nominatimPlaceValidationException;
+        }
+
+        private async ValueTask<NominatimPlaceDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var nominatimPlaceDependencyValidationException =
+                new NominatimPlaceDependencyValidationException(
+                    message: "Nominatim place dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(nominatimPlaceDependencyValidationException);
+
+            return nominatimPlaceDependencyValidationException;
         }
     }
 }
