@@ -95,5 +95,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.VehicleLocations
 
             this.vehicleLocationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedVehicleLocationClientServiceException =
+                new VehicleLocationClientServiceException(
+                    message: "Vehicle location client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.vehicleLocationServiceMock.Setup(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationClient.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationClientServiceException actualVehicleLocationClientServiceException =
+                await Assert.ThrowsAsync<VehicleLocationClientServiceException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationClientServiceException.Should().BeEquivalentTo(
+                expectedVehicleLocationClientServiceException);
+
+            this.vehicleLocationServiceMock.Verify(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.vehicleLocationServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.vehicleLocationServiceMock.Setup(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationClient.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
