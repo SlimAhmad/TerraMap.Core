@@ -25,6 +25,18 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
                 (Rule: IsInvalid(navigationRequest.Waypoints), Parameter: nameof(NavigationRequest.Waypoints)));
         }
 
+        private static void ValidateNavigationSessionId(Guid navigationSessionId)
+        {
+            Validate(
+                (Rule: IsInvalid(navigationSessionId), Parameter: nameof(NavigationSession.Id)));
+        }
+
+        private static dynamic IsInvalid(Guid id) => new
+        {
+            Condition = id == Guid.Empty,
+            Message = "Id is required"
+        };
+
         private static dynamic IsInvalid(List<Coordinate> waypoints) => new
         {
             Condition = waypoints is null || waypoints.Count is 0 || waypoints.All(IsValid) is false,

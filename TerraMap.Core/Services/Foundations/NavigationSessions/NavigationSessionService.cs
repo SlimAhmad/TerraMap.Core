@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,6 +35,19 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
 
             return await this.navigationBroker.StartNavigationSessionAsync(
                 navigationRequest,
+                cancellationToken);
+        }, cancellationToken);
+
+        public ValueTask<NavigationProgress> RetrieveNavigationProgressAsync(
+            Guid navigationSessionId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNavigationSessionId(navigationSessionId);
+
+            return await this.navigationBroker.GetNavigationProgressAsync(
+                navigationSessionId,
                 cancellationToken);
         }, cancellationToken);
     }
