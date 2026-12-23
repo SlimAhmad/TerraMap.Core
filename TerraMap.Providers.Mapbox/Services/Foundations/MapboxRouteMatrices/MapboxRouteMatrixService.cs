@@ -29,6 +29,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRouteMatrices
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteMatrixRequestOnRetrieve(routeMatrixRequest);
 
             int originCount = routeMatrixRequest.Origins.Count;
