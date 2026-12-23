@@ -25,7 +25,7 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
             FleetPlan returnedValue = new Filler<FleetPlan>().WithDates().Create();
             FleetPlan expectedValue = returnedValue.DeepClone();
 
-            this.fleetPlanServiceMock.Setup(service =>
+            this.fleetPlanOrchestrationServiceMock.Setup(service =>
                 service.RetrieveFleetPlanAsync(inputFleetPlanRequest, cancellationToken))
                     .ReturnsAsync(returnedValue);
 
@@ -36,11 +36,11 @@ namespace TerraMap.Core.Tests.Unit.Clients.FleetPlans
             // then
             actualValue.Should().BeEquivalentTo(expectedValue);
 
-            this.fleetPlanServiceMock.Verify(service =>
+            this.fleetPlanOrchestrationServiceMock.Verify(service =>
                 service.RetrieveFleetPlanAsync(inputFleetPlanRequest, cancellationToken),
                     Times.Once);
 
-            this.fleetPlanServiceMock.VerifyNoOtherCalls();
+            this.fleetPlanOrchestrationServiceMock.VerifyNoOtherCalls();
         }
     }
 }
