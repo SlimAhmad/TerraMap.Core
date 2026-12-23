@@ -64,7 +64,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             return new MapCamera
             {
                 Center = CreateRandomCoordinate(),
-                Zoom = GetRandomNumber()
+                Zoom = GetRandomNumber(),
+                Bearing = GetRandomNumber()
             };
         }
 

@@ -83,7 +83,7 @@ namespace TerraMap.Rendering.Raster
                 MapLayerType.Symbol
             ],
 
-            IsBearingSupported = false,
+            IsBearingSupported = true,
             IsPitchSupported = false,
             IsClusteringSupported = false,
             IsCameraAnimationSupported = false

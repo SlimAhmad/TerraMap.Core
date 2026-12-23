@@ -94,10 +94,10 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
             MapState mapState = CreateMapState(latitude: 0, longitude, zoom);
 
             // when
-            double[] actualOffsets = ScreenProjection.GetWorldOffsets(mapState);
+            ScreenPoint[] actualOffsets = ScreenProjection.GetWorldOffsets(mapState);
 
             // then
-            actualOffsets.Should().Equal(expectedOffsets);
+            actualOffsets.Should().Equal(expectedOffsets.Select(offset => new ScreenPoint(X: offset, Y: 0)));
         }
 
         [Fact]
@@ -217,14 +217,128 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Geometries
             screenPoint.Y.Should().BeApproximately(120, Precision);
         }
 
-        private static MapState CreateMapState(double latitude, double longitude, double zoom)
+        [Theory]
+        [InlineData(90, -100, 0)]
+        [InlineData(180, 0, 100)]
+        [InlineData(270, 100, 0)]
+        public void ShouldTurnMapAgainstBearing(double bearing, double expectedDeltaX, double expectedDeltaY)
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 10, longitude: 20, zoom: 6);
+            Coordinate northCoordinate = ScreenProjection.GetCoordinate(mapState, new ScreenPoint(X: 400, Y: 200));
+            mapState.Camera.Bearing = bearing;
+
+            // when
+            ScreenPoint[] screenPoints = ScreenProjection.GetScreenPoints(mapState, [northCoordinate]);
+
+            // then
+            screenPoints.Single().X.Should().BeApproximately(400 + expectedDeltaX, Precision);
+            screenPoints.Single().Y.Should().BeApproximately(300 + expectedDeltaY, Precision);
+        }
+
+        [Fact]
+        public void ShouldGetCoordinateThatProjectsBackToSamePointOfTurnedMap()
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 51.5, longitude: -0.1, zoom: 9.6, bearing: 33);
+
+            // when
+            Coordinate coordinate = ScreenProjection.GetCoordinate(mapState, new ScreenPoint(X: 123.4, Y: 567.8));
+            ScreenPoint[] screenPoints = ScreenProjection.GetScreenPoints(mapState, [coordinate]);
+
+            // then
+            screenPoints.Single().X.Should().BeApproximately(123.4, Precision);
+            screenPoints.Single().Y.Should().BeApproximately(567.8, Precision);
+        }
+
+        [Fact]
+        public void ShouldGetOffsetOfEveryWorldOnTurnedScreen()
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 0, longitude: 180, zoom: 5, bearing: 90);
+
+            // when
+            ScreenPoint[] worldOffsets = ScreenProjection.GetWorldOffsets(mapState);
+
+            // then
+            worldOffsets.Should().HaveCount(2);
+            worldOffsets[0].Should().Be(new ScreenPoint(X: 0, Y: 0));
+            worldOffsets[1].X.Should().BeApproximately(0, Precision);
+            worldOffsets[1].Y.Should().BeApproximately(-8192, Precision);
+        }
+
+        [Fact]
+        public void ShouldGetOnlyTilesThatTurnedViewportShows()
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 0, longitude: 0, zoom: 5, bearing: 45);
+
+            // The corners of the screen, and two corners of the box around it, on the map with north up.
+            ScreenPoint[] shownPoints = [new(329, -194), new(894, 371), new(471, 794), new(-94, 229)];
+            ScreenPoint[] hiddenPoints = [new(894, -194), new(-94, 794)];
+
+            // when
+            List<VisibleTile> visibleTiles = ScreenProjection.GetVisibleTiles(mapState, CreateTileCapabilities());
+
+            // then
+            shownPoints.Should().OnlyContain(point => visibleTiles.Exists(tile => IsInTile(tile, point)));
+            hiddenPoints.Should().OnlyContain(point => !visibleTiles.Exists(tile => IsInTile(tile, point)));
+        }
+
+        [Fact]
+        public void ShouldMoveTurnedMapWithPan()
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 10, longitude: 20, zoom: 6, bearing: 70);
+            Coordinate trackedCoordinate = mapState.Camera.Center;
+
+            // when
+            mapState.Camera.Center = ScreenProjection.GetPannedCenter(mapState, deltaX: 30, deltaY: -50);
+
+            // then
+            ScreenPoint screenPoint = ScreenProjection.GetScreenPoints(mapState, [trackedCoordinate]).Single();
+            screenPoint.X.Should().BeApproximately(430, Precision);
+            screenPoint.Y.Should().BeApproximately(250, Precision);
+        }
+
+        [Fact]
+        public void ShouldKeepCoordinateUnderPointWhenZoomingTurnedMap()
+        {
+            // given
+            MapState mapState = CreateMapState(latitude: 10, longitude: 20, zoom: 6, bearing: 70);
+            var inputPoint = new ScreenPoint(X: 650, Y: 120);
+            Coordinate trackedCoordinate = ScreenProjection.GetCoordinate(mapState, inputPoint);
+
+            // when
+            Coordinate center = ScreenProjection.GetZoomedCenter(mapState, inputPoint, zoom: 7.5);
+
+            // then
+            mapState.Camera.Center = center;
+            mapState.Camera.Zoom = 7.5;
+            ScreenPoint screenPoint = ScreenProjection.GetScreenPoints(mapState, [trackedCoordinate]).Single();
+            screenPoint.X.Should().BeApproximately(650, Precision);
+            screenPoint.Y.Should().BeApproximately(120, Precision);
+        }
+
+        private static bool IsInTile(VisibleTile visibleTile, ScreenPoint screenPoint)
+        {
+            return screenPoint.X >= visibleTile.Left && screenPoint.X < visibleTile.Left + visibleTile.Size
+                && screenPoint.Y >= visibleTile.Top && screenPoint.Y < visibleTile.Top + visibleTile.Size;
+        }
+
+        private static MapState CreateMapState(
+            double latitude,
+            double longitude,
+            double zoom,
+            double bearing = 0)
         {
             return new MapState
             {
                 Camera = new MapCamera
                 {
                     Center = new Coordinate { Latitude = latitude, Longitude = longitude },
-                    Zoom = zoom
+                    Zoom = zoom,
+                    Bearing = bearing
                 },
                 Viewport = new MapViewport { Width = 800, Height = 600, PixelRatio = 1 }
             };

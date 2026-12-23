@@ -104,7 +104,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             ValidateMapStateExists(mapState);
             Coordinate center = await this.geometryBroker.GetPannedCenterAsync(mapState, deltaX, deltaY);
 
-            return await UpdateCameraAsync(mapState, CreateCamera(center, mapState.Camera.Zoom));
+            return await UpdateCameraAsync(mapState, CreateCamera(center, mapState.Camera.Zoom, mapState.Camera.Bearing));
         },
         cancellationToken);
 
@@ -126,7 +126,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             double zoom = ConstrainZoom(mapState.Camera.Zoom + zoomDelta, mapState.Constraints);
             Coordinate center = await this.geometryBroker.GetZoomedCenterAsync(mapState, screenPoint, zoom);
 
-            return await UpdateCameraAsync(mapState, CreateCamera(center, zoom));
+            return await UpdateCameraAsync(mapState, CreateCamera(center, zoom, mapState.Camera.Bearing));
         },
         cancellationToken);
 
@@ -301,7 +301,10 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                     max: bounds?.East ?? 180)
             };
 
-            return CreateCamera(center, ConstrainZoom(mapCamera.Zoom, cameraConstraints));
+            return CreateCamera(
+                center,
+                zoom: ConstrainZoom(mapCamera.Zoom, cameraConstraints),
+                bearing: (mapCamera.Bearing % 360 + 360) % 360);
         }
 
         private static double ConstrainZoom(double zoom, CameraConstraints cameraConstraints)
@@ -312,12 +315,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                 max: cameraConstraints?.MaximumZoom ?? DefaultMaximumZoom);
         }
 
-        private static MapCamera CreateCamera(Coordinate center, double zoom)
+        private static MapCamera CreateCamera(Coordinate center, double zoom, double bearing)
         {
             return new MapCamera
             {
                 Center = center,
-                Zoom = zoom
+                Zoom = zoom,
+                Bearing = bearing
             };
         }
     }

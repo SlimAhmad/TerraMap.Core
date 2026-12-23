@@ -45,7 +45,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
                 Camera = new MapCamera
                 {
                     Center = new Coordinate { Latitude = 20, Longitude = 30 },
-                    Zoom = 20
+                    Zoom = 20,
+                    Bearing = inputMapState.Camera.Bearing
                 },
                 Padding = inputMapState.Padding,
                 Viewport = inputMapState.Viewport,

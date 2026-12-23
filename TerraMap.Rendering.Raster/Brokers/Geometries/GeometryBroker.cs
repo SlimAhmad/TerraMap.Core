@@ -26,7 +26,10 @@ namespace TerraMap.Rendering.Raster.Brokers.Geometries
         public async ValueTask<Coordinate> GetCoordinateAsync(MapState mapState, ScreenPoint screenPoint) =>
             ScreenProjection.GetCoordinate(mapState, screenPoint);
 
-        public async ValueTask<double[]> GetWorldOffsetsAsync(MapState mapState) =>
+        public async ValueTask<ScreenPoint> GetAnchorAsync(MapState mapState) =>
+            ScreenProjection.GetAnchor(mapState);
+
+        public async ValueTask<ScreenPoint[]> GetWorldOffsetsAsync(MapState mapState) =>
             ScreenProjection.GetWorldOffsets(mapState);
 
         public async ValueTask<List<VisibleTile>> GetVisibleTilesAsync(
