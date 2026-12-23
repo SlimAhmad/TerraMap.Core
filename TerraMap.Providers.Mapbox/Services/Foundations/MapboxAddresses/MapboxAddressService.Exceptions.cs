@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxAddresses.Exceptions;
@@ -51,6 +52,28 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedMapboxAddressDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxAddressDependencyException =
+                    new FailedMapboxAddressDependencyException(
+                        message: "Failed Mapbox address dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxAddressDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxAddressDependencyException =
+                    new FailedMapboxAddressDependencyException(
+                        message: "Failed Mapbox address dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxAddressDependencyException);
+            }
         }
 
         private async ValueTask<MapboxAddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxAddressDependencyException);
+
+            return mapboxAddressDependencyException;
+        }
+
+        private async ValueTask<MapboxAddressDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxAddressDependencyException =
+                new MapboxAddressDependencyException(
+                    message: "Mapbox address dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxAddressDependencyException);
 
             return mapboxAddressDependencyException;
         }
