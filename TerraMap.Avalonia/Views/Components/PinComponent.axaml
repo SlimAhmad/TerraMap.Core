@@ -1,0 +1,20 @@
+<bases:OverlayBase
+    x:Class="TerraMap.Avalonia.Views.Components.PinComponent"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:bases="using:TerraMap.Avalonia.Views.Bases">
+    <bases:OverlayBase.Styles>
+        <StyleInclude Source="avares://TerraMap.Avalonia/Views/Components/PinComponentStyles.axaml" />
+    </bases:OverlayBase.Styles>
+    <bases:OverlayBase.Child>
+        <Border x:Name="Pin" Classes="map-pin">
+            <Panel>
+                <Canvas x:Name="DefaultPin" Classes="map-pin-default">
+                    <Path x:Name="Shape" Classes="map-pin-shape" />
+                    <Ellipse Classes="map-pin-dot" />
+                </Canvas>
+                <Decorator x:Name="CustomPin" />
+            </Panel>
+        </Border>
+    </bases:OverlayBase.Child>
+</bases:OverlayBase>
