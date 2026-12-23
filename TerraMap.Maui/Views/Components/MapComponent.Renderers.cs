@@ -88,7 +88,7 @@ namespace TerraMap.Maui.Views.Components
 
         private void ReportFailure(Exception exception)
         {
-            this.isConnectionMissing = exception is IMapRendererConnectionException;
+            Error.Text = exception is IMapRendererConnectionException ? ConnectionErrorText : ErrorText;
 
             if (State is ComponentState.Loading)
             {

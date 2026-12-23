@@ -81,8 +81,6 @@ namespace TerraMap.Maui.Views.Components
             BindableProperty.Create(nameof(MapDescription), typeof(string), typeof(MapComponent),
                 defaultValue: "Map");
 
-        private bool isConnectionMissing;
-
         public MapComponent()
         {
             InitializeComponent();
@@ -198,7 +196,6 @@ namespace TerraMap.Maui.Views.Components
             Loading.IsVisible = state is ComponentState.Loading;
             Loading.IsRunning = state is ComponentState.Loading;
             Error.IsVisible = state is ComponentState.Error;
-            Error.Text = this.isConnectionMissing ? ConnectionErrorText : ErrorText;
 
             // A native map that couldn't start is a black area, which would cover or hide the error.
             MapHost.IsVisible = state is not ComponentState.Error || MapHost.Content is not NativeMapBase;
