@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,11 +23,17 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Address>> RetrieveAddressesAsync(
+        public async ValueTask<List<Address>> RetrieveAddressesAsync(
             AddressRequest addressRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            AddressCapabilities addressCapabilities =
+                await this.addressBroker.GetAddressCapabilitiesAsync(cancellationToken);
+
+            List<Address> addresses =
+                await this.addressBroker.GetAddressesAsync(addressRequest, cancellationToken);
+
+            return addresses;
         }
     }
 }
