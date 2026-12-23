@@ -109,5 +109,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Geofences
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveByLocationIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            List<Geofence> someGeofences = CreateRandomGeofences();
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutGeofenceProcessingException =
+                new TimeoutGeofenceProcessingException(
+                    message: "Failed geofence processing timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedGeofenceProcessingDependencyException =
+                new GeofenceProcessingDependencyException(
+                    message: "Geofence processing dependency error occurred, contact support.",
+                    innerException: timeoutGeofenceProcessingException);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceProcessingService.RetrieveGeofencesByLocationAsync(
+                    someGeofences,
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceProcessingDependencyException actualGeofenceProcessingDependencyException =
+                await Assert.ThrowsAsync<GeofenceProcessingDependencyException>(
+                    retrieveGeofencesByLocationTask.AsTask);
+
+            // then
+            actualGeofenceProcessingDependencyException.Should().BeEquivalentTo(
+                expectedGeofenceProcessingDependencyException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedGeofenceProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
