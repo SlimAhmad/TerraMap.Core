@@ -120,6 +120,8 @@ namespace TerraMap.Providers.Vroom
                 Profiles = [.. vroomConfiguration.ProfileNames.Keys],
                 MaximumVehicleCount = vroomConfiguration.MaximumVehicleCount,
                 MaximumJobCount = vroomConfiguration.MaximumJobCount,
+                IsBreaksSupported = true,
+                IsRouteMatricesSupported = true,
                 Attribution = vroomConfiguration.Attribution
             };
         }
