@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using TerraMap.Core.Models.Services.Foundations.GeofencePresences;
 using TerraMap.Core.Models.Services.Foundations.GeofencePresences.Exceptions;
 
 namespace TerraMap.Core.Services.Foundations.GeofencePresences
@@ -11,6 +12,19 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
     {
         private static void ValidateVehicleId(string vehicleId) =>
             Validate((Rule: IsInvalid(vehicleId), Parameter: nameof(vehicleId)));
+
+        private static void ValidateGeofencePresence(GeofencePresence geofencePresence)
+        {
+            ValidateGeofencePresenceIsNotNull(geofencePresence);
+        }
+
+        private static void ValidateGeofencePresenceIsNotNull(GeofencePresence geofencePresence)
+        {
+            if (geofencePresence is null)
+            {
+                throw new NullGeofencePresenceException(message: "Geofence presence is null.");
+            }
+        }
 
         private static dynamic IsInvalid(string text) => new
         {
