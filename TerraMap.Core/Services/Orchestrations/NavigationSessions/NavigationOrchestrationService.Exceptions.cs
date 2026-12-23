@@ -40,6 +40,10 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutNavigationOrchestrationException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullNavigationOrchestrationException nullNavigationOrchestrationException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullNavigationOrchestrationException);

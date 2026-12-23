@@ -41,6 +41,7 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateNavigationRequest(navigationRequest);
 
             Location location =
