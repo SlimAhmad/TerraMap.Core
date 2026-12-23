@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRoutes.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxRouteException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxRouteDependencyException =
+                    new FailedMapboxRouteDependencyException(
+                        message: "Failed Mapbox route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxRouteDependencyException);
+            }
         }
 
         private async ValueTask<MapboxRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             await this.loggingBroker.LogErrorAsync(mapboxRouteDependencyValidationException);
 
             return mapboxRouteDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxRouteDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxRouteDependencyException =
+                new MapboxRouteDependencyException(
+                    message: "Mapbox route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxRouteDependencyException);
+
+            return mapboxRouteDependencyException;
         }
     }
 }
