@@ -45,6 +45,7 @@
     <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
     <ProjectReference Include="..\TerraMap.Navigation\TerraMap.Navigation.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.LocationFeed\TerraMap.Providers.LocationFeed.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Mapbox.Android\TerraMap.Providers.Mapbox.Android.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Nominatim\TerraMap.Providers.Nominatim.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />

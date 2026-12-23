@@ -115,6 +115,11 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <TextBlock
+                        x:Name="SearchCredit"
+                        FontSize="12"
+                        Foreground="#5F5F5F"
+                        IsVisible="False" />
                 </StackPanel>
             </Grid>
         </Border>

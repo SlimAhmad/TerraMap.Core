@@ -131,8 +131,10 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 await UseLocationAsync(CreateSimulatedLocation(StartCoordinate));
             }
 
-            NavigationSession trip =
-                await this.navigationBroker.StartTripAsync(this.destination.Coordinate, cancellationToken);
+            NavigationSession trip = await this.navigationBroker.StartTripAsync(
+                this.destination.Coordinate,
+                this.isSimulated,
+                cancellationToken);
 
             using var drivingCancellationTokenSource =
                 CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

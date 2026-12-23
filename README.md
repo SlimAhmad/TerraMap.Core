@@ -90,7 +90,7 @@ dotnet workload install maui-android
 dotnet build TerraMap.Samples.Maui --target:Run
 ```
 
-Its **Navigation** tab guides you with your phone's GPS and voice: search for a place or tap the map, and press Start. Switch on **Simulate the drive** to try it without moving. A trip that starts at another place than your location is always simulated. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out.
+Its **Navigation** tab guides you with your phone's GPS and voice: search for a place or tap the map, and press Start. Switch on **Simulate the drive** to try it without moving. A trip that starts at another place than your location is always simulated. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out. With a [Mapbox token](#show-a-mapbox-map-on-android), they come from Mapbox instead. That part hasn't run on a device yet.
 
 The sample runs on an Android emulator, but hasn't been tried on a phone yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
 
@@ -172,7 +172,7 @@ await renderer.InitializeAsync(mapState);
 - Keep the bottom left corner of the map free. Mapbox shows its logo and an info button there, and its terms require them to stay visible. In Avalonia, they also show above your controls.
 - TerraMap turns off the scale bar and the compass of the SDK, because they would lie over your controls. To show the scale bar, set `ScaleBarUtils.GetScaleBar((MapView)renderer.View).Enabled` to true.
 - In Avalonia, the map lies under everything that Avalonia draws. Other Android views with a surface of their own, such as a video player, then also lie under Avalonia on that screen.
-- [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. The token becomes part of the app.
+- [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. Search, routes and navigation then use Mapbox's SDKs too, with suggestions while you type. The token becomes part of the app.
 - It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
 - It runs in both samples on an Android emulator, but hasn't been tried on a phone yet.

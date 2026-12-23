@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Samples.Avalonia.Models.Trips;
 
@@ -28,14 +29,36 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             this.start?.Coordinate ?? this.deviceLocation?.Coordinate;
 
         /// <summary>
+        /// Gets whether the page may search while the user types.
+        /// </summary>
+        public bool AreSuggestionsSupported => this.placeBroker.AreSuggestionsSupported;
+
+        /// <summary>
+        /// Gets the credit to show with the found places, or null if there is none.
+        /// </summary>
+        public string SearchCredit => this.placeBroker.Credit;
+
+        /// <summary>
         /// Finds places by name or address, the ones near the start first. Nominatim's policy asks apps
-        /// not to repeat a search, so the results are kept while the page is open.
+        /// not to repeat a search, so its results are kept while the page is open. Mapbox's terms forbid
+        /// keeping suggestions.
         /// </summary>
         public async ValueTask<List<TripPlace>> FindPlacesAsync(
             string text,
             CancellationToken cancellationToken)
         {
             string query = text.Trim();
+
+            if (AreSuggestionsSupported)
+            {
+                List<PlaceSuggestion> placeSuggestions =
+                    await this.placeBroker.GetPlaceSuggestionsAsync(
+                        query,
+                        center: StartCoordinate,
+                        cancellationToken);
+
+                return placeSuggestions.Select(CreateTripPlace).ToList();
+            }
 
             if (this.foundPlaces.TryGetValue(query, out List<TripPlace> knownPlaces))
             {
@@ -56,7 +79,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             if (Trip.IsRunning is false)
             {
-                this.start = tripPlace;
+                this.start = await LocateAsync(tripPlace);
                 await PreviewTripAsync();
             }
         }
@@ -65,9 +88,28 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             if (Trip.IsRunning is false)
             {
-                this.destination = tripPlace;
+                this.destination = await LocateAsync(tripPlace);
                 await PreviewTripAsync();
             }
+        }
+
+        // A suggestion has a name only. Mapbox tells where the place is once the user picks it.
+        private async ValueTask<TripPlace> LocateAsync(TripPlace tripPlace)
+        {
+            if (tripPlace?.Suggestion is null)
+            {
+                return tripPlace;
+            }
+
+            Place place =
+                await this.placeBroker.GetPlaceAsync(tripPlace.Suggestion, CancellationToken.None);
+
+            return new TripPlace
+            {
+                Name = tripPlace.Name,
+                Detail = tripPlace.Detail,
+                Coordinate = place.Coordinate
+            };
         }
 
         private async ValueTask PreviewTripAsync()
@@ -156,6 +198,16 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
             await ShowRouteAsync(route.Path.Coordinates);
             await ShowWholeRouteAsync(route.Path.Coordinates);
+        }
+
+        private static TripPlace CreateTripPlace(PlaceSuggestion placeSuggestion)
+        {
+            return new TripPlace
+            {
+                Name = placeSuggestion.Name,
+                Detail = placeSuggestion.Description,
+                Suggestion = placeSuggestion
+            };
         }
 
         private static TripPlace CreateTripPlace(Place place)

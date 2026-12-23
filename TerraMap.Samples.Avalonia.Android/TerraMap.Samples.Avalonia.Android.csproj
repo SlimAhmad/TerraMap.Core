@@ -34,6 +34,7 @@
     <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\TripPage.axaml.cs" Link="Views\Pages\TripPage.axaml.cs" />
     <Compile Include="..\TerraMap.Samples.Avalonia\Views\Pages\TripPage.Searches.cs" Link="Views\Pages\TripPage.Searches.cs" />
     <Compile Include="..\TerraMap.Samples.Maui\Brokers\Locations\PhoneLocationBroker.cs" Link="Brokers\Locations\PhoneLocationBroker.cs" />
+    <Compile Include="..\TerraMap.Samples.Maui\Brokers\Mapboxes\MapboxBroker.cs" Link="Brokers\Mapboxes\MapboxBroker.cs" />
     <Compile Include="..\TerraMap.Samples.Maui\Brokers\Voices\PhoneVoiceBroker.cs" Link="Brokers\Voices\PhoneVoiceBroker.cs" />
   </ItemGroup>
 
@@ -50,6 +51,7 @@
     <ProjectReference Include="..\TerraMap.Markers\TerraMap.Markers.csproj" />
     <ProjectReference Include="..\TerraMap.Navigation\TerraMap.Navigation.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.LocationFeed\TerraMap.Providers.LocationFeed.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Mapbox.Android\TerraMap.Providers.Mapbox.Android.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Nominatim\TerraMap.Providers.Nominatim.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />

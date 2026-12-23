@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.PlaceSuggestions;
 
 namespace TerraMap.Samples.Avalonia.Models.Trips
 {
@@ -15,5 +16,10 @@ namespace TerraMap.Samples.Avalonia.Models.Trips
         public string Name { get; set; }
         public string Detail { get; set; }
         public Coordinate Coordinate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the suggestion that knows where the place is, or null if the coordinate is known.
+        /// </summary>
+        public PlaceSuggestion Suggestion { get; set; }
     }
 }
