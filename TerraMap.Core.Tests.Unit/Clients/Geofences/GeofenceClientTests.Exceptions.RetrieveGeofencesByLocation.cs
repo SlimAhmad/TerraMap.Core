@@ -101,5 +101,70 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
 
             this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveByLocationIfServiceErrorOccursAsync()
+        {
+            // given
+            List<Geofence> someGeofences = [new Filler<Geofence>().Create()];
+            LocationRequest someLocationRequest = new Filler<LocationRequest>().WithDates().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedGeofenceClientServiceException =
+                new GeofenceClientServiceException(
+                    message: "Geofence client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.geofenceProcessingServiceMock.Setup(service =>
+                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceClient.RetrieveGeofencesByLocationAsync(
+                    someGeofences, someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            GeofenceClientServiceException actualGeofenceClientServiceException =
+                await Assert.ThrowsAsync<GeofenceClientServiceException>(
+                    retrieveGeofencesByLocationTask.AsTask);
+
+            // then
+            actualGeofenceClientServiceException.Should().BeEquivalentTo(
+                expectedGeofenceClientServiceException);
+
+            this.geofenceProcessingServiceMock.Verify(service =>
+                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.geofenceProcessingServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveByLocationAsync()
+        {
+            // given
+            List<Geofence> someGeofences = [new Filler<Geofence>().Create()];
+            LocationRequest someLocationRequest = new Filler<LocationRequest>().WithDates().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.geofenceProcessingServiceMock.Setup(service =>
+                service.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Geofence>> retrieveGeofencesByLocationTask =
+                this.geofenceClient.RetrieveGeofencesByLocationAsync(someGeofences, someLocationRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveGeofencesByLocationTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
