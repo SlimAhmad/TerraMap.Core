@@ -38,6 +38,10 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutLocationFeedException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullLocationFeedException nullLocationFeedException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullLocationFeedException);

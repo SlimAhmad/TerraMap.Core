@@ -30,6 +30,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateLocationOnAdd(location);
 
 
