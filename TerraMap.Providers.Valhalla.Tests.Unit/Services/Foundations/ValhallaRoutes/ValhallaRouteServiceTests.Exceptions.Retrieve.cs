@@ -255,5 +255,57 @@ namespace TerraMap.Providers.Valhalla.Tests.Unit.Services.Foundations.ValhallaRo
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedValhallaRouteServiceException =
+                new FailedValhallaRouteServiceException(
+                    message: "Failed Valhalla route service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedValhallaRouteServiceException =
+                new ValhallaRouteServiceException(
+                    message: "Valhalla route service error occurred, contact support.",
+                    innerException: failedValhallaRouteServiceException);
+
+            this.valhallaBrokerMock.Setup(broker =>
+                broker.PostRouteRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.valhallaRouteService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            ValhallaRouteServiceException actualValhallaRouteServiceException =
+                await Assert.ThrowsAsync<ValhallaRouteServiceException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualValhallaRouteServiceException.Should().BeEquivalentTo(
+                expectedValhallaRouteServiceException);
+
+            this.valhallaBrokerMock.Verify(broker =>
+                broker.PostRouteRequestAsync(
+                    It.IsAny<ValhallaRouteRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedValhallaRouteServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
