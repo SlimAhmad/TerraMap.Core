@@ -24,7 +24,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             var expectedMapCamera = new MapCamera
             {
                 Center = inputMapCamera.Center,
-                Zoom = inputMapCamera.Zoom
+                Zoom = inputMapCamera.Zoom,
+                Bearing = inputMapCamera.Bearing
             };
 
             var expectedMapState = new MapState
@@ -66,7 +67,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
                     Latitude = 85.0511287798066,
                     Longitude = inputMapCamera.Center.Longitude
                 },
-                Zoom = 22
+                Zoom = 22,
+                Bearing = inputMapCamera.Bearing
             };
 
             // when
@@ -77,6 +79,27 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
 
             // then
             actualMapCamera.Should().BeEquivalentTo(expectedMapCamera);
+        }
+
+        [Theory]
+        [InlineData(-30, 330)]
+        [InlineData(360, 0)]
+        [InlineData(765, 45)]
+        public async Task ShouldModifyCameraWithBearingWithinOneTurnAsync(double inputBearing, double expectedBearing)
+        {
+            // given
+            SetupMapState(CreateRandomMapState());
+            MapCamera inputMapCamera = CreateRandomMapCamera();
+            inputMapCamera.Bearing = inputBearing;
+
+            // when
+            MapCamera actualMapCamera = await this.sceneService.ModifyCameraAsync(
+                inputMapCamera,
+                cameraTransition: null,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualMapCamera.Bearing.Should().Be(expectedBearing);
         }
     }
 }

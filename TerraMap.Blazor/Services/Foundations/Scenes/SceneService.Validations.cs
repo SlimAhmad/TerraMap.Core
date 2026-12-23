@@ -12,6 +12,7 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Models.Services.Foundations.Scenes.Exceptions;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -126,6 +127,43 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateFeaturesOnModify(
+            string mapSourceId,
+            List<MapFeature> mapFeatures,
+            FeatureTransition featureTransition)
+        {
+            ValidateIsNotNull(featureTransition, name: "Feature transition");
+
+            Validate(
+                (Rule: IsInvalid(mapSourceId), Parameter: "Id"),
+                (Rule: IsInvalid(mapFeatures), Parameter: nameof(MapSource.Features)),
+
+                (Rule: IsInvalidSize(featureTransition.Duration.TotalMilliseconds),
+                Parameter: nameof(FeatureTransition.Duration)));
+        }
+
+        private static void ValidateFeatureIdsOnRemove(string mapSourceId, List<string> mapFeatureIds)
+        {
+            Validate(
+                (Rule: IsInvalid(mapSourceId), Parameter: "Id"),
+                (Rule: IsInvalid(mapFeatureIds), Parameter: "FeatureIds"));
+        }
+
+        private static void ValidateSourceHasFeatures(
+            Dictionary<string, SceneSource> sceneSources,
+            string mapSourceId)
+        {
+            ValidateSourceExists(sceneSources, mapSourceId);
+            MapSourceType mapSourceType = sceneSources[mapSourceId].Source.Type;
+
+            if (mapSourceType is not MapSourceType.Features)
+            {
+                throw new InvalidSceneException(
+                    message: $"Source {mapSourceId} has type {mapSourceType}, " +
+                        "only sources of type Features have features to change.");
+            }
+        }
+
         private static void ValidateMapLayerOnAddOrModify(MapLayer mapLayer)
         {
             ValidateIsNotNull(mapLayer, name: "Map layer");
@@ -221,6 +259,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                 throw new NullSceneException(message: $"{name} is null.");
             }
         }
+
+        private static dynamic IsInvalid(List<string> texts) => new
+        {
+            Condition = texts is null,
+            Message = "List is required"
+        };
 
         private static dynamic IsInvalid(string text) => new
         {

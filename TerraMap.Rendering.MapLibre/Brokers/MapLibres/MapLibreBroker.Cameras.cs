@@ -53,6 +53,16 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
                 });
         }
 
+        public async ValueTask UpdateCameraByRotationAsync(ScreenPoint screenPoint, double bearingDelta)
+        {
+            await this.map.ApplyCameraDeltaAsync(
+                new Native.CameraDelta
+                {
+                    Bearing = bearingDelta,
+                    Anchor = new Native.ScreenPoint(screenPoint.X, screenPoint.Y)
+                });
+        }
+
         public async ValueTask<MapCamera> SelectCameraAsync()
         {
             Native.CameraQueryResult cameraQueryResult = await this.map.GetCameraAsync();

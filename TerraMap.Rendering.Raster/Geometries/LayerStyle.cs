@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using SkiaSharp;
 using TerraMap.Abstractions.Layers;
 
@@ -46,6 +47,8 @@ namespace TerraMap.Rendering.Raster.Geometries
                     MapStyleProperties.IconAnchor,
                     MapStyleProperties.IconImage,
                     MapStyleProperties.IconOpacity,
+                    MapStyleProperties.IconRotation,
+                    MapStyleProperties.IconRotationAlignment,
                     MapStyleProperties.IconSize
                 ]
             };
@@ -55,10 +58,20 @@ namespace TerraMap.Rendering.Raster.Geometries
 
         internal static bool IsValid(string name, object value)
         {
+            if (value is FeaturePropertyValue featurePropertyValue)
+            {
+                return !string.IsNullOrWhiteSpace(featurePropertyValue.PropertyName);
+            }
+
             return name switch
             {
                 MapStyleProperties.IconAnchor => value is "center" or "bottom",
                 MapStyleProperties.IconImage => value is string text && !string.IsNullOrWhiteSpace(text),
+                MapStyleProperties.IconRotationAlignment => value is "map" or "viewport",
+
+                MapStyleProperties.IconRotation =>
+                    TryGetNumber(value, out double rotation) && double.IsFinite(rotation),
+
                 _ when name.EndsWith("-color", StringComparison.Ordinal) => TryGetColor(value, out _),
 
                 _ when name.EndsWith("-opacity", StringComparison.Ordinal) =>
@@ -66,6 +79,39 @@ namespace TerraMap.Rendering.Raster.Geometries
 
                 _ => TryGetNumber(value, out double size) && size >= 0 && double.IsFinite(size)
             };
+        }
+
+        /// <summary>
+        /// Gets the layer with the values that the feature sets. A value that is missing or not valid
+        /// is left out, so that the default applies.
+        /// </summary>
+        internal static MapLayer CreateFeatureLayer(MapLayer mapLayer, MapFeature mapFeature)
+        {
+            if (mapLayer.StyleProperties?.Values.Any(value => value is FeaturePropertyValue) is not true)
+            {
+                return mapLayer;
+            }
+
+            var featureLayer = new MapLayer
+            {
+                Id = mapLayer.Id,
+                Type = mapLayer.Type,
+                StyleProperties = new Dictionary<string, object>()
+            };
+
+            foreach ((string name, object value) in mapLayer.StyleProperties)
+            {
+                object featureValue = value is FeaturePropertyValue featurePropertyValue
+                    ? mapFeature.Properties?.GetValueOrDefault(featurePropertyValue.PropertyName)
+                    : value;
+
+                if (IsValid(name, featureValue))
+                {
+                    featureLayer.StyleProperties[name] = featureValue;
+                }
+            }
+
+            return featureLayer;
         }
 
         internal static SKColor GetColor(
