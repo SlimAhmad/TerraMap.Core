@@ -78,12 +78,12 @@ namespace TerraMap.Providers.Valhalla.Tests.Acceptance.Clients.Routes
             };
         }
 
-        private void SetupResponse(IResponseBuilder responseBuilder)
+        private void SetupResponse(IResponseBuilder responseBuilder, string requestJson = RequestJson)
         {
             this.wireMockServer
                 .Given(Request.Create()
                     .WithPath("/route")
-                    .WithBody(new JsonMatcher(RequestJson))
+                    .WithBody(new JsonMatcher(requestJson))
                     .UsingPost())
                 .RespondWith(responseBuilder);
         }
