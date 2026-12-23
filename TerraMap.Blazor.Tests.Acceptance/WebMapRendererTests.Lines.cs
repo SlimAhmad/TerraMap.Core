@@ -6,10 +6,13 @@
 using System;
 using System.Threading.Tasks;
 using SkiaSharp;
+using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor.Models.Renderers.Exceptions;
+using TerraMap.Markers.Clients.Markers;
+using TerraMap.Markers.Models.Routes;
 using Xunit;
 
 namespace TerraMap.Blazor.Tests.Acceptance
@@ -44,6 +47,43 @@ namespace TerraMap.Blazor.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldDrawTravelledPartOfRouteAsync()
+        {
+            RequireDrawing();
+
+            // given
+            var travelledPoint = new ScreenPoint(X: 143, Y: 150);
+            var remainingPoint = new ScreenPoint(X: 257, Y: 150);
+            await using MarkerClient markerClient = await CreateMarkerClientAsync();
+
+            var markerRoute = new MarkerRoute
+            {
+                MarkerId = "car",
+
+                Coordinates =
+                [
+                    CreateCoordinate(latitude: 0, longitude: -15),
+                    CreateCoordinate(latitude: 0, longitude: 15)
+                ],
+
+                RemainingColor = "#FF0000",
+                TravelledColor = "#0000FF",
+                Width = 12
+            };
+
+            // when
+            await markerClient.AddOrModifyRouteAsync(markerRoute, TestContext.Current.CancellationToken);
+            await WaitForColorsAsync(SKColors.Red, travelledPoint, remainingPoint);
+            await MoveCarAsync(markerClient, longitude: 0);
+
+            // then
+            await WaitForColorsAsync(SKColors.Blue, travelledPoint);
+            await WaitForColorsAsync(SKColors.Red, remainingPoint);
+            await MoveCarAsync(markerClient, longitude: 14);
+            await WaitForColorsAsync(SKColors.Blue, travelledPoint, remainingPoint);
+        }
+
+        [Fact]
         public async Task ShouldThrowValidationExceptionOnTrimLineIfFeatureIsNotLineAsync()
         {
             // given
@@ -54,6 +94,18 @@ namespace TerraMap.Blazor.Tests.Acceptance
 
             // then
             await Assert.ThrowsAsync<WebMapRendererValidationException>(trimLineTask.AsTask);
+        }
+
+        private static async ValueTask MoveCarAsync(MarkerClient markerClient, double longitude)
+        {
+            var marker = new MarkerAnnotation
+            {
+                Id = "car",
+                Coordinate = CreateCoordinate(latitude: 0, longitude),
+                ImageId = CarImageId
+            };
+
+            await markerClient.AddOrModifyMarkersAsync([marker], TestContext.Current.CancellationToken);
         }
 
         private async ValueTask TrimLineAsync(string mapFeatureId, double fraction, TimeSpan duration)

@@ -16,6 +16,7 @@ using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Cameras;
 using TerraMap.Markers.Models.Clients.Markers.Exceptions;
 using TerraMap.Markers.Models.Configurations;
+using TerraMap.Markers.Models.Routes;
 using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Markers.Tests.Acceptance
@@ -137,6 +138,37 @@ namespace TerraMap.Markers.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldDrawTravelledPartOfRouteAsync()
+        {
+            // given
+            var markerRoute = new MarkerRoute
+            {
+                MarkerId = MarkerId,
+                Coordinates = [CreateCoordinate(longitude: -15), CreateCoordinate(longitude: 15)],
+                RemainingColor = "#00FF00",
+                TravelledColor = "#FFFF00",
+                Width = 10
+            };
+
+            var remainingColor = new SKColor(red: 0, green: 255, blue: 0);
+            var travelledColor = new SKColor(red: 255, green: 255, blue: 0);
+            await ShowMarkerAsync(longitude: -10);
+
+            // when
+            await this.markerClient.AddOrModifyRouteAsync(markerRoute, TestContext.Current.CancellationToken);
+
+            // then
+            await WaitForColorsAsync(leftColor: remainingColor, rightColor: remainingColor);
+            await ShowMarkerAsync(longitude: 0);
+            await WaitForColorsAsync(leftColor: travelledColor, rightColor: remainingColor);
+            await ShowMarkerAsync(longitude: 14);
+            await WaitForColorsAsync(leftColor: travelledColor, rightColor: travelledColor);
+            await this.markerClient.RemoveRouteByMarkerIdAsync(MarkerId, TestContext.Current.CancellationToken);
+            await WaitForNoMarkerAsync(x: CenterX - 57, y: CenterY);
+            await WaitForNoMarkerAsync(x: CenterX + 57, y: CenterY);
+        }
+
+        [Fact]
         public async Task ShouldThrowValidationExceptionIfMarkerHasNoIdAsync()
         {
             // given
@@ -192,6 +224,16 @@ namespace TerraMap.Markers.Tests.Acceptance
             };
 
             await this.markerClient.AddOrModifyMarkersAsync([marker], TestContext.Current.CancellationToken);
+        }
+
+        /// <summary>
+        /// Waits for the colors 5 degrees to the left and to the right of the center.
+        /// </summary>
+        private async ValueTask WaitForColorsAsync(SKColor leftColor, SKColor rightColor)
+        {
+            await WaitAsync(bitmap =>
+                bitmap.GetPixel(CenterX - 57, CenterY) == leftColor
+                    && bitmap.GetPixel(CenterX + 57, CenterY) == rightColor);
         }
 
         private async ValueTask WaitForColorAsync(int x, int y)
