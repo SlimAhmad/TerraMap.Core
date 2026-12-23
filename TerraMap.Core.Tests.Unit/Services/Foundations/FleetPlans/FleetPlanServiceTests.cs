@@ -34,6 +34,15 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> ProviderFailures()
+        {
+            return new TheoryData<Exception>
+            {
+                new FakeFleetPlanProviderDependencyException(GetRandomString()),
+                new FakeFleetPlanProviderServiceException(GetRandomString())
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
