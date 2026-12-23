@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Markers.Models.Cameras;
+using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
 
 namespace TerraMap.Markers.Services.Orchestrations.Markers
 {
@@ -18,14 +19,16 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
         /// Shows new markers and starts to move the others. Returns whether the caller must refresh
         /// the markers to move them.
         /// </summary>
-        ValueTask<bool> AddOrModifyMarkersAsync(
+        ValueTask<MarkerFrame> AddOrModifyMarkersAsync(
             List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Draws the markers where they are now. Returns whether any of them still moves.
         /// </summary>
-        ValueTask<bool> RefreshMarkersAsync(CancellationToken cancellationToken = default);
+        ValueTask<MarkerFrame> RefreshMarkersAsync(CancellationToken cancellationToken = default);
+
+        ValueTask<MarkerFrame> RetrieveCurrentMarkerFrameAsync(CancellationToken cancellationToken = default);
 
         ValueTask RemoveMarkerByIdAsync(string markerId, CancellationToken cancellationToken = default);
 

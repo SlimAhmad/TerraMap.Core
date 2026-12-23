@@ -36,7 +36,7 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<bool> AddOrModifyMarkersAsync(
+        public ValueTask<MarkerFrame> AddOrModifyMarkersAsync(
             List<MarkerAnnotation> markers,
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
@@ -53,21 +53,32 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
                     markerFrame.MovementDuration,
                     cancellationToken);
 
-                return false;
+                // The map moves the markers itself, so nothing has to refresh them.
+                markerFrame.IsMoving = false;
+
+                return markerFrame;
             }
 
-            await ShowCurrentMarkersAsync(cancellationToken);
-
-            return markerFrame.IsMoving;
+            return await ShowCurrentMarkersAsync(cancellationToken);
         },
         cancellationToken);
 
-        public ValueTask<bool> RefreshMarkersAsync(CancellationToken cancellationToken = default) =>
+        public ValueTask<MarkerFrame> RefreshMarkersAsync(CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             return await ShowCurrentMarkersAsync(cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<MarkerFrame> RetrieveCurrentMarkerFrameAsync(
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.markerMovementService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
         },
         cancellationToken);
 
@@ -117,7 +128,7 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
         },
         cancellationToken);
 
-        private async ValueTask<bool> ShowCurrentMarkersAsync(CancellationToken cancellationToken)
+        private async ValueTask<MarkerFrame> ShowCurrentMarkersAsync(CancellationToken cancellationToken)
         {
             MarkerFrame markerFrame =
                 await this.markerMovementService.RetrieveCurrentMarkerFrameAsync(cancellationToken);
@@ -125,7 +136,7 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
             await this.markerLayerService.ModifyAllMarkersAsync(markerFrame.Markers, cancellationToken);
             await this.markerCameraService.ModifyCameraAsync(markerFrame.Markers, cancellationToken);
 
-            return markerFrame.IsMoving;
+            return markerFrame;
         }
     }
 }
