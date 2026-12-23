@@ -28,6 +28,10 @@ namespace TerraMap.Samples.Maui.Brokers.Voices
         private readonly AudioManager audioManager;
         private TextToSpeech textToSpeech;
         private SpeechListener speechListener;
+
+        // Without this reference, the garbage collector can remove the player while it still plays.
+        private MediaPlayer mediaPlayer;
+
         private int lastNumber;
 
         public PhoneVoiceBroker()
@@ -112,25 +116,28 @@ namespace TerraMap.Samples.Maui.Brokers.Voices
         private async Task PlayAsync(string filePath)
         {
             var completionSource = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var mediaPlayer = new MediaPlayer();
-            mediaPlayer.SetAudioAttributes(this.audioAttributes);
-            mediaPlayer.Completion += (_, _) => completionSource.TrySetResult();
-
-            mediaPlayer.Error += (_, eventArgs) =>
-                completionSource.TrySetException(new InvalidOperationException($"Playing failed: {eventArgs.What}"));
-
-            await mediaPlayer.SetDataSourceAsync(filePath);
-            mediaPlayer.Prepare();
-            AudioFocusRequestClass audioFocusRequest = RequestAudioFocus();
+            this.mediaPlayer = new MediaPlayer();
+            AudioFocusRequestClass audioFocusRequest = null;
 
             try
             {
-                mediaPlayer.Start();
+                this.mediaPlayer.SetAudioAttributes(this.audioAttributes);
+                this.mediaPlayer.Completion += (_, _) => completionSource.TrySetResult();
+
+                this.mediaPlayer.Error += (_, eventArgs) => completionSource.TrySetException(
+                    new InvalidOperationException($"Playing failed: {eventArgs.What}"));
+
+                await this.mediaPlayer.SetDataSourceAsync(filePath);
+                this.mediaPlayer.Prepare();
+                audioFocusRequest = RequestAudioFocus();
+                this.mediaPlayer.Start();
                 await completionSource.Task;
             }
             finally
             {
-                mediaPlayer.Release();
+                this.mediaPlayer.Release();
+                this.mediaPlayer.Dispose();
+                this.mediaPlayer = null;
                 AbandonAudioFocus(audioFocusRequest);
             }
         }
