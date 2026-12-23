@@ -8,6 +8,7 @@ import { getShortestTurn, OverlayLayer } from "./web-map-overlays.js";
 export const tileScheme = "terramap:";
 const idProperty = "terramap:id";
 const styleTimeout = 30_000;
+const windowEvents = /^(resize|orientationchange|(webkit)?fullscreenchange)$/;
 
 // The function createEngine takes the settings that all libraries share and a function that gets
 // the bytes of a tile. It returns the map, and a function to call once the map is removed.
@@ -266,9 +267,10 @@ class WebMap {
         this.#map.on("resize", () => this.#overlayLayer.place());
 
         // Only a movement by the user comes from an event of the browser. The libraries don't pass on
-        // that event for one step of the mouse wheel.
+        // that event for one step of the mouse wheel. Mapbox GL JS also passes on the event of a window
+        // that changes its size, which isn't a gesture.
         this.#map.on("movestart", event => {
-            if (event.originalEvent) {
+            if (event.originalEvent && !windowEvents.test(event.originalEvent.type)) {
                 this.#reportGesture();
             }
         });

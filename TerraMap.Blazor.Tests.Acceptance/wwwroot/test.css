@@ -4,5 +4,6 @@ body {
 
 .test-map {
     width: 400px;
+    max-width: 100vw;
     height: 300px;
 }
