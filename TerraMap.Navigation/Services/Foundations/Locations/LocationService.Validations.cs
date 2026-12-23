@@ -13,6 +13,10 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
         private static void ValidateLocationRequestOnRetrieve(LocationRequest locationRequest)
         {
             ValidateLocationRequestIsNotNull(locationRequest);
+
+            Validate(
+                (Rule: IsInvalid(locationRequest.MaximumErrorInMeters),
+                    Parameter: nameof(LocationRequest.MaximumErrorInMeters)));
         }
 
         private static void ValidateLocationRequestIsNotNull(LocationRequest locationRequest)
@@ -21,6 +25,31 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             {
                 throw new NullLocationRequestException(message: "Location request is null.");
             }
+        }
+
+        private static dynamic IsInvalid(double? maximumErrorInMeters) => new
+        {
+            Condition = maximumErrorInMeters is not (null or > 0),
+            Message = "Value must be above 0"
+        };
+
+        private static void Validate(params (dynamic Rule, string Parameter)[] validations)
+        {
+            var invalidLocationRequestException =
+                new InvalidLocationRequestException(
+                    message: "Location request is invalid, fix the errors and try again.");
+
+            foreach ((dynamic rule, string parameter) in validations)
+            {
+                if (rule.Condition)
+                {
+                    invalidLocationRequestException.UpsertDataList(
+                        key: parameter,
+                        value: rule.Message);
+                }
+            }
+
+            invalidLocationRequestException.ThrowIfContainsErrors();
         }
     }
 }
