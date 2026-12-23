@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Routes.Exceptions;
@@ -18,11 +19,26 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
         private delegate ValueTask<List<Route>> ReturningRoutesFunction();
 
         private async ValueTask<List<Route>> TryCatch(
-            ReturningRoutesFunction returningRoutesFunction)
+            ReturningRoutesFunction returningRoutesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningRoutesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutRouteException =
+                    new TimeoutRouteException(
+                        message: "Failed route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutRouteException);
             }
             catch (NullRouteRequestException nullRouteRequestException)
             {
