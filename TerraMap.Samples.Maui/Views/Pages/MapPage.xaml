@@ -14,7 +14,8 @@
             PinColor="#10231A" />
         <components:PopupComponent
             x:Name="PickupPopup"
-            Distance="50"
+            Coordinate="{Binding Coordinate, Source={x:Reference PickupPin}, x:DataType=components:PinComponent}"
+            Distance="42"
             FrameColor="#10231A"
             HasCloseButton="False"
             IsOpen="False">
