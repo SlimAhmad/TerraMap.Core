@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -17,6 +18,9 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
 {
     public partial class MapPage : UserControl
     {
+        private MapStyle shownMapStyle;
+        private bool isReady;
+
         public MapPage() =>
             InitializeComponent();
 
@@ -34,6 +38,12 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
             Recenter.Click += OnRecenterClicked;
             Map.Ready += OnMapReady;
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
+            StylePicker.ItemsSource = ((IStyledMapRenderer)mapRenderer).MapStyles;
+            StylePicker.SelectedIndex = 0;
+            StylePicker.SelectionChanged += async (_, _) => await ShowStyleAsync();
+            LightPicker.ItemsSource = Enum.GetValues<MapLightType>();
+            LightPicker.SelectedIndex = 0;
+            LightPicker.SelectionChanged += async (_, _) => await ShowLightAsync();
             Map.MapViewService = mapBroker.CreateMapViewService();
             Map.MapSourceId = mapBroker.MapSourceId;
             Map.Renderer = mapRenderer;
@@ -41,6 +51,9 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
 
         private async void OnMapReady(object sender, EventArgs eventArgs)
         {
+            this.isReady = true;
+            await ShowStyleAsync();
+
             try
             {
                 await Map.Renderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
@@ -48,6 +61,53 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
                 await Map.Renderer.AddOrUpdateLayerAsync(SampleLayers.CreateZoneLayer());
                 await Map.Renderer.AddOrUpdateLayerAsync(SampleLayers.CreateRouteLayer());
                 await Map.Renderer.AddOrUpdateLayerAsync(SampleLayers.CreateMarkerLayer());
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
+            }
+        }
+
+        private async Task ShowStyleAsync()
+        {
+            var selectedMapStyle = StylePicker.SelectedItem as MapStyle;
+
+            if (this.isReady is false || selectedMapStyle is null || selectedMapStyle == this.shownMapStyle)
+            {
+                return;
+            }
+
+            StylePicker.IsEnabled = false;
+
+            try
+            {
+                await ((IStyledMapRenderer)Map.Renderer).SetStyleAsync(selectedMapStyle);
+                this.shownMapStyle = selectedMapStyle;
+                LightPicker.IsVisible = selectedMapStyle.IsAdjustable;
+            }
+            catch (Exception exception)
+            {
+                // The map keeps its style when a change fails, so the list goes back to it.
+                StylePicker.SelectedItem = this.shownMapStyle;
+                ShowFailure(exception);
+            }
+
+            StylePicker.IsEnabled = true;
+        }
+
+        private async Task ShowLightAsync()
+        {
+            if (this.isReady is false || Map.Renderer is not IAdjustableMapRenderer adjustableMapRenderer)
+            {
+                return;
+            }
+
+            var mapStyleOptions = new MapStyleOptions();
+            mapStyleOptions.Light = (MapLightType)LightPicker.SelectedItem;
+
+            try
+            {
+                await adjustableMapRenderer.SetStyleOptionsAsync(mapStyleOptions);
             }
             catch (Exception exception)
             {
