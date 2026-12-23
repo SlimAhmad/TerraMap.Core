@@ -21,6 +21,7 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
         private readonly MapLibreMapRendererConfiguration mapLibreMapRendererConfiguration;
         private readonly SemaphoreSlim frameSemaphore = new SemaphoreSlim(initialCount: 0);
         private Action redrawHandler;
+        private Action<MapTileFailure> tileFailureHandler;
         private Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler;
         private Native.GpuDeviceHandle gpuDevice;
         private Native.RuntimeHandle runtime;
@@ -35,6 +36,9 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 
         public async ValueTask ListenToRedrawsAsync(Action redrawHandler) =>
             this.redrawHandler = redrawHandler;
+
+        public async ValueTask ListenToTileFailuresAsync(Action<MapTileFailure> tileFailureHandler) =>
+            this.tileFailureHandler = tileFailureHandler;
 
         public async ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler) =>
@@ -62,9 +66,15 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
             this.gpuDevice = Native.GpuDeviceHandle.Create();
             this.runtime = Native.RuntimeHandle.Create(runtimeOptions);
             await this.runtime.SetResourceProviderAsync(CreateResourceProvider());
+            await this.runtime.SetEventHandlerAsync(new Native.RuntimeEventHandler(ReportTileFailures));
 
             Native.MapHandle newMap = this.runtime.CreateMap(
-                new Native.MapCreateOptions { InitialExtent = extent, MapMode = Native.MapMode.Continuous });
+                new Native.MapCreateOptions
+                {
+                    InitialExtent = extent,
+                    MapMode = Native.MapMode.Continuous,
+                    EventMask = Native.RuntimeEventFlag.MapTileAction
+                });
 
             await newMap.Ready;
 
@@ -130,6 +140,21 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
             this.map = null;
             this.runtime = null;
             this.gpuDevice = null;
+        }
+
+        // MapLibre writes the status of the answer only to its log.
+        private void ReportTileFailures(Native.RuntimeEvent[] runtimeEvents)
+        {
+            foreach (Native.RuntimeEvent runtimeEvent in runtimeEvents)
+            {
+                if (runtimeEvent.Payload is Native.RuntimeEvent.PayloadValue.TileAction tileAction
+                    && tileAction.Value.Operation is Native.TileOperation.Error)
+                {
+                    var mapTileFailure = new MapTileFailure();
+                    mapTileFailure.SourceId = tileAction.Value.SourceId;
+                    this.tileFailureHandler?.Invoke(mapTileFailure);
+                }
+            }
         }
 
         private static Native.LogicalExtent CreateExtent(MapViewport mapViewport)

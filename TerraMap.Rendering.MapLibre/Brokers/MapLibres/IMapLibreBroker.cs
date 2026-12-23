@@ -15,6 +15,7 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
     internal partial interface IMapLibreBroker
     {
         ValueTask ListenToRedrawsAsync(Action redrawHandler);
+        ValueTask ListenToTileFailuresAsync(Action<MapTileFailure> tileFailureHandler);
 
         ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler);

@@ -275,6 +275,8 @@ class WebMap {
 
         this.#map.on("wheel", () => this.#reportGesture());
 
+        this.#map.on("error", event => this.#reportFailure(event));
+
         // A change of the camera would break off a gesture that has just begun, so the camera waits
         // while the user touches the map.
         this.#container = this.#map.getCanvasContainer();
@@ -614,6 +616,15 @@ class WebMap {
                 pitch,
                 bearing: getRotation(feature, bearingProperty) ?? 0
             });
+        }
+    }
+
+    #reportFailure(event) {
+        // The libraries write an error to the console only as long as nobody listens to it.
+        console.error(event.error);
+
+        if (event.sourceId !== undefined && event.source?.type !== "geojson") {
+            this.#listener.invokeMethodAsync("OnTileFailedAsync", event.sourceId, event.error?.status ?? null);
         }
     }
 

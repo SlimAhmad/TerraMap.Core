@@ -34,7 +34,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         private Action<MapCamera> cameraChangeHandler;
         private Func<ScreenPoint, ValueTask> tapHandler;
         private Action gestureHandler;
+        private Action<MapTileFailure> tileFailureHandler;
         private ICancelable cameraSubscription;
+        private ICancelable tileFailureSubscription;
         private MapClickListener mapClickListener;
         private GestureListener gestureListener;
         private bool isMapCreated;
@@ -79,6 +81,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         public async ValueTask ListenToGesturesAsync(Action gestureHandler) =>
             this.gestureHandler = gestureHandler;
 
+        public async ValueTask ListenToTileFailuresAsync(Action<MapTileFailure> tileFailureHandler) =>
+            this.tileFailureHandler = tileFailureHandler;
+
         public async ValueTask<bool> SelectIsMapCreatedAsync() =>
             this.isMapCreated;
 
@@ -89,6 +94,17 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             CancellationToken cancellationToken = default)
         {
             TileInterceptor.Add(this.mapId, this.tileRequestHandler);
+
+            // The first tiles can already fail while the style loads.
+            await RunAsync(map =>
+            {
+                this.tileFailureSubscription?.Cancel();
+
+                this.tileFailureSubscription = map.SubscribeMapLoadingError(
+                    new TileFailureCallback(mapTileFailure => this.tileFailureHandler?.Invoke(mapTileFailure)));
+            },
+            cancellationToken);
+
             await UpdateStyleAsync(this.currentSceneStyle, cancellationToken);
 
             await RunAsync(map =>
@@ -121,6 +137,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             await RunAsync(map =>
             {
                 this.cameraSubscription?.Cancel();
+                this.tileFailureSubscription?.Cancel();
                 GesturesUtils.RemoveOnMapClickListener(map, this.mapClickListener);
                 GesturesUtils.RemoveOnMoveListener(map, this.gestureListener);
                 GesturesUtils.RemoveOnScaleListener(map, this.gestureListener);

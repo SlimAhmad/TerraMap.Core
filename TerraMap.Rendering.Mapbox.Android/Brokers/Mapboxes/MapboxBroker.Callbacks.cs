@@ -10,6 +10,7 @@ using Com.Mapbox.Bindgen;
 using Com.Mapbox.Geojson;
 using Com.Mapbox.Maps;
 using Com.Mapbox.Maps.Plugins.Gestures;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Mapbox.Models.Brokers.Mapboxes.Exceptions;
 
 namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
@@ -88,6 +89,21 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 if (mapLoadingError.Type.Equals(MapLoadingErrorType.Style))
                 {
                     completion.TrySetException(new MapboxException(mapLoadingError.Message));
+                }
+            }
+        }
+
+        private sealed class TileFailureCallback(Action<MapTileFailure> action)
+            : Java.Lang.Object, IMapLoadingErrorCallback
+        {
+            public void Run(MapLoadingError mapLoadingError)
+            {
+                if (mapLoadingError.Type.Equals(MapLoadingErrorType.Tile)
+                    || mapLoadingError.Type.Equals(MapLoadingErrorType.Source))
+                {
+                    var mapTileFailure = new MapTileFailure();
+                    mapTileFailure.SourceId = mapLoadingError.SourceId;
+                    action(mapTileFailure);
                 }
             }
         }

@@ -23,6 +23,7 @@ namespace TerraMap.Blazor.Brokers.WebMaps
         private Action<MapCamera> cameraChangeHandler;
         private Func<ScreenPoint, ValueTask> tapHandler;
         private Action gestureHandler;
+        private Action<MapTileFailure> tileFailureHandler;
         private DotNetObjectReference<WebMapBroker> brokerReference;
         private ElementReference mapElement;
         private IJSObjectReference bridge;
@@ -48,6 +49,9 @@ namespace TerraMap.Blazor.Brokers.WebMaps
 
         public async ValueTask ListenToGesturesAsync(Action gestureHandler) =>
             this.gestureHandler = gestureHandler;
+
+        public async ValueTask ListenToTileFailuresAsync(Action<MapTileFailure> tileFailureHandler) =>
+            this.tileFailureHandler = tileFailureHandler;
 
         public async ValueTask UpdateElementAsync(ElementReference mapElement) =>
             this.mapElement = mapElement;
