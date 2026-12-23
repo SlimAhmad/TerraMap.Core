@@ -30,5 +30,12 @@ namespace TerraMap.Core.Brokers.Navigations
         {
             return await this.navigationProvider.GetNavigationProgressAsync(navigationSessionId, cancellationToken);
         }
+
+        public async ValueTask<NavigationSession> StopNavigationSessionAsync(
+            Guid navigationSessionId,
+            CancellationToken cancellationToken = default)
+        {
+            return await this.navigationProvider.StopNavigationSessionAsync(navigationSessionId, cancellationToken);
+        }
     }
 }
