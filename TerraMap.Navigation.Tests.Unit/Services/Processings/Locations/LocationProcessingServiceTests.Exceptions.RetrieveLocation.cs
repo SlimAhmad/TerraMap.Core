@@ -173,5 +173,53 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedLocationProcessingServiceException =
+                new FailedLocationProcessingServiceException(
+                    message: "Failed location processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedLocationProcessingServiceException =
+                new LocationProcessingServiceException(
+                    message: "Location processing service error occurred, contact support.",
+                    innerException: failedLocationProcessingServiceException);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationProcessingService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationProcessingServiceException actualLocationProcessingServiceException =
+                await Assert.ThrowsAsync<LocationProcessingServiceException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationProcessingServiceException.Should().BeEquivalentTo(
+                expectedLocationProcessingServiceException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
