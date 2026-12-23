@@ -222,11 +222,16 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+        public async ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
             MapAnchor mapAnchor,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            await this.mapboxBroker.SelectIsMapCreatedAsync();
+            Coordinate maybeCoordinate = await FindCoordinateAsync(mapAnchor);
+
+            return maybeCoordinate is null
+                ? null
+                : await this.mapboxBroker.SelectScreenPointAsync(maybeCoordinate, cancellationToken);
         }
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
@@ -319,6 +324,21 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
                 MaximumZoom = DefaultMaximumZoom,
                 MaximumPitch = DefaultMaximumPitch
             };
+        }
+
+        private async ValueTask<Coordinate> FindCoordinateAsync(MapAnchor mapAnchor)
+        {
+            if (mapAnchor.Coordinate is not null)
+            {
+                return mapAnchor.Coordinate;
+            }
+
+            Dictionary<string, SceneSource> sceneSources = await this.mapboxBroker.SelectAllSourcesAsync();
+
+            MapFeature maybeMapFeature = sceneSources.GetValueOrDefault(mapAnchor.SourceId)?.Source.Features?
+                .Find(mapFeature => mapFeature.Id == mapAnchor.FeatureId);
+
+            return maybeMapFeature?.Geometry as Coordinate;
         }
     }
 }
