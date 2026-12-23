@@ -7,6 +7,7 @@ using System;
 using Android.Views;
 using Avalonia;
 using Avalonia.Android;
+using TerraMap.Avalonia.Android.Views.Bases;
 using TerraMap.Avalonia.Views.Bases;
 
 namespace TerraMap.Avalonia.Android
@@ -27,7 +28,10 @@ namespace TerraMap.Avalonia.Android
             ArgumentNullException.ThrowIfNull(appBuilder);
 
             return appBuilder.AfterSetup(_ =>
-                NativeMapBase.HandleFactory = nativeView => new AndroidViewControlHandle((View)nativeView));
+                NativeMapBase.HandleFactory = nativeView => CreateHandle((View)nativeView));
         }
+
+        private static AndroidViewControlHandle CreateHandle(View nativeView) =>
+            new AndroidViewControlHandle(new NativeMapLayout(nativeView.Context, nativeView));
     }
 }
