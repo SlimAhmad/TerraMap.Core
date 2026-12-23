@@ -47,6 +47,17 @@ namespace TerraMap.Core.Services.Foundations.Places
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedPlaceException);
             }
+            catch (Exception exception)
+                when (exception is IPlaceProviderDependencyException or IPlaceProviderServiceException)
+            {
+                var failedPlaceDependencyException =
+                    new FailedPlaceDependencyException(
+                        message: "Failed place dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedPlaceDependencyException);
+            }
         }
 
         private async ValueTask<PlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -73,6 +84,19 @@ namespace TerraMap.Core.Services.Foundations.Places
             await this.loggingBroker.LogErrorAsync(placeDependencyValidationException);
 
             return placeDependencyValidationException;
+        }
+
+        private async ValueTask<PlaceDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var placeDependencyException =
+                new PlaceDependencyException(
+                    message: "Place dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(placeDependencyException);
+
+            return placeDependencyException;
         }
     }
 }
