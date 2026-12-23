@@ -27,7 +27,7 @@ namespace TerraMap.Core.Tests.Acceptance.Providers
             MaximumZoom = 19,
             TileSize = 256,
             IsPersistentCachingAllowed = true,
-            IsOfflineDownloadAllowed = false,
+            IsOfflineDownloadAllowed = true,
             Attribution = "WireMock contributors"
         };
 
