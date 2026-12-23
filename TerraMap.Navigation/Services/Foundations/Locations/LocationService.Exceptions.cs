@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.Locations.Exceptions;
 using TerraMap.Navigation.Models.Services.Foundations.Locations.Exceptions;
 using Xeptions;
 
@@ -37,6 +39,17 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundLocationException);
             }
+            catch (Exception exception)
+                when (exception is ILocationProviderValidationException)
+            {
+                var rejectedLocationException =
+                    new RejectedLocationException(
+                        message: "Location request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedLocationException);
+            }
         }
 
         private async ValueTask<LocationValidationException> CreateAndLogValidationExceptionAsync(
@@ -50,6 +63,19 @@ namespace TerraMap.Navigation.Services.Foundations.Locations
             await this.loggingBroker.LogErrorAsync(locationValidationException);
 
             return locationValidationException;
+        }
+
+        private async ValueTask<LocationDependencyValidationException> CreateAndLogDependencyValidationExceptionAsync(
+            Xeption exception)
+        {
+            var locationDependencyValidationException =
+                new LocationDependencyValidationException(
+                    message: "Location dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(locationDependencyValidationException);
+
+            return locationDependencyValidationException;
         }
     }
 }
