@@ -62,6 +62,9 @@ namespace TerraMap.Rendering.MapLibre
         public event EventHandler MapGestured;
 
         /// <inheritdoc />
+        public event EventHandler<MapTileFailedEventArgs> TileFailed;
+
+        /// <inheritdoc />
         public event EventHandler Invalidated;
 
         /// <inheritdoc />
@@ -97,6 +100,7 @@ namespace TerraMap.Rendering.MapLibre
                 async () =>
                 {
                     await this.mapOrchestrationService.ListenToRedrawsAsync(RequestFrame, cancellationToken);
+                    await this.mapOrchestrationService.ListenToTileFailuresAsync(ReportTileFailure, cancellationToken);
                     await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
 
                     return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);

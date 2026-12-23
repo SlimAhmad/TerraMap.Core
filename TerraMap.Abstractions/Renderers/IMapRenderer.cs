@@ -48,6 +48,13 @@ namespace TerraMap.Abstractions.Renderers
         event EventHandler MapGestured;
 
         /// <summary>
+        /// Occurs when a tile of the app or of the map style can't be loaded, for example because the
+        /// server refuses it. The place of the tile stays empty or blurred, so tell the user. It occurs
+        /// once for each tile, not on the thread of the UI, and not for a tile that the server doesn't have.
+        /// </summary>
+        event EventHandler<MapTileFailedEventArgs> TileFailed;
+
+        /// <summary>
         /// Gets the unique name of the renderer.
         /// </summary>
         string Name { get; }

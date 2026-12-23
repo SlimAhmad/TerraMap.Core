@@ -174,6 +174,31 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldRaiseTileFailedWhenTileCannotBeLoadedAsync()
+        {
+            // given
+            var expectedMapTileFailure = new MapTileFailure();
+            var tileFailed = new TaskCompletionSource<MapTileFailure>();
+            await using RasterMapRenderer rasterMapRenderer = CreateRenderer();
+            rasterMapRenderer.TileFailed += (_, arguments) => tileFailed.TrySetResult(arguments.TileFailure);
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.LoadNextTileAsync(It.IsAny<Action<MapTileFailure>>(), It.IsAny<CancellationToken>()))
+                    .Callback((Action<MapTileFailure> handler, CancellationToken _) => handler(expectedMapTileFailure))
+                    .ReturnsAsync(false);
+
+            // when
+            await rasterMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
+
+            // then
+            MapTileFailure actualMapTileFailure = await tileFailed.Task.WaitAsync(
+                TimeSpan.FromSeconds(10),
+                TestContext.Current.CancellationToken);
+
+            actualMapTileFailure.Should().BeSameAs(expectedMapTileFailure);
+        }
+
+        [Fact]
         public async Task ShouldRaiseFeatureTappedOnlyIfFeatureIsHitAsync()
         {
             // given

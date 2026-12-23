@@ -64,6 +64,9 @@ namespace TerraMap.Rendering.Mapbox
         public event EventHandler MapGestured;
 
         /// <inheritdoc />
+        public event EventHandler<MapTileFailedEventArgs> TileFailed;
+
+        /// <inheritdoc />
         public event EventHandler PlacesMoved;
 
         /// <inheritdoc />
@@ -104,6 +107,7 @@ namespace TerraMap.Rendering.Mapbox
 
                     await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
                     await this.mapOrchestrationService.ListenToGesturesAsync(ReportGesture, cancellationToken);
+                    await this.mapOrchestrationService.ListenToTileFailuresAsync(ReportTileFailure, cancellationToken);
                     await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
 
                     return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);
