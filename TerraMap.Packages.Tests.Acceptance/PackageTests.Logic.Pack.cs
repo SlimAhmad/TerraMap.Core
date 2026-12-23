@@ -33,5 +33,20 @@ namespace TerraMap.Packages.Tests.Acceptance
             this.packageFixture.PackagePaths.Should().NotBeEmpty();
             packagesWithoutReadme.Should().BeEmpty();
         }
+
+        [Fact]
+        public void ShouldIncludeCodeDocumentationInEveryPackage()
+        {
+            // given . when
+            List<string> packagesWithoutDocumentation = this.packageFixture.PackagePaths
+                .Where(packagePath => !PackageFixture.ReadFileNames(packagePath)
+                    .Any(fileName => fileName.StartsWith("lib/") && fileName.EndsWith(".xml")))
+                        .Select(Path.GetFileName)
+                            .ToList();
+
+            // then
+            this.packageFixture.PackagePaths.Should().NotBeEmpty();
+            packagesWithoutDocumentation.Should().BeEmpty();
+        }
     }
 }
