@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Models.Providers.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRoutes.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox
 {
@@ -70,7 +73,30 @@ namespace TerraMap.Providers.Mapbox
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.mapboxRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+            try
+            {
+                return await this.mapboxRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+            }
+            catch (MapboxRouteValidationException mapboxRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxRouteValidationException.InnerException as Xeption);
+            }
+            catch (MapboxRouteDependencyValidationException mapboxRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    mapboxRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapboxRouteDependencyException mapboxRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    mapboxRouteDependencyException.InnerException as Xeption);
+            }
+            catch (MapboxRouteServiceException mapboxRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    mapboxRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -88,6 +114,33 @@ namespace TerraMap.Providers.Mapbox
                 IsAlternativesSupported = true,
                 Attribution = mapboxConfiguration.Attribution
             };
+        }
+
+        private static MapboxRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new MapboxRouteProviderValidationException(
+                message: "Mapbox route provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new MapboxRouteProviderDependencyException(
+                message: "Mapbox route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static MapboxRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new MapboxRouteProviderServiceException(
+                message: "Mapbox route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
