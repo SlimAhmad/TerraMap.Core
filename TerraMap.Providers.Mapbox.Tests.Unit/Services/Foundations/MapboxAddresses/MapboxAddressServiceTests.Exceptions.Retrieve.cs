@@ -234,5 +234,23 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxAddres
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            AddressRequest someAddressRequest = CreateAddressRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.mapboxAddressService.RetrieveAddressesAsync(someAddressRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveAddressesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
