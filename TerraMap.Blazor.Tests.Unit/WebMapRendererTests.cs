@@ -64,6 +64,7 @@ namespace TerraMap.Blazor.Tests.Unit
             await webMapRenderer.AddOrUpdateImageAsync(mapImage, cancellationToken);
             await webMapRenderer.MoveFeaturesAsync(id, mapFeatures, featureTransition, cancellationToken);
             await webMapRenderer.RemoveFeaturesByIdsAsync(id, mapFeatureIds, cancellationToken);
+            await webMapRenderer.TrimLineAsync(id, id, fraction: 0.5, TimeSpan.Zero, cancellationToken);
             await webMapRenderer.FollowFeatureAsync(id, id, featureCamera, cancellationToken);
             await webMapRenderer.StopFollowingAsync(cancellationToken);
             await webMapRenderer.RemoveLayerByIdAsync(id, cancellationToken);
@@ -91,6 +92,9 @@ namespace TerraMap.Blazor.Tests.Unit
 
             this.mapOrchestrationServiceMock.Verify(service =>
                 service.RemoveFeaturesByIdsAsync(id, mapFeatureIds, cancellationToken));
+
+            this.mapOrchestrationServiceMock.Verify(service =>
+                service.TrimLineAsync(id, id, 0.5, TimeSpan.Zero, cancellationToken));
 
             this.mapOrchestrationServiceMock.Verify(service =>
                 service.FollowFeatureAsync(id, id, featureCamera, cancellationToken));

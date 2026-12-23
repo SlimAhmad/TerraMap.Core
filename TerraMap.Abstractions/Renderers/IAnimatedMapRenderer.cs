@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,6 +33,18 @@ namespace TerraMap.Abstractions.Renderers
         ValueTask RemoveFeaturesByIdsAsync(
             string mapSourceId,
             List<string> mapFeatureIds,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Hides the first part of a line, for example the part of a route that a vehicle has driven.
+        /// The start of the line moves smoothly from where it is now. A fraction of 0 shows the whole
+        /// line, and 1 hides it.
+        /// </summary>
+        ValueTask TrimLineAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
             CancellationToken cancellationToken = default);
 
         /// <summary>

@@ -237,6 +237,29 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask TrimLineAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateLineOnTrim(mapSourceId, mapFeatureId, fraction, duration);
+            await ValidateMapIsCreatedAsync();
+            Dictionary<string, SceneSource> sceneSources = await this.webMapBroker.SelectAllSourcesAsync();
+            ValidateSourceHasFeatures(sceneSources, mapSourceId);
+
+            await this.webMapBroker.UpdateLineStartAsync(
+                mapSourceId,
+                mapFeatureId,
+                fraction,
+                duration,
+                cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask FollowFeatureAsync(
             string mapSourceId,
             string mapFeatureId,
