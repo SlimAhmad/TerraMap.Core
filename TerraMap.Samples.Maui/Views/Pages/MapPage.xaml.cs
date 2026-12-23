@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading.Tasks;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 using TerraMap.Abstractions.Geometries;
@@ -11,13 +12,15 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Samples.Avalonia.Views.Pages;
 using TerraMap.Samples.Maui.Brokers.Maps;
-using TerraMap.Views.Services.Views.MapViews;
 
 namespace TerraMap.Samples.Maui.Views.Pages
 {
     public partial class MapPage : ContentPage
     {
-        public MapPage(MapBroker mapBroker, IMapViewService mapViewService)
+        private MapStyle shownMapStyle;
+        private bool isReady;
+
+        public MapPage(MapBroker mapBroker)
         {
             InitializeComponent();
             IMapRenderer mapRenderer = mapBroker.CreateMapRenderer(Platform.CurrentActivity);
@@ -34,13 +37,16 @@ namespace TerraMap.Samples.Maui.Views.Pages
             PickupPin.Chosen += (_, eventArgs) => AskToConfirm(eventArgs.Coordinate);
             Map.Ready += OnMapReady;
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
-            Map.MapViewService = mapViewService;
-            Map.MapSourceId = mapBroker.MapSourceId;
+            StylePicker.ItemsSource = ((IStyledMapRenderer)mapRenderer).MapStyles;
+            StylePicker.SelectedIndex = 0;
             Map.Renderer = mapRenderer;
         }
 
         private async void OnMapReady(object sender, EventArgs eventArgs)
         {
+            this.isReady = true;
+            await ShowStyleAsync();
+
             try
             {
                 await Map.Renderer.AddOrUpdateSourceAsync(SampleLayers.CreateFeatureSource());
@@ -53,6 +59,35 @@ namespace TerraMap.Samples.Maui.Views.Pages
             {
                 ShowFailure(exception);
             }
+        }
+
+        private async void ShowStyle(object sender, EventArgs eventArgs) =>
+            await ShowStyleAsync();
+
+        private async Task ShowStyleAsync()
+        {
+            var selectedMapStyle = StylePicker.SelectedItem as MapStyle;
+
+            if (this.isReady is false || selectedMapStyle is null || selectedMapStyle == this.shownMapStyle)
+            {
+                return;
+            }
+
+            StylePicker.IsEnabled = false;
+
+            try
+            {
+                await ((IStyledMapRenderer)Map.Renderer).SetStyleAsync(selectedMapStyle);
+                this.shownMapStyle = selectedMapStyle;
+            }
+            catch (Exception exception)
+            {
+                // The map keeps its style when a change fails, so the list goes back to it.
+                StylePicker.SelectedItem = this.shownMapStyle;
+                ShowFailure(exception);
+            }
+
+            StylePicker.IsEnabled = true;
         }
 
         // An app would look up the address of the coordinate here.

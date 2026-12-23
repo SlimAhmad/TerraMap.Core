@@ -18,6 +18,7 @@ namespace TerraMap.Rendering.Mapbox.Brokers.Mapboxes
 
         ValueTask ListenToCameraChangesAsync(Action<MapCamera> cameraChangeHandler);
         ValueTask ListenToTapsAsync(Func<ScreenPoint, ValueTask> tapHandler);
+        ValueTask ListenToGesturesAsync(Action gestureHandler);
         ValueTask<bool> SelectIsMapCreatedAsync();
 
         ValueTask InsertMapAsync(

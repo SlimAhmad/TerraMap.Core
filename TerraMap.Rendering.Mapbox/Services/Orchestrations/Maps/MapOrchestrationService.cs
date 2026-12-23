@@ -54,6 +54,16 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask ListenToGesturesAsync(
+            Action gestureHandler,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ListenToGesturesAsync(gestureHandler, cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {

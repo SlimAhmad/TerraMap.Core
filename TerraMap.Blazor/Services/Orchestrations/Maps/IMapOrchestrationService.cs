@@ -28,6 +28,10 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             Func<ScreenPoint, ValueTask> tapHandler,
             CancellationToken cancellationToken = default);
 
+        ValueTask ListenToGesturesAsync(
+            Action gestureHandler,
+            CancellationToken cancellationToken = default);
+
         ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default);

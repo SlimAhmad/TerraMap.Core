@@ -5,6 +5,7 @@
 
 using System;
 using System.Threading.Tasks;
+using Com.Mapbox.Android.Gestures;
 using Com.Mapbox.Bindgen;
 using Com.Mapbox.Geojson;
 using Com.Mapbox.Maps;
@@ -29,6 +30,46 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
 
                 return false;
             }
+        }
+
+        private sealed class GestureListener(Action action)
+            : Java.Lang.Object, IOnMoveListener, IOnScaleListener, IOnRotateListener, IOnShoveListener
+        {
+            public void OnMoveBegin(MoveGestureDetector detector) =>
+                action();
+
+            public bool OnMove(MoveGestureDetector detector) =>
+                false;
+
+            public void OnMoveEnd(MoveGestureDetector detector)
+            { }
+
+            public void OnScaleBegin(StandardScaleGestureDetector detector) =>
+                action();
+
+            public void OnScale(StandardScaleGestureDetector detector)
+            { }
+
+            public void OnScaleEnd(StandardScaleGestureDetector detector)
+            { }
+
+            public void OnRotateBegin(RotateGestureDetector detector) =>
+                action();
+
+            public void OnRotate(RotateGestureDetector detector)
+            { }
+
+            public void OnRotateEnd(RotateGestureDetector detector)
+            { }
+
+            public void OnShoveBegin(ShoveGestureDetector detector) =>
+                action();
+
+            public void OnShove(ShoveGestureDetector detector)
+            { }
+
+            public void OnShoveEnd(ShoveGestureDetector detector)
+            { }
         }
 
         private sealed class StyleLoadedCallback(TaskCompletionSource completion)

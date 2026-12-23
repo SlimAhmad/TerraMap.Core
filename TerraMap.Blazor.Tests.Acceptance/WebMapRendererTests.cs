@@ -47,7 +47,7 @@ namespace TerraMap.Blazor.Tests.Acceptance
         private const int Height = 300;
         private static readonly SKColor firstColor = SKColors.Green;
         private static readonly SKColor secondColor = SKColors.Blue;
-        private static readonly ScreenPoint center = new ScreenPoint(X: Width / 2, Y: Height / 2);
+        protected static readonly ScreenPoint center = new ScreenPoint(X: Width / 2, Y: Height / 2);
         private readonly WireMockServer wireMockServer;
         private readonly TerraMapClient firstTerraMapClient;
         private readonly TerraMapClient secondTerraMapClient;
@@ -730,7 +730,7 @@ namespace TerraMap.Blazor.Tests.Acceptance
                 TestContext.Current.CancellationToken);
         }
 
-        private async ValueTask AddFeaturesAsync()
+        protected async ValueTask AddFeaturesAsync()
         {
             var zone = new Polygon
             {
@@ -776,7 +776,7 @@ namespace TerraMap.Blazor.Tests.Acceptance
                 TestContext.Current.CancellationToken);
         }
 
-        private async ValueTask WaitForColorsAsync(SKColor expectedColor, params ScreenPoint[] screenPoints)
+        protected async ValueTask WaitForColorsAsync(SKColor expectedColor, params ScreenPoint[] screenPoints)
         {
             DateTimeOffset endDate = DateTimeOffset.UtcNow.AddSeconds(10);
             SKColor[] expectedColors = screenPoints.Select(_ => expectedColor).ToArray();

@@ -81,6 +81,9 @@ namespace TerraMap.Blazor
             }
         }
 
+        private void ReportGesture() =>
+            MapGestured?.Invoke(this, EventArgs.Empty);
+
         private void ReportCamera(MapCamera mapCamera)
         {
             this.reportedCameraCount++;

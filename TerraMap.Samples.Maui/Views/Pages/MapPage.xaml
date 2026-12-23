@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:components="clr-namespace:TerraMap.Maui.Views.Components;assembly=TerraMap.Maui"
+    xmlns:maps="clr-namespace:TerraMap.Abstractions.Maps;assembly=TerraMap.Abstractions"
     Title="TerraMap sample">
     <components:MapComponent x:Name="Map">
         <components:PinComponent
@@ -34,7 +35,15 @@
             HorizontalOptions="Start"
             StrokeShape="RoundRectangle 8"
             VerticalOptions="Start">
-            <Label x:Name="Status" Text="Tap the map to choose a pickup point, or tap a shape." TextColor="#1F1F1F" />
+            <VerticalStackLayout Spacing="8">
+                <Picker
+                    x:Name="StylePicker"
+                    Title="Map style"
+                    ItemDisplayBinding="{Binding Name, x:DataType=maps:MapStyle}"
+                    SelectedIndexChanged="ShowStyle"
+                    TextColor="#1F1F1F" />
+                <Label x:Name="Status" Text="Tap the map to choose a pickup point, or tap a shape." TextColor="#1F1F1F" />
+            </VerticalStackLayout>
         </Border>
     </components:MapComponent>
 </ContentPage>
