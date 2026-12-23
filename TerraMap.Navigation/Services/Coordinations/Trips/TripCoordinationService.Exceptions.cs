@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Navigation.Models.Services.Coordinations.Trips.Exceptions;
 using TerraMap.Navigation.Models.Services.Orchestrations.TripGuidances.Exceptions;
@@ -15,11 +17,27 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
     {
         private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutTripCoordinationException =
+                    new TimeoutTripCoordinationException(
+                        message: "Failed trip coordination timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutTripCoordinationException);
             }
             catch (TripGuidanceOrchestrationDependencyValidationException
                 tripGuidanceOrchestrationDependencyValidationException)

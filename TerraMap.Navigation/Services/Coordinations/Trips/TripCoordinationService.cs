@@ -42,6 +42,6 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
                 cancellationToken);
 
             return await this.tripPlanningOrchestrationService.StartTripAsync(trip, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
