@@ -59,11 +59,14 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             return MapToMapboxTripUpdate(tripId, mapboxTripProgress);
         }, cancellationToken);
 
-        public ValueTask<NavigationSession> StopTripByIdAsync(
+        public async ValueTask<NavigationSession> StopTripByIdAsync(
             Guid tripId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            MapboxTrip stoppedTrip =
+                await this.mapboxTripBroker.StopTripByIdAsync(tripId, cancellationToken);
+
+            return MapToNavigationSession(stoppedTrip);
         }
     }
 }
