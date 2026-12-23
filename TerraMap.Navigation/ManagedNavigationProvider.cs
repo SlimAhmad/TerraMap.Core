@@ -17,6 +17,8 @@ using TerraMap.Navigation.Brokers.Routes;
 using TerraMap.Navigation.Brokers.TripStorages;
 using TerraMap.Navigation.Brokers.Voices;
 using TerraMap.Navigation.Models.Configurations;
+using TerraMap.Navigation.Models.Providers.Exceptions;
+using TerraMap.Navigation.Models.Services.Coordinations.Trips.Exceptions;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
 using TerraMap.Navigation.Services.Coordinations.Trips;
 using TerraMap.Navigation.Services.Foundations.Locations;
@@ -29,6 +31,7 @@ using TerraMap.Navigation.Services.Processings.Locations;
 using TerraMap.Navigation.Services.Processings.Routes;
 using TerraMap.Navigation.Services.Processings.Trips;
 using TerraMap.Navigation.Services.Processings.VoiceInstructions;
+using Xeptions;
 
 namespace TerraMap.Navigation
 {
@@ -77,9 +80,10 @@ namespace TerraMap.Navigation
         public NavigationCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public async ValueTask<NavigationSession> StartNavigationSessionAsync(
+        public ValueTask<NavigationSession> StartNavigationSessionAsync(
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             var trip = new Trip
             {
@@ -91,31 +95,33 @@ namespace TerraMap.Navigation
                 await this.tripCoordinationService.StartTripAsync(trip, cancellationToken);
 
             return MapToNavigationSession(startedTrip);
-        }
+        });
 
         /// <inheritdoc />
-        public async ValueTask<NavigationProgress> GetNavigationProgressAsync(
+        public ValueTask<NavigationProgress> GetNavigationProgressAsync(
             Guid navigationSessionId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             Trip trip = await this.tripCoordinationService.AdvanceTripByIdAsync(
                 navigationSessionId,
                 cancellationToken);
 
             return MapToNavigationProgress(trip);
-        }
+        });
 
         /// <inheritdoc />
-        public async ValueTask<NavigationSession> StopNavigationSessionAsync(
+        public ValueTask<NavigationSession> StopNavigationSessionAsync(
             Guid navigationSessionId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             Trip trip = await this.tripCoordinationService.StopTripByIdAsync(
                 navigationSessionId,
                 cancellationToken);
 
             return MapToNavigationSession(trip);
-        }
+        });
 
         private static TripCoordinationService CreateTripCoordinationService(
             NavigationConfiguration navigationConfiguration)
@@ -231,6 +237,53 @@ namespace TerraMap.Navigation
                 RemainingDistanceInMeters = trip.RemainingDistanceInMeters,
                 RemainingDuration = trip.RemainingDuration
             };
+        }
+
+        private static async ValueTask<T> TryCatch<T>(Func<ValueTask<T>> returningFunction)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (TripCoordinationDependencyValidationException tripCoordinationDependencyValidationException)
+            {
+                throw CreateProviderValidationException(tripCoordinationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (TripCoordinationDependencyException tripCoordinationDependencyException)
+            {
+                throw CreateProviderDependencyException(tripCoordinationDependencyException.InnerException as Xeption);
+            }
+            catch (TripCoordinationServiceException tripCoordinationServiceException)
+            {
+                throw CreateProviderServiceException(tripCoordinationServiceException.InnerException as Xeption);
+            }
+        }
+
+        private static ManagedNavigationProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new ManagedNavigationProviderValidationException(
+                message: "Managed navigation provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static ManagedNavigationProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new ManagedNavigationProviderDependencyException(
+                message: "Managed navigation provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static ManagedNavigationProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new ManagedNavigationProviderServiceException(
+                message: "Managed navigation provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
