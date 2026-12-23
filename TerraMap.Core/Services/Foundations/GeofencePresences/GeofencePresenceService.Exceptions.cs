@@ -45,6 +45,16 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidGeofencePresenceException);
             }
+            catch (Exception exception)
+            {
+                var failedGeofencePresenceServiceException =
+                    new FailedGeofencePresenceServiceException(
+                        message: "Failed geofence presence service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedGeofencePresenceServiceException);
+            }
         }
 
         private async ValueTask<GeofencePresenceValidationException> CreateAndLogValidationExceptionAsync(
@@ -71,6 +81,19 @@ namespace TerraMap.Core.Services.Foundations.GeofencePresences
             await this.loggingBroker.LogErrorAsync(geofencePresenceDependencyException);
 
             return geofencePresenceDependencyException;
+        }
+
+        private async ValueTask<GeofencePresenceServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var geofencePresenceServiceException =
+                new GeofencePresenceServiceException(
+                    message: "Geofence presence service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(geofencePresenceServiceException);
+
+            return geofencePresenceServiceException;
         }
     }
 }
