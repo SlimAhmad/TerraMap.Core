@@ -49,7 +49,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             var markerConfiguration = new MarkerConfiguration
             {
                 RouteLayerOrder = RouteOrder,
-                MovementDuration = movementDuration
+                MovementDuration = movementDuration,
+                FramesPerSecond = 60
             };
 
             this.markerClient = new MarkerClient(mapRenderer, markerConfiguration);
