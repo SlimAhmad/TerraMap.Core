@@ -23,6 +23,14 @@
     <PackageProjectUrl>https://github.com/SlimAhmad/TerraMap.Core</PackageProjectUrl>
     <RepositoryUrl>https://github.com/SlimAhmad/TerraMap.Core</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+    <PackageTags>maps;gis;mapping;routing;navigation;geocoding</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
 </Project>
