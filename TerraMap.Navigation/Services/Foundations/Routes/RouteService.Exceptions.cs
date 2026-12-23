@@ -40,6 +40,10 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutRouteException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullRouteRequestException nullRouteRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullRouteRequestException);

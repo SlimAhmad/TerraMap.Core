@@ -28,6 +28,7 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteRequestOnRetrieve(routeRequest);
 
             RouteCapabilities routeCapabilities =
