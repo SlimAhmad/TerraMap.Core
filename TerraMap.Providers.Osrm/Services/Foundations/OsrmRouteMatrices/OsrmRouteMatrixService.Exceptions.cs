@@ -94,6 +94,16 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedOsrmRouteMatrixDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedOsrmRouteMatrixServiceException =
+                    new FailedOsrmRouteMatrixServiceException(
+                        message: "Failed OSRM route matrix service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedOsrmRouteMatrixServiceException);
+            }
         }
 
         private async ValueTask<OsrmRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
@@ -146,6 +156,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             await this.loggingBroker.LogErrorAsync(osrmRouteMatrixDependencyException);
 
             return osrmRouteMatrixDependencyException;
+        }
+
+        private async ValueTask<OsrmRouteMatrixServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var osrmRouteMatrixServiceException =
+                new OsrmRouteMatrixServiceException(
+                    message: "OSRM route matrix service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(osrmRouteMatrixServiceException);
+
+            return osrmRouteMatrixServiceException;
         }
     }
 }
