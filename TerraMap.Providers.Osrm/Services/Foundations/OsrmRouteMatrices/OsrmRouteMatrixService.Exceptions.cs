@@ -25,6 +25,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOsrmRouteMatrixRequestException);
             }
+            catch (InvalidOsrmRouteMatrixRequestException invalidOsrmRouteMatrixRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidOsrmRouteMatrixRequestException);
+            }
         }
 
         private async ValueTask<OsrmRouteMatrixValidationException> CreateAndLogValidationExceptionAsync(
