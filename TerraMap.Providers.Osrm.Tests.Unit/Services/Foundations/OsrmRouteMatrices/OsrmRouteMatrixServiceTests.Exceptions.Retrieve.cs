@@ -260,5 +260,23 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRouteMatri
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRouteMatrixRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(someRouteMatrixRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveRouteMatrixTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
