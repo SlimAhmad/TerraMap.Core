@@ -18,6 +18,7 @@ using TerraMap.Navigation.Brokers.Geometries;
 using TerraMap.Navigation.Brokers.Loggings;
 using TerraMap.Navigation.Models.Brokers.Geometries;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Foundations.Trips.Exceptions;
 using TerraMap.Navigation.Services.Foundations.Trips;
 using TerraMap.Navigation.Services.Processings.Trips;
 using Tynamix.ObjectFiller;
@@ -45,6 +46,16 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
                 geometryBroker: this.geometryBrokerMock.Object,
                 dateTimeBroker: this.dateTimeBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new TripValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>

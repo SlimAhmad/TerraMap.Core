@@ -1,0 +1,76 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Navigation.Models.Brokers.Geometries;
+using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Processings.Trips.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
+{
+    public partial class TripProcessingServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnStartIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+
+            var expectedTripProcessingDependencyValidationException =
+                new TripProcessingDependencyValidationException(
+                    message: "Trip processing dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.tripServiceMock.Setup(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripProcessingService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripProcessingDependencyValidationException actualTripProcessingDependencyValidationException =
+                await Assert.ThrowsAsync<TripProcessingDependencyValidationException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripProcessingDependencyValidationException.Should().BeEquivalentTo(
+                expectedTripProcessingDependencyValidationException);
+
+            this.dateTimeBrokerMock.Verify(broker =>
+                broker.GetCurrentDateTimeOffsetAsync(),
+                    Times.Once);
+
+            this.geometryBrokerMock.Verify(broker =>
+                broker.GetLengthInMetersAsync(someTrip.Route.Path),
+                    Times.Once);
+
+            this.tripServiceMock.Verify(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripProcessingDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
