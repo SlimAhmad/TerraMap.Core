@@ -43,7 +43,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
 
             foreach (MapFeature mapFeature in sceneSource.Source.Features)
             {
-                await DrawFeatureAsync(canvas, scene.State, mapLayer, mapFeature.Geometry, worldOffsets);
+                MapLayer featureLayer = LayerStyle.CreateFeatureLayer(mapLayer, mapFeature);
+                await DrawFeatureAsync(canvas, scene.State, featureLayer, mapFeature.Geometry, worldOffsets);
             }
         }
 
@@ -292,6 +293,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
 
             double opacity = LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconOpacity, defaultNumber: 1);
 
+            double rotation = LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconRotation, defaultNumber: 0);
+
             double scale =
                 LayerStyle.GetNumber(mapLayer, MapStyleProperties.IconSize, defaultNumber: 1) / surfaceImage.PixelRatio;
 
@@ -301,7 +304,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
 
             foreach (SKPoint position in await GetCopiesAsync(mapState, coordinate, worldOffsets))
             {
-                await this.surfaceBroker.DrawImageAsync(
+                await this.surfaceBroker.DrawRotatedImageAsync(
                     canvas,
                     surfaceImage.Image,
                     sourceBounds: SKRect.Create(surfaceImage.Image.Width, surfaceImage.Image.Height),
@@ -310,6 +313,8 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                         y: position.Y - (isBottomAnchor ? height : height / 2),
                         width,
                         height),
+                    center: position,
+                    rotation,
                     opacity);
             }
         }
