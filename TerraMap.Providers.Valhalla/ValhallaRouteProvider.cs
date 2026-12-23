@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla.Brokers.Loggings;
 using TerraMap.Providers.Valhalla.Brokers.Valhallas;
 using TerraMap.Providers.Valhalla.Models.Configurations;
+using TerraMap.Providers.Valhalla.Models.Providers.Exceptions;
+using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaRoutes.Exceptions;
 using TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Valhalla
 {
@@ -68,7 +71,30 @@ namespace TerraMap.Providers.Valhalla
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.valhallaRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+            try
+            {
+                return await this.valhallaRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+            }
+            catch (ValhallaRouteValidationException valhallaRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    valhallaRouteValidationException.InnerException as Xeption);
+            }
+            catch (ValhallaRouteDependencyValidationException valhallaRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    valhallaRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ValhallaRouteDependencyException valhallaRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    valhallaRouteDependencyException.InnerException as Xeption);
+            }
+            catch (ValhallaRouteServiceException valhallaRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    valhallaRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -93,6 +119,33 @@ namespace TerraMap.Providers.Valhalla
                 IsAlternativesSupported = true,
                 Attribution = valhallaConfiguration.Attribution
             };
+        }
+
+        private static ValhallaRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new ValhallaRouteProviderValidationException(
+                message: "Valhalla route provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static ValhallaRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new ValhallaRouteProviderDependencyException(
+                message: "Valhalla route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static ValhallaRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new ValhallaRouteProviderServiceException(
+                message: "Valhalla route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
