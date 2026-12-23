@@ -71,6 +71,9 @@
     <Project Path="TerraMap.Providers.Valhalla.Tests.Acceptance/TerraMap.Providers.Valhalla.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.Valhalla.Tests.Unit/TerraMap.Providers.Valhalla.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.Valhalla/TerraMap.Providers.Valhalla.csproj" />
+    <Project Path="TerraMap.Providers.Vroom.Tests.Acceptance/TerraMap.Providers.Vroom.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Vroom.Tests.Unit/TerraMap.Providers.Vroom.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Vroom/TerraMap.Providers.Vroom.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Rendering/">
     <Project Path="TerraMap.Rendering.Mapbox.Tests.Unit/TerraMap.Rendering.Mapbox.Tests.Unit.csproj" />
