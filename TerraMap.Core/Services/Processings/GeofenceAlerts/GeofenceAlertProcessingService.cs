@@ -57,11 +57,16 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             return geofenceAlerts;
         }, cancellationToken);
 
-        public ValueTask<List<string>> RemoveVehicleByIdAsync(
+        public async ValueTask<List<string>> RemoveVehicleByIdAsync(
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            GeofencePresence geofencePresence =
+                await this.geofencePresenceService.RemoveGeofencePresenceByVehicleIdAsync(
+                    vehicleId,
+                    cancellationToken);
+
+            return geofencePresence?.GeofenceIds ?? [];
         }
 
         private async ValueTask<List<GeofenceAlert>> TrackVehicleLocationAsync(
