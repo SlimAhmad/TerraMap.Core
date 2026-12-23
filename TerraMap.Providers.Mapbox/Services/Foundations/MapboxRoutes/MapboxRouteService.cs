@@ -24,10 +24,13 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Route>> RetrieveRoutesAsync(
+        public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateRouteRequestOnRetrieve(routeRequest);
+
             string coordinates = MapToMapboxCoordinates(routeRequest.Waypoints);
 
             MapboxRouteResponse mapboxRouteResponse =
@@ -39,6 +42,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
                     cancellationToken);
 
             return MapToRoutes(mapboxRouteResponse);
-        }
+        });
     }
 }
