@@ -1,0 +1,19 @@
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TerraMap deliveries</title>
+    <base href="/" />
+    <link rel="icon" type="image/svg+xml" href="terramap-icon.svg" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="TerraMap.Samples.Logistics.styles.css" />
+</head>
+<body>
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

@@ -92,6 +92,8 @@
   <Folder Name="/TerraMap.Samples/">
     <Project Path="TerraMap.Samples.Avalonia/TerraMap.Samples.Avalonia.csproj" />
     <Project Path="TerraMap.Samples.Blazor/TerraMap.Samples.Blazor.csproj" />
+    <Project Path="TerraMap.Samples.Logistics.AppHost/TerraMap.Samples.Logistics.AppHost.csproj" />
+    <Project Path="TerraMap.Samples.Logistics/TerraMap.Samples.Logistics.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Tests/">
     <Project Path="TerraMap.Tests.Integration.AppHost/TerraMap.Tests.Integration.AppHost.csproj" />
