@@ -11,6 +11,10 @@ using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.NavigationSessions.Exceptions;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.VoiceInstructions;
+using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Configurations;
 using TerraMap.Providers.Mapbox.Models.Services.Orchestrations.MapboxTrips.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips;
 using Tynamix.ObjectFiller;
@@ -222,6 +226,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
             actualException.Should().BeAssignableTo(expectedExceptionType);
             actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
             actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ShouldDescribeWhatMapboxSupports(bool isVoiceProvided)
+        {
+            // given
+            IVoiceProvider voiceProvider = isVoiceProvided ? new Mock<IVoiceProvider>().Object : null;
+
+            var expectedNavigationCapabilities = new NavigationCapabilities
+            {
+                Profiles = [RouteProfile.Driving, RouteProfile.Cycling, RouteProfile.Walking],
+                IsVoiceSupported = isVoiceProvided,
+                Attribution = "© Mapbox © OpenStreetMap"
+            };
+
+            // when
+            var mapboxNavigationProvider = new MapboxNavigationProvider(
+                mapboxConfiguration: new MapboxConfiguration(),
+                voiceProvider,
+                mapboxTripBroker: new Mock<IMapboxTripBroker>().Object);
+
+            // then
+            mapboxNavigationProvider.Name.Should().Be("Mapbox");
+            mapboxNavigationProvider.Capabilities.Should().BeEquivalentTo(expectedNavigationCapabilities);
         }
 
         private static string GetRandomString() =>
