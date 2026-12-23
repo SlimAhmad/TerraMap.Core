@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxAddresses.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxAddressException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxAddressDependencyException =
+                    new FailedMapboxAddressDependencyException(
+                        message: "Failed Mapbox address dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxAddressDependencyException);
+            }
         }
 
         private async ValueTask<MapboxAddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
             await this.loggingBroker.LogErrorAsync(mapboxAddressDependencyValidationException);
 
             return mapboxAddressDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxAddressDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxAddressDependencyException =
+                new MapboxAddressDependencyException(
+                    message: "Mapbox address dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxAddressDependencyException);
+
+            return mapboxAddressDependencyException;
         }
     }
 }
