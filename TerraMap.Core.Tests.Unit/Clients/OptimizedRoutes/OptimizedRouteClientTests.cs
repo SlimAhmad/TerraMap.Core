@@ -1,0 +1,35 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using TerraMap.Core.Clients.OptimizedRoutes;
+using TerraMap.Core.Services.Foundations.OptimizedRoutes;
+using Tynamix.ObjectFiller;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Clients.OptimizedRoutes
+{
+    public partial class OptimizedRouteClientTests
+    {
+        private readonly Mock<IOptimizedRouteService> optimizedRouteServiceMock;
+        private readonly IOptimizedRouteClient optimizedRouteClient;
+
+        public OptimizedRouteClientTests()
+        {
+            this.optimizedRouteServiceMock = new Mock<IOptimizedRouteService>();
+
+            ServiceProvider serviceProvider = new ServiceCollection()
+                .AddTransient(_ => this.optimizedRouteServiceMock.Object)
+                    .BuildServiceProvider();
+
+            this.optimizedRouteClient = new OptimizedRouteClient(serviceProvider);
+        }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
+    }
+}
