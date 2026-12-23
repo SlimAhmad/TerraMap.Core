@@ -95,5 +95,47 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrievePlaceIfPlaceSuggestionsAreNotSupportedAndLogItAsync()
+        {
+            // given
+            PlaceSuggestion somePlaceSuggestion = CreateRandomPlaceSuggestion();
+            PlaceSuggestionCapabilities noPlaceSuggestionCapabilities = null;
+
+            var notSupportedPlaceSuggestionException =
+                new NotSupportedPlaceSuggestionException(
+                    message: "Place suggestions are not supported, no place suggestion provider is registered.");
+
+            var expectedPlaceSuggestionValidationException =
+                new PlaceSuggestionValidationException(
+                    message: "Place suggestion validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedPlaceSuggestionException);
+
+            SetupCapabilities(noPlaceSuggestionCapabilities);
+
+            // when
+            ValueTask<Place> retrievePlaceTask =
+                this.placeSuggestionService.RetrievePlaceAsync(
+                    somePlaceSuggestion,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionValidationException actualPlaceSuggestionValidationException =
+                await Assert.ThrowsAsync<PlaceSuggestionValidationException>(
+                    retrievePlaceTask.AsTask);
+
+            // then
+            actualPlaceSuggestionValidationException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
