@@ -12,7 +12,9 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.Routes.Exceptions;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRoutes.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
         {
             this.osrmRouteServiceMock = new Mock<IOsrmRouteService>();
             this.osrmRouteProvider = new OsrmRouteProvider(this.osrmRouteServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new OsrmRouteValidationException(GetRandomString(), innerException),
+                    typeof(IRouteProviderValidationException)
+                },
+                {
+                    new OsrmRouteDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IRouteProviderValidationException)
+                },
+                {
+                    new OsrmRouteDependencyException(GetRandomString(), innerException),
+                    typeof(IRouteProviderDependencyException)
+                },
+                {
+                    new OsrmRouteServiceException(GetRandomString(), innerException),
+                    typeof(IRouteProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
                     Times.Once);
 
             this.osrmRouteServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            RouteRequest someRouteRequest = new Filler<RouteRequest>().Create();
+
+            this.osrmRouteServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> getRoutesTask =
+                this.osrmRouteProvider.GetRoutesAsync(someRouteRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getRoutesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
