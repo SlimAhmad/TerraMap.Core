@@ -34,6 +34,8 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             PlaceSuggestionCapabilities placeSuggestionCapabilities =
                 await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
 
+            ValidatePlaceSuggestionRequestIsSupported(placeSuggestionRequest, placeSuggestionCapabilities);
+
             return await this.placeSuggestionBroker.GetPlaceSuggestionsAsync(
                 placeSuggestionRequest,
                 cancellationToken);

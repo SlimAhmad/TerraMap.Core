@@ -32,6 +32,36 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             }
         }
 
+        private static void ValidatePlaceSuggestionRequestIsSupported(
+            PlaceSuggestionRequest placeSuggestionRequest,
+            PlaceSuggestionCapabilities placeSuggestionCapabilities)
+        {
+            if (placeSuggestionCapabilities is null)
+            {
+                throw new NotSupportedPlaceSuggestionException(
+                    message: "Place suggestions are not supported, no place suggestion provider is registered.");
+            }
+
+            if (placeSuggestionRequest.Center is not null && placeSuggestionCapabilities.IsCenterSupported is false)
+            {
+                throw new NotSupportedPlaceSuggestionException(
+                    message: "Place suggestions around a coordinate are not supported by the provider.");
+            }
+
+            if (placeSuggestionRequest.Bounds is not null && placeSuggestionCapabilities.IsBoundsSupported is false)
+            {
+                throw new NotSupportedPlaceSuggestionException(
+                    message: "Place suggestions in an area are not supported by the provider.");
+            }
+
+            if (placeSuggestionRequest.MaximumResultCount > placeSuggestionCapabilities.MaximumResultCount)
+            {
+                throw new NotSupportedPlaceSuggestionException(
+                    message: $"{placeSuggestionRequest.MaximumResultCount} suggestions are not supported, " +
+                        $"the provider supports up to {placeSuggestionCapabilities.MaximumResultCount}.");
+            }
+        }
+
         private static dynamic IsInvalid(string text) => new
         {
             Condition = string.IsNullOrWhiteSpace(text),
