@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimPlaces.Exceptions;
@@ -19,11 +21,26 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
         private delegate ValueTask<List<Place>> ReturningPlacesFunction();
 
         private async ValueTask<List<Place>> TryCatch(
-            ReturningPlacesFunction returningPlacesFunction)
+            ReturningPlacesFunction returningPlacesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningPlacesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutNominatimPlaceException =
+                    new TimeoutNominatimPlaceException(
+                        message: "Failed Nominatim place timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutNominatimPlaceException);
             }
             catch (NullNominatimPlaceRequestException nullNominatimPlaceRequestException)
             {

@@ -38,6 +38,6 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
                 await this.nominatimBroker.GetPlacesAsync(nominatimSearch, cancellationToken);
 
             return nominatimPlaces.Select(MapToPlace).ToList();
-        });
+        }, cancellationToken);
     }
 }
