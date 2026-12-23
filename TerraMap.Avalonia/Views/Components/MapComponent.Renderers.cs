@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Avalonia.Models.Bases;
 using TerraMap.Avalonia.Views.Bases;
 using TerraMap.Rendering.Skia;
@@ -93,6 +94,8 @@ namespace TerraMap.Avalonia.Views.Components
 
         private void ReportFailure(Exception exception)
         {
+            this.isConnectionMissing = exception is IMapRendererConnectionException;
+
             if (State is ComponentState.Loading)
             {
                 State = ComponentState.Error;

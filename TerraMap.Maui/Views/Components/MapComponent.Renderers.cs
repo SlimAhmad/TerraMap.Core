@@ -6,6 +6,7 @@
 using System;
 using Microsoft.Maui.Controls;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Maui.Models.Bases;
 using TerraMap.Maui.Views.Bases;
 using TerraMap.Rendering.Skia;
@@ -87,6 +88,8 @@ namespace TerraMap.Maui.Views.Components
 
         private void ReportFailure(Exception exception)
         {
+            this.isConnectionMissing = exception is IMapRendererConnectionException;
+
             if (State is ComponentState.Loading)
             {
                 ShowState(ComponentState.Error);

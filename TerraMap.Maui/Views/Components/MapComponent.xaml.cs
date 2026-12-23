@@ -8,6 +8,7 @@ using Microsoft.Maui.Controls;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Maui.Models.Bases;
+using TerraMap.Maui.Views.Bases;
 using TerraMap.Views.Models.Components;
 using TerraMap.Views.Services.Views.MapViews;
 
@@ -79,6 +80,8 @@ namespace TerraMap.Maui.Views.Components
         public static readonly BindableProperty MapDescriptionProperty =
             BindableProperty.Create(nameof(MapDescription), typeof(string), typeof(MapComponent),
                 defaultValue: "Map");
+
+        private bool isConnectionMissing;
 
         public MapComponent()
         {
@@ -195,7 +198,10 @@ namespace TerraMap.Maui.Views.Components
             Loading.IsVisible = state is ComponentState.Loading;
             Loading.IsRunning = state is ComponentState.Loading;
             Error.IsVisible = state is ComponentState.Error;
-            Error.Text = ErrorText;
+            Error.Text = this.isConnectionMissing ? ConnectionErrorText : ErrorText;
+
+            // A native map that couldn't start is a black area, which would cover or hide the error.
+            MapHost.IsVisible = state is not ComponentState.Error || MapHost.Content is not NativeMapBase;
             OnPropertyChanged(nameof(State));
         }
     }

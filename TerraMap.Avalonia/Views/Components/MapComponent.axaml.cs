@@ -85,6 +85,7 @@ namespace TerraMap.Avalonia.Views.Components
                 mapComponent => mapComponent.State);
 
         private ComponentState state;
+        private bool isConnectionMissing;
 
         public MapComponent()
         {
@@ -206,7 +207,7 @@ namespace TerraMap.Avalonia.Views.Components
             {
                 Loading.IsVisible = State is ComponentState.Loading;
                 Error.IsVisible = State is ComponentState.Error;
-                Error.Text = ErrorText;
+                Error.Text = this.isConnectionMissing ? ConnectionErrorText : ErrorText;
 
                 // The platform draws native maps above other controls, so one would cover the error.
                 MapHost.IsVisible = State is not ComponentState.Error || MapHost.Child is not NativeMapBase;
