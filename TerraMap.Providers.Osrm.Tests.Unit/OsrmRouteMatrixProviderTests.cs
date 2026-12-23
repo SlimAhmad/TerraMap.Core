@@ -11,8 +11,10 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Abstractions.RouteMatrices.Exceptions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRouteMatrices.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
         {
             this.osrmRouteMatrixServiceMock = new Mock<IOsrmRouteMatrixService>();
             this.osrmRouteMatrixProvider = new OsrmRouteMatrixProvider(this.osrmRouteMatrixServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new OsrmRouteMatrixValidationException(GetRandomString(), innerException),
+                    typeof(IRouteMatrixProviderValidationException)
+                },
+                {
+                    new OsrmRouteMatrixDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IRouteMatrixProviderValidationException)
+                },
+                {
+                    new OsrmRouteMatrixDependencyException(GetRandomString(), innerException),
+                    typeof(IRouteMatrixProviderDependencyException)
+                },
+                {
+                    new OsrmRouteMatrixServiceException(GetRandomString(), innerException),
+                    typeof(IRouteMatrixProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Osrm.Tests.Unit
                     Times.Once);
 
             this.osrmRouteMatrixServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = new Filler<RouteMatrixRequest>().Create();
+
+            this.osrmRouteMatrixServiceMock.Setup(service =>
+                service.RetrieveRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<RouteMatrix> getRouteMatrixTask =
+                this.osrmRouteMatrixProvider.GetRouteMatrixAsync(someRouteMatrixRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getRouteMatrixTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
