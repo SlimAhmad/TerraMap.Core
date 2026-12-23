@@ -39,6 +39,8 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
                     optimizedRouteRequest.IsRoundTrip,
                     cancellationToken);
 
+            ValidateOsrmTripResponse(osrmTripResponse);
+
             return MapToOptimizedRoute(osrmTripResponse);
         });
     }

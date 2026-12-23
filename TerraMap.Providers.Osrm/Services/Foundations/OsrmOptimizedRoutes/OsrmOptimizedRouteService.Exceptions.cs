@@ -29,6 +29,10 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidOsrmOptimizedRouteRequestException);
             }
+            catch (RejectedOsrmOptimizedRouteException rejectedOsrmOptimizedRouteException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOsrmOptimizedRouteException);
+            }
         }
 
         private async ValueTask<OsrmOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -42,6 +46,20 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             await this.loggingBroker.LogErrorAsync(osrmOptimizedRouteValidationException);
 
             return osrmOptimizedRouteValidationException;
+        }
+
+        private async ValueTask<OsrmOptimizedRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var osrmOptimizedRouteDependencyValidationException =
+                new OsrmOptimizedRouteDependencyValidationException(
+                    message: "OSRM optimized route dependency validation error occurred, " +
+                        "fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(osrmOptimizedRouteDependencyValidationException);
+
+            return osrmOptimizedRouteDependencyValidationException;
         }
     }
 }

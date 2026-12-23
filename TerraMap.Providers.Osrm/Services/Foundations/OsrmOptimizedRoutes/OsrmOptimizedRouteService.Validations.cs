@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Providers.Osrm.Models.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmOptimizedRoutes.Exceptions;
 
 namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
@@ -28,6 +29,16 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
             Validate(
                 (Rule: IsInvalid(optimizedRouteRequest.Stops),
                     Parameter: nameof(OptimizedRouteRequest.Stops)));
+        }
+
+        private static void ValidateOsrmTripResponse(OsrmTripResponse osrmTripResponse)
+        {
+            if (osrmTripResponse.Code is not (SuccessCode or NoTripsCode or NoRouteCode or NoSegmentCode))
+            {
+                throw new RejectedOsrmOptimizedRouteException(
+                    message: "OSRM optimized route request was rejected by the server: " +
+                        $"{osrmTripResponse.Code} {osrmTripResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> stops) => new

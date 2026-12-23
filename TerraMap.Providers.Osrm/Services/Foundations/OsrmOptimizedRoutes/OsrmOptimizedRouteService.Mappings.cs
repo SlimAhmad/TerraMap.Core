@@ -13,6 +13,9 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes
     internal partial class OsrmOptimizedRouteService
     {
         private const string SuccessCode = "Ok";
+        private const string NoTripsCode = "NoTrips";
+        private const string NoRouteCode = "NoRoute";
+        private const string NoSegmentCode = "NoSegment";
 
         // OSRM says that there is no way through the stops with a code instead of a route.
         private static OptimizedRoute MapToOptimizedRoute(OsrmTripResponse osrmTripResponse)
