@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxAddresses.Exceptions;
@@ -19,11 +21,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxAddresses
         private delegate ValueTask<List<Address>> ReturningAddressesFunction();
 
         private async ValueTask<List<Address>> TryCatch(
-            ReturningAddressesFunction returningAddressesFunction)
+            ReturningAddressesFunction returningAddressesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningAddressesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxAddressException =
+                    new TimeoutMapboxAddressException(
+                        message: "Failed Mapbox address timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxAddressException);
             }
             catch (NullMapboxAddressRequestException nullMapboxAddressRequestException)
             {
