@@ -28,10 +28,10 @@
                     </h2>
                     <p>@Describe(fleetRoute)</p>
                     <ol>
-                        @foreach (FleetRouteStop fleetRouteStop in GetDeliveries(fleetRoute))
+                        @foreach (FleetRouteStop fleetRouteStop in GetStops(fleetRoute))
                         {
                             <li>
-                                <span>@fleetRouteStop.JobId</span>
+                                <span>@GetName(fleetRouteStop)</span>
                                 <time>@GetServiceTime(fleetRouteStop)</time>
                             </li>
                         }

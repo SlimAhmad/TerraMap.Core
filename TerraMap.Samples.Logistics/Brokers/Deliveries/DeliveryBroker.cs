@@ -37,6 +37,7 @@ namespace TerraMap.Samples.Logistics.Brokers.Deliveries
         private const int ParcelsPerVan = 28;
         private const int WorkingHourCount = 9;
         private static readonly TimeSpan serviceDuration = TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan breakDuration = TimeSpan.FromMinutes(30);
 
         private static readonly string mapboxAccessToken =
             Environment.GetEnvironmentVariable("TERRAMAP_MAPBOX_TOKEN");
@@ -128,6 +129,17 @@ namespace TerraMap.Samples.Logistics.Brokers.Deliveries
                 End = depot,
                 Profile = RouteProfile.Driving,
                 WorkingHours = new TimeWindow { Start = start, End = start.AddHours(WorkingHourCount) },
+
+                // Each driver rests for half an hour that starts between 12:00 and 13:00.
+                Breaks =
+                [
+                    new FleetBreak
+                    {
+                        Duration = breakDuration,
+                        TimeWindows = [new TimeWindow { Start = start.AddHours(4), End = start.AddHours(5) }]
+                    }
+                ],
+
                 Capacities = [ParcelsPerVan],
                 Skills = vanNumber % 2 is 0 ? [ColdSkill] : null
             };

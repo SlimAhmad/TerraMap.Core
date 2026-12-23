@@ -120,8 +120,11 @@ namespace TerraMap.Samples.Logistics.Views.Pages
             return colors[(vanNumber - 1) % colors.Length];
         }
 
-        private static IEnumerable<FleetRouteStop> GetDeliveries(FleetRoute fleetRoute) =>
-            fleetRoute.Stops.Where(stop => stop.Type is FleetRouteStopType.Delivery);
+        private static IEnumerable<FleetRouteStop> GetStops(FleetRoute fleetRoute) =>
+            fleetRoute.Stops.Where(stop => stop.Type is FleetRouteStopType.Delivery or FleetRouteStopType.Break);
+
+        private static string GetName(FleetRouteStop fleetRouteStop) =>
+            fleetRouteStop.Type is FleetRouteStopType.Break ? "Break" : fleetRouteStop.JobId;
 
         private static string GetServiceTime(FleetRouteStop fleetRouteStop) =>
             FormatTime(fleetRouteStop.ArrivesAt + fleetRouteStop.WaitingDuration);
