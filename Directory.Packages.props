@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageVersion Include="ADotNet" Version="6.0.0" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <PackageVersion Include="Avalonia" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Android" Version="12.2.2" />
