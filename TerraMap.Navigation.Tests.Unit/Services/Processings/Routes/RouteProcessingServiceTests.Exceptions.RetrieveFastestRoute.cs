@@ -59,5 +59,48 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveFastestIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+
+            var expectedRouteProcessingDependencyException =
+                new RouteProcessingDependencyException(
+                    message: "Route processing dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.routeServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Route> retrieveFastestRouteTask =
+                this.routeProcessingService.RetrieveFastestRouteAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteProcessingDependencyException actualRouteProcessingDependencyException =
+                await Assert.ThrowsAsync<RouteProcessingDependencyException>(
+                    retrieveFastestRouteTask.AsTask);
+
+            // then
+            actualRouteProcessingDependencyException.Should().BeEquivalentTo(
+                expectedRouteProcessingDependencyException);
+
+            this.routeServiceMock.Verify(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
