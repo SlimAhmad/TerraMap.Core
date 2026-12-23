@@ -26,6 +26,9 @@ namespace TerraMap.Infrastructure
                 branchName: "main",
                 dotNetVersion: "11.0.100");
 
+            scriptGenerationService.GenerateReleaseScript(
+                dotNetVersion: "11.0.100");
+
             scriptGenerationService.GeneratePrLintScript();
         }
     }
