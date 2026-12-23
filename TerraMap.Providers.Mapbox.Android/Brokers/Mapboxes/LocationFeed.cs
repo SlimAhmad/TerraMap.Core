@@ -22,6 +22,7 @@ namespace TerraMap.Providers.Mapbox.Android.Brokers.Mapboxes
     internal sealed class LocationFeed : Java.Lang.Object, IDeviceLocationProvider
     {
         private static readonly TimeSpan retryDelay = TimeSpan.FromSeconds(1);
+        private static readonly TimeSpan maximumAge = TimeSpan.FromSeconds(10);
         private readonly MapboxAndroidConfiguration mapboxAndroidConfiguration;
         private readonly TerraMapLocationProvider locationProvider;
         private readonly Dictionary<ILocationObserver, CancellationTokenSource> observers;
@@ -105,7 +106,14 @@ namespace TerraMap.Providers.Mapbox.Android.Brokers.Mapboxes
                         continue;
                     }
 
+                    bool isOutdated = newestDate == DateTimeOffset.MinValue && IsOld(location);
                     newestDate = location.RecordedAt;
+
+                    if (isOutdated)
+                    {
+                        continue;
+                    }
+
                     IList<LocationCls> mapboxLocations = [MapToLocation(location)];
                     handler.Post(() => observer.OnLocationUpdateReceived(mapboxLocations));
                 }
@@ -152,6 +160,11 @@ namespace TerraMap.Providers.Mapbox.Android.Brokers.Mapboxes
                 location,
                 isSimulated: this.mapboxAndroidConfiguration.AreLocationsSimulated);
         }
+
+        // A provider first gives the last location that it knows, which can be where an earlier trip ended.
+        // The ones after it are new, even if the clock of the GPS is behind.
+        private static bool IsOld(Location location) =>
+            DateTimeOffset.UtcNow - location.RecordedAt > maximumAge;
 
         private static bool IsProviderException(Exception exception)
         {
