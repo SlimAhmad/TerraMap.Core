@@ -42,6 +42,12 @@ namespace TerraMap.Providers.OpenStreetMap.Models.Configurations
         public string Attribution { get; set; } = "© OpenStreetMap contributors";
 
         /// <summary>
+        /// Gets or sets whether whole areas may be downloaded in advance. Only set it for a server
+        /// that allows this, such as your own: the public OpenStreetMap servers forbid it.
+        /// </summary>
+        public bool IsOfflineDownloadAllowed { get; set; }
+
+        /// <summary>
         /// Gets or sets how long to wait for the server.
         /// </summary>
         public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);

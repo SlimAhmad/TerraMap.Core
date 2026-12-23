@@ -37,7 +37,8 @@ namespace TerraMap.Providers.OpenStreetMap
         /// Thrown when <paramref name="openStreetMapConfiguration"/> is null.
         /// </exception>
         /// <exception cref="ArgumentException">
-        /// Thrown when the name, the user agent or the tile address is missing.
+        /// Thrown when the name, the user agent or the tile address is missing, or when offline
+        /// download is allowed for a public OpenStreetMap server.
         /// </exception>
         public OpenStreetMapTileProvider(OpenStreetMapConfiguration openStreetMapConfiguration)
         {
@@ -45,6 +46,7 @@ namespace TerraMap.Providers.OpenStreetMap
             ArgumentException.ThrowIfNullOrWhiteSpace(openStreetMapConfiguration.Name);
             ArgumentException.ThrowIfNullOrWhiteSpace(openStreetMapConfiguration.UserAgent);
             ArgumentException.ThrowIfNullOrWhiteSpace(openStreetMapConfiguration.TileUrlTemplate);
+            ThrowIfPublicServerIsUsedForOfflineDownload(openStreetMapConfiguration);
 
             ILoggerFactory loggerFactory =
                 openStreetMapConfiguration.LoggerFactory ?? NullLoggerFactory.Instance;
@@ -108,6 +110,21 @@ namespace TerraMap.Providers.OpenStreetMap
             this.openStreetMapBroker?.Dispose();
 
         // The OpenStreetMap tile policy forbids downloading whole areas in advance.
+        private static void ThrowIfPublicServerIsUsedForOfflineDownload(
+            OpenStreetMapConfiguration openStreetMapConfiguration)
+        {
+            bool isPublicServer = openStreetMapConfiguration.TileUrlTemplate.Contains(
+                "openstreetmap.org",
+                StringComparison.OrdinalIgnoreCase);
+
+            if (openStreetMapConfiguration.IsOfflineDownloadAllowed && isPublicServer)
+            {
+                throw new ArgumentException(
+                    message: "The public OpenStreetMap servers don't allow offline downloads. Use another server.",
+                    paramName: nameof(openStreetMapConfiguration));
+            }
+        }
+
         private static TileCapabilities CreateCapabilities(
             OpenStreetMapConfiguration openStreetMapConfiguration)
         {
@@ -117,7 +134,7 @@ namespace TerraMap.Providers.OpenStreetMap
                 MaximumZoom = openStreetMapConfiguration.MaximumZoom,
                 TileSize = TileSize,
                 IsPersistentCachingAllowed = true,
-                IsOfflineDownloadAllowed = false,
+                IsOfflineDownloadAllowed = openStreetMapConfiguration.IsOfflineDownloadAllowed,
                 Attribution = openStreetMapConfiguration.Attribution
             };
         }
