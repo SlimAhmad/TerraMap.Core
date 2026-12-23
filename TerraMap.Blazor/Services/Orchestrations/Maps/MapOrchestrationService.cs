@@ -61,7 +61,12 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         public ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ListenToOverlayMovesAsync(overlayMoveHandler, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask ModifyElementAsync(
             ElementReference mapElement,
@@ -193,17 +198,33 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         public ValueTask AddOrModifyOverlayAsync(
             WebMapOverlay webMapOverlay,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.AddOrModifyOverlayAsync(webMapOverlay, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask RemoveOverlayByIdAsync(
             string webMapOverlayId,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.RemoveOverlayByIdAsync(webMapOverlayId, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
