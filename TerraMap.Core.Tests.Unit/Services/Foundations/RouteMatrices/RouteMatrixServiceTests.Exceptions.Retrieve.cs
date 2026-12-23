@@ -66,5 +66,58 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderFailures))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfProviderFailsAndLogItAsync(
+            Exception providerException)
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = CreateRandomRouteMatrixRequest();
+
+            var failedRouteMatrixDependencyException =
+                new FailedRouteMatrixDependencyException(
+                    message: "Failed route matrix dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedRouteMatrixDependencyException =
+                new RouteMatrixDependencyException(
+                    message: "Route matrix dependency error occurred, contact support.",
+                    innerException: failedRouteMatrixDependencyException);
+
+            SetupCapabilities(CreateRouteMatrixCapabilities());
+
+            this.routeMatrixBrokerMock.Setup(broker =>
+                broker.GetRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixService.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteMatrixDependencyException actualRouteMatrixDependencyException =
+                await Assert.ThrowsAsync<RouteMatrixDependencyException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualRouteMatrixDependencyException.Should().BeEquivalentTo(
+                expectedRouteMatrixDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteMatrixDependencyException))),
+                        Times.Once);
+
+            this.routeMatrixBrokerMock.Verify(broker =>
+                broker.GetRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
