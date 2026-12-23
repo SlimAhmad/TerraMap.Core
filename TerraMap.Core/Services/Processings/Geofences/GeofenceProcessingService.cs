@@ -43,7 +43,7 @@ namespace TerraMap.Core.Services.Processings.Geofences
                 await this.locationService.RetrieveLocationAsync(locationRequest, cancellationToken);
 
             return await GetGeofencesAtCoordinateAsync(geofences, location.Coordinate);
-        });
+        }, cancellationToken);
 
         private async ValueTask<List<Geofence>> GetGeofencesAtCoordinateAsync(
             List<Geofence> geofences,
