@@ -65,6 +65,35 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
             return invalidRouteMatrixRequests;
         }
 
+        public static TheoryData<RouteMatrixRequest, RouteMatrixCapabilities, string>
+            UnsupportedRouteMatrixRequests()
+        {
+            RouteMatrixRequest routeMatrixRequest = CreateRandomRouteMatrixRequest();
+            RouteMatrixRequest truckRouteMatrixRequest = CreateRandomRouteMatrixRequest();
+            truckRouteMatrixRequest.Profile = RouteProfile.Trucking;
+            RouteMatrixCapabilities smallCapabilities = CreateRouteMatrixCapabilities();
+            smallCapabilities.MaximumCoordinateCount = 3;
+
+            return new TheoryData<RouteMatrixRequest, RouteMatrixCapabilities, string>
+            {
+                {
+                    routeMatrixRequest,
+                    null,
+                    "Route matrices are not supported, no route matrix provider is registered."
+                },
+                {
+                    truckRouteMatrixRequest,
+                    CreateRouteMatrixCapabilities(),
+                    "Route profile Trucking is not supported by the provider."
+                },
+                {
+                    routeMatrixRequest,
+                    smallCapabilities,
+                    "4 coordinates are not supported, the provider supports up to 3."
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfRouteMatrixRequestIsNullAndLogItAsync()
         {
@@ -136,6 +165,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.RouteMatrices
             // then
             actualRouteMatrixValidationException.Should().BeEquivalentTo(
                 expectedRouteMatrixValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteMatrixValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedRouteMatrixRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfRouteMatrixRequestIsNotSupportedAndLogItAsync(
+            RouteMatrixRequest unsupportedRouteMatrixRequest,
+            RouteMatrixCapabilities routeMatrixCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedRouteMatrixException =
+                new NotSupportedRouteMatrixException(
+                    message: expectedMessage);
+
+            var expectedRouteMatrixValidationException =
+                new RouteMatrixValidationException(
+                    message: "Route matrix validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedRouteMatrixException);
+
+            SetupCapabilities(routeMatrixCapabilities);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixService.RetrieveRouteMatrixAsync(
+                    unsupportedRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteMatrixValidationException actualRouteMatrixValidationException =
+                await Assert.ThrowsAsync<RouteMatrixValidationException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualRouteMatrixValidationException.Should().BeEquivalentTo(
+                expectedRouteMatrixValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
