@@ -5,8 +5,12 @@
 
 using System;
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.Components;
 using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor.Brokers.Loggings;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Models.Services.Foundations.MapTiles.Exceptions;
 using TerraMap.Blazor.Models.Services.Foundations.Scenes.Exceptions;
 using TerraMap.Blazor.Services.Foundations.MapTiles;
@@ -64,6 +68,34 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Orchestrations.Maps
 
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
+
+        private static WebMapOverlay CreateRandomWebMapOverlay()
+        {
+            var mapAnchor = new MapAnchor();
+            mapAnchor.Coordinate = CreateRandomCoordinate();
+
+            return new WebMapOverlay
+            {
+                Id = GetRandomString(),
+                Element = new ElementReference(GetRandomString()),
+                Anchor = mapAnchor
+            };
+        }
+
+        private static ScreenPoint CreateRandomScreenPoint() =>
+            new ScreenPoint(X: GetRandomNumber(), Y: GetRandomNumber());
+
+        private static Coordinate CreateRandomCoordinate()
+        {
+            return new Coordinate
+            {
+                Latitude = GetRandomNumber(),
+                Longitude = GetRandomNumber()
+            };
+        }
+
+        private static double GetRandomNumber() =>
+            new IntRange(min: 2, max: 10).GetValue();
 
         private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
             actualException => actualException.SameExceptionAs(expectedException);
