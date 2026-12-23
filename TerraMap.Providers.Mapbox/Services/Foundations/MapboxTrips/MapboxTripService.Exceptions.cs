@@ -52,6 +52,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
 
                 throw await CreateAndLogCriticalDependencyExceptionAsync(failedMapboxTripDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxTripDependencyException =
+                    new FailedMapboxTripDependencyException(
+                        message: "Failed Mapbox trip dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedMapboxTripDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxTripDependencyException =
+                    new FailedMapboxTripDependencyException(
+                        message: "Failed Mapbox trip dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedMapboxTripDependencyException);
+            }
         }
 
         private async ValueTask<MapboxTripValidationException> CreateAndLogValidationExceptionAsync(
@@ -89,6 +109,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxTripDependencyException);
+
+            return mapboxTripDependencyException;
+        }
+
+        private async ValueTask<MapboxTripDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTripDependencyException =
+                new MapboxTripDependencyException(
+                    message: "Mapbox trip dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxTripDependencyException);
 
             return mapboxTripDependencyException;
         }
