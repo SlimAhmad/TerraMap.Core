@@ -83,6 +83,13 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             List<string> mapFeatureIds,
             CancellationToken cancellationToken = default);
 
+        ValueTask TrimLineAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
+            CancellationToken cancellationToken = default);
+
         ValueTask FollowFeatureAsync(
             string mapSourceId,
             string mapFeatureId,

@@ -150,6 +150,19 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                 (Rule: IsInvalid(mapFeatureIds), Parameter: "FeatureIds"));
         }
 
+        private static void ValidateLineOnTrim(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration)
+        {
+            Validate(
+                (Rule: IsInvalid(mapSourceId), Parameter: "Id"),
+                (Rule: IsInvalid(mapFeatureId), Parameter: "MapFeatureId"),
+                (Rule: IsInvalidFraction(fraction), Parameter: "Fraction"),
+                (Rule: IsInvalidSize(duration.TotalMilliseconds), Parameter: "Duration"));
+        }
+
         private static void ValidateFeatureOnFollow(
             string mapSourceId,
             string mapFeatureId,
@@ -347,6 +360,12 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         {
             Condition = double.IsFinite(number) is false || number < 0,
             Message = "Value must be 0 or more"
+        };
+
+        private static dynamic IsInvalidFraction(double fraction) => new
+        {
+            Condition = fraction is not (>= 0 and <= 1),
+            Message = "Value must be between 0 and 1"
         };
 
         private static dynamic IsInvalidPitch(double pitch) => new

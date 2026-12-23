@@ -14,6 +14,7 @@ on:
     - TerraMap.Mobile/**
     - TerraMap.Navigation/**
     - TerraMap.Providers.LocationFeed/**
+    - TerraMap.Providers.Mapbox*/**
     - TerraMap.Providers.Nominatim/**
     - TerraMap.Providers.OpenStreetMap/**
     - TerraMap.Providers.Osrm/**
@@ -45,6 +46,8 @@ jobs:
       run: dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance --verbosity normal
     - name: Test - Mapbox Android Renderer Acceptance
       run: dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal
+    - name: Test - Mapbox Android Providers Acceptance
+      run: dotnet test TerraMap.Providers.Mapbox.Android.Tests.Acceptance --verbosity normal
     - name: Build Maui Sample
       run: dotnet build TerraMap.Samples.Maui
     - name: Build Avalonia Sample

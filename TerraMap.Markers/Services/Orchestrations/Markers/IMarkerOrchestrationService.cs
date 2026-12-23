@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Markers.Models.Cameras;
 
 namespace TerraMap.Markers.Services.Orchestrations.Markers
 {
@@ -26,5 +28,12 @@ namespace TerraMap.Markers.Services.Orchestrations.Markers
         ValueTask<bool> RefreshMarkersAsync(CancellationToken cancellationToken = default);
 
         ValueTask RemoveMarkerByIdAsync(string markerId, CancellationToken cancellationToken = default);
+
+        ValueTask FollowMarkerAsync(
+            MarkerCamera markerCamera,
+            Action gestureHandler,
+            CancellationToken cancellationToken = default);
+
+        ValueTask StopFollowingAsync(CancellationToken cancellationToken = default);
     }
 }

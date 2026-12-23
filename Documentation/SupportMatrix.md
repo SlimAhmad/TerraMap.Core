@@ -26,8 +26,9 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Raster tiles | Yes | Yes | Yes | Yes |
 | Vector tiles | No | Yes | Yes | Yes |
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
-| Moving markers (`TerraMap.Markers`) | Yes | Not tested | Yes | Not tested |
-| Popups and pins | Yes | Yes, not tried on Android | Yes | Yes in Blazor and .NET MAUI, not tried in Avalonia |
+| Moving markers (`TerraMap.Markers`) | Yes | Yes | Yes | Yes in Blazor, not tried on Android |
+| Camera that follows a marker | Yes, without pitch | Yes | Yes | Yes in Blazor, not tried with a token or on Android |
+| Popups and pins | Yes | Yes, not tried on Android | Yes | Yes |
 | Change the map style | Raster tiles only | Yes | Yes | Yes in Blazor, not tried on Android |
 | Clustering | No | Yes | Yes | Yes |
 | Bearing | Yes | Yes | Yes | Yes |
@@ -50,7 +51,7 @@ A renderer throws an exception if you ask for something that it can't do. `Capab
 | Matching traces to roads | - | Yes | No | - | - | Yes |
 | Addresses and places | - | - | - | - | Yes | Yes |
 
-The OSRM, Valhalla, VROOM and Nominatim providers are tested against real servers with a small made-up town. The Mapbox provider is tested against an imitation of its server, not with a real token. The public OpenStreetMap server hasn't been tested.
+The OSRM, Valhalla, VROOM and Nominatim providers are tested against real servers with a small made-up town. The Mapbox provider is tested against an imitation of its server, not with a real token. The Android package that uses Mapbox's Search and Navigation SDKs builds into an app, but hasn't run on a device yet. The public OpenStreetMap server hasn't been tested.
 
 ## Known limits
 

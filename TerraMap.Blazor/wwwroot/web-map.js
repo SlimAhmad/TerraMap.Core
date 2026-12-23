@@ -73,9 +73,46 @@ function createMovedFeature(movement, fraction) {
     };
 }
 
+function getDistance([startLongitude, startLatitude], [endLongitude, endLatitude]) {
+    const latitude = (startLatitude + endLatitude) / 2 * Math.PI / 180;
+
+    return Math.hypot(
+        getShortestTurn(startLongitude, endLongitude) * Math.cos(latitude),
+        endLatitude - startLatitude);
+}
+
+// Gets the line without its first part. A fraction of 1 leaves only its end.
+function createTrimmedFeature(feature, fraction) {
+    const coordinates = feature.geometry.coordinates;
+    const lengths = coordinates.slice(1).map((end, index) => getDistance(coordinates[index], end));
+    let hiddenLength = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+    let index = 0;
+
+    while (index < lengths.length - 1 && hiddenLength >= lengths[index]) {
+        hiddenLength -= lengths[index];
+        index++;
+    }
+
+    const [startLongitude, startLatitude] = coordinates[index];
+    const [endLongitude, endLatitude] = coordinates[index + 1];
+    const segmentFraction = lengths[index] > 0 ? Math.min(1, hiddenLength / lengths[index]) : 1;
+
+    const start = [
+        startLongitude + getShortestTurn(startLongitude, endLongitude) * segmentFraction,
+        startLatitude + (endLatitude - startLatitude) * segmentFraction
+    ];
+
+    return {
+        ...feature,
+        geometry: { type: "LineString", coordinates: [start, ...coordinates.slice(index + 1)] }
+    };
+}
+
 class FeatureSource {
     #features = new Map();
     #movements = new Map();
+    #lines = new Map();
+    #lineMovements = new Map();
 
     constructor(featureCollection) {
         for (const feature of featureCollection.features) {
@@ -84,7 +121,7 @@ class FeatureSource {
     }
 
     get isMoving() {
-        return this.#movements.size > 0;
+        return this.#movements.size > 0 || this.#lineMovements.size > 0;
     }
 
     get data() {
@@ -102,6 +139,7 @@ class FeatureSource {
             const id = end.properties[idProperty];
             const start = this.#features.get(id);
             this.#movements.delete(id);
+            this.#deleteLine(id);
 
             if (duration > 0 && start?.geometry.type === "Point" && end.geometry.type === "Point") {
                 const movement = { start, end, duration, rotationProperty, time };
@@ -113,9 +151,23 @@ class FeatureSource {
         }
     }
 
+    updateLineStart(id, fraction, duration, time) {
+        this.advance(time);
+        const line = this.#lines.get(id) ?? { feature: this.#features.get(id), fraction: 0 };
+
+        if (line.feature?.geometry.type !== "LineString") {
+            throw new Error(`Rejected: Feature ${id} isn't a line.`);
+        }
+
+        this.#lines.set(id, line);
+        this.#lineMovements.set(id, { start: line.fraction, end: fraction, duration, time });
+        this.advance(time);
+    }
+
     deleteFeatures(ids) {
         for (const id of ids) {
             this.#movements.delete(id);
+            this.#deleteLine(id);
             this.#features.delete(id);
         }
     }
@@ -131,6 +183,26 @@ class FeatureSource {
                 this.#movements.delete(id);
             }
         }
+
+        for (const [id, movement] of this.#lineMovements) {
+            const line = this.#lines.get(id);
+
+            const fraction = movement.duration > 0
+                ? Math.min(1, Math.max(0, (time - movement.time) / movement.duration))
+                : 1;
+
+            line.fraction = movement.start + (movement.end - movement.start) * fraction;
+            this.#features.set(id, createTrimmedFeature(line.feature, line.fraction));
+
+            if (fraction === 1) {
+                this.#lineMovements.delete(id);
+            }
+        }
+    }
+
+    #deleteLine(id) {
+        this.#lines.delete(id);
+        this.#lineMovements.delete(id);
     }
 }
 
@@ -345,6 +417,16 @@ class WebMap {
     updateFeatures(id, features, duration, rotationProperty) {
         const featureSource = this.#featureSources.get(id);
         featureSource.updateFeatures(JSON.parse(features), duration, rotationProperty, performance.now());
+        this.#drawFeatures(id, featureSource);
+    }
+
+    updateLineStart(id, featureId, fraction, duration) {
+        const featureSource = this.#featureSources.get(id);
+        featureSource.updateLineStart(featureId, fraction, duration, performance.now());
+        this.#drawFeatures(id, featureSource);
+    }
+
+    #drawFeatures(id, featureSource) {
         this.#change(() => this.#map.getSource(id).setData(featureSource.data));
         this.#placeFeatures();
 

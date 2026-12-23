@@ -79,6 +79,13 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             List<string> mapFeatureIds,
             CancellationToken cancellationToken = default);
 
+        ValueTask TrimLineAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
+            CancellationToken cancellationToken = default);
+
         ValueTask FollowFeatureAsync(
             string mapSourceId,
             string mapFeatureId,
