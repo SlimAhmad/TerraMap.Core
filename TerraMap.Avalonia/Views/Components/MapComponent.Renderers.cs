@@ -20,6 +20,7 @@ namespace TerraMap.Avalonia.Views.Components
         private void ShowRenderer(IMapRenderer mapRenderer)
         {
             this.startedRenderer = null;
+            SetValue(OverlayBase.RendererProperty, null);
             this.shownMapView = null;
             State = ComponentState.Loading;
             Attribution.Renderer = mapRenderer as ICanvasMapRenderer;
@@ -77,6 +78,7 @@ namespace TerraMap.Avalonia.Views.Components
             if (sender == MapHost.Child)
             {
                 this.startedRenderer = Renderer;
+                SetValue(OverlayBase.RendererProperty, Renderer as IOverlayMapRenderer);
                 ShowTiles();
             }
         }
