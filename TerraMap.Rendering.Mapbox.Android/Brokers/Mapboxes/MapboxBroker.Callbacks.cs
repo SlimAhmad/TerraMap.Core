@@ -80,7 +80,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 completion.TrySetResult();
         }
 
-        private sealed class MapLoadingErrorCallback(TaskCompletionSource completion)
+        private sealed class MapLoadingErrorCallback(TaskCompletionSource completion, Func<bool> isConnected)
             : Java.Lang.Object, IMapLoadingErrorCallback
         {
             public void Run(MapLoadingError mapLoadingError)
@@ -88,7 +88,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 // The map still works when a tile, a sprite or a glyph can't be loaded.
                 if (mapLoadingError.Type.Equals(MapLoadingErrorType.Style))
                 {
-                    completion.TrySetException(new MapboxException(mapLoadingError.Message));
+                    completion.TrySetException(isConnected()
+                        ? new MapboxException(mapLoadingError.Message)
+                        : new MapboxConnectionException(mapLoadingError.Message));
                 }
             }
         }

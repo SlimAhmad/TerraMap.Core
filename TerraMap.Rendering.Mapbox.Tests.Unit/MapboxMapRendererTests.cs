@@ -14,7 +14,9 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Abstractions.Renderers.Exceptions;
 using TerraMap.Rendering.Mapbox.Models.Renderers.Exceptions;
+using TerraMap.Rendering.Mapbox.Models.Services.Foundations.Scenes.Exceptions;
 using TerraMap.Rendering.Mapbox.Models.Services.Orchestrations.Maps.Exceptions;
 using TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -270,6 +272,33 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit
             this.mapOrchestrationServiceMock.Verify(service =>
                 service.RemoveMapAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
+        }
+
+        [Fact]
+        public async Task ShouldThrowConnectionExceptionOnInitializeIfConnectionIsMissingAsync()
+        {
+            // given
+            var innerException = new Exception();
+
+            var disconnectedSceneException =
+                new DisconnectedSceneException(message: "", innerException, innerException.Data);
+
+            await using MapboxMapRenderer mapboxMapRenderer = CreateRenderer();
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.AddMapAsync(It.IsAny<MapState>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(new MapOrchestrationDependencyException(message: "", disconnectedSceneException));
+
+            // when
+            ValueTask initializeTask =
+                mapboxMapRenderer.InitializeAsync(new MapState(), TestContext.Current.CancellationToken);
+
+            // then
+            MapboxMapRendererDependencyException actualException =
+                await Assert.ThrowsAnyAsync<MapboxMapRendererDependencyException>(initializeTask.AsTask);
+
+            actualException.Should().BeAssignableTo<IMapRendererConnectionException>();
+            actualException.InnerException.Should().BeSameAs(disconnectedSceneException);
         }
 
         [Fact]

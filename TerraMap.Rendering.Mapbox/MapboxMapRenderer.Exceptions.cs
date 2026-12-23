@@ -6,6 +6,7 @@
 using System;
 using System.Threading.Tasks;
 using TerraMap.Rendering.Mapbox.Models.Renderers.Exceptions;
+using TerraMap.Rendering.Mapbox.Models.Services.Foundations.Scenes.Exceptions;
 using TerraMap.Rendering.Mapbox.Models.Services.Orchestrations.Maps.Exceptions;
 using Xeptions;
 
@@ -34,6 +35,13 @@ namespace TerraMap.Rendering.Mapbox
                 throw new MapboxMapRendererValidationException(
                     message: "Mapbox map renderer validation error occurred, fix the errors and try again.",
                     innerException: mapOrchestrationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (MapOrchestrationDependencyException mapOrchestrationDependencyException)
+                when (mapOrchestrationDependencyException.InnerException is DisconnectedSceneException)
+            {
+                throw new MapboxMapRendererConnectionException(
+                    message: "Mapbox map renderer connection error occurred, connect to the internet and try again.",
+                    innerException: mapOrchestrationDependencyException.InnerException as Xeption);
             }
             catch (MapOrchestrationDependencyException mapOrchestrationDependencyException)
             {

@@ -86,6 +86,16 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedSceneException);
             }
+            catch (MapboxConnectionException mapboxConnectionException)
+            {
+                var disconnectedSceneException =
+                    new DisconnectedSceneException(
+                        message: "The map can't load without an internet connection.",
+                        innerException: mapboxConnectionException,
+                        data: mapboxConnectionException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(disconnectedSceneException);
+            }
             catch (MapboxException mapboxException)
             {
                 FailedSceneDependencyException failedSceneDependencyException =
