@@ -30,7 +30,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             var expectedMapCamera = new MapCamera
             {
                 Center = pannedCenter,
-                Zoom = currentMapState.Camera.Zoom
+                Zoom = currentMapState.Camera.Zoom,
+                Bearing = currentMapState.Camera.Bearing
             };
 
             var expectedMapState = new MapState

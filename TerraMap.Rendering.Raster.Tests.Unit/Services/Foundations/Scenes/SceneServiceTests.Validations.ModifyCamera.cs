@@ -62,7 +62,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             var invalidMapCamera = new MapCamera
             {
                 Center = new Coordinate { Latitude = 91 },
-                Zoom = -1
+                Zoom = -1,
+                Bearing = double.NaN
             };
 
             var invalidSceneException =
@@ -76,6 +77,10 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             invalidSceneException.UpsertDataList(
                 key: nameof(MapCamera.Zoom),
                 value: "Value must be 0 or more");
+
+            invalidSceneException.UpsertDataList(
+                key: nameof(MapCamera.Bearing),
+                value: "Value must be a finite number");
 
             var expectedSceneValidationException =
                 new SceneValidationException(
@@ -105,20 +110,16 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Scenes
             VerifyNoOtherCalls();
         }
 
-        [Theory]
-        [InlineData(1, 0)]
-        [InlineData(0, 1)]
-        public async Task ShouldThrowValidationExceptionOnModifyCameraIfCameraIsTurnedOrTiltedAndLogItAsync(
-            double bearing, double pitch)
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyCameraIfCameraIsTiltedAndLogItAsync()
         {
             // given
             MapCamera tiltedMapCamera = CreateRandomMapCamera();
-            tiltedMapCamera.Bearing = bearing;
-            tiltedMapCamera.Pitch = pitch;
+            tiltedMapCamera.Pitch = 1;
 
             var notSupportedSceneException =
                 new NotSupportedSceneException(
-                    message: "Bearing and pitch are not supported, set both to 0.");
+                    message: "Pitch is not supported, set it to 0.");
 
             var expectedSceneValidationException =
                 new SceneValidationException(

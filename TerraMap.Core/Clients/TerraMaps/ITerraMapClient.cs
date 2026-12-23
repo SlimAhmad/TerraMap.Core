@@ -10,6 +10,7 @@ using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.NavigationSessions;
 using TerraMap.Core.Clients.OfflineRegions;
+using TerraMap.Core.Clients.OptimizedRoutes;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
@@ -37,6 +38,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for places and addresses.
         /// </summary>
         IPlaceClient PlaceClient { get; }
+
+        /// <summary>
+        /// Gets the client for optimized routes.
+        /// </summary>
+        IOptimizedRouteClient OptimizedRouteClient { get; }
 
         /// <summary>
         /// Gets the client for route matrices.

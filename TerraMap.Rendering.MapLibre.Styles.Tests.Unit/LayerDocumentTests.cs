@@ -56,6 +56,37 @@ namespace TerraMap.Rendering.MapLibre.Styles.Tests.Unit
         }
 
         [Fact]
+        public void ShouldCreateLayerThatTakesValuesFromFeatures()
+        {
+            // given
+            var iconRotation = new FeaturePropertyValue();
+            iconRotation.PropertyName = "rotation";
+
+            var mapLayer = new MapLayer
+            {
+                Id = "vehicles",
+                SourceId = "vehicles",
+                Type = MapLayerType.Symbol,
+                IsVisible = true,
+                MaximumZoom = 22,
+
+                StyleProperties = new Dictionary<string, object>
+                {
+                    [MapStyleProperties.IconRotation] = iconRotation,
+                    [MapStyleProperties.IconRotationAlignment] = "map"
+                }
+            };
+
+            // when
+            string actualDocument = LayerDocument.Create(mapLayer);
+
+            // then
+            JsonNode layout = JsonNode.Parse(actualDocument)["layout"];
+            layout["icon-rotate"].ToJsonString().Should().Be("""["get","rotation"]""");
+            layout["icon-rotation-alignment"].ToString().Should().Be("map");
+        }
+
+        [Fact]
         public void ShouldCreateHiddenSymbolLayer()
         {
             // given

@@ -125,7 +125,12 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
 
             return new Scene
             {
-                State = new MapState { Viewport = new MapViewport { Width = 800, Height = 600, PixelRatio = 1 } },
+                State = new MapState
+                {
+                    Camera = new MapCamera(),
+                    Viewport = new MapViewport { Width = 800, Height = 600, PixelRatio = 1 }
+                },
+
                 Sources = new Dictionary<string, SceneSource> { [sceneSource.Source.Id] = sceneSource },
                 Layers = [mapLayer]
             };

@@ -26,6 +26,15 @@ namespace TerraMap.Rendering.Raster.Brokers.Surfaces
         public async ValueTask EndDrawingAsync(SKCanvas canvas) =>
             canvas.Restore();
 
+        public async ValueTask BeginTurningAsync(SKCanvas canvas, SKPoint center, double degrees)
+        {
+            canvas.Save();
+            canvas.RotateDegrees((float)degrees, center.X, center.Y);
+        }
+
+        public async ValueTask EndTurningAsync(SKCanvas canvas) =>
+            canvas.Restore();
+
         public async ValueTask DrawImageAsync(
             SKCanvas canvas,
             SKImage image,
@@ -36,6 +45,21 @@ namespace TerraMap.Rendering.Raster.Brokers.Surfaces
             using var paint = new SKPaint();
             paint.Color = SKColors.White.WithAlpha((byte)(opacity * byte.MaxValue));
             canvas.DrawImage(image, sourceBounds, targetBounds, samplingOptions, paint);
+        }
+
+        public async ValueTask DrawRotatedImageAsync(
+            SKCanvas canvas,
+            SKImage image,
+            SKRect sourceBounds,
+            SKRect targetBounds,
+            SKPoint center,
+            double rotation,
+            double opacity)
+        {
+            canvas.Save();
+            canvas.RotateDegrees((float)rotation, center.X, center.Y);
+            await DrawImageAsync(canvas, image, sourceBounds, targetBounds, opacity);
+            canvas.Restore();
         }
 
         public async ValueTask DrawPolygonAsync(SKCanvas canvas, IEnumerable<SKPoint[]> rings, SKColor color)

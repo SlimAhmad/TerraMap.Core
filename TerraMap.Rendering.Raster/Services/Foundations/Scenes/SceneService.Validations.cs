@@ -66,12 +66,13 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
 
             Validate(
                 (Rule: IsInvalid(mapCamera.Center), Parameter: nameof(MapCamera.Center)),
-                (Rule: IsInvalidSize(mapCamera.Zoom), Parameter: nameof(MapCamera.Zoom)));
+                (Rule: IsInvalidSize(mapCamera.Zoom), Parameter: nameof(MapCamera.Zoom)),
+                (Rule: IsNotFinite(mapCamera.Bearing), Parameter: nameof(MapCamera.Bearing)));
 
-            if (mapCamera.Bearing != 0 || mapCamera.Pitch != 0)
+            if (mapCamera.Pitch != 0)
             {
                 throw new NotSupportedSceneException(
-                    message: "Bearing and pitch are not supported, set both to 0.");
+                    message: "Pitch is not supported, set it to 0.");
             }
         }
 

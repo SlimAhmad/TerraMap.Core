@@ -1,0 +1,23 @@
+@page "/ride"
+@page "/ride/{Role}"
+
+<div class="ride">
+    <header>
+        <SampleNavigation />
+        <p>
+            Both maps show the same ride. To see it on two devices, open
+            <a href="ride/rider">the rider's map</a> on one and
+            <a href="ride/driver">the driver's map</a> on the other.
+        </p>
+    </header>
+    <div class="maps">
+        @if (this.Role is not "driver")
+        {
+            <RideMap />
+        }
+        @if (this.Role is not "rider")
+        {
+            <RideMap IsDriver="true" />
+        }
+    </div>
+</div>

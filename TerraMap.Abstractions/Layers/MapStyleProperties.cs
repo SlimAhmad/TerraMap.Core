@@ -8,7 +8,8 @@ namespace TerraMap.Abstractions.Layers
     /// <summary>
     /// Defines the names to use in <see cref="MapLayer.StyleProperties"/>. They match the MapLibre
     /// style specification. Colors are written as #RRGGBB or #RRGGBBAA, sizes are in
-    /// device-independent pixels, and opacities go from 0 to 1.
+    /// device-independent pixels, and opacities go from 0 to 1. A <see cref="FeaturePropertyValue"/>
+    /// takes the value from each feature.
     /// </summary>
     public static class MapStyleProperties
     {
@@ -56,6 +57,14 @@ namespace TerraMap.Abstractions.Layers
 
         /// <summary>The opacity of an icon.</summary>
         public const string IconOpacity = "icon-opacity";
+
+        /// <summary>The rotation of an icon in degrees clockwise.</summary>
+        public const string IconRotation = "icon-rotate";
+
+        /// <summary>
+        /// What an icon keeps its rotation to when the map turns: "map" or "viewport".
+        /// </summary>
+        public const string IconRotationAlignment = "icon-rotation-alignment";
 
         /// <summary>The scale of an icon, where 1 is the size of the image.</summary>
         public const string IconSize = "icon-size";
