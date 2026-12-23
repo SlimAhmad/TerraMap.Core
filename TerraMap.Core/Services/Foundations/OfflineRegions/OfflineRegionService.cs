@@ -34,6 +34,6 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
             return await this.offlineRegionStorageBroker.InsertOrReplaceOfflineRegionAsync(
                 offlineRegion,
                 cancellationToken);
-        });
+        }, cancellationToken);
     }
 }

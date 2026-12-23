@@ -5,6 +5,7 @@
 
 using System;
 using System.Data.Common;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Foundations.OfflineRegions.Exceptions;
 using Xeptions;
@@ -15,11 +16,27 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
     {
         private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutOfflineRegionException =
+                    new TimeoutOfflineRegionException(
+                        message: "Failed offline region timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutOfflineRegionException);
             }
             catch (NullOfflineRegionException nullOfflineRegionException)
             {
@@ -73,6 +90,19 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(offlineRegionDependencyException);
+
+            return offlineRegionDependencyException;
+        }
+
+        private async ValueTask<OfflineRegionDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var offlineRegionDependencyException =
+                new OfflineRegionDependencyException(
+                    message: "Offline region dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(offlineRegionDependencyException);
 
             return offlineRegionDependencyException;
         }
