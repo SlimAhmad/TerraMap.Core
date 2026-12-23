@@ -103,6 +103,17 @@ namespace TerraMap.Maui.Views.Bases
             UpdateViewport();
         }
 
+        /// <inheritdoc />
+        protected override void OnPropertyChanged(string propertyName = null)
+        {
+            base.OnPropertyChanged(propertyName);
+
+            if (propertyName == nameof(Window) && Window is not null && this.isConnectionMissing)
+            {
+                UpdateViewport();
+            }
+        }
+
         private async void UpdateViewport()
         {
             INativeMapRenderer nativeMapRenderer = Renderer;
@@ -193,8 +204,9 @@ namespace TerraMap.Maui.Views.Bases
             await Task.Delay(ReconnectInterval);
             this.isWaitingToReconnect = false;
 
-            // A new size can have started the map again in the meantime.
-            if (this.initializedRenderer is null)
+            // A new size can have started the map again in the meantime, and a map that left the screen
+            // waits until it comes back.
+            if (this.initializedRenderer is null && Window is not null)
             {
                 UpdateViewport();
             }

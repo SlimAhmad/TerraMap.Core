@@ -132,6 +132,17 @@ namespace TerraMap.Avalonia.Views.Bases
         }
 
         /// <inheritdoc />
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs eventArgs)
+        {
+            base.OnAttachedToVisualTree(eventArgs);
+
+            if (this.isConnectionMissing)
+            {
+                UpdateViewport();
+            }
+        }
+
+        /// <inheritdoc />
         protected override IPlatformHandle CreateNativeControlCore(IPlatformHandle parent)
         {
             if (HandleFactory is not null && Renderer is not null)
@@ -243,8 +254,9 @@ namespace TerraMap.Avalonia.Views.Bases
             await Task.Delay(ReconnectInterval);
             this.isWaitingToReconnect = false;
 
-            // A new size can have started the map again in the meantime.
-            if (this.initializedRenderer is null)
+            // A new size can have started the map again in the meantime, and a map that left the screen
+            // waits until it comes back.
+            if (this.initializedRenderer is null && TopLevel.GetTopLevel(this) is not null)
             {
                 UpdateViewport();
             }
