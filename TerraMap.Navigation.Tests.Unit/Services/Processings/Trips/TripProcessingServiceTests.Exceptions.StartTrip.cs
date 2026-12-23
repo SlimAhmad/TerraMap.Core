@@ -202,5 +202,61 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Trips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedTripProcessingServiceException =
+                new FailedTripProcessingServiceException(
+                    message: "Failed trip processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedTripProcessingServiceException =
+                new TripProcessingServiceException(
+                    message: "Trip processing service error occurred, contact support.",
+                    innerException: failedTripProcessingServiceException);
+
+            this.tripServiceMock.Setup(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripProcessingService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripProcessingServiceException actualTripProcessingServiceException =
+                await Assert.ThrowsAsync<TripProcessingServiceException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripProcessingServiceException.Should().BeEquivalentTo(
+                expectedTripProcessingServiceException);
+
+            this.dateTimeBrokerMock.Verify(broker =>
+                broker.GetCurrentDateTimeOffsetAsync(),
+                    Times.Once);
+
+            this.geometryBrokerMock.Verify(broker =>
+                broker.GetLengthInMetersAsync(someTrip.Route.Path),
+                    Times.Once);
+
+            this.tripServiceMock.Verify(service =>
+                service.AddTripAsync(someTrip, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
