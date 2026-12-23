@@ -358,6 +358,25 @@ namespace TerraMap.Blazor.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldTurnMapWhenUserDragsWithRightButtonAsync()
+        {
+            // given
+            var bearings = new ConcurrentQueue<double>();
+
+            this.webMapRenderer.CameraChanged += (_, arguments) =>
+                bearings.Enqueue(arguments.Camera.Bearing);
+
+            // when
+            await this.page.Mouse.MoveAsync(200, 250);
+            await this.page.Mouse.DownAsync(new MouseDownOptions { Button = MouseButton.Right });
+            await this.page.Mouse.MoveAsync(260, 250, new MouseMoveOptions { Steps = 5 });
+            await this.page.Mouse.UpAsync(new MouseUpOptions { Button = MouseButton.Right });
+
+            // then
+            await WaitUntilAsync(() => bearings.Any(bearing => Math.Abs(bearing) > 5));
+        }
+
+        [Fact]
         public async Task ShouldMoveMapWithKeyboardAsync()
         {
             // given

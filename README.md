@@ -115,6 +115,7 @@ this.mapViewService = terraMapClient.CreateMapViewService();
 - The map needs an interactive render mode. It has been tested with Blazor Server, not yet with WebAssembly or Blazor Hybrid.
 - Tiles of a `TerraMapClient` pass through .NET, so with Blazor Server your server downloads and caches them. The browser downloads a `StyleUrl` itself, so don't put a secret in it.
 - Set `aria-label` on the component to say to screen readers what the map shows. With the focus on the map, the arrow keys move it, and + and - zoom.
+- To turn the map, turn two fingers on it, or drag left or right with the right mouse button.
 - Create one renderer for each map, and dispose it with the page.
 
 [TerraMap.Samples.Blazor](TerraMap.Samples.Blazor) is a complete app. Start it and open http://localhost:5180:
