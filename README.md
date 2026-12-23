@@ -303,6 +303,7 @@ The logging, date-time and geometry brokers are support brokers and don't count.
 - [What works where](Documentation/SupportMatrix.md)
 - [Provider compliance](Documentation/Compliance/ProviderCompliance.md)
 - [Release checklist](Documentation/Releases/ReleaseChecklist.md)
+- [Performance measurements](Documentation/Performance/Measurements.md)
 - [Changelog](CHANGELOG.md)
 
 ## Licence
