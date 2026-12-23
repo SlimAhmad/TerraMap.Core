@@ -96,7 +96,7 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                         canvas,
                         tileImage.Image,
                         sourceBounds: GetSourceBounds(tileImage.Image, visibleTile.Coordinate, level),
-                        targetBounds: GetTargetBounds(visibleTile, mapState.Viewport.PixelRatio),
+                        targetBounds: GetTargetBounds(visibleTile, mapState),
                         opacity);
                 }
             }
@@ -138,13 +138,18 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Surfaces
                 height);
         }
 
-        private static SKRect GetTargetBounds(VisibleTile visibleTile, double pixelRatio)
+        private static SKRect GetTargetBounds(VisibleTile visibleTile, MapState mapState)
         {
+            double pixelRatio = mapState.Viewport.PixelRatio;
+
+            // The edges of turned tiles cross pixels, so tiles overlap by a pixel to leave no gaps.
+            double overlap = mapState.Camera.Bearing == 0 ? 0 : 1 / pixelRatio;
+
             return new SKRect(
                 left: SnapToPixel(visibleTile.Left, pixelRatio),
                 top: SnapToPixel(visibleTile.Top, pixelRatio),
-                right: SnapToPixel(visibleTile.Left + visibleTile.Size, pixelRatio),
-                bottom: SnapToPixel(visibleTile.Top + visibleTile.Size, pixelRatio));
+                right: SnapToPixel(visibleTile.Left + visibleTile.Size + overlap, pixelRatio),
+                bottom: SnapToPixel(visibleTile.Top + visibleTile.Size + overlap, pixelRatio));
         }
 
         private static float SnapToPixel(double position, double pixelRatio) =>
