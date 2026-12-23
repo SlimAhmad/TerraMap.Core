@@ -23,16 +23,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
+        public ValueTask<OptimizedRoute> RetrieveOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
+
             ValhallaTripResponse valhallaTripResponse =
                 await this.valhallaBroker.PostTripRequestAsync(
                     MapToValhallaRouteRequest(optimizedRouteRequest),
                     cancellationToken);
 
             return MapToOptimizedRoute(valhallaTripResponse, optimizedRouteRequest.Stops.Count);
-        }
+        });
     }
 }
