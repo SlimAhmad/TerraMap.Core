@@ -25,6 +25,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxOptimizedRouteRequestException);
             }
+            catch (InvalidMapboxOptimizedRouteRequestException invalidMapboxOptimizedRouteRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidMapboxOptimizedRouteRequestException);
+            }
         }
 
         private async ValueTask<MapboxOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
