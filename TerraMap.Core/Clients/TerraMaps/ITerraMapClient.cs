@@ -7,6 +7,7 @@ using System;
 using TerraMap.Core.Clients.Capabilities;
 using TerraMap.Core.Clients.GeofenceAlerts;
 using TerraMap.Core.Clients.Geofences;
+using TerraMap.Core.Clients.FleetPlans;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.NavigationSessions;
@@ -44,6 +45,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for optimized routes.
         /// </summary>
         IOptimizedRouteClient OptimizedRouteClient { get; }
+
+        /// <summary>
+        /// Gets the client for fleet plans.
+        /// </summary>
+        IFleetPlanClient FleetPlanClient { get; }
 
         /// <summary>
         /// Gets the client for route matrices.

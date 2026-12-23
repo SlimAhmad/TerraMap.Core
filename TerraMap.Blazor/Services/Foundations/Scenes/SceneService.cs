@@ -17,6 +17,7 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Brokers.WebMaps;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor.Services.Foundations.Scenes
@@ -65,6 +66,17 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(tapHandler, name: "Tap handler");
             await this.webMapBroker.ListenToTapsAsync(tapHandler);
+        },
+        cancellationToken);
+
+        public ValueTask ListenToOverlayMovesAsync(
+            Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateIsNotNull(overlayMoveHandler, name: "Overlay move handler");
+            await this.webMapBroker.ListenToOverlayMovesAsync(overlayMoveHandler);
         },
         cancellationToken);
 
@@ -267,6 +279,46 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask AddOrModifyOverlayAsync(
+            WebMapOverlay webMapOverlay,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateWebMapOverlayOnAddOrModify(webMapOverlay);
+            await ValidateMapIsCreatedAsync();
+            await this.webMapBroker.UpdateOverlayAsync(webMapOverlay, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask RemoveOverlayByIdAsync(
+            string webMapOverlayId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateId(webMapOverlayId);
+
+            if (await this.webMapBroker.SelectIsMapCreatedAsync())
+            {
+                await DeleteOverlayByIdAsync(webMapOverlayId, cancellationToken);
+            }
+        },
+        cancellationToken);
+
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
+            await ValidateMapIsCreatedAsync();
+
+            return await this.webMapBroker.SelectCoordinateAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
@@ -321,6 +373,20 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             catch (JSDisconnectedException)
             {
                 // The user has left the page, so the browser has already removed the map.
+            }
+        }
+
+        private async ValueTask DeleteOverlayByIdAsync(
+            string webMapOverlayId,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.webMapBroker.DeleteOverlayByIdAsync(webMapOverlayId, cancellationToken);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The user has left the page, so the browser has already removed the overlay.
             }
         }
 

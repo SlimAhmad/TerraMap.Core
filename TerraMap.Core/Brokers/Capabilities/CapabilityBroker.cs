@@ -6,6 +6,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.MatchedRoutes;
 using TerraMap.Abstractions.NavigationSessions;
@@ -23,6 +24,7 @@ namespace TerraMap.Core.Brokers.Capabilities
     {
         private readonly ITileProvider tileProvider;
         private readonly IAddressProvider addressProvider;
+        private readonly IFleetPlanProvider fleetPlanProvider;
         private readonly ILocationProvider locationProvider;
         private readonly IMatchedRouteProvider matchedRouteProvider;
         private readonly INavigationProvider navigationProvider;
@@ -35,6 +37,7 @@ namespace TerraMap.Core.Brokers.Capabilities
         public CapabilityBroker(
             ITileProvider tileProvider = null,
             IAddressProvider addressProvider = null,
+            IFleetPlanProvider fleetPlanProvider = null,
             ILocationProvider locationProvider = null,
             IMatchedRouteProvider matchedRouteProvider = null,
             INavigationProvider navigationProvider = null,
@@ -46,6 +49,7 @@ namespace TerraMap.Core.Brokers.Capabilities
         {
             this.tileProvider = tileProvider;
             this.addressProvider = addressProvider;
+            this.fleetPlanProvider = fleetPlanProvider;
             this.locationProvider = locationProvider;
             this.matchedRouteProvider = matchedRouteProvider;
             this.navigationProvider = navigationProvider;
@@ -65,6 +69,8 @@ namespace TerraMap.Core.Brokers.Capabilities
                 Tiles = this.tileProvider?.Capabilities,
                 AddressProviderName = this.addressProvider?.Name,
                 Addresses = this.addressProvider?.Capabilities,
+                FleetPlanProviderName = this.fleetPlanProvider?.Name,
+                FleetPlans = this.fleetPlanProvider?.Capabilities,
                 LocationProviderName = this.locationProvider?.Name,
                 Locations = this.locationProvider?.Capabilities,
                 MatchedRouteProviderName = this.matchedRouteProvider?.Name,

@@ -1,0 +1,6 @@
+@if (HasPlace())
+{
+    <div @ref="overlayElement"
+         class="@($"terramap-overlay {CssClass}")"
+         @attributes="AdditionalAttributes">@ChildContent</div>
+}

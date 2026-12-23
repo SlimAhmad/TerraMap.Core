@@ -64,7 +64,13 @@ namespace TerraMap.Rendering.Raster
         public event EventHandler<MapFeatureTappedEventArgs> FeatureTapped;
 
         /// <inheritdoc />
+        public event EventHandler<MapTappedEventArgs> MapTapped;
+
+        /// <inheritdoc />
         public event EventHandler Invalidated;
+
+        /// <inheritdoc />
+        public event EventHandler PlacesMoved;
 
         /// <inheritdoc />
         public string Name => "Raster";
@@ -205,6 +211,11 @@ namespace TerraMap.Rendering.Raster
         public ValueTask TapAsync(ScreenPoint screenPoint, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            Coordinate coordinate =
+                await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
+
+            MapTapped?.Invoke(this, new MapTappedEventArgs(screenPoint, coordinate));
+
             SceneFeature sceneFeature =
                 await this.mapOrchestrationService.RetrieveFeatureByPointAsync(screenPoint, cancellationToken);
 
@@ -218,6 +229,15 @@ namespace TerraMap.Rendering.Raster
                         sceneFeature.Coordinate));
             }
         });
+
+        /// <inheritdoc />
+        public ValueTask<ScreenPoint?> RetrieveScreenPointAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default)
+        {
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken));
+        }
 
         /// <inheritdoc />
         public ValueTask<Coordinate> RetrieveCoordinateAsync(

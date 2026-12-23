@@ -343,6 +343,9 @@ namespace TerraMap.Infrastructure.Services
                     name: "Test - Valhalla Acceptance",
                     projectName: "TerraMap.Providers.Valhalla.Tests.Acceptance"),
 
+                CreateTestTask(name: "Test - VROOM Unit", projectName: "TerraMap.Providers.Vroom.Tests.Unit"),
+                CreateTestTask(name: "Test - VROOM Acceptance", projectName: "TerraMap.Providers.Vroom.Tests.Acceptance"),
+
                 CreateTestTask(
                     name: "Test - Location Feed Unit",
                     projectName: "TerraMap.Providers.LocationFeed.Tests.Unit"),
@@ -352,6 +355,13 @@ namespace TerraMap.Infrastructure.Services
                     projectName: "TerraMap.Providers.LocationFeed.Tests.Acceptance"),
 
                 CreateTestTask(name: "Test - Markers Unit", projectName: "TerraMap.Markers.Tests.Unit"),
+
+                new TestTask
+                {
+                    Name = "Install Software Graphics Driver",
+                    Run = "sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers"
+                },
+
                 CreateTestTask(name: "Test - Markers Acceptance", projectName: "TerraMap.Markers.Tests.Acceptance"),
                 CreateTestTask(name: "Test - Navigation Unit", projectName: "TerraMap.Navigation.Tests.Unit"),
 
@@ -368,13 +378,6 @@ namespace TerraMap.Infrastructure.Services
                     projectName: "TerraMap.Rendering.MapLibre.Styles.Tests.Unit"),
 
                 CreateTestTask(name: "Test - MapLibre Unit", projectName: "TerraMap.Rendering.MapLibre.Tests.Unit"),
-
-                new TestTask
-                {
-                    Name = "Install Software Graphics Driver",
-                    Run = "sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers"
-                },
-
 
                 CreateTestTask(
                     name: "Test - MapLibre Acceptance",

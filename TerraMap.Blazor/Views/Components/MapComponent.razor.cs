@@ -65,7 +65,7 @@ namespace TerraMap.Blazor.Views.Components
         public string LoadingText { get; set; } = "Loading the map";
 
         /// <summary>
-        /// Gets or sets what appears over the map.
+        /// Gets or sets what appears over the map, such as a legend, popups and pins.
         /// </summary>
         [Parameter]
         public RenderFragment ChildContent { get; set; }

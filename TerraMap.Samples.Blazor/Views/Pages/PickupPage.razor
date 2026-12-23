@@ -1,0 +1,32 @@
+@page "/pickup"
+@using Microsoft.AspNetCore.Components.Web
+@using TerraMap.Blazor.Views.Components
+
+<div class="map">
+    <MapComponent Renderer="this.webMapRenderer"
+                  InitialCamera="this.mapCamera"
+                  MapViewService="this.mapViewService"
+                  MapSourceId="@this.mapSourceId"
+                  Failed="ShowFailure"
+                  aria-label="Map to choose a pickup point">
+        <PinComponent Coordinate="this.pickupCoordinate"
+                      CoordinateChanged="MovePickup"
+                      Chosen="AskToConfirm"
+                      IsMovedByTap="true"
+                      Label="Pickup point" />
+        <PopupComponent Coordinate="this.pickupCoordinate"
+                        Title="Pickup point"
+                        IsOpen="this.isAsking"
+                        HasCloseButton="false"
+                        Distance="52"
+                        CssClass="pickup-popup">
+            <p>Pick you up here?</p>
+            <button type="button" @onclick="Confirm">Confirm</button>
+        </PopupComponent>
+    </MapComponent>
+</div>
+<div class="panel">
+    <SampleNavigation />
+    <p>Tap the map, drag the pin, or select the pin and use the arrow keys.</p>
+    <p role="status">@this.status</p>
+</div>

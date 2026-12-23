@@ -7,6 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
@@ -131,6 +132,28 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         {
             cancellationToken.ThrowIfCancellationRequested();
             await this.sceneService.AddOrModifyImageAsync(mapImage, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken);
         },
         cancellationToken);
 

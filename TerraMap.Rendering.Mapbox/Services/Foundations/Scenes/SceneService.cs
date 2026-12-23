@@ -209,6 +209,35 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
+            ScreenPoint screenPoint,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
+            await ValidateMapIsCreatedAsync();
+
+            return await this.mapboxBroker.SelectCoordinateAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
+
+        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapAnchor(mapAnchor);
+            await ValidateMapIsCreatedAsync();
+            Coordinate maybeCoordinate = await FindCoordinateAsync(mapAnchor);
+
+            return maybeCoordinate is null
+                ? default(ScreenPoint?)
+                : await this.mapboxBroker.SelectScreenPointAsync(maybeCoordinate, cancellationToken);
+        },
+        cancellationToken);
+
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
@@ -299,6 +328,21 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
                 MaximumZoom = DefaultMaximumZoom,
                 MaximumPitch = DefaultMaximumPitch
             };
+        }
+
+        private async ValueTask<Coordinate> FindCoordinateAsync(MapAnchor mapAnchor)
+        {
+            if (mapAnchor.Coordinate is not null)
+            {
+                return mapAnchor.Coordinate;
+            }
+
+            Dictionary<string, SceneSource> sceneSources = await this.mapboxBroker.SelectAllSourcesAsync();
+
+            MapFeature maybeMapFeature = sceneSources.GetValueOrDefault(mapAnchor.SourceId)?.Source.Features?
+                .Find(mapFeature => mapFeature.Id == mapAnchor.FeatureId);
+
+            return maybeMapFeature?.Geometry as Coordinate;
         }
     }
 }

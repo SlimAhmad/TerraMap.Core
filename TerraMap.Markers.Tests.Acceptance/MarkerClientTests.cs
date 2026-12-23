@@ -15,16 +15,15 @@ using TerraMap.Abstractions.Renderers;
 using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Clients.Markers.Exceptions;
 using TerraMap.Markers.Models.Configurations;
-using TerraMap.Rendering.Raster;
-using TerraMap.Rendering.Raster.Models.Renderers;
+using TerraMap.Rendering.Skia;
 
 namespace TerraMap.Markers.Tests.Acceptance
 {
     /// <summary>
-    /// Moves markers on a map that the raster renderer draws. The front of the marker is red and its
+    /// Moves markers on a map that a renderer of the desktop draws. The front of the marker is red and its
     /// back is blue. At this zoom, 10 degrees of longitude are about 114 pixels.
     /// </summary>
-    public sealed class MarkerClientTests : IAsyncLifetime
+    public abstract class MarkerClientTests : IAsyncLifetime
     {
         private const string MarkerId = "car";
         private const string ImageId = "arrow";
@@ -36,20 +35,20 @@ namespace TerraMap.Markers.Tests.Acceptance
         private const int ImageSize = 20;
         private static readonly SKColor frontColor = SKColors.Red;
         private static readonly SKColor backColor = SKColors.Blue;
-        private readonly RasterMapRenderer rasterMapRenderer;
+        private readonly ICanvasMapRenderer mapRenderer;
         private readonly MarkerClient markerClient;
 
-        public MarkerClientTests()
+        protected MarkerClientTests(ICanvasMapRenderer mapRenderer)
         {
-            this.rasterMapRenderer = new RasterMapRenderer(new RasterMapRendererConfiguration());
+            this.mapRenderer = mapRenderer;
             var markerConfiguration = new MarkerConfiguration();
             markerConfiguration.MovementDuration = TimeSpan.FromSeconds(1);
-            this.markerClient = new MarkerClient(this.rasterMapRenderer, markerConfiguration);
+            this.markerClient = new MarkerClient(this.mapRenderer, markerConfiguration);
         }
 
         public async ValueTask InitializeAsync()
         {
-            await this.rasterMapRenderer.InitializeAsync(
+            await this.mapRenderer.InitializeAsync(
                 new MapState
                 {
                     Camera = new MapCamera { Center = CreateCoordinate(longitude: 0), Zoom = 4 },
@@ -57,7 +56,7 @@ namespace TerraMap.Markers.Tests.Acceptance
                 },
                 TestContext.Current.CancellationToken);
 
-            await this.rasterMapRenderer.AddOrUpdateImageAsync(
+            await this.mapRenderer.AddOrUpdateImageAsync(
                 CreateMapImage(),
                 TestContext.Current.CancellationToken);
         }
@@ -83,16 +82,18 @@ namespace TerraMap.Markers.Tests.Acceptance
             // given
             var tappedFeatures = new List<(string LayerId, string FeatureId)>();
 
-            this.rasterMapRenderer.FeatureTapped += (_, arguments) =>
+            this.mapRenderer.FeatureTapped += (_, arguments) =>
                 tappedFeatures.Add((arguments.LayerId, arguments.FeatureId));
 
             var center = new ScreenPoint(X: CenterX, Y: CenterY);
             await ShowMarkerAsync(longitude: 0);
+            await WaitForMarkerAsync(frontX: CenterX, frontY: CenterY - 5, backX: CenterX, backY: CenterY + 5);
 
             // when
-            await this.rasterMapRenderer.TapAsync(center, TestContext.Current.CancellationToken);
+            await this.mapRenderer.TapAsync(center, TestContext.Current.CancellationToken);
             await this.markerClient.RemoveMarkerByIdAsync(MarkerId, TestContext.Current.CancellationToken);
-            await this.rasterMapRenderer.TapAsync(center, TestContext.Current.CancellationToken);
+            await WaitForNoMarkerAsync(x: CenterX, y: CenterY);
+            await this.mapRenderer.TapAsync(center, TestContext.Current.CancellationToken);
 
             // then
             tappedFeatures.Should().Equal(("markers", MarkerId));
@@ -120,7 +121,7 @@ namespace TerraMap.Markers.Tests.Acceptance
         public async ValueTask DisposeAsync()
         {
             await this.markerClient.DisposeAsync();
-            await this.rasterMapRenderer.DisposeAsync();
+            await this.mapRenderer.DisposeAsync();
         }
 
         private static Coordinate CreateCoordinate(double longitude) =>
@@ -162,6 +163,13 @@ namespace TerraMap.Markers.Tests.Acceptance
                 bitmap.GetPixel(x, y) == frontColor || bitmap.GetPixel(x, y) == backColor);
         }
 
+        // MapLibre reports taps on a removed marker until it has drawn the map without it.
+        private async ValueTask WaitForNoMarkerAsync(int x, int y)
+        {
+            await WaitAsync(bitmap =>
+                bitmap.GetPixel(x, y) == bitmap.GetPixel(x: 0, y: 0));
+        }
+
         private async ValueTask WaitForMarkerAsync(int frontX, int frontY, int backX, int backY)
         {
             await WaitAsync(bitmap =>
@@ -177,7 +185,8 @@ namespace TerraMap.Markers.Tests.Acceptance
 
             do
             {
-                await this.rasterMapRenderer.DrawAsync(canvas, TestContext.Current.CancellationToken);
+                canvas.Clear();
+                await this.mapRenderer.DrawAsync(canvas, TestContext.Current.CancellationToken);
                 isDrawnNow = isDrawn(bitmap);
                 await Task.Delay(millisecondsDelay: 5, TestContext.Current.CancellationToken);
             }

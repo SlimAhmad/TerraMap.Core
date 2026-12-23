@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 
 namespace TerraMap.Tests.Integration.AppHost
 {
@@ -27,7 +28,8 @@ namespace TerraMap.Tests.Integration.AppHost
 
             if (osmDataPath is not null)
             {
-                AddOsrm(builder, osmDataPath);
+                IResourceBuilder<ContainerResource> osrm = AddOsrm(builder, osmDataPath);
+                AddVroom(builder, osrm);
                 AddValhalla(builder, osmDataPath);
                 AddNominatim(builder, osmDataPath);
             }
@@ -44,7 +46,9 @@ namespace TerraMap.Tests.Integration.AppHost
                 .WithHttpHealthCheck("/health");
         }
 
-        private static void AddOsrm(IDistributedApplicationBuilder builder, string osmDataPath)
+        private static IResourceBuilder<ContainerResource> AddOsrm(
+            IDistributedApplicationBuilder builder,
+            string osmDataPath)
         {
             string command =
                 $"cp {DataPath}/{OsmFileName} /tmp/town.osm.pbf " +
@@ -53,12 +57,29 @@ namespace TerraMap.Tests.Integration.AppHost
                 "&& osrm-customize /tmp/town.osrm " +
                 "&& osrm-routed --algorithm mld /tmp/town.osrm";
 
-            builder.AddContainer(name: "osrm", image: "osrm/osrm-backend", tag: "v5.25.0")
+            return builder.AddContainer(name: "osrm", image: "osrm/osrm-backend", tag: "v5.25.0")
                 .WithBindMount(source: osmDataPath, target: DataPath, isReadOnly: true)
                 .WithEntrypoint("sh")
                 .WithArgs("-c", command)
                 .WithHttpEndpoint(targetPort: 5000, name: EndpointName)
                 .WithHttpHealthCheck("/nearest/v1/driving/10,10");
+        }
+
+        private static void AddVroom(
+            IDistributedApplicationBuilder builder,
+            IResourceBuilder<ContainerResource> osrm)
+        {
+            // The first host in the image's settings is the OSRM server for cars.
+            string command =
+                "sed -i \"0,/host: '0.0.0.0'/s//host: 'osrm'/\" /vroom-express/config.yml " +
+                "&& exec bash /docker-entrypoint.sh";
+
+            builder.AddContainer(name: "vroom", image: "vroomvrp/vroom-docker", tag: "v1.13.0")
+                .WithEntrypoint("sh")
+                .WithArgs("-c", command)
+                .WithHttpEndpoint(targetPort: 3000, name: EndpointName)
+                .WithHttpHealthCheck("/health")
+                .WaitFor(osrm);
         }
 
         private static void AddValhalla(IDistributedApplicationBuilder builder, string osmDataPath)

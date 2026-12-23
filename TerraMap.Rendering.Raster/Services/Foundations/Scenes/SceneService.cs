@@ -235,6 +235,23 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+            MapAnchor mapAnchor,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapAnchor(mapAnchor);
+            MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
+            Coordinate maybeCoordinate = await FindCoordinateAsync(mapAnchor);
+
+            return maybeCoordinate is null
+                ? default(ScreenPoint?)
+                : await FindScreenPointAsync(mapState, maybeCoordinate);
+        },
+        cancellationToken);
+
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
@@ -345,6 +362,40 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
                 Zoom = zoom,
                 Bearing = bearing
             };
+        }
+
+        private async ValueTask<Coordinate> FindCoordinateAsync(MapAnchor mapAnchor)
+        {
+            if (mapAnchor.Coordinate is not null)
+            {
+                return mapAnchor.Coordinate;
+            }
+
+            Dictionary<string, SceneSource> sceneSources = await this.sceneBroker.SelectAllSourcesAsync();
+
+            MapFeature maybeMapFeature = sceneSources.GetValueOrDefault(mapAnchor.SourceId)?.Source.Features?
+                .Find(mapFeature => mapFeature.Id == mapAnchor.FeatureId);
+
+            return maybeMapFeature?.Geometry as Coordinate;
+        }
+
+        // The world repeats itself, so the place is shown in the world that is nearest to the center.
+        private async ValueTask<ScreenPoint> FindScreenPointAsync(MapState mapState, Coordinate coordinate)
+        {
+            double centerLongitude = mapState.Camera.Center.Longitude;
+
+            var nearestCoordinate = new Coordinate
+            {
+                Latitude = coordinate.Latitude,
+
+                Longitude = centerLongitude
+                    + Math.IEEERemainder(coordinate.Longitude - centerLongitude, 360)
+            };
+
+            ScreenPoint[] screenPoints =
+                await this.geometryBroker.GetScreenPointsAsync(mapState, [nearestCoordinate]);
+
+            return screenPoints[0];
         }
     }
 }

@@ -6,8 +6,10 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor
@@ -96,9 +98,17 @@ namespace TerraMap.Blazor
             CameraChanged?.Invoke(this, new MapCameraChangedEventArgs(mapCamera));
         }
 
+        private void ReportOverlayMove(WebMapOverlayMovedEventArgs arguments) =>
+            OverlayMoved?.Invoke(this, arguments);
+
         private ValueTask TapAsync(ScreenPoint screenPoint) =>
         TryCatch(async () =>
         {
+            Coordinate coordinate =
+                await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint);
+
+            MapTapped?.Invoke(this, new MapTappedEventArgs(screenPoint, coordinate));
+
             SceneFeature sceneFeature =
                 await this.mapOrchestrationService.RetrieveFeatureByPointAsync(screenPoint);
 

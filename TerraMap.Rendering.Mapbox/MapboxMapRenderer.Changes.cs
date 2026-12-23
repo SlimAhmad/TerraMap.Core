@@ -6,6 +6,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -56,6 +57,11 @@ namespace TerraMap.Rendering.Mapbox
             {
                 this.changeSemaphore.Release();
             }
+
+            if (this.isDisposed is false)
+            {
+                PlacesMoved?.Invoke(this, EventArgs.Empty);
+            }
         });
 
         private async ValueTask ChangeAsync(
@@ -83,6 +89,7 @@ namespace TerraMap.Rendering.Mapbox
         {
             this.reportedCameraCount++;
             RaiseCameraChanged(mapCamera);
+            PlacesMoved?.Invoke(this, EventArgs.Empty);
         }
 
         private void RaiseCameraChanged(MapCamera mapCamera)
@@ -99,6 +106,11 @@ namespace TerraMap.Rendering.Mapbox
         private ValueTask TapAsync(ScreenPoint screenPoint) =>
         TryCatch(async () =>
         {
+            Coordinate coordinate =
+                await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint);
+
+            MapTapped?.Invoke(this, new MapTappedEventArgs(screenPoint, coordinate));
+
             SceneFeature sceneFeature =
                 await this.mapOrchestrationService.RetrieveFeatureByPointAsync(screenPoint);
 

@@ -53,12 +53,18 @@ jobs:
       run: dotnet test TerraMap.Providers.Valhalla.Tests.Unit --no-build --verbosity normal
     - name: Test - Valhalla Acceptance
       run: dotnet test TerraMap.Providers.Valhalla.Tests.Acceptance --no-build --verbosity normal
+    - name: Test - VROOM Unit
+      run: dotnet test TerraMap.Providers.Vroom.Tests.Unit --no-build --verbosity normal
+    - name: Test - VROOM Acceptance
+      run: dotnet test TerraMap.Providers.Vroom.Tests.Acceptance --no-build --verbosity normal
     - name: Test - Location Feed Unit
       run: dotnet test TerraMap.Providers.LocationFeed.Tests.Unit --no-build --verbosity normal
     - name: Test - Location Feed Acceptance
       run: dotnet test TerraMap.Providers.LocationFeed.Tests.Acceptance --no-build --verbosity normal
     - name: Test - Markers Unit
       run: dotnet test TerraMap.Markers.Tests.Unit --no-build --verbosity normal
+    - name: Install Software Graphics Driver
+      run: sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers
     - name: Test - Markers Acceptance
       run: dotnet test TerraMap.Markers.Tests.Acceptance --no-build --verbosity normal
     - name: Test - Navigation Unit
@@ -71,8 +77,6 @@ jobs:
       run: dotnet test TerraMap.Rendering.MapLibre.Styles.Tests.Unit --no-build --verbosity normal
     - name: Test - MapLibre Unit
       run: dotnet test TerraMap.Rendering.MapLibre.Tests.Unit --no-build --verbosity normal
-    - name: Install Software Graphics Driver
-      run: sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers
     - name: Test - MapLibre Acceptance
       run: dotnet test TerraMap.Rendering.MapLibre.Tests.Acceptance --no-build --verbosity normal
     - name: Test - Raster Unit

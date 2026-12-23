@@ -9,6 +9,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
 using KellermanSoftware.CompareNetObjects;
+using Microsoft.AspNetCore.Components;
 using Moq;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
@@ -17,6 +18,7 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Brokers.Loggings;
 using TerraMap.Blazor.Brokers.WebMaps;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Services.Foundations.Scenes;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 using Tynamix.ObjectFiller;
@@ -45,6 +47,22 @@ namespace TerraMap.Blazor.Tests.Unit.Services.Foundations.Scenes
 
         private static double GetRandomNumber() =>
             new IntRange(min: 2, max: 10).GetValue();
+
+        private static WebMapOverlay CreateRandomWebMapOverlay()
+        {
+            var mapAnchor = new MapAnchor();
+            mapAnchor.Coordinate = CreateRandomCoordinate();
+
+            return new WebMapOverlay
+            {
+                Id = GetRandomString(),
+                Element = new ElementReference(GetRandomString()),
+                Anchor = mapAnchor
+            };
+        }
+
+        private static ScreenPoint CreateRandomScreenPoint() =>
+            new ScreenPoint(X: GetRandomNumber(), Y: GetRandomNumber());
 
         private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
             actualException => actualException.SameExceptionAs(expectedException);

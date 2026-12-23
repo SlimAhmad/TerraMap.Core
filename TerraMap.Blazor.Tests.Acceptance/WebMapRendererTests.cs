@@ -37,7 +37,7 @@ using WireMock.Server;
 
 namespace TerraMap.Blazor.Tests.Acceptance
 {
-    public abstract class WebMapRendererTests : IClassFixture<BrowserBroker>, IAsyncLifetime
+    public abstract partial class WebMapRendererTests : IClassFixture<BrowserBroker>, IAsyncLifetime
     {
         private const string FirstSourceId = "first";
         private const string SecondSourceId = "second";

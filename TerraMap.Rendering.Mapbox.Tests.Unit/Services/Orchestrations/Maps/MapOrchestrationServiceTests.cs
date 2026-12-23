@@ -6,6 +6,8 @@
 using System;
 using System.Linq.Expressions;
 using Moq;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Mapbox.Brokers.Loggings;
 using TerraMap.Rendering.Mapbox.Models.Services.Foundations.MapTiles.Exceptions;
 using TerraMap.Rendering.Mapbox.Models.Services.Foundations.Scenes.Exceptions;
@@ -64,6 +66,21 @@ namespace TerraMap.Rendering.Mapbox.Tests.Unit.Services.Orchestrations.Maps
 
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
+
+        private static ScreenPoint CreateRandomScreenPoint() =>
+            new ScreenPoint(X: GetRandomNumber(), Y: GetRandomNumber());
+
+        private static Coordinate CreateRandomCoordinate()
+        {
+            return new Coordinate
+            {
+                Latitude = GetRandomNumber(),
+                Longitude = GetRandomNumber()
+            };
+        }
+
+        private static double GetRandomNumber() =>
+            new IntRange(min: 2, max: 10).GetValue();
 
         private static Expression<Func<Xeption, bool>> SameExceptionAs(Xeption expectedException) =>
             actualException => actualException.SameExceptionAs(expectedException);

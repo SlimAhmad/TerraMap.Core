@@ -42,6 +42,7 @@ namespace TerraMap.Samples.Blazor.Views.Pages
         private MarkerClient markerClient;
         private MapCamera mapCamera;
         private string mapSourceId;
+        private string tappedCarId;
         private string status = "Tap a car.";
         private Task drivingTask = Task.CompletedTask;
 
@@ -141,10 +142,13 @@ namespace TerraMap.Samples.Blazor.Views.Pages
         {
             InvokeAsync(() =>
             {
-                this.status = $"Tapped: {arguments.FeatureId}";
+                this.tappedCarId = arguments.FeatureId;
                 StateHasChanged();
             });
         }
+
+        private void CloseCar() =>
+            this.tappedCarId = null;
 
         private void ShowFailure(Exception exception) =>
             this.status = (exception.InnerException ?? exception).Message;

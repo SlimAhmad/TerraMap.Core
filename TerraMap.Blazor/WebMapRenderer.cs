@@ -16,6 +16,7 @@ using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Models.Brokers.WebMaps;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Services.Orchestrations.Maps;
 
 namespace TerraMap.Blazor
@@ -49,6 +50,12 @@ namespace TerraMap.Blazor
 
         /// <inheritdoc />
         public event EventHandler<MapFeatureTappedEventArgs> FeatureTapped;
+
+        /// <inheritdoc />
+        public event EventHandler<MapTappedEventArgs> MapTapped;
+
+        /// <inheritdoc />
+        public event EventHandler<WebMapOverlayMovedEventArgs> OverlayMoved;
 
         /// <inheritdoc />
         public abstract string Name { get; }
@@ -95,6 +102,11 @@ namespace TerraMap.Blazor
                         cancellationToken);
 
                     await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
+
+                    await this.mapOrchestrationService.ListenToOverlayMovesAsync(
+                        ReportOverlayMove,
+                        cancellationToken);
+
                     await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
 
                     return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);
@@ -192,6 +204,26 @@ namespace TerraMap.Blazor
         {
             return ChangeAsync(
                 () => this.mapOrchestrationService.AddOrModifyImageAsync(mapImage, cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask AddOrUpdateOverlayAsync(
+            WebMapOverlay webMapOverlay,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.AddOrModifyOverlayAsync(webMapOverlay, cancellationToken),
+                cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public ValueTask RemoveOverlayByIdAsync(
+            string webMapOverlayId,
+            CancellationToken cancellationToken = default)
+        {
+            return ChangeAsync(
+                () => this.mapOrchestrationService.RemoveOverlayByIdAsync(webMapOverlayId, cancellationToken),
                 cancellationToken);
         }
     }
