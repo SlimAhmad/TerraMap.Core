@@ -10,8 +10,11 @@ using AngleSharp.Dom;
 using Bunit;
 using FluentAssertions;
 using Moq;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Blazor.Models.Renderers;
+using TerraMap.Blazor.Views.Bases;
 using TerraMap.Blazor.Views.Components;
 using TerraMap.Views.Models.Components;
 using TerraMap.Views.Models.Views.MapViews;
@@ -128,6 +131,25 @@ namespace TerraMap.Blazor.Tests.Unit.Views.Components
 
             renderedMapComponent.Find(".terramap-map").GetAttribute("aria-label")
                 .Should().Be("Map of the fleet");
+        }
+
+        [Fact]
+        public void ShouldPassStartedRendererToOverlays()
+        {
+            // given
+            var mapAnchor = new MapAnchor();
+            mapAnchor.Coordinate = new Coordinate();
+
+            // when
+            RenderMapComponent(
+                mapSourceId: null,
+                parameters => parameters.AddChildContent<OverlayBase>(overlayParameters =>
+                    overlayParameters.Add(overlayBase => overlayBase.Anchor, mapAnchor)));
+
+            // then
+            this.webMapRendererMock.Verify(renderer =>
+                renderer.AddOrUpdateOverlayAsync(It.IsAny<WebMapOverlay>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
         }
 
         [Fact]
