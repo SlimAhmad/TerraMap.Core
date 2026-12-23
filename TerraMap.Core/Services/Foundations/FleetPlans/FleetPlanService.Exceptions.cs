@@ -3,8 +3,10 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
+using TerraMap.Abstractions.FleetPlans.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.FleetPlans.Exceptions;
 using Xeptions;
 
@@ -33,6 +35,17 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             {
                 throw await CreateAndLogValidationExceptionAsync(notSupportedFleetPlanException);
             }
+            catch (Exception exception)
+                when (exception is IFleetPlanProviderValidationException)
+            {
+                var rejectedFleetPlanException =
+                    new RejectedFleetPlanException(
+                        message: "Fleet plan request was rejected by the provider, fix the errors and try again.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedFleetPlanException);
+            }
         }
 
         private async ValueTask<FleetPlanValidationException> CreateAndLogValidationExceptionAsync(
@@ -46,6 +59,19 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             await this.loggingBroker.LogErrorAsync(fleetPlanValidationException);
 
             return fleetPlanValidationException;
+        }
+
+        private async ValueTask<FleetPlanDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var fleetPlanDependencyValidationException =
+                new FleetPlanDependencyValidationException(
+                    message: "Fleet plan dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(fleetPlanDependencyValidationException);
+
+            return fleetPlanDependencyValidationException;
         }
     }
 }
