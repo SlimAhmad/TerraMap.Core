@@ -155,6 +155,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
 
         private async ValueTask ShowPlacesAsync()
         {
+            this.isSimulatedArrivalShown = false;
             await ShowRouteAsync(noRoute);
             await ShowStartAsync(this.start?.Coordinate);
             await ShowDestinationAsync(this.destination?.Coordinate);
@@ -204,7 +205,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                     : "This trip doesn't start where you are, so Start shows the drive on the screen.");
 
             await ShowRouteAsync(route.Path.Coordinates);
-            await ShowWholeRouteAsync(route.Path.Coordinates);
+            await ShowWholePathAsync(route.Path.Coordinates, maximumZoom: ChoosingZoom);
         }
 
         private static TripPlace CreateTripPlace(PlaceSuggestion placeSuggestion)

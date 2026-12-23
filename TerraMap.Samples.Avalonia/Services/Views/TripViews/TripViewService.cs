@@ -34,6 +34,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         private Location deviceLocation;
         private Location location;
         private bool isSimulated;
+        private bool isSimulatedArrivalShown;
 
         public TripViewService(
             IMapRenderer mapRenderer,
@@ -114,11 +115,15 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             finally
             {
                 this.tripCancellationTokenSource = null;
+                this.isSimulatedArrivalShown = this.isSimulated && Trip.Stage is TripStage.Arrived;
                 this.isSimulated = false;
                 this.isDrivingIn3D = false;
                 await this.markerClient.StopFollowingAsync();
                 await ShowStyleOptionsAsync();
+                await ShowCarAsync(this.carCoordinate);
             }
+
+            await ShowTripEndAsync();
         }
 
         public void Stop() =>
@@ -222,7 +227,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             this.location = newLocation;
             await this.navigationBroker.AddLocationAsync(newLocation);
 
-            if (Trip.Stage is not TripStage.Driving)
+            // After a simulated drive, the car stays at the destination and not where the device is.
+            if (Trip.Stage is not TripStage.Driving && this.isSimulatedArrivalShown is false)
             {
                 await ShowCarAsync(newLocation.Coordinate);
             }

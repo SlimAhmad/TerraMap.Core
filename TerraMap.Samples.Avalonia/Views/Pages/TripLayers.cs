@@ -19,6 +19,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     internal static class TripLayers
     {
         public const string CarImageId = "car";
+        public const string CarImageIdIn3D = "car-3d";
         private const string StartSourceId = "trip-start";
         private const string DestinationSourceId = "trip-destination";
 
@@ -80,10 +81,19 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             };
         }
 
-        public static MapImage CreateCarImage()
+        public static MapImage CreateCarImage() =>
+            CreateArrowImage(CarImageId, width: 60, height: 60);
+
+        // The arrow lies on the road. A map tilted by 60 degrees shows it half as long as it is,
+        // so this one is twice as long and looks upright.
+        public static MapImage CreateCarImageIn3D() =>
+            CreateArrowImage(CarImageIdIn3D, width: 100, height: 200);
+
+        private static MapImage CreateArrowImage(string mapImageId, int width, int height)
         {
-            using var bitmap = new SKBitmap(width: 60, height: 60);
+            using var bitmap = new SKBitmap(width, height);
             using var canvas = new SKCanvas(bitmap);
+            canvas.Scale(width / 60f, height / 60f);
             using var paint = new SKPaint();
             paint.IsAntialias = true;
             paint.Color = SKColor.Parse("#1565C0");
@@ -94,7 +104,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
 
             return new MapImage
             {
-                Id = CarImageId,
+                Id = mapImageId,
                 Content = content.ToArray(),
                 PixelRatio = 2
             };
