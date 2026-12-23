@@ -237,6 +237,16 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask FollowFeatureAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            FeatureCamera featureCamera,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        public ValueTask StopFollowingAsync(CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {

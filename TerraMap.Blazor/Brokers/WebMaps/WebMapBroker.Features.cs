@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
 using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;
@@ -35,5 +36,24 @@ namespace TerraMap.Blazor.Brokers.WebMaps
                 FeatureId = FeatureDocument.GetFeatureId(webFeature.Feature)
             }).ToList();
         }
+
+        public ValueTask UpdateFollowedFeatureAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            FeatureCamera featureCamera,
+            CancellationToken cancellationToken = default)
+        {
+            return this.map.InvokeVoidAsync(
+                "updateFollowedFeature",
+                cancellationToken,
+                mapSourceId,
+                mapFeatureId,
+                featureCamera.Zoom,
+                featureCamera.Pitch,
+                featureCamera.BearingPropertyName);
+        }
+
+        public ValueTask DeleteFollowedFeatureAsync(CancellationToken cancellationToken = default) =>
+            this.map.InvokeVoidAsync("deleteFollowedFeature", cancellationToken);
     }
 }
