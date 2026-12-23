@@ -1,0 +1,34 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Osrm.Brokers.Loggings;
+using TerraMap.Providers.Osrm.Brokers.Osrms;
+
+namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
+{
+    internal partial class OsrmRouteService : IOsrmRouteService
+    {
+        private readonly IOsrmBroker osrmBroker;
+        private readonly ILoggingBroker loggingBroker;
+
+        public OsrmRouteService(IOsrmBroker osrmBroker, ILoggingBroker loggingBroker)
+        {
+            this.osrmBroker = osrmBroker;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask<List<Route>> RetrieveRoutesAsync(
+            RouteRequest routeRequest,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
