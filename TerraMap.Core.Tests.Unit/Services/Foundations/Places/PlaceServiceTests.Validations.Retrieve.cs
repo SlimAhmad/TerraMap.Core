@@ -68,6 +68,41 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Places
             return invalidPlaceRequests;
         }
 
+        public static TheoryData<PlaceRequest, PlaceCapabilities, string> UnsupportedPlaceRequests()
+        {
+            PlaceRequest placeRequest = CreateRandomPlaceRequest();
+            PlaceRequest centerPlaceRequest = CreateRandomPlaceRequest();
+            centerPlaceRequest.Center = new Coordinate { Latitude = 6.5, Longitude = 3.4 };
+            PlaceRequest boundsPlaceRequest = CreateRandomPlaceRequest();
+            boundsPlaceRequest.Bounds = CreateBounds(south: 6, west: 3, north: 7, east: 4);
+            PlaceRequest largePlaceRequest = CreateRandomPlaceRequest();
+            largePlaceRequest.MaximumResultCount = 41;
+
+            return new TheoryData<PlaceRequest, PlaceCapabilities, string>
+            {
+                {
+                    placeRequest,
+                    null,
+                    "Places are not supported, no place provider is registered."
+                },
+                {
+                    centerPlaceRequest,
+                    CreatePlaceCapabilities(),
+                    "Places around a coordinate are not supported by the provider."
+                },
+                {
+                    boundsPlaceRequest,
+                    CreatePlaceCapabilities(),
+                    "Places in an area are not supported by the provider."
+                },
+                {
+                    largePlaceRequest,
+                    CreatePlaceCapabilities(),
+                    "41 results are not supported, the provider supports up to 40."
+                }
+            };
+        }
+
         private static CoordinateBounds CreateBounds(double south, double west, double north, double east)
         {
             return new CoordinateBounds
@@ -150,6 +185,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Places
             // then
             actualPlaceValidationException.Should().BeEquivalentTo(
                 expectedPlaceValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedPlaceRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfPlaceRequestIsNotSupportedAndLogItAsync(
+            PlaceRequest unsupportedPlaceRequest,
+            PlaceCapabilities placeCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedPlaceException =
+                new NotSupportedPlaceException(
+                    message: expectedMessage);
+
+            var expectedPlaceValidationException =
+                new PlaceValidationException(
+                    message: "Place validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedPlaceException);
+
+            SetupCapabilities(placeCapabilities);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeService.RetrievePlacesAsync(
+                    unsupportedPlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceValidationException actualPlaceValidationException =
+                await Assert.ThrowsAsync<PlaceValidationException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualPlaceValidationException.Should().BeEquivalentTo(
+                expectedPlaceValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
