@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,11 +23,17 @@ namespace TerraMap.Core.Services.Foundations.Places
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Place>> RetrievePlacesAsync(
+        public async ValueTask<List<Place>> RetrievePlacesAsync(
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            PlaceCapabilities placeCapabilities =
+                await this.placeBroker.GetPlaceCapabilitiesAsync(cancellationToken);
+
+            List<Place> places =
+                await this.placeBroker.GetPlacesAsync(placeRequest, cancellationToken);
+
+            return places;
         }
     }
 }
