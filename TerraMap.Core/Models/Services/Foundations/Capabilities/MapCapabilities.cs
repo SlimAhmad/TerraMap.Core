@@ -3,6 +3,13 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.MatchedRoutes;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.RouteMatrices;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Abstractions.Tiles;
 
 namespace TerraMap.Core.Models.Services.Foundations.Capabilities
@@ -22,5 +29,75 @@ namespace TerraMap.Core.Models.Services.Foundations.Capabilities
         /// Gets or sets what the registered tile provider can do, or null.
         /// </summary>
         public TileCapabilities Tiles { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered address provider, or null.
+        /// </summary>
+        public string AddressProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered address provider can do, or null.
+        /// </summary>
+        public AddressCapabilities Addresses { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered location provider, or null.
+        /// </summary>
+        public string LocationProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered location provider can do, or null.
+        /// </summary>
+        public LocationCapabilities Locations { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered matched route provider, or null.
+        /// </summary>
+        public string MatchedRouteProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered matched route provider can do, or null.
+        /// </summary>
+        public MatchedRouteCapabilities MatchedRoutes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered navigation provider, or null.
+        /// </summary>
+        public string NavigationProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered navigation provider can do, or null.
+        /// </summary>
+        public NavigationCapabilities Navigation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered place provider, or null.
+        /// </summary>
+        public string PlaceProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered place provider can do, or null.
+        /// </summary>
+        public PlaceCapabilities Places { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered route matrix provider, or null.
+        /// </summary>
+        public string RouteMatrixProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered route matrix provider can do, or null.
+        /// </summary>
+        public RouteMatrixCapabilities RouteMatrices { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the registered route provider, or null.
+        /// </summary>
+        public string RouteProviderName { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the registered route provider can do, or null.
+        /// </summary>
+        public RouteCapabilities Routes { get; set; }
     }
 }
