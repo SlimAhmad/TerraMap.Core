@@ -15,6 +15,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Models.Renderers.Exceptions;
 using TerraMap.Blazor.Models.Services.Orchestrations.Maps.Exceptions;
 using TerraMap.Blazor.Services.Orchestrations.Maps;
@@ -192,6 +193,41 @@ namespace TerraMap.Blazor.Tests.Unit
 
             // then
             actualArguments.Should().ContainSingle().Which.Should().BeEquivalentTo(sceneFeature);
+        }
+
+        [Fact]
+        public async Task ShouldPlaceOverlaysAsync()
+        {
+            // given
+            Action<WebMapOverlayMovedEventArgs> overlayMoveHandler = null;
+            var webMapOverlay = new WebMapOverlay();
+            string id = Guid.NewGuid().ToString();
+            var expectedArguments = new WebMapOverlayMovedEventArgs(id, new Coordinate(), isFinished: true);
+            var actualArguments = new List<WebMapOverlayMovedEventArgs>();
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using WebMapRenderer webMapRenderer = CreateRenderer();
+            webMapRenderer.OverlayMoved += (_, arguments) => actualArguments.Add(arguments);
+
+            this.mapOrchestrationServiceMock.Setup(service =>
+                service.ListenToOverlayMovesAsync(
+                    It.IsAny<Action<WebMapOverlayMovedEventArgs>>(),
+                    cancellationToken))
+                        .Callback((Action<WebMapOverlayMovedEventArgs> handler, CancellationToken _) =>
+                            overlayMoveHandler = handler);
+
+            // when
+            await webMapRenderer.InitializeAsync(new MapState(), cancellationToken);
+            await webMapRenderer.AddOrUpdateOverlayAsync(webMapOverlay, cancellationToken);
+            await webMapRenderer.RemoveOverlayByIdAsync(id, cancellationToken);
+            overlayMoveHandler(expectedArguments);
+
+            // then
+            actualArguments.Should().ContainSingle().Which.Should().BeSameAs(expectedArguments);
+
+            this.mapOrchestrationServiceMock.Verify(service =>
+                service.AddOrModifyOverlayAsync(webMapOverlay, cancellationToken));
+
+            this.mapOrchestrationServiceMock.Verify(service => service.RemoveOverlayByIdAsync(id, cancellationToken));
         }
 
         [Fact]

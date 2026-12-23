@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Rendering.MapLibre.Styles.Models;
 
 namespace TerraMap.Blazor
@@ -95,6 +96,9 @@ namespace TerraMap.Blazor
             this.currentMapCamera = mapCamera;
             CameraChanged?.Invoke(this, new MapCameraChangedEventArgs(mapCamera));
         }
+
+        private void ReportOverlayMove(WebMapOverlayMovedEventArgs arguments) =>
+            OverlayMoved?.Invoke(this, arguments);
 
         private ValueTask TapAsync(ScreenPoint screenPoint) =>
         TryCatch(async () =>
