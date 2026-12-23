@@ -54,6 +54,16 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
             {
                 throw await CreateAndLogValidationExceptionAsync(notFoundTripException);
             }
+            catch (Exception exception)
+            {
+                var failedTripServiceException =
+                    new FailedTripServiceException(
+                        message: "Failed trip service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTripServiceException);
+            }
         }
 
         private async ValueTask<TripValidationException> CreateAndLogValidationExceptionAsync(
@@ -80,6 +90,19 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
             await this.loggingBroker.LogErrorAsync(tripDependencyException);
 
             return tripDependencyException;
+        }
+
+        private async ValueTask<TripServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tripServiceException =
+                new TripServiceException(
+                    message: "Trip service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripServiceException);
+
+            return tripServiceException;
         }
     }
 }
