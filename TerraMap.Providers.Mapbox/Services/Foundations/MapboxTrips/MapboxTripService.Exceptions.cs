@@ -72,6 +72,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
 
                 throw await CreateAndLogDependencyExceptionAsync(failedMapboxTripDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedMapboxTripServiceException =
+                    new FailedMapboxTripServiceException(
+                        message: "Failed Mapbox trip service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedMapboxTripServiceException);
+            }
         }
 
         private async ValueTask<MapboxTripValidationException> CreateAndLogValidationExceptionAsync(
@@ -124,6 +134,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
             await this.loggingBroker.LogErrorAsync(mapboxTripDependencyException);
 
             return mapboxTripDependencyException;
+        }
+
+        private async ValueTask<MapboxTripServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxTripServiceException =
+                new MapboxTripServiceException(
+                    message: "Mapbox trip service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxTripServiceException);
+
+            return mapboxTripServiceException;
         }
     }
 }
