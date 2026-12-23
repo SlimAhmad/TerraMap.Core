@@ -58,5 +58,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveRouteIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            NavigationRequest someNavigationRequest = new Filler<NavigationRequest>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedNavigationClientDependencyException =
+                new NavigationClientDependencyException(
+                    message: "Navigation client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.navigationCoordinationServiceMock.Setup(service =>
+                service.RetrieveNavigationRouteAsync(someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Route> retrieveNavigationRouteTask =
+                this.navigationClient.RetrieveNavigationRouteAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationClientDependencyException actualNavigationClientDependencyException =
+                await Assert.ThrowsAsync<NavigationClientDependencyException>(
+                    retrieveNavigationRouteTask.AsTask);
+
+            // then
+            actualNavigationClientDependencyException.Should().BeEquivalentTo(
+                expectedNavigationClientDependencyException);
+
+            this.navigationCoordinationServiceMock.Verify(service =>
+                service.RetrieveNavigationRouteAsync(someNavigationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }

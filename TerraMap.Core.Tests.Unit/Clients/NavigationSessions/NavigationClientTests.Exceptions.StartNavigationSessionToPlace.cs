@@ -59,5 +59,46 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnStartToPlaceIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+            NavigationRequest someNavigationRequest = new Filler<NavigationRequest>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedNavigationClientDependencyException =
+                new NavigationClientDependencyException(
+                    message: "Navigation client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.navigationCoordinationServiceMock.Setup(service =>
+                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionToPlaceTask =
+                this.navigationClient.StartNavigationSessionToPlaceAsync(
+                    somePlaceRequest, someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationClientDependencyException actualNavigationClientDependencyException =
+                await Assert.ThrowsAsync<NavigationClientDependencyException>(
+                    startNavigationSessionToPlaceTask.AsTask);
+
+            // then
+            actualNavigationClientDependencyException.Should().BeEquivalentTo(
+                expectedNavigationClientDependencyException);
+
+            this.navigationCoordinationServiceMock.Verify(service =>
+                service.StartNavigationSessionToPlaceAsync(somePlaceRequest, someNavigationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }

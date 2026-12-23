@@ -58,5 +58,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnStopIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            Guid someNavigationSessionId = Guid.NewGuid();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedNavigationClientDependencyException =
+                new NavigationClientDependencyException(
+                    message: "Navigation client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.navigationCoordinationServiceMock.Setup(service =>
+                service.StopNavigationSessionAsync(someNavigationSessionId, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<NavigationSession> stopNavigationSessionTask =
+                this.navigationClient.StopNavigationSessionAsync(
+                    someNavigationSessionId,
+                    TestContext.Current.CancellationToken);
+
+            NavigationClientDependencyException actualNavigationClientDependencyException =
+                await Assert.ThrowsAsync<NavigationClientDependencyException>(
+                    stopNavigationSessionTask.AsTask);
+
+            // then
+            actualNavigationClientDependencyException.Should().BeEquivalentTo(
+                expectedNavigationClientDependencyException);
+
+            this.navigationCoordinationServiceMock.Verify(service =>
+                service.StopNavigationSessionAsync(someNavigationSessionId, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.navigationCoordinationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }
