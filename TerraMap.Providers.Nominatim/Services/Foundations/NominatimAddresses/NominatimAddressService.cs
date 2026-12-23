@@ -37,7 +37,7 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
                 : await GetPlacesByCoordinateAsync(addressRequest, cancellationToken);
 
             return nominatimPlaces.Select(MapToAddress).ToList();
-        });
+        }, cancellationToken);
 
         private async ValueTask<List<NominatimPlace>> GetPlacesByQueryAsync(
             AddressRequest addressRequest,
