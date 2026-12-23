@@ -128,5 +128,58 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfServerFailsAndLogItAsync(
+            Exception dependencyException)
+        {
+            // given
+            AddressRequest someAddressRequest = CreateAddressRequest();
+
+            var failedNominatimAddressDependencyException =
+                new FailedNominatimAddressDependencyException(
+                    message: "Failed Nominatim address dependency error occurred, contact support.",
+                    innerException: dependencyException,
+                    data: dependencyException.Data);
+
+            var expectedNominatimAddressDependencyException =
+                new NominatimAddressDependencyException(
+                    message: "Nominatim address dependency error occurred, contact support.",
+                    innerException: failedNominatimAddressDependencyException);
+
+            this.nominatimBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.nominatimAddressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            NominatimAddressDependencyException actualNominatimAddressDependencyException =
+                await Assert.ThrowsAsync<NominatimAddressDependencyException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualNominatimAddressDependencyException.Should().BeEquivalentTo(
+                expectedNominatimAddressDependencyException);
+
+            this.nominatimBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNominatimAddressDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
