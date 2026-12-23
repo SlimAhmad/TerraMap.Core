@@ -299,6 +299,20 @@ await markerClient.AddOrModifyMarkersAsync([car], cancellationToken);
 - Taps come from the `FeatureTapped` event of the renderer. `LayerId` is the one in `MarkerConfiguration`, and `FeatureId` is the id of the marker.
 - TerraMap doesn't send positions between phones. Your app passes them through its own server, for example with SignalR.
 
+To keep a vehicle in the middle of the map while it drives, let the camera follow it:
+
+```csharp
+markerClient.FollowingStopped += (_, _) => ShowFollowButton();
+
+await markerClient.FollowMarkerAsync(
+    new MarkerCamera { MarkerId = "driver-42", Zoom = 16, Pitch = 45, IsHeadingUp = true },
+    cancellationToken);
+```
+
+- `IsHeadingUp` turns the map so that the vehicle drives up the screen, which suits a driver. False keeps north up, which suits a rider.
+- The camera lets go when the user moves the map, and `FollowingStopped` occurs. Call `FollowMarkerAsync` again to go back to the vehicle, for example from a button. `StopFollowingAsync` lets go from code.
+- The raster renderer has no pitch, so leave `Pitch` at 0 there.
+
 The Blazor sample shows both cases. Open http://localhost:5180/cars for many cars in Lagos, and http://localhost:5180/ride for one ride that the rider and the driver watch at the same time. The positions are simulated.
 
 ## Many drivers and zone alerts

@@ -26,8 +26,9 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Raster tiles | Yes | Yes | Yes | Yes |
 | Vector tiles | No | Yes | Yes | Yes |
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
-| Moving markers (`TerraMap.Markers`) | Yes | Not tested | Yes | Not tested |
-| Popups and pins | Yes | Yes, not tried on Android | Yes | Yes in Blazor and .NET MAUI, not tried in Avalonia |
+| Moving markers (`TerraMap.Markers`) | Yes | Yes | Yes | Yes in Blazor, not tried on Android |
+| Camera that follows a marker | Yes, without pitch | Yes | Yes | Yes in Blazor, not tried with a token or on Android |
+| Popups and pins | Yes | Yes, not tried on Android | Yes | Yes |
 | Change the map style | Raster tiles only | Yes | Yes | Yes in Blazor, not tried on Android |
 | Clustering | No | Yes | Yes | Yes |
 | Bearing | Yes | Yes | Yes | Yes |
