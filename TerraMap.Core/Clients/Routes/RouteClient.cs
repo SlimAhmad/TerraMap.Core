@@ -24,14 +24,27 @@ namespace TerraMap.Core.Clients.Routes
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(routeProcessingService =>
+                routeProcessingService.RetrieveRoutesAsync(routeRequest, cancellationToken));
         }
 
         public ValueTask<Route> RetrieveFastestRouteAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(routeProcessingService =>
+                routeProcessingService.RetrieveFastestRouteAsync(routeRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IRouteProcessingService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IRouteProcessingService routeProcessingService =
+                serviceScope.ServiceProvider.GetRequiredService<IRouteProcessingService>();
+
+            return await returningFunction(routeProcessingService);
         }
     }
 }
