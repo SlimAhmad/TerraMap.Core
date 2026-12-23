@@ -67,13 +67,14 @@ namespace TerraMap.Maui.Views.Components
         public PinComponent()
         {
             InitializeComponent();
+            UseDragLayer(DragLayer);
             ShowPin();
         }
 
         /// <summary>
         /// Occurs only when the user has chosen a place, so it's the time to look up its address.
         /// </summary>
-        public event EventHandler<PlaceChosenEventArgs> Chosen { add { } remove { } }
+        public event EventHandler<PlaceChosenEventArgs> Chosen;
 
         /// <summary>
         /// Gets or sets where the pin is. It changes while the user moves the pin. Without a
@@ -131,12 +132,64 @@ namespace TerraMap.Maui.Views.Components
             set => SetValue(PinColorProperty, value);
         }
 
+        /// <inheritdoc />
+        protected override void OnMoved(OverlayMovedEventArgs eventArgs)
+        {
+            base.OnMoved(eventArgs);
+            MoveTo(eventArgs.Coordinate, eventArgs.IsFinished);
+        }
+
+        /// <inheritdoc />
+        protected override void OnRendererChanged(IOverlayMapRenderer oldRenderer, IOverlayMapRenderer newRenderer)
+        {
+            base.OnRendererChanged(oldRenderer, newRenderer);
+
+            if (oldRenderer is not null)
+            {
+                oldRenderer.MapTapped -= OnMapTapped;
+            }
+
+            if (newRenderer is not null)
+            {
+                newRenderer.MapTapped += OnMapTapped;
+            }
+        }
+
         private void ShowPin()
         {
+            Shape.Fill = new SolidColorBrush(PinColor);
+            DefaultPin.IsVisible = PinContent is null;
+            CustomPin.Content = PinContent;
+            DragLayer.InputTransparent = IsDraggable is false;
+            SemanticProperties.SetDescription(DragLayer, Label);
         }
 
         private void ShowCoordinate()
         {
+            var mapAnchor = new MapAnchor();
+            mapAnchor.Coordinate = Coordinate;
+            Anchor = Coordinate is null ? null : mapAnchor;
+        }
+
+        private void OnMapTapped(object sender, MapTappedEventArgs eventArgs) =>
+            Dispatcher.Dispatch(() => MoveToTap(eventArgs.Coordinate));
+
+        private void MoveToTap(Coordinate coordinate)
+        {
+            if (IsMovedByTap)
+            {
+                MoveTo(coordinate, isChosen: true);
+            }
+        }
+
+        private void MoveTo(Coordinate coordinate, bool isChosen)
+        {
+            Coordinate = coordinate;
+
+            if (isChosen)
+            {
+                Chosen?.Invoke(this, new PlaceChosenEventArgs(coordinate));
+            }
         }
     }
 }
