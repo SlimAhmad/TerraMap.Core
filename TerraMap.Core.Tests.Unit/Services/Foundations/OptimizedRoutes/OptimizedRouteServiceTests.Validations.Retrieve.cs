@@ -211,5 +211,55 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfOptimizedRouteIsNotFoundAndLogItAsync()
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateRandomOptimizedRouteRequest();
+            OptimizedRoute noOptimizedRoute = null;
+
+            var notFoundOptimizedRouteException =
+                new NotFoundOptimizedRouteException(
+                    message: "Could not find a route through the stops.");
+
+            var expectedOptimizedRouteValidationException =
+                new OptimizedRouteValidationException(
+                    message: "Optimized route validation error occurred, fix the errors and try again.",
+                    innerException: notFoundOptimizedRouteException);
+
+            SetupCapabilities(CreateOptimizedRouteCapabilities());
+
+            this.optimizedRouteBrokerMock.Setup(broker =>
+                broker.GetOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(noOptimizedRoute);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OptimizedRouteValidationException actualOptimizedRouteValidationException =
+                await Assert.ThrowsAsync<OptimizedRouteValidationException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualOptimizedRouteValidationException.Should().BeEquivalentTo(
+                expectedOptimizedRouteValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOptimizedRouteValidationException))),
+                        Times.Once);
+
+            this.optimizedRouteBrokerMock.Verify(broker =>
+                broker.GetOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
