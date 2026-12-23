@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Core.Models.Clients.Places.Exceptions;
 
 namespace TerraMap.Core.Clients.Places
@@ -91,6 +92,31 @@ namespace TerraMap.Core.Clients.Places
         /// </exception>
         ValueTask<List<Place>> RetrievePlacesOrAddressesAsync(
             PlaceRequest placeRequest,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Retrieves suggestions for a text that someone is still typing. It needs a place
+        /// suggestion provider.
+        /// </summary>
+        /// <param name="placeSuggestionRequest">What to ask the place suggestion provider for.</param>
+        /// <param name="cancellationToken">
+        /// A token that can be used to cancel the asynchronous operation.
+        /// </param>
+        /// <returns>The suggestions, best match first, or an empty list if nothing matches.</returns>
+        /// <exception cref="PlaceClientValidationException">
+        /// Thrown when the request is invalid, not supported or rejected, or when nothing is found.
+        /// </exception>
+        /// <exception cref="PlaceClientDependencyException">
+        /// Thrown when a provider fails, times out or can't be reached.
+        /// </exception>
+        /// <exception cref="PlaceClientServiceException">
+        /// Thrown when an unexpected fault occurs in the client.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// Thrown when <paramref name="cancellationToken"/> is cancelled.
+        /// </exception>
+        ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+            PlaceSuggestionRequest placeSuggestionRequest,
             CancellationToken cancellationToken = default);
     }
 }
