@@ -104,5 +104,56 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripGuidances
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = new LocationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutTripGuidanceOrchestrationException =
+                new TimeoutTripGuidanceOrchestrationException(
+                    message: "Failed trip guidance orchestration timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedTripGuidanceOrchestrationDependencyException =
+                new TripGuidanceOrchestrationDependencyException(
+                    message: "Trip guidance orchestration dependency error occurred, contact support.",
+                    innerException: timeoutTripGuidanceOrchestrationException);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.tripGuidanceOrchestrationService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            TripGuidanceOrchestrationDependencyException actualTripGuidanceOrchestrationDependencyException =
+                await Assert.ThrowsAsync<TripGuidanceOrchestrationDependencyException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualTripGuidanceOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedTripGuidanceOrchestrationDependencyException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripGuidanceOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
