@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,6 +35,21 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
 
 
             return await this.tripStorageBroker.InsertTripAsync(trip, cancellationToken);
+        }, cancellationToken);
+
+        public ValueTask<Trip> RetrieveTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Trip maybeTrip =
+                await this.tripStorageBroker.SelectTripByIdAsync(tripId, cancellationToken);
+
+            ValidateTripExists(maybeTrip, tripId);
+
+            return maybeTrip;
         }, cancellationToken);
     }
 }

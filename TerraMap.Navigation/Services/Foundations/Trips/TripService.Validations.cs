@@ -26,6 +26,14 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
                 (Rule: IsInvalid(trip.Route), Parameter: nameof(Trip.Route)));
         }
 
+        private static void ValidateTripExists(Trip maybeTrip, Guid tripId)
+        {
+            if (maybeTrip is null)
+            {
+                throw new NotFoundTripException(message: $"Could not find a running trip with id: {tripId}.");
+            }
+        }
+
         private static dynamic IsInvalid(Guid id) => new
         {
             Condition = id == Guid.Empty,
