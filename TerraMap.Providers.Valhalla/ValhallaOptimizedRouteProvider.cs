@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla.Brokers.Loggings;
 using TerraMap.Providers.Valhalla.Brokers.Valhallas;
 using TerraMap.Providers.Valhalla.Models.Configurations;
+using TerraMap.Providers.Valhalla.Models.Providers.Exceptions;
+using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaOptimizedRoutes.Exceptions;
 using TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Valhalla
 {
@@ -69,9 +72,33 @@ namespace TerraMap.Providers.Valhalla
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.valhallaOptimizedRouteService.RetrieveOptimizedRouteAsync(
+            try
+            {
+                return await this.valhallaOptimizedRouteService.RetrieveOptimizedRouteAsync(
                     optimizedRouteRequest,
                     cancellationToken);
+            }
+            catch (ValhallaOptimizedRouteValidationException valhallaOptimizedRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    valhallaOptimizedRouteValidationException.InnerException as Xeption);
+            }
+            catch (ValhallaOptimizedRouteDependencyValidationException
+                valhallaOptimizedRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    valhallaOptimizedRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ValhallaOptimizedRouteDependencyException valhallaOptimizedRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    valhallaOptimizedRouteDependencyException.InnerException as Xeption);
+            }
+            catch (ValhallaOptimizedRouteServiceException valhallaOptimizedRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    valhallaOptimizedRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -96,6 +123,34 @@ namespace TerraMap.Providers.Valhalla
                 MaximumStopCount = valhallaConfiguration.MaximumWaypointCount - 1,
                 Attribution = valhallaConfiguration.Attribution
             };
+        }
+
+        private static ValhallaOptimizedRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new ValhallaOptimizedRouteProviderValidationException(
+                message: "Valhalla optimized route provider validation error occurred, " +
+                    "fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static ValhallaOptimizedRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new ValhallaOptimizedRouteProviderDependencyException(
+                message: "Valhalla optimized route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static ValhallaOptimizedRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new ValhallaOptimizedRouteProviderServiceException(
+                message: "Valhalla optimized route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
