@@ -3,10 +3,12 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRoutes.Exceptions;
@@ -19,11 +21,26 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
         private delegate ValueTask<List<Route>> ReturningRoutesFunction();
 
         private async ValueTask<List<Route>> TryCatch(
-            ReturningRoutesFunction returningRoutesFunction)
+            ReturningRoutesFunction returningRoutesFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningRoutesFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxRouteException =
+                    new TimeoutMapboxRouteException(
+                        message: "Failed Mapbox route timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxRouteException);
             }
             catch (NullMapboxRouteRequestException nullMapboxRouteRequestException)
             {
