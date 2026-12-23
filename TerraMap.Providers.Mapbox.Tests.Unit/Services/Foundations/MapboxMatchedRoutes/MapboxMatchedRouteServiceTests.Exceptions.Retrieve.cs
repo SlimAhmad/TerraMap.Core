@@ -261,5 +261,23 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxMatche
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = CreateMatchedRouteRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.mapboxMatchedRouteService.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveMatchedRoutesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
