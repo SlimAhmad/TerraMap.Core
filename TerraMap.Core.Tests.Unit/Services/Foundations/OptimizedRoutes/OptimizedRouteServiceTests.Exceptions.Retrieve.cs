@@ -119,5 +119,66 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            OptimizedRouteRequest someOptimizedRouteRequest = CreateRandomOptimizedRouteRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutOptimizedRouteException =
+                new TimeoutOptimizedRouteException(
+                    message: "Failed optimized route timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedOptimizedRouteDependencyException =
+                new OptimizedRouteDependencyException(
+                    message: "Optimized route dependency error occurred, contact support.",
+                    innerException: timeoutOptimizedRouteException);
+
+            SetupCapabilities(CreateOptimizedRouteCapabilities());
+
+            this.optimizedRouteBrokerMock.Setup(broker =>
+                broker.GetOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteService.RetrieveOptimizedRouteAsync(
+                    someOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OptimizedRouteDependencyException actualOptimizedRouteDependencyException =
+                await Assert.ThrowsAsync<OptimizedRouteDependencyException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualOptimizedRouteDependencyException.Should().BeEquivalentTo(
+                expectedOptimizedRouteDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOptimizedRouteDependencyException))),
+                        Times.Once);
+
+            this.optimizedRouteBrokerMock.Verify(broker =>
+                broker.GetOptimizedRouteAsync(someOptimizedRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
