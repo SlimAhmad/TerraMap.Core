@@ -26,6 +26,10 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             {
                 throw await CreateAndLogValidationExceptionAsync(nullGeofenceAlertRequestException);
             }
+            catch (InvalidGeofenceAlertRequestException invalidGeofenceAlertRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidGeofenceAlertRequestException);
+            }
         }
 
         private async ValueTask<GeofenceAlertProcessingValidationException> CreateAndLogValidationExceptionAsync(
