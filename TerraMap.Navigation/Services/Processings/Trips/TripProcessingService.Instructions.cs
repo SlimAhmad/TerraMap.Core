@@ -75,7 +75,7 @@ namespace TerraMap.Navigation.Services.Processings.Trips
 
                 _ when step.ManeuverDirection is RouteManeuverDirection.UTurn => "make a U-turn",
                 RouteManeuverType.Fork => $"keep {direction}",
-                RouteManeuverType.Turn => $"turn {direction}",
+                RouteManeuverType.Turn when direction is not "straight" => $"turn {direction}",
                 _ => $"continue {direction}"
             };
         }
