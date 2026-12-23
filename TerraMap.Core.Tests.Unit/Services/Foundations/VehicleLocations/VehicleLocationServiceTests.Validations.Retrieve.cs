@@ -93,5 +93,47 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfNoProviderIsRegisteredAndLogItAsync()
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            LocationCapabilities noLocationCapabilities = null;
+
+            var notSupportedVehicleLocationException =
+                new NotSupportedVehicleLocationException(
+                    message: "Vehicle locations are not supported, no vehicle location provider is registered.");
+
+            var expectedVehicleLocationValidationException =
+                new VehicleLocationValidationException(
+                    message: "Vehicle location validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedVehicleLocationException);
+
+            SetupCapabilities(noLocationCapabilities);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationValidationException actualVehicleLocationValidationException =
+                await Assert.ThrowsAsync<VehicleLocationValidationException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationValidationException.Should().BeEquivalentTo(
+                expectedVehicleLocationValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVehicleLocationValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
