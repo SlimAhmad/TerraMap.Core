@@ -24,14 +24,15 @@ namespace TerraMap.Navigation.Services.Processings.Routes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Route> RetrieveFastestRouteAsync(
+        public ValueTask<Route> RetrieveFastestRouteAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             List<Route> routes =
                 await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
 
             return routes.MinBy(route => route.Duration);
-        }
+        });
     }
 }
