@@ -80,6 +80,14 @@ namespace TerraMap.Core.Clients.OfflineRegions
                 throw CreateOfflineRegionClientDependencyException(
                     offlineRegionOrchestrationServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateOfflineRegionClientServiceException(exception);
+            }
         }
 
         private static OfflineRegionClientValidationException CreateOfflineRegionClientValidationException(
@@ -98,6 +106,17 @@ namespace TerraMap.Core.Clients.OfflineRegions
                 message: "Offline region client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static OfflineRegionClientServiceException CreateOfflineRegionClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new OfflineRegionClientServiceException(
+                message: "Offline region client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
