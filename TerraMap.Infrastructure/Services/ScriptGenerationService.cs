@@ -343,6 +343,9 @@ namespace TerraMap.Infrastructure.Services
                     name: "Test - Valhalla Acceptance",
                     projectName: "TerraMap.Providers.Valhalla.Tests.Acceptance"),
 
+                CreateTestTask(name: "Test - VROOM Unit", projectName: "TerraMap.Providers.Vroom.Tests.Unit"),
+                CreateTestTask(name: "Test - VROOM Acceptance", projectName: "TerraMap.Providers.Vroom.Tests.Acceptance"),
+
                 CreateTestTask(
                     name: "Test - Location Feed Unit",
                     projectName: "TerraMap.Providers.LocationFeed.Tests.Unit"),
