@@ -5,6 +5,7 @@
 
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Valhalla.Models.Services.Foundations.ValhallaOptimizedRoutes.Exceptions;
@@ -50,6 +51,28 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedValhallaOptimizedRouteDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedValhallaOptimizedRouteDependencyException =
+                    new FailedValhallaOptimizedRouteDependencyException(
+                        message: "Failed Valhalla optimized route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedValhallaOptimizedRouteDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedValhallaOptimizedRouteDependencyException =
+                    new FailedValhallaOptimizedRouteDependencyException(
+                        message: "Failed Valhalla optimized route dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedValhallaOptimizedRouteDependencyException);
+            }
         }
 
         private async ValueTask<ValhallaOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(valhallaOptimizedRouteDependencyException);
+
+            return valhallaOptimizedRouteDependencyException;
+        }
+
+        private async ValueTask<ValhallaOptimizedRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var valhallaOptimizedRouteDependencyException =
+                new ValhallaOptimizedRouteDependencyException(
+                    message: "Valhalla optimized route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(valhallaOptimizedRouteDependencyException);
 
             return valhallaOptimizedRouteDependencyException;
         }
