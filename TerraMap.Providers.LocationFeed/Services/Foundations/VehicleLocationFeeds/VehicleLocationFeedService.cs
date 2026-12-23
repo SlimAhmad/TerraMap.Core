@@ -46,11 +46,15 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
                     .ToList();
         }, cancellationToken);
 
-        public ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
+        public async ValueTask<VehicleLocation> RemoveVehicleLocationByIdAsync(
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            VehicleLocationState newState = await UpdateStateAsync(
+                currentState => CreateStateWithoutVehicle(currentState, vehicleId),
+                cancellationToken);
+
+            return newState.Entries[vehicleId].VehicleLocation;
         }
 
         // Starts again from the newest state if another caller changed it in the meantime.
@@ -103,6 +107,27 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             return ReferenceEquals(newEntries, currentState.Entries)
                 ? currentState
                 : new VehicleLocationState { Version = newVersion, Entries = newEntries };
+        }
+
+        private static VehicleLocationState CreateStateWithoutVehicle(
+            VehicleLocationState currentState,
+            string vehicleId)
+        {
+            long newVersion = currentState.Version + 1;
+            VehicleLocationEntry knownEntry = currentState.Entries[vehicleId];
+
+            var removedEntry = new VehicleLocationEntry
+            {
+                Version = newVersion,
+                VehicleLocation = knownEntry.VehicleLocation,
+                IsRemoved = true
+            };
+
+            return new VehicleLocationState
+            {
+                Version = newVersion,
+                Entries = currentState.Entries.SetItem(vehicleId, removedEntry)
+            };
         }
     }
 }
