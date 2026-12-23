@@ -60,6 +60,33 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
             this.vehicleLocationFeedServiceMock.VerifyNoOtherCalls();
         }
 
+        [Fact]
+        public async Task ShouldRemoveVehicleLocationByIdAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            string inputValue = GetRandomString();
+            VehicleLocation returnedValue = CreateVehicleLocation();
+            VehicleLocation expectedValue = returnedValue.DeepClone();
+
+            this.vehicleLocationFeedServiceMock.Setup(service =>
+                service.RemoveVehicleLocationByIdAsync(inputValue, cancellationToken))
+                    .ReturnsAsync(returnedValue);
+
+            // when
+            VehicleLocation actualValue =
+                await this.vehicleLocationFeedProvider.RemoveVehicleLocationByIdAsync(inputValue, cancellationToken);
+
+            // then
+            actualValue.Should().BeEquivalentTo(expectedValue);
+
+            this.vehicleLocationFeedServiceMock.Verify(service =>
+                service.RemoveVehicleLocationByIdAsync(inputValue, cancellationToken),
+                    Times.Once);
+
+            this.vehicleLocationFeedServiceMock.VerifyNoOtherCalls();
+        }
+
         private static VehicleLocationUpdate CreateVehicleLocationUpdate()
         {
             return new VehicleLocationUpdate
