@@ -113,7 +113,7 @@ namespace TerraMap.Rendering.Raster
         {
             try
             {
-                while (await this.mapOrchestrationService.LoadNextTileAsync(this.disposeTokenSource.Token))
+                while (await this.mapOrchestrationService.LoadNextTileAsync(ReportTileFailure, this.disposeTokenSource.Token))
                 {
                     Invalidated?.Invoke(this, EventArgs.Empty);
                 }
@@ -123,6 +123,9 @@ namespace TerraMap.Rendering.Raster
                 // The service has logged the failure. The next change of the map tries again.
             }
         }
+
+        private void ReportTileFailure(MapTileFailure mapTileFailure)
+        { }
 
         private bool TryStopTileLoader(long seenChangeCount)
         {

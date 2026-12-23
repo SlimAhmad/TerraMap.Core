@@ -3,15 +3,20 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Tiles;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.RasterTiles.Exceptions;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Scenes;
-using TerraMap.Rendering.Raster.Models.Services.Foundations.Surfaces.Exceptions;
 using TerraMap.Rendering.Raster.Models.Services.Foundations.Surfaces;
+using TerraMap.Rendering.Raster.Models.Services.Foundations.Surfaces.Exceptions;
 using Xeptions;
 
 namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
@@ -38,7 +43,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             bool actualIsLoaded =
-                await this.mapOrchestrationService.LoadNextTileAsync(TestContext.Current.CancellationToken);
+                await this.mapOrchestrationService.LoadNextTileAsync(_ => { }, TestContext.Current.CancellationToken);
 
             // then
             actualIsLoaded.Should().BeTrue();
@@ -57,7 +62,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             bool actualIsLoaded =
-                await this.mapOrchestrationService.LoadNextTileAsync(TestContext.Current.CancellationToken);
+                await this.mapOrchestrationService.LoadNextTileAsync(_ => { }, TestContext.Current.CancellationToken);
 
             // then
             actualIsLoaded.Should().BeFalse();
@@ -81,7 +86,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             bool actualIsLoaded =
-                await this.mapOrchestrationService.LoadNextTileAsync(TestContext.Current.CancellationToken);
+                await this.mapOrchestrationService.LoadNextTileAsync(_ => { }, TestContext.Current.CancellationToken);
 
             // then
             actualIsLoaded.Should().BeTrue();
@@ -89,6 +94,83 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
             this.surfaceServiceMock.Verify(service =>
                 service.ModifyTileImageAsFailedAsync(tileImage, TestContext.Current.CancellationToken),
                     Times.Once);
+        }
+
+        [Theory]
+        [MemberData(nameof(TileExceptions))]
+        public async Task ShouldReportTileThatCannotBeLoadedAsync(Xeption tileException)
+        {
+            // given
+            TileImage tileImage = CreateTileImage();
+            SetupNextTileImage(tileImage);
+            SetupTileException(tileException);
+            var actualMapTileFailures = new List<MapTileFailure>();
+            var expectedMapTileFailure = new MapTileFailure();
+            expectedMapTileFailure.SourceId = tileImage.Key.SourceId;
+
+            // when
+            await this.mapOrchestrationService.LoadNextTileAsync(
+                actualMapTileFailures.Add,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualMapTileFailures.Should().BeEquivalentTo([expectedMapTileFailure]);
+        }
+
+        [Fact]
+        public async Task ShouldReportStatusOfServerThatRefusesTileAsync()
+        {
+            // given
+            TileImage tileImage = CreateTileImage();
+            SetupNextTileImage(tileImage);
+
+            var httpRequestException = new HttpRequestException(
+                message: GetRandomString(),
+                inner: null,
+                statusCode: HttpStatusCode.TooManyRequests);
+
+            SetupTileException(
+                new RasterTileDependencyException(
+                    message: GetRandomString(),
+                    innerException: new Xeption(GetRandomString(), httpRequestException)));
+
+            var actualMapTileFailures = new List<MapTileFailure>();
+
+            var expectedMapTileFailure = new MapTileFailure
+            {
+                SourceId = tileImage.Key.SourceId,
+                StatusCode = 429
+            };
+
+            // when
+            await this.mapOrchestrationService.LoadNextTileAsync(
+                actualMapTileFailures.Add,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualMapTileFailures.Should().BeEquivalentTo([expectedMapTileFailure]);
+        }
+
+        [Fact]
+        public async Task ShouldNotReportTileThatServerDoesNotHaveAsync()
+        {
+            // given
+            SetupNextTileImage(CreateTileImage());
+
+            SetupTileException(
+                new RasterTileDependencyValidationException(
+                    message: GetRandomString(),
+                    innerException: new NotFoundTileException(message: GetRandomString())));
+
+            var actualMapTileFailures = new List<MapTileFailure>();
+
+            // when
+            await this.mapOrchestrationService.LoadNextTileAsync(
+                actualMapTileFailures.Add,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualMapTileFailures.Should().BeEmpty();
         }
 
         public static TheoryData<Xeption> TileExceptions()
@@ -104,6 +186,16 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
                 new SurfaceValidationException(GetRandomString(), innerException),
                 new SurfaceServiceException(GetRandomString(), innerException)
             };
+        }
+
+        private void SetupTileException(Xeption tileException)
+        {
+            this.rasterTileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<TileCoordinate>(),
+                    It.IsAny<CancellationToken>()))
+                        .ThrowsAsync(tileException);
         }
 
         private static TileImage CreateTileImage() =>

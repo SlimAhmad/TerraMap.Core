@@ -23,7 +23,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             ValueTask<bool> loadNextTileTask =
-                this.mapOrchestrationService.LoadNextTileAsync(canceledToken);
+                this.mapOrchestrationService.LoadNextTileAsync(_ => { }, canceledToken);
 
             // then
             await Assert.ThrowsAsync<OperationCanceledException>(loadNextTileTask.AsTask);
@@ -48,7 +48,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             ValueTask<bool> loadNextTileTask =
-                this.mapOrchestrationService.LoadNextTileAsync(TestContext.Current.CancellationToken);
+                this.mapOrchestrationService.LoadNextTileAsync(_ => { }, TestContext.Current.CancellationToken);
 
             MapOrchestrationDependencyValidationException actualMapOrchestrationDependencyValidationException =
                 await Assert.ThrowsAsync<MapOrchestrationDependencyValidationException>(
@@ -87,7 +87,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             ValueTask<bool> loadNextTileTask =
-                this.mapOrchestrationService.LoadNextTileAsync(TestContext.Current.CancellationToken);
+                this.mapOrchestrationService.LoadNextTileAsync(_ => { }, TestContext.Current.CancellationToken);
 
             MapOrchestrationDependencyException actualMapOrchestrationDependencyException =
                 await Assert.ThrowsAsync<MapOrchestrationDependencyException>(
@@ -133,7 +133,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Orchestrations.Maps
 
             // when
             ValueTask<bool> loadNextTileTask =
-                this.mapOrchestrationService.LoadNextTileAsync(TestContext.Current.CancellationToken);
+                this.mapOrchestrationService.LoadNextTileAsync(_ => { }, TestContext.Current.CancellationToken);
 
             MapOrchestrationServiceException actualMapOrchestrationServiceException =
                 await Assert.ThrowsAsync<MapOrchestrationServiceException>(

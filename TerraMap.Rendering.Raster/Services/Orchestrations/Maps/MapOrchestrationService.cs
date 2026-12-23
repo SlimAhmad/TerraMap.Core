@@ -208,7 +208,9 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
         },
         cancellationToken);
 
-        public ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default) =>
+        public ValueTask<bool> LoadNextTileAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();

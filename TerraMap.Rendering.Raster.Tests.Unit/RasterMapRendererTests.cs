@@ -245,7 +245,7 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
             var allTilesLoaded = new TaskCompletionSource();
 
             this.mapOrchestrationServiceMock.Setup(service =>
-                service.LoadNextTileAsync(It.IsAny<CancellationToken>()))
+                service.LoadNextTileAsync(It.IsAny<Action<MapTileFailure>>(), It.IsAny<CancellationToken>()))
                     .Returns(async () => Interlocked.Decrement(ref missingTileCount) >= 0);
 
             await using RasterMapRenderer rasterMapRenderer = CreateRenderer();
@@ -272,8 +272,8 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
             var tileRequested = new TaskCompletionSource<CancellationToken>();
 
             this.mapOrchestrationServiceMock.Setup(service =>
-                service.LoadNextTileAsync(It.IsAny<CancellationToken>()))
-                    .Returns(async (CancellationToken cancellationToken) =>
+                service.LoadNextTileAsync(It.IsAny<Action<MapTileFailure>>(), It.IsAny<CancellationToken>()))
+                    .Returns(async (Action<MapTileFailure> _, CancellationToken cancellationToken) =>
                     {
                         tileRequested.TrySetResult(cancellationToken);
                         await Task.Delay(Timeout.Infinite, cancellationToken);

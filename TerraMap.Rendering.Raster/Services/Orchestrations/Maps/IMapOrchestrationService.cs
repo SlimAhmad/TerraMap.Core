@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -66,7 +67,10 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             CancellationToken cancellationToken = default);
 
         ValueTask<List<string>> RetrieveAttributionsAsync(CancellationToken cancellationToken = default);
-        ValueTask<bool> LoadNextTileAsync(CancellationToken cancellationToken = default);
+
+        ValueTask<bool> LoadNextTileAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default);
         ValueTask DrawMapAsync(SKCanvas canvas, CancellationToken cancellationToken = default);
     }
 }
