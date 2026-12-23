@@ -163,6 +163,7 @@ namespace TerraMap.Infrastructure.Services
                             "TerraMap.Mobile/**",
                             "TerraMap.Navigation/**",
                             "TerraMap.Providers.LocationFeed/**",
+                            "TerraMap.Providers.Mapbox*/**",
                             "TerraMap.Providers.Nominatim/**",
                             "TerraMap.Providers.OpenStreetMap/**",
                             "TerraMap.Providers.Osrm/**",
@@ -266,6 +267,12 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Mapbox Android Renderer Acceptance",
                     Run = "dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Mapbox Android Providers Acceptance",
+                    Run = "dotnet test TerraMap.Providers.Mapbox.Android.Tests.Acceptance --verbosity normal"
                 },
 
                 new TestTask
