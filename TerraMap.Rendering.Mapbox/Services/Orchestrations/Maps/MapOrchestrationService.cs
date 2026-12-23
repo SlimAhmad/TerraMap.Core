@@ -64,6 +64,11 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
