@@ -70,11 +70,11 @@ namespace TerraMap.Providers.Osrm
         public MatchedRouteCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<MatchedRoute>> GetMatchedRoutesAsync(
+        public async ValueTask<List<MatchedRoute>> GetMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
         }
 
         /// <summary>
