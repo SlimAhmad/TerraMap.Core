@@ -204,9 +204,10 @@ class WebMap {
 
     // A new style takes everything off the map, so the parts of the app are put back afterwards.
     async updateStyle(styleUrl, styleJson) {
-        const style = this.#createStyle(styleUrl, styleJson);
+        let style;
 
         try {
+            style = this.#createStyle(styleUrl, styleJson);
             await this.#drawStyle(style);
         } catch (error) {
             await this.#drawStyle(this.#style);
