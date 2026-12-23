@@ -32,15 +32,20 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<NavigationSession> StartNavigationSessionToPlaceAsync(
+        public ValueTask<NavigationSession> StartNavigationSessionToPlaceAsync(
             PlaceRequest placeRequest,
             NavigationRequest navigationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateNavigationRequestIsNotNull(navigationRequest);
+
             List<Place> places =
                 await this.placeOrchestrationService.RetrievePlacesOrAddressesAsync(
                     placeRequest,
                     cancellationToken);
+
+            ValidatePlaceExists(places);
 
             var placeNavigationRequest = new NavigationRequest
             {
@@ -52,6 +57,6 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             return await this.navigationOrchestrationService.StartNavigationSessionAsync(
                 placeNavigationRequest,
                 cancellationToken);
-        }
+        });
     }
 }
