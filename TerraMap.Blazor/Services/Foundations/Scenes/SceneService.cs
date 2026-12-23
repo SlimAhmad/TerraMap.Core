@@ -72,7 +72,13 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         public ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateIsNotNull(overlayMoveHandler, name: "Overlay move handler");
+            await this.webMapBroker.ListenToOverlayMovesAsync(overlayMoveHandler);
+        },
+        cancellationToken);
 
         public ValueTask ModifyElementAsync(
             ElementReference mapElement,
@@ -276,17 +282,42 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         public ValueTask AddOrModifyOverlayAsync(
             WebMapOverlay webMapOverlay,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateWebMapOverlayOnAddOrModify(webMapOverlay);
+            await ValidateMapIsCreatedAsync();
+            await this.webMapBroker.UpdateOverlayAsync(webMapOverlay, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask RemoveOverlayByIdAsync(
             string webMapOverlayId,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateId(webMapOverlayId);
+
+            if (await this.webMapBroker.SelectIsMapCreatedAsync())
+            {
+                await DeleteOverlayByIdAsync(webMapOverlayId, cancellationToken);
+            }
+        },
+        cancellationToken);
 
         public ValueTask<Coordinate> RetrieveCoordinateByPointAsync(
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateNumbers((screenPoint.X, nameof(ScreenPoint.X)), (screenPoint.Y, nameof(ScreenPoint.Y)));
+            await ValidateMapIsCreatedAsync();
+
+            return await this.webMapBroker.SelectCoordinateAsync(screenPoint, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
