@@ -152,8 +152,10 @@ namespace TerraMap.Navigation.Services.Processings.Trips
                         .DefaultIfEmpty(0)
                             .Min();
 
-            bool isAnnounced = trip.AnnouncedStepIndex == nextStepIndex
-                && trip.AnnouncedDistanceInMeters <= announcedDistanceInMeters;
+            // A location that jumps back over a turn makes the turn the next step again.
+            bool isAnnounced = trip.AnnouncedStepIndex > nextStepIndex
+                || (trip.AnnouncedStepIndex == nextStepIndex
+                    && trip.AnnouncedDistanceInMeters <= announcedDistanceInMeters);
 
             if (trip.NextStep is null || announcedDistanceInMeters is 0 || isAnnounced)
             {
@@ -166,10 +168,13 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             trip.AnnouncedStepIndex = nextStepIndex;
             trip.AnnouncedDistanceInMeters = announcedDistanceInMeters;
 
+            double spokenDistanceInMeters = isClose ? 0 : trip.DistanceToNextStepInMeters;
+
             trip.VoiceInstruction = new VoiceInstruction
             {
-                Text = trip.NextStep.Instruction
-                    ?? DescribeStep(trip.NextStep, isClose ? 0 : trip.DistanceToNextStepInMeters),
+                Text = trip.NextStep.Instruction is null
+                    ? DescribeStep(trip.NextStep, spokenDistanceInMeters)
+                    : AddDistance(trip.NextStep.Instruction, trip.Request.Language, spokenDistanceInMeters),
 
                 Language = trip.NextStep.Instruction is null ? "en" : trip.Request.Language
             };
