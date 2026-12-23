@@ -38,6 +38,10 @@ namespace TerraMap.Navigation.Services.Processings.Routes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutRouteProcessingException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (RouteValidationException routeValidationException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(

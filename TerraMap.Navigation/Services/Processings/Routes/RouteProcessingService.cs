@@ -29,6 +29,8 @@ namespace TerraMap.Navigation.Services.Processings.Routes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             List<Route> routes =
                 await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
 
