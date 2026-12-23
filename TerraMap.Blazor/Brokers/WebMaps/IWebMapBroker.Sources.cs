@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,6 +24,13 @@ namespace TerraMap.Blazor.Brokers.WebMaps
             string mapSourceId,
             List<MapFeature> mapFeatures,
             FeatureTransition featureTransition,
+            CancellationToken cancellationToken = default);
+
+        ValueTask UpdateLineStartAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
             CancellationToken cancellationToken = default);
 
         ValueTask DeleteFeaturesByIdsAsync(

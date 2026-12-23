@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
@@ -66,6 +67,22 @@ namespace TerraMap.Blazor.Brokers.WebMaps
                 FeatureDocument.Create(mapFeatures),
                 featureTransition.Duration.TotalMilliseconds,
                 featureTransition.RotationPropertyName);
+        }
+
+        public ValueTask UpdateLineStartAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
+            CancellationToken cancellationToken = default)
+        {
+            return this.map.InvokeVoidAsync(
+                "updateLineStart",
+                cancellationToken,
+                mapSourceId,
+                mapFeatureId,
+                fraction,
+                duration.TotalMilliseconds);
         }
 
         public ValueTask DeleteFeaturesByIdsAsync(

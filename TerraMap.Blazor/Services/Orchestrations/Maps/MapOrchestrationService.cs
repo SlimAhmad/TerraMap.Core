@@ -181,6 +181,14 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask TrimLineAsync(
+            string mapSourceId,
+            string mapFeatureId,
+            double fraction,
+            TimeSpan duration,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask FollowFeatureAsync(
             string mapSourceId,
             string mapFeatureId,
