@@ -64,6 +64,10 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
 
         ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default);
 
+        ValueTask ModifyStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(
             SceneSource sceneSource,
             CancellationToken cancellationToken = default);

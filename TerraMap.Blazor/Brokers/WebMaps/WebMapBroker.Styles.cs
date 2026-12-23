@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.JSInterop;
@@ -17,6 +18,7 @@ namespace TerraMap.Blazor.Brokers.WebMaps
     {
         private string styleUrl;
         private string styleJson;
+        private JsonObject styleOptions;
 
         public async ValueTask<List<MapStyle>> SelectAllStylesAsync() =>
             this.webMapConfiguration.MapStyles;
@@ -34,5 +36,17 @@ namespace TerraMap.Blazor.Brokers.WebMaps
             this.styleUrl = newStyleUrl;
             this.styleJson = newStyleJson;
         }
+
+        public async ValueTask UpdateStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default)
+        {
+            JsonObject newStyleOptions = CreateStyleOptions(mapStyleOptions);
+            await this.map.InvokeVoidAsync("updateStyleOptions", cancellationToken, newStyleOptions);
+            this.styleOptions = newStyleOptions;
+        }
+
+        private static JsonObject CreateStyleOptions(MapStyleOptions mapStyleOptions) =>
+            MapboxStyleOptions.Create(mapStyleOptions ?? new MapStyleOptions());
     }
 }

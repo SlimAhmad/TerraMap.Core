@@ -69,6 +69,23 @@ namespace TerraMap.Blazor.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldSetStyleOptionsOfMapboxAsync()
+        {
+            // given
+            var mapStyleOptions = new MapStyleOptions();
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using var webMapRenderer = new MapboxWebMapRenderer(this.mapOrchestrationServiceMock.Object);
+
+            // when
+            await webMapRenderer.SetStyleOptionsAsync(mapStyleOptions, cancellationToken);
+
+            // then
+            this.mapOrchestrationServiceMock.Verify(service =>
+                service.ModifyStyleOptionsAsync(mapStyleOptions, cancellationToken),
+                    Times.Once);
+        }
+
+        [Fact]
         public async Task ShouldHaveStylesOfMapboxByDefaultAsync()
         {
             // given

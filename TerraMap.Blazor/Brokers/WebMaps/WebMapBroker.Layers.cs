@@ -27,10 +27,18 @@ namespace TerraMap.Blazor.Brokers.WebMaps
             await this.map.InvokeVoidAsync(
                 "insertLayer",
                 cancellationToken,
-                LayerDocument.Create(mapLayer),
+                CreateLayerDocument(mapLayer),
                 nextMapLayerId);
 
             this.mapLayers[mapLayer.Id] = mapLayer;
+        }
+
+        // The page knows the style, so it takes the place on the ground away if the style has none.
+        private string CreateLayerDocument(MapLayer mapLayer)
+        {
+            return this.webMapConfiguration.AccessToken is null
+                ? LayerDocument.Create(mapLayer)
+                : MapboxLayerDocument.Create(mapLayer, isGroundSlotSupported: true);
         }
 
         public async ValueTask<List<MapLayer>> SelectAllLayersAsync() =>

@@ -17,6 +17,7 @@ namespace TerraMap.Blazor.Models.Brokers.WebMaps
         public string StyleUrl { get; set; }
         public string StyleJson { get; set; }
         public List<MapStyle> MapStyles { get; set; }
+        public MapStyleOptions StyleOptions { get; set; }
         public Dictionary<string, ITerraMapClient> TerraMapClients { get; set; }
     }
 }

@@ -9,6 +9,9 @@ export const tileScheme = "terramap:";
 const idProperty = "terramap:id";
 const styleTimeout = 30_000;
 
+// Mapbox adds its Standard styles to the map under this id.
+const adjustableStyleId = "basemap";
+
 // The function createEngine takes the settings that all libraries share and a function that gets
 // the bytes of a tile. It returns the map, and a function to call once the map is removed.
 export async function createWebMap(element, options, listener, createEngine) {
@@ -16,6 +19,7 @@ export async function createWebMap(element, options, listener, createEngine) {
 
     try {
         await map.waitForStyle();
+        map.updateStyleOptions(options.styleOptions);
     } catch (error) {
         map.remove();
         throw error;
@@ -208,6 +212,7 @@ class FeatureSource {
 
 class WebMap {
     #style;
+    #styleOptions = {};
     #sources = new Map();
     #layers = [];
     #images = new Map();
@@ -313,6 +318,11 @@ class WebMap {
         }
 
         this.#style = style;
+    }
+
+    updateStyleOptions(styleOptions) {
+        this.#change(() => this.#adjustStyle(styleOptions));
+        this.#styleOptions = styleOptions;
     }
 
     updateSize() {
@@ -451,8 +461,8 @@ class WebMap {
 
     insertLayer(layer, nextLayerId) {
         const options = JSON.parse(layer);
-        this.#change(() => this.#map.addLayer(options, nextLayerId ?? undefined));
         const nextIndex = this.#layers.findIndex(nextLayer => nextLayer.id === nextLayerId);
+        this.#change(() => this.#drawLayer(options, this.#layers[nextIndex]));
         this.#layers.splice(nextIndex < 0 ? this.#layers.length : nextIndex, 0, options);
     }
 
@@ -502,9 +512,35 @@ class WebMap {
             }
 
             for (const layer of this.#layers) {
-                this.#map.addLayer(structuredClone(layer));
+                this.#drawLayer(layer);
             }
+
+            this.#adjustStyle(this.#styleOptions);
         });
+    }
+
+    // MapLibre has no such options. Other styles of Mapbox have none of them, or only some.
+    #adjustStyle(styleOptions) {
+        const schema = this.#map.getSchema?.(adjustableStyleId) ?? {};
+
+        for (const [name, value] of Object.entries(styleOptions)) {
+            if (name in schema) {
+                this.#map.setConfigProperty(adjustableStyleId, name, value);
+            }
+        }
+    }
+
+    #drawLayer(layer, nextLayer) {
+        const options = structuredClone(layer);
+        const slots = this.#map.getSlots?.() ?? [];
+
+        if (!slots.includes(options.slot)) {
+            delete options.slot;
+        }
+
+        // The library only orders layers within the same slot, and the ground lies below the rest anyway.
+        const isNextLayerInOtherSlot = options.slot !== undefined && nextLayer?.slot !== options.slot;
+        this.#map.addLayer(options, isNextLayerInOtherSlot ? undefined : nextLayer?.id);
     }
 
     #loadStyle(style) {

@@ -4,9 +4,14 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.JSInterop;
+using TerraMap.Abstractions.Maps;
+using TerraMap.Abstractions.Renderers;
 using TerraMap.Blazor.Models.Brokers.WebMaps;
 using TerraMap.Blazor.Models.Renderers;
+using TerraMap.Blazor.Services.Orchestrations.Maps;
 
 namespace TerraMap.Blazor
 {
@@ -18,7 +23,7 @@ namespace TerraMap.Blazor
     /// or the credits on the map, and don't use the renderer in mobile apps, because Mapbox's terms only
     /// allow its mobile SDKs there.
     /// </remarks>
-    public sealed class MapboxWebMapRenderer : WebMapRenderer
+    public sealed class MapboxWebMapRenderer : WebMapRenderer, IAdjustableMapRenderer
     {
         private const string BridgePath = "./_content/TerraMap.Blazor/mapbox-bridge.js";
         private const string SecretTokenPrefix = "sk.";
@@ -43,8 +48,18 @@ namespace TerraMap.Blazor
                 jsRuntime)
         { }
 
+        internal MapboxWebMapRenderer(IMapOrchestrationService mapOrchestrationService)
+            : base(mapOrchestrationService)
+        { }
+
         /// <inheritdoc />
         public override string Name => "Mapbox GL JS";
+
+        /// <inheritdoc />
+        public ValueTask SetStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default) =>
+            ChangeStyleOptionsAsync(mapStyleOptions, cancellationToken);
 
         private static WebMapConfiguration CreateWebMapConfiguration(
             MapboxWebMapRendererConfiguration mapboxWebMapRendererConfiguration)
@@ -62,6 +77,7 @@ namespace TerraMap.Blazor
                 StyleUrl = mapboxWebMapRendererConfiguration.StyleUrl,
                 StyleJson = mapboxWebMapRendererConfiguration.StyleJson,
                 MapStyles = mapboxWebMapRendererConfiguration.MapStyles,
+                StyleOptions = mapboxWebMapRendererConfiguration.StyleOptions,
                 TerraMapClients = mapboxWebMapRendererConfiguration.TerraMapClients
             };
         }

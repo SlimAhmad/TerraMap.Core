@@ -56,6 +56,10 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
 
         ValueTask ModifyStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default);
 
+        ValueTask ModifyStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default);
+
         ValueTask ModifyStyleByTypeAsync(
             MapStyleType mapStyleType,
             CancellationToken cancellationToken = default);

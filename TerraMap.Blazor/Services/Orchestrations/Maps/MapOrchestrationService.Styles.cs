@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Maps;
@@ -34,6 +35,11 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             await ModifySceneStyleAsync(mapStyle, cancellationToken);
         },
         cancellationToken);
+
+        public ValueTask ModifyStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
 
         private async ValueTask ModifySceneStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken)
         {

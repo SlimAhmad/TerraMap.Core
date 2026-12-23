@@ -16,5 +16,9 @@ namespace TerraMap.Blazor.Brokers.WebMaps
         ValueTask<List<MapStyle>> SelectAllStylesAsync();
         ValueTask<bool> SelectIsMapboxStyleSupportedAsync();
         ValueTask UpdateStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default);
+
+        ValueTask UpdateStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default);
     }
 }
