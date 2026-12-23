@@ -241,7 +241,7 @@ NavigationProgress navigationProgress =
 - To speak the instructions, set a `VoiceProvider` in `NavigationConfiguration`. TerraMap doesn't include one yet.
 - Navigation has been tested with generated location traces, not with recorded ones or on the road. Don't rely on it for safety.
 - `CapabilityClient` tells what the providers that you set can do.
-- `OfflineRegionClient` downloads tiles only if the tile provider allows it. The public OpenStreetMap servers and Mapbox don't.
+- `OfflineRegionClient` downloads tiles only if the tile provider allows it. The public OpenStreetMap servers and Mapbox don't. If your own tile server does, set `IsOfflineDownloadAllowed` in `OpenStreetMapConfiguration`.
 
 If you use Mapbox for this:
 
@@ -297,6 +297,10 @@ The logging, date-time and geometry brokers are support brokers and don't count.
 - [GMap.NET keep-or-replace table](Documentation/Audit/KeepOrReplace.md)
 - [Risk register](Documentation/Audit/RiskRegister.md)
 - [Design decisions](Documentation/Decisions)
+- [What works where](Documentation/SupportMatrix.md)
+- [Provider compliance](Documentation/Compliance/ProviderCompliance.md)
+- [Release checklist](Documentation/Releases/ReleaseChecklist.md)
+- [Changelog](CHANGELOG.md)
 
 ## Licence
 
