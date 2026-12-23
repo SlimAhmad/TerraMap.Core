@@ -19,6 +19,9 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
     internal interface IMapOrchestrationService
     {
         ValueTask ListenToRedrawsAsync(Action redrawHandler, CancellationToken cancellationToken = default);
+        ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default);
         ValueTask AddMapAsync(MapState mapState, CancellationToken cancellationToken = default);
         ValueTask ModifyViewportAsync(MapViewport mapViewport, CancellationToken cancellationToken = default);
         ValueTask<MapCamera> ModifyCameraAsync(

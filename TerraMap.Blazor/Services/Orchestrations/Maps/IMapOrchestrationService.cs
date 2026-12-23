@@ -32,6 +32,10 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
             Action gestureHandler,
             CancellationToken cancellationToken = default);
 
+        ValueTask ListenToTileFailuresAsync(
+            Action<MapTileFailure> tileFailureHandler,
+            CancellationToken cancellationToken = default);
+
         ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,
             CancellationToken cancellationToken = default);
