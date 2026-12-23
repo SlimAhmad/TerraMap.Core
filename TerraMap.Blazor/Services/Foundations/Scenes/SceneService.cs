@@ -80,10 +80,15 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask ListenToTileFailuresAsync(
+        public ValueTask ListenToTileFailuresAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            ValidateIsNotNull(tileFailureHandler, name: "Tile failure handler");
             await this.webMapBroker.ListenToTileFailuresAsync(tileFailureHandler);
+        },
+        cancellationToken);
 
         public ValueTask ListenToOverlayMovesAsync(
             Action<WebMapOverlayMovedEventArgs> overlayMoveHandler,

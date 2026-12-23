@@ -43,10 +43,15 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask ListenToTileFailuresAsync(
+        public ValueTask ListenToTileFailuresAsync(
             Action<MapTileFailure> tileFailureHandler,
             CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            ValidateIsNotNull(tileFailureHandler, name: "Tile failure handler");
             await this.mapLibreBroker.ListenToTileFailuresAsync(tileFailureHandler);
+        },
+        cancellationToken);
 
         public ValueTask ListenToTileRequestsAsync(
             Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler,
