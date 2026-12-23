@@ -261,5 +261,23 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmMatchedRou
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            MatchedRouteRequest someMatchedRouteRequest = CreateMatchedRouteRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(someMatchedRouteRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveMatchedRoutesTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
