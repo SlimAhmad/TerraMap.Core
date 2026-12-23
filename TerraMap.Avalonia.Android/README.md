@@ -1,0 +1,7 @@
+# TerraMap.Avalonia.Android
+
+Shows native map renderers, such as Mapbox, in Avalonia apps on Android.
+
+Use it with `TerraMap.Avalonia` and `TerraMap.Rendering.Mapbox.Android`. It builds, but hasn't run on a device yet.
+
+TerraMap is a .NET mapping engine that works with any map provider. Read the [documentation](https://github.com/SlimAhmad/TerraMap.Core#readme) and the [notices of the code that it includes](https://github.com/SlimAhmad/TerraMap.Core/blob/main/THIRD-PARTY-NOTICES).
