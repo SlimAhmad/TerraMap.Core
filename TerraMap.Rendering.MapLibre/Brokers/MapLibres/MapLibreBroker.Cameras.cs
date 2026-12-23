@@ -14,11 +14,13 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 {
     internal partial class MapLibreBroker
     {
+        private static readonly Native.UnitBezier evenSpeed = new Native.UnitBezier(0, 0, 1, 1);
+
         public async ValueTask UpdateCameraAsync(MapCamera mapCamera, CameraTransition cameraTransition)
         {
             var cameraUpdate = new Native.CameraUpdate
             {
-                Mode = (Native.CameraUpdateMode)cameraTransition.Type,
+                Mode = CreateCameraUpdateMode(cameraTransition.Type),
 
                 Camera = new Native.CameraOptions
                 {
@@ -30,11 +32,22 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 
                 Animation = new Native.AnimationOptions
                 {
-                    DurationMs = cameraTransition.Duration.TotalMilliseconds
+                    DurationMs = cameraTransition.Duration.TotalMilliseconds,
+                    Easing = cameraTransition.Type is CameraTransitionType.Linear ? evenSpeed : null
                 }
             };
 
             await this.map.UpdateCameraAsync(cameraUpdate);
+        }
+
+        private static Native.CameraUpdateMode CreateCameraUpdateMode(CameraTransitionType cameraTransitionType)
+        {
+            return cameraTransitionType switch
+            {
+                CameraTransitionType.Ease or CameraTransitionType.Linear => Native.CameraUpdateMode.Ease,
+                CameraTransitionType.Fly => Native.CameraUpdateMode.Fly,
+                _ => Native.CameraUpdateMode.Jump
+            };
         }
 
         public async ValueTask UpdateCameraByPanAsync(double deltaX, double deltaY)
