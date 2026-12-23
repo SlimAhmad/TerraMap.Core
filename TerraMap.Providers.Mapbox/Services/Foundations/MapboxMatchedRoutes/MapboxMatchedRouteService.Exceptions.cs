@@ -42,6 +42,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxMatchedRouteException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullMapboxMatchedRouteRequestException nullMapboxMatchedRouteRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxMatchedRouteRequestException);

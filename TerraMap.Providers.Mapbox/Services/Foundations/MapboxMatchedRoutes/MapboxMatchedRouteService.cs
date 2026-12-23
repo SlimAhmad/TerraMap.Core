@@ -30,6 +30,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateMatchedRouteRequestOnRetrieve(matchedRouteRequest);
 
             List<TracePoint> tracePoints = matchedRouteRequest.Points;
