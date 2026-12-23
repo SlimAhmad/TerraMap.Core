@@ -32,15 +32,16 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Trip> StartTripAsync(
+        public ValueTask<Trip> StartTripAsync(
             Trip trip,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             trip.Location = await this.tripGuidanceOrchestrationService.RetrieveLocationAsync(
                 new LocationRequest(),
                 cancellationToken);
 
             return await this.tripPlanningOrchestrationService.StartTripAsync(trip, cancellationToken);
-        }
+        });
     }
 }
