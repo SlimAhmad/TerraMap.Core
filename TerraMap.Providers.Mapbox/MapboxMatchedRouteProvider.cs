@@ -22,8 +22,8 @@ using Xeptions;
 namespace TerraMap.Providers.Mapbox
 {
     /// <summary>
-    /// Gets the roads of recorded traces from Mapbox. Use it in desktop apps, on the web and on servers: in mobile apps,
-    /// Mapbox's terms only allow its mobile SDKs. The terms also forbid storing the results.
+    /// Gets the roads of recorded traces from Mapbox. Use it in desktop apps, on the web and on servers: in
+    /// mobile apps, Mapbox's terms only allow its mobile SDKs. The terms also forbid storing the results.
     /// </summary>
     public sealed class MapboxMatchedRouteProvider : IMatchedRouteProvider, IDisposable
     {

@@ -21,7 +21,10 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance.Clients.MatchedRoutes
         [Theory]
         [InlineData(HttpStatusCode.OK, """{ "code": "NoMatch" }""", typeof(NotFoundMatchedRouteException))]
         [InlineData(HttpStatusCode.OK, """{ "code": "NoSegment" }""", typeof(NotFoundMatchedRouteException))]
-        [InlineData(HttpStatusCode.UnprocessableEntity, """{ "code": "InvalidInput", "message": "Why" }""", typeof(RejectedMatchedRouteException))]
+        [InlineData(
+            HttpStatusCode.UnprocessableEntity,
+            """{ "code": "InvalidInput", "message": "Why" }""",
+            typeof(RejectedMatchedRouteException))]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfMapboxGivesNoResultAsync(
             HttpStatusCode statusCode,
             string json,
@@ -31,9 +34,10 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance.Clients.MatchedRoutes
             SetupResponse(statusCode, json);
 
             // when
-            ValueTask<List<MatchedRoute>> retrieveTask = this.terraMapClient.MatchedRouteClient.RetrieveMatchedRoutesAsync(
-                CreateMatchedRouteRequest(),
-                TestContext.Current.CancellationToken);
+            ValueTask<List<MatchedRoute>> retrieveTask =
+                this.terraMapClient.MatchedRouteClient.RetrieveMatchedRoutesAsync(
+                    CreateMatchedRouteRequest(),
+                    TestContext.Current.CancellationToken);
 
             MatchedRouteClientValidationException actualException =
                 await Assert.ThrowsAsync<MatchedRouteClientValidationException>(retrieveTask.AsTask);
@@ -52,9 +56,10 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance.Clients.MatchedRoutes
             SetupResponse(statusCode, json: "{ }");
 
             // when
-            ValueTask<List<MatchedRoute>> retrieveTask = this.terraMapClient.MatchedRouteClient.RetrieveMatchedRoutesAsync(
-                CreateMatchedRouteRequest(),
-                TestContext.Current.CancellationToken);
+            ValueTask<List<MatchedRoute>> retrieveTask =
+                this.terraMapClient.MatchedRouteClient.RetrieveMatchedRoutesAsync(
+                    CreateMatchedRouteRequest(),
+                    TestContext.Current.CancellationToken);
 
             // then
             await Assert.ThrowsAsync<MatchedRouteClientDependencyException>(retrieveTask.AsTask);

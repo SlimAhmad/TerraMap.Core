@@ -27,7 +27,8 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.VoiceInstructions
 
             var expectedVoiceInstructionProcessingDependencyValidationException =
                 new VoiceInstructionProcessingDependencyValidationException(
-                    message: "Voice instruction processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Voice instruction processing dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: dependencyValidationException.InnerException as Xeption);
 
             this.voiceInstructionServiceMock.Setup(service =>
@@ -40,7 +41,8 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.VoiceInstructions
                     someVoiceInstruction,
                     TestContext.Current.CancellationToken);
 
-            VoiceInstructionProcessingDependencyValidationException actualVoiceInstructionProcessingDependencyValidationException =
+            VoiceInstructionProcessingDependencyValidationException
+                actualVoiceInstructionProcessingDependencyValidationException =
                 await Assert.ThrowsAsync<VoiceInstructionProcessingDependencyValidationException>(
                     speakVoiceInstructionTask.AsTask);
 

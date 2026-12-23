@@ -117,7 +117,8 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
         {
             var navigationCoordinationDependencyValidationException =
                 new NavigationCoordinationDependencyValidationException(
-                    message: "Navigation coordination dependency validation error occurred, fix the errors and try again.",
+                    message: "Navigation coordination dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(navigationCoordinationDependencyValidationException);

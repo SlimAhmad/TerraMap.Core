@@ -29,7 +29,8 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripGuidances
 
             var expectedTripGuidanceOrchestrationDependencyValidationException =
                 new TripGuidanceOrchestrationDependencyValidationException(
-                    message: "Trip guidance orchestration dependency validation error occurred, fix the errors and try again.",
+                    message: "Trip guidance orchestration dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: dependencyValidationException.InnerException as Xeption);
 
             this.tripProcessingServiceMock.Setup(service =>
@@ -42,7 +43,8 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripGuidances
                     someTripId,
                     TestContext.Current.CancellationToken);
 
-            TripGuidanceOrchestrationDependencyValidationException actualTripGuidanceOrchestrationDependencyValidationException =
+            TripGuidanceOrchestrationDependencyValidationException
+                actualTripGuidanceOrchestrationDependencyValidationException =
                 await Assert.ThrowsAsync<TripGuidanceOrchestrationDependencyValidationException>(
                     guideTripByIdTask.AsTask);
 

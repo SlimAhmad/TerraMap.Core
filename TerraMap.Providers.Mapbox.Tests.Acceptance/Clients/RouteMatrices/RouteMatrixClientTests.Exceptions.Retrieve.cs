@@ -18,8 +18,14 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance.Clients.RouteMatrices
     public sealed partial class RouteMatrixClientTests
     {
         [Theory]
-        [InlineData(HttpStatusCode.UnprocessableEntity, """{ "code": "InvalidInput", "message": "Why" }""", typeof(RejectedRouteMatrixException))]
-        [InlineData(HttpStatusCode.NotFound, """{ "code": "ProfileNotFound", "message": "Why" }""", typeof(RejectedRouteMatrixException))]
+        [InlineData(
+            HttpStatusCode.UnprocessableEntity,
+            """{ "code": "InvalidInput", "message": "Why" }""",
+            typeof(RejectedRouteMatrixException))]
+        [InlineData(
+            HttpStatusCode.NotFound,
+            """{ "code": "ProfileNotFound", "message": "Why" }""",
+            typeof(RejectedRouteMatrixException))]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfMapboxGivesNoResultAsync(
             HttpStatusCode statusCode,
             string json,

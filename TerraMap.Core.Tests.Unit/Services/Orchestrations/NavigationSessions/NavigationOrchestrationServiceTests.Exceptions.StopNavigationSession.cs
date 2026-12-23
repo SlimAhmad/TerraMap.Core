@@ -29,7 +29,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
 
             var expectedNavigationOrchestrationDependencyValidationException =
                 new NavigationOrchestrationDependencyValidationException(
-                    message: "Navigation orchestration dependency validation error occurred, fix the errors and try again.",
+                    message: "Navigation orchestration dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: dependencyValidationException.InnerException as Xeption);
 
             this.navigationSessionProcessingServiceMock.Setup(service =>
@@ -42,7 +43,8 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
                     someNavigationSessionId,
                     TestContext.Current.CancellationToken);
 
-            NavigationOrchestrationDependencyValidationException actualNavigationOrchestrationDependencyValidationException =
+            NavigationOrchestrationDependencyValidationException
+                actualNavigationOrchestrationDependencyValidationException =
                 await Assert.ThrowsAsync<NavigationOrchestrationDependencyValidationException>(
                     stopNavigationSessionTask.AsTask);
 

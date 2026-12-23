@@ -11,7 +11,10 @@ namespace TerraMap.Core.Models.Services.Orchestrations.OfflineRegions.Exceptions
 {
     public class FailedOfflineRegionOrchestrationServiceException : Xeption
     {
-        public FailedOfflineRegionOrchestrationServiceException(string message, Exception innerException, IDictionary data)
+        public FailedOfflineRegionOrchestrationServiceException(
+            string message,
+            Exception innerException,
+            IDictionary data)
             : base(message, innerException, data)
         { }
     }

@@ -29,7 +29,10 @@ namespace TerraMap.Core.Clients.OfflineRegions
             CancellationToken cancellationToken = default)
         {
             return TryCatchAsync(offlineRegionOrchestrationService =>
-                offlineRegionOrchestrationService.DownloadOfflineRegionAsync(offlineRegion, progress, cancellationToken));
+                offlineRegionOrchestrationService.DownloadOfflineRegionAsync(
+                    offlineRegion,
+                    progress,
+                    cancellationToken));
         }
 
         public ValueTask<List<OfflineRegion>> RetrieveAllOfflineRegionsAsync(
@@ -47,7 +50,8 @@ namespace TerraMap.Core.Clients.OfflineRegions
                 offlineRegionOrchestrationService.RemoveOfflineRegionByIdAsync(offlineRegionId, cancellationToken));
         }
 
-        private async ValueTask<T> TryCatchAsync<T>(Func<IOfflineRegionOrchestrationService, ValueTask<T>> returningFunction)
+        private async ValueTask<T> TryCatchAsync<T>(
+            Func<IOfflineRegionOrchestrationService, ValueTask<T>> returningFunction)
         {
             try
             {
@@ -108,7 +112,8 @@ namespace TerraMap.Core.Clients.OfflineRegions
                 data: innerException.Data);
         }
 
-        private static OfflineRegionClientServiceException CreateOfflineRegionClientServiceException(Exception exception)
+        private static OfflineRegionClientServiceException CreateOfflineRegionClientServiceException(
+            Exception exception)
         {
             Xeption innerException =
                 exception as Xeption ?? new Xeption(exception.Message, exception);

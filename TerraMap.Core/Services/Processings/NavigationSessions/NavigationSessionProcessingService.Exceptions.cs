@@ -79,7 +79,8 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
         {
             var navigationSessionProcessingDependencyValidationException =
                 new NavigationSessionProcessingDependencyValidationException(
-                    message: "Navigation session processing dependency validation error occurred, fix the errors and try again.",
+                    message: "Navigation session processing dependency validation error occurred, fix " +
+                        "the errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(navigationSessionProcessingDependencyValidationException);

@@ -247,7 +247,8 @@ namespace TerraMap.Navigation
             }
             catch (TripCoordinationDependencyValidationException tripCoordinationDependencyValidationException)
             {
-                throw CreateProviderValidationException(tripCoordinationDependencyValidationException.InnerException as Xeption);
+                throw CreateProviderValidationException(
+                    tripCoordinationDependencyValidationException.InnerException as Xeption);
             }
             catch (TripCoordinationDependencyException tripCoordinationDependencyException)
             {

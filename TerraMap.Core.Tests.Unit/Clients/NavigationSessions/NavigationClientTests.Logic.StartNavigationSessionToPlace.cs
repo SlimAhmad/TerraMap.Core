@@ -30,18 +30,27 @@ namespace TerraMap.Core.Tests.Unit.Clients.NavigationSessions
             NavigationSession expectedValue = returnedValue.DeepClone();
 
             this.navigationCoordinationServiceMock.Setup(service =>
-                service.StartNavigationSessionToPlaceAsync(inputPlaceRequest, inputNavigationRequest, cancellationToken))
+                service.StartNavigationSessionToPlaceAsync(
+                    inputPlaceRequest,
+                    inputNavigationRequest,
+                    cancellationToken))
                     .ReturnsAsync(returnedValue);
 
             // when
             NavigationSession actualValue =
-                await this.navigationClient.StartNavigationSessionToPlaceAsync(inputPlaceRequest, inputNavigationRequest, cancellationToken);
+                await this.navigationClient.StartNavigationSessionToPlaceAsync(
+                    inputPlaceRequest,
+                    inputNavigationRequest,
+                    cancellationToken);
 
             // then
             actualValue.Should().BeEquivalentTo(expectedValue);
 
             this.navigationCoordinationServiceMock.Verify(service =>
-                service.StartNavigationSessionToPlaceAsync(inputPlaceRequest, inputNavigationRequest, cancellationToken),
+                service.StartNavigationSessionToPlaceAsync(
+                    inputPlaceRequest,
+                    inputNavigationRequest,
+                    cancellationToken),
                     Times.Once);
 
             this.navigationCoordinationServiceMock.VerifyNoOtherCalls();

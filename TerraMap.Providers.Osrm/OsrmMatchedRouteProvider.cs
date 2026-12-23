@@ -80,7 +80,9 @@ namespace TerraMap.Providers.Osrm
         {
             try
             {
-                return await this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
+                return await this.osrmMatchedRouteService.RetrieveMatchedRoutesAsync(
+                    matchedRouteRequest,
+                    cancellationToken);
             }
             catch (OsrmMatchedRouteValidationException osrmMatchedRouteValidationException)
             {

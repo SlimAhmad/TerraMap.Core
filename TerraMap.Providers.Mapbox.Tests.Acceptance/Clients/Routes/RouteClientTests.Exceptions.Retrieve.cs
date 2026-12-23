@@ -20,7 +20,10 @@ namespace TerraMap.Providers.Mapbox.Tests.Acceptance.Clients.Routes
         [Theory]
         [InlineData(HttpStatusCode.OK, """{ "code": "NoRoute", "routes": [] }""", typeof(NotFoundRouteException))]
         [InlineData(HttpStatusCode.OK, """{ "code": "NoSegment", "routes": [] }""", typeof(NotFoundRouteException))]
-        [InlineData(HttpStatusCode.UnprocessableEntity, """{ "code": "InvalidInput", "message": "Why" }""", typeof(RejectedRouteException))]
+        [InlineData(
+            HttpStatusCode.UnprocessableEntity,
+            """{ "code": "InvalidInput", "message": "Why" }""",
+            typeof(RejectedRouteException))]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfMapboxGivesNoResultAsync(
             HttpStatusCode statusCode,
             string json,

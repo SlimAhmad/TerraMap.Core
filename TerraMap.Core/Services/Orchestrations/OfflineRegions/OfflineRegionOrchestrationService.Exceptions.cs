@@ -140,7 +140,8 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
         {
             var offlineRegionOrchestrationDependencyValidationException =
                 new OfflineRegionOrchestrationDependencyValidationException(
-                    message: "Offline region orchestration dependency validation error occurred, fix the errors and try again.",
+                    message: "Offline region orchestration dependency validation error occurred, fix the " +
+                        "errors and try again.",
                     innerException: exception);
 
             await this.loggingBroker.LogErrorAsync(offlineRegionOrchestrationDependencyValidationException);

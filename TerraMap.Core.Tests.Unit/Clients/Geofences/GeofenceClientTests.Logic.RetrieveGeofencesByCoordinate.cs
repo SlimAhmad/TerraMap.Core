@@ -35,7 +35,10 @@ namespace TerraMap.Core.Tests.Unit.Clients.Geofences
 
             // when
             List<Geofence> actualValue =
-                await this.geofenceClient.RetrieveGeofencesByCoordinateAsync(inputGeofences, inputCoordinate, cancellationToken);
+                await this.geofenceClient.RetrieveGeofencesByCoordinateAsync(
+                    inputGeofences,
+                    inputCoordinate,
+                    cancellationToken);
 
             // then
             actualValue.Should().BeEquivalentTo(expectedValue);

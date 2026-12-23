@@ -79,7 +79,9 @@ namespace TerraMap.Providers.Osrm
         {
             try
             {
-                return await this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(routeMatrixRequest, cancellationToken);
+                return await this.osrmRouteMatrixService.RetrieveRouteMatrixAsync(
+                    routeMatrixRequest,
+                    cancellationToken);
             }
             catch (OsrmRouteMatrixValidationException osrmRouteMatrixValidationException)
             {

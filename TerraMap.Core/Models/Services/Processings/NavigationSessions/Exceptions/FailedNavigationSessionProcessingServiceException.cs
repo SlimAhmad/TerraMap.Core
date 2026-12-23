@@ -11,7 +11,10 @@ namespace TerraMap.Core.Models.Services.Processings.NavigationSessions.Exception
 {
     public class FailedNavigationSessionProcessingServiceException : Xeption
     {
-        public FailedNavigationSessionProcessingServiceException(string message, Exception innerException, IDictionary data)
+        public FailedNavigationSessionProcessingServiceException(
+            string message,
+            Exception innerException,
+            IDictionary data)
             : base(message, innerException, data)
         { }
     }
