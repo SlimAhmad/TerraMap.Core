@@ -163,5 +163,54 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfLocationIsNotFoundAndLogItAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+
+            var notFoundLocationException =
+                new NotFoundLocationException(
+                    message: "Could not find the location.");
+
+            var expectedLocationValidationException =
+                new LocationValidationException(
+                    message: "Location validation error occurred, fix the errors and try again.",
+                    innerException: notFoundLocationException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.locationBrokerMock.Setup(broker =>
+                broker.GetLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(value: null);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationValidationException actualLocationValidationException =
+                await Assert.ThrowsAsync<LocationValidationException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationValidationException.Should().BeEquivalentTo(
+                expectedLocationValidationException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationValidationException))),
+                        Times.Once);
+
+            this.locationBrokerMock.Verify(broker =>
+                broker.GetLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
