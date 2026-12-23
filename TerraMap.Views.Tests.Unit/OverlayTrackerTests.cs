@@ -200,6 +200,24 @@ namespace TerraMap.Views.Tests.Unit
             actualMove.Coordinate.Longitude.Should().Be(90);
         }
 
+        [Fact]
+        public async Task ShouldReturnToPlaceIfRendererCannotTellNewPlaceAsync()
+        {
+            // given
+            ScreenPoint expectedPoint = StartTracker();
+
+            this.mapRendererMock.Setup(renderer =>
+                renderer.RetrieveCoordinateAsync(It.IsAny<ScreenPoint>(), It.IsAny<CancellationToken>()))
+                    .Throws(new InvalidOperationException());
+
+            // when
+            await this.overlayTracker.MoveByAsync(deltaX: -10, deltaY: 0);
+
+            // then
+            this.overlayTracker.Point.Should().Be(expectedPoint);
+            this.actualMoves.Should().BeEmpty();
+        }
+
         private ScreenPoint StartTracker()
         {
             var mapAnchor = new MapAnchor();
