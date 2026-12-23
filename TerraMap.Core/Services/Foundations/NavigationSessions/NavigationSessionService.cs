@@ -28,6 +28,7 @@ namespace TerraMap.Core.Services.Foundations.NavigationSessions
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateNavigationRequestOnStart(navigationRequest);
 
 
