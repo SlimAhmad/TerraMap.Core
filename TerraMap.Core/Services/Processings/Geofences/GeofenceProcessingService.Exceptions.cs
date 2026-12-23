@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System.Threading.Tasks;
+using TerraMap.Core.Models.Services.Foundations.Locations.Exceptions;
 using TerraMap.Core.Models.Services.Processings.Geofences.Exceptions;
 using Xeptions;
 
@@ -23,6 +24,16 @@ namespace TerraMap.Core.Services.Processings.Geofences
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidGeofenceException);
             }
+            catch (LocationValidationException locationValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    locationValidationException.InnerException as Xeption);
+            }
+            catch (LocationDependencyValidationException locationDependencyValidationException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(
+                    locationDependencyValidationException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<GeofenceProcessingValidationException> CreateAndLogValidationExceptionAsync(
@@ -36,6 +47,19 @@ namespace TerraMap.Core.Services.Processings.Geofences
             await this.loggingBroker.LogErrorAsync(geofenceProcessingValidationException);
 
             return geofenceProcessingValidationException;
+        }
+
+        private async ValueTask<GeofenceProcessingDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var geofenceProcessingDependencyValidationException =
+                new GeofenceProcessingDependencyValidationException(
+                    message: "Geofence processing dependency validation error occurred, fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(geofenceProcessingDependencyValidationException);
+
+            return geofenceProcessingDependencyValidationException;
         }
     }
 }
