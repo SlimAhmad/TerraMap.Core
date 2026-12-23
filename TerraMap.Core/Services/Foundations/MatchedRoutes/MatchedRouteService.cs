@@ -23,10 +23,13 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
+        public ValueTask<List<MatchedRoute>> RetrieveMatchedRoutesAsync(
             MatchedRouteRequest matchedRouteRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateMatchedRouteRequestOnRetrieve(matchedRouteRequest);
+
             MatchedRouteCapabilities matchedRouteCapabilities =
                 await this.matchedRouteBroker.GetMatchedRouteCapabilitiesAsync(cancellationToken);
 
@@ -34,6 +37,6 @@ namespace TerraMap.Core.Services.Foundations.MatchedRoutes
                 await this.matchedRouteBroker.GetMatchedRoutesAsync(matchedRouteRequest, cancellationToken);
 
             return matchedRoutes;
-        }
+        });
     }
 }
