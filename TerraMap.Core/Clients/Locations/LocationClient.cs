@@ -23,7 +23,19 @@ namespace TerraMap.Core.Clients.Locations
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(locationProcessingService =>
+                locationProcessingService.RetrieveLocationAsync(locationRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<ILocationProcessingService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            ILocationProcessingService locationProcessingService =
+                serviceScope.ServiceProvider.GetRequiredService<ILocationProcessingService>();
+
+            return await returningFunction(locationProcessingService);
         }
     }
 }
