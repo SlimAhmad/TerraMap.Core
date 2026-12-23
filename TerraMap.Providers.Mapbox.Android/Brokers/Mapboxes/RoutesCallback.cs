@@ -32,23 +32,23 @@ namespace TerraMap.Providers.Mapbox.Android.Brokers.Mapboxes
 
             switch (routerFailure?.Type)
             {
-                case RouterFailureType.RouteCreationError:
+                case IRouterFailureType.RouteCreationError:
                     SetRejection(code: "NoRoute", routerFailure.Message);
                     break;
 
-                case RouterFailureType.InputError:
+                case IRouterFailureType.InputError:
                     SetRejection(code: "InvalidInput", routerFailure.Message);
                     break;
 
-                case RouterFailureType.AuthenticationError:
+                case IRouterFailureType.AuthenticationError:
                     SetError(routerFailure, HttpStatusCode.Unauthorized);
                     break;
 
-                case RouterFailureType.ThrottlingError:
+                case IRouterFailureType.ThrottlingError:
                     SetError(routerFailure, HttpStatusCode.TooManyRequests);
                     break;
 
-                case RouterFailureType.NetworkError:
+                case IRouterFailureType.NetworkError:
                     SetError(routerFailure, statusCode: null);
                     break;
 
