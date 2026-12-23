@@ -95,6 +95,16 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedOsrmRouteDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedOsrmRouteServiceException =
+                    new FailedOsrmRouteServiceException(
+                        message: "Failed OSRM route service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedOsrmRouteServiceException);
+            }
         }
 
         private async ValueTask<OsrmRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             await this.loggingBroker.LogErrorAsync(osrmRouteDependencyException);
 
             return osrmRouteDependencyException;
+        }
+
+        private async ValueTask<OsrmRouteServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var osrmRouteServiceException =
+                new OsrmRouteServiceException(
+                    message: "OSRM route service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(osrmRouteServiceException);
+
+            return osrmRouteServiceException;
         }
     }
 }
