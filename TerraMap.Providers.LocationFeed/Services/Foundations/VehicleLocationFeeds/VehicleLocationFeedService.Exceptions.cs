@@ -23,6 +23,24 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             {
                 return await returningFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutVehicleLocationFeedException =
+                    new TimeoutVehicleLocationFeedException(
+                        message: "Failed vehicle location feed timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutVehicleLocationFeedException);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullVehicleLocationFeedException nullVehicleLocationFeedException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullVehicleLocationFeedException);
@@ -44,6 +62,19 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             await this.loggingBroker.LogErrorAsync(vehicleLocationFeedValidationException);
 
             return vehicleLocationFeedValidationException;
+        }
+
+        private async ValueTask<VehicleLocationFeedDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var vehicleLocationFeedDependencyException =
+                new VehicleLocationFeedDependencyException(
+                    message: "Vehicle location feed dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vehicleLocationFeedDependencyException);
+
+            return vehicleLocationFeedDependencyException;
         }
     }
 }
