@@ -114,5 +114,53 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaceS
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreatePlaceSuggestionRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedMapboxPlaceSuggestionServiceException =
+                new FailedMapboxPlaceSuggestionServiceException(
+                    message: "Failed Mapbox place suggestion service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedMapboxPlaceSuggestionServiceException =
+                new MapboxPlaceSuggestionServiceException(
+                    message: "Mapbox place suggestion service error occurred, contact support.",
+                    innerException: failedMapboxPlaceSuggestionServiceException);
+
+            this.mapboxSuggestionBrokerMock.Setup(broker =>
+                broker.GetSuggestionsAsync(It.IsAny<MapboxSearch>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.mapboxPlaceSuggestionService.RetrievePlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceSuggestionServiceException actualMapboxPlaceSuggestionServiceException =
+                await Assert.ThrowsAsync<MapboxPlaceSuggestionServiceException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualMapboxPlaceSuggestionServiceException.Should().BeEquivalentTo(
+                expectedMapboxPlaceSuggestionServiceException);
+
+            this.mapboxSuggestionBrokerMock.Verify(broker =>
+                broker.GetSuggestionsAsync(It.IsAny<MapboxSearch>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceSuggestionServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
