@@ -58,7 +58,14 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
         public ValueTask ModifyStyleOptionsAsync(
             MapStyleOptions mapStyleOptions,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapStyleOptionsOnModify(mapStyleOptions);
+            await ValidateMapIsCreatedAsync();
+            await this.mapboxBroker.UpdateStyleOptionsAsync(mapStyleOptions, cancellationToken);
+        },
+        cancellationToken);
 
         // A new style takes everything off the map, so the parts of the app are put back afterwards.
         private async ValueTask ReplaceStyleAsync(

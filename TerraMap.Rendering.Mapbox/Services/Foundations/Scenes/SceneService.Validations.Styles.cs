@@ -25,6 +25,12 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
             }
         }
 
+        private static void ValidateMapStyleOptionsOnModify(MapStyleOptions mapStyleOptions)
+        {
+            ValidateIsNotNull(mapStyleOptions, name: "Map style options");
+            Validate((Rule: IsInvalid(mapStyleOptions.Light), Parameter: nameof(MapStyleOptions.Light)));
+        }
+
         private static void ValidateStyleIsFound(MapStyle maybeMapStyle, MapStyleType mapStyleType)
         {
             if (maybeMapStyle is null)

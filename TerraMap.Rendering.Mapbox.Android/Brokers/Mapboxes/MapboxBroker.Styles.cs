@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using Com.Mapbox.Bindgen;
+using Com.Mapbox.Maps;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.MapLibre.Styles;
 using TerraMap.Rendering.MapLibre.Styles.Models;

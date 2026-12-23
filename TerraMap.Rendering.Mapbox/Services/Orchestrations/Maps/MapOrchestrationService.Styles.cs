@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Maps;
@@ -39,7 +38,12 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         public ValueTask ModifyStyleOptionsAsync(
             MapStyleOptions mapStyleOptions,
             CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ModifyStyleOptionsAsync(mapStyleOptions, cancellationToken);
+        },
+        cancellationToken);
 
         private async ValueTask ModifySceneStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken)
         {
