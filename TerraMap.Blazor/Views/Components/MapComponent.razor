@@ -16,5 +16,5 @@
     {
         <p class="terramap-error" role="alert">@ErrorText</p>
     }
-    @ChildContent
+    <CascadingValue Value="this.startedRenderer">@ChildContent</CascadingValue>
 </div>
