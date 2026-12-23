@@ -15,6 +15,7 @@ The first version. Nothing is published on NuGet yet.
 - The locations of many vehicles at once, and alerts when one enters or leaves a zone.
 - Popups and pins for Avalonia, Blazor and .NET MAUI. A popup can have your own content and follow a moving vehicle, and a pin lets the user choose a place, such as a pickup point.
 - Map styles that change while the map is shown: streets, terrain, satellite, light, dark or your own. The camera and everything that the app drew stay.
+- Avalonia controls can lie over a native map on Android, such as Mapbox.
 - Every renderer reports taps on the map with their coordinate.
 - Renderers for raster tiles, MapLibre and Mapbox.
 - Bindings for the Mapbox SDKs for Android.
