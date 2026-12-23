@@ -1,0 +1,96 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Valhalla;
+using TerraMap.Providers.Valhalla.Models.Configurations;
+using TerraMap.Tests.Integration.Brokers;
+
+namespace TerraMap.Tests.Integration.Providers.Valhallas
+{
+    [Collection(nameof(MapServerCollection))]
+    public class ValhallaRouteProviderTests
+    {
+        private readonly ValhallaConfiguration valhallaConfiguration;
+
+        public ValhallaRouteProviderTests(MapServerBroker mapServerBroker)
+        {
+            this.valhallaConfiguration = new ValhallaConfiguration();
+            this.valhallaConfiguration.ServerUrl = mapServerBroker.ValhallaUrl;
+        }
+
+        [Theory]
+        [InlineData(RouteProfile.Driving)]
+        [InlineData(RouteProfile.Cycling)]
+        [InlineData(RouteProfile.Walking)]
+        [InlineData(RouteProfile.Trucking)]
+        public async Task ShouldGetRoutesFromValhallaAsync(RouteProfile routeProfile)
+        {
+            // given
+            using var valhallaRouteProvider = new ValhallaRouteProvider(this.valhallaConfiguration);
+
+            var routeRequest = new RouteRequest
+            {
+                Waypoints = [CreateCoordinate(row: 0, column: 0.25), CreateCoordinate(row: 2, column: 3.25)],
+                Profile = routeProfile,
+                IsAlternativesIncluded = true,
+                Language = "fr-FR"
+            };
+
+            // when
+            List<Route> actualRoutes = await valhallaRouteProvider.GetRoutesAsync(
+                routeRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRoutes.Should().NotBeEmpty();
+            actualRoutes[0].DistanceInMeters.Should().BeInRange(1000, 1150);
+            List<RouteStep> actualSteps = actualRoutes[0].Legs.Single().Steps;
+            actualSteps[0].ManeuverType.Should().Be(RouteManeuverType.Depart);
+            actualSteps[^1].Instruction.Should().StartWith("Vous êtes arrivé");
+        }
+
+        [Fact]
+        public async Task ShouldGetNoRoutesIfWaypointIsFarFromRoadsAsync()
+        {
+            // given
+            using var valhallaRouteProvider = new ValhallaRouteProvider(this.valhallaConfiguration);
+
+            var routeRequest = new RouteRequest
+            {
+                Waypoints =
+                [
+                    CreateCoordinate(row: 0, column: 0),
+                    new Coordinate { Latitude = 50, Longitude = 10 }
+                ],
+
+                Profile = RouteProfile.Driving
+            };
+
+            // when
+            List<Route> actualRoutes = await valhallaRouteProvider.GetRoutesAsync(
+                routeRequest,
+                TestContext.Current.CancellationToken);
+
+            // then
+            actualRoutes.Should().BeEmpty();
+        }
+
+        private static Coordinate CreateCoordinate(double row, double column)
+        {
+            return new Coordinate
+            {
+                Latitude = OsmFileBroker.GetLatitude(row),
+                Longitude = OsmFileBroker.GetLongitude(column)
+            };
+        }
+    }
+}
