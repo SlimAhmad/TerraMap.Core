@@ -1,0 +1,63 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.PlaceSuggestions;
+using TerraMap.Providers.Mapbox.Brokers.Loggings;
+using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Configurations;
+using TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions;
+
+namespace TerraMap.Providers.Mapbox
+{
+    /// <summary>
+    /// Suggests places from Mapbox while someone is typing. It works through Mapbox's mobile search
+    /// SDK, so a platform package such as TerraMap.Providers.Mapbox.Android creates it. Mapbox's
+    /// terms forbid storing the results.
+    /// </summary>
+    public sealed class MapboxPlaceSuggestionProvider : IPlaceSuggestionProvider
+    {
+        private readonly IMapboxPlaceSuggestionService mapboxPlaceSuggestionService;
+
+        internal MapboxPlaceSuggestionProvider(
+            MapboxConfiguration mapboxConfiguration,
+            IMapboxSuggestionBroker mapboxSuggestionBroker)
+        {
+            ILoggerFactory loggerFactory =
+                mapboxConfiguration.LoggerFactory ?? NullLoggerFactory.Instance;
+
+            this.mapboxPlaceSuggestionService = new MapboxPlaceSuggestionService(
+                mapboxSuggestionBroker,
+                loggingBroker: new LoggingBroker(loggerFactory.CreateLogger<LoggingBroker>()));
+        }
+
+        internal MapboxPlaceSuggestionProvider(IMapboxPlaceSuggestionService mapboxPlaceSuggestionService) =>
+            this.mapboxPlaceSuggestionService = mapboxPlaceSuggestionService;
+
+        /// <inheritdoc />
+        public string Name { get; }
+
+        /// <inheritdoc />
+        public PlaceSuggestionCapabilities Capabilities { get; }
+
+        /// <inheritdoc />
+        public ValueTask<List<PlaceSuggestion>> GetPlaceSuggestionsAsync(
+            PlaceSuggestionRequest placeSuggestionRequest,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        /// <inheritdoc />
+        public ValueTask<Place> GetPlaceAsync(
+            PlaceSuggestion placeSuggestion,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+    }
+}
