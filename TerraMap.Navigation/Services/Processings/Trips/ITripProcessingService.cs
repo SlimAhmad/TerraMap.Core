@@ -35,5 +35,9 @@ namespace TerraMap.Navigation.Services.Processings.Trips
         ValueTask<Trip> RetrieveTripByIdAsync(
             Guid tripId,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Trip> StopTripByIdAsync(
+            Guid tripId,
+            CancellationToken cancellationToken = default);
     }
 }
