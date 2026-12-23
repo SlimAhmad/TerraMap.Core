@@ -87,7 +87,7 @@ dotnet workload install maui-android
 dotnet build TerraMap.Samples.Maui --target:Run
 ```
 
-The sample builds, but it hasn't run on a device yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
+The sample runs on an Android emulator, but hasn't been tried on a phone yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
 
 ## Show a map in Blazor
 
@@ -142,7 +142,6 @@ this.webMapRenderer = new MapboxWebMapRenderer(mapboxWebMapRendererConfiguration
 - Mapbox's licence doesn't let TerraMap include Mapbox GL JS, so the browser downloads it from Mapbox. `LibraryUrl` sets the version.
 - Mapbox bills your account for each map that loads. Its terms also need the logo and the credits to stay visible, and don't allow this renderer in mobile apps.
 - A content security policy must allow `https://*.mapbox.com`, `blob:` workers, and `data:` in `connect-src` if a `TerraMapClient` supplies tiles.
-- Drawing hasn't been tested yet, because that needs a real token.
 
 Set `TERRAMAP_MAPBOX_TOKEN` to show Mapbox in the sample. With the variable set, the browser tests also check what Mapbox draws:
 
@@ -167,7 +166,7 @@ await renderer.InitializeAsync(mapState);
 - [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. The token becomes part of the app.
 - It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
-- Tests build an app with the renderer, but it hasn't run on a device yet.
+- It runs in both samples on an Android emulator, but hasn't been tried on a phone yet.
 
 ## Use the Mapbox SDKs on Android
 
@@ -181,7 +180,7 @@ SetContentView(new MapView(this));
 - The package contains no Mapbox files. Your build downloads the SDKs from Mapbox, so it needs Java 17 or later and an internet connection. It doesn't need a download token.
 - The app needs a public Mapbox token (`pk.`) at run time.
 - Left out: Navigation's `internal` packages, and Mapbox's older HTTP clients, such as Matrix. On phones, Mapbox's terms require its mobile SDKs.
-- Test builds of an app succeed, but the bindings haven't run on a device yet.
+- The Maps SDK runs on an Android emulator. Navigation and Search only build so far, and nothing has been tried on a phone yet.
 
 To move to a newer release, change the three versions in `TerraMap.Bindings.Mapbox.Android.targets`. The build fails if they don't belong together.
 
