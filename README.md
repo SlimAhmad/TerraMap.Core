@@ -435,6 +435,8 @@ dotnet run --project TerraMap.Samples.Logistics.AppHost
 
 Open http://localhost:5190 when the page has started. To use the roads of another place, set the environment variable `OsmFilePath` to an `.osm.pbf` file, and change the deliveries in `MonacoDeliveries.cs`.
 
+If the `osrm` container stops and says that Docker can't see the road data, the file is in a folder that isn't shared with Docker. Copy it to a folder that is, and set `OsmFilePath` to the copy.
+
 ## Build and test
 
 You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. With `TERRAMAP_MAPBOX_TOKEN` set, they also ask Mapbox for routes, travel times, addresses and places. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.
