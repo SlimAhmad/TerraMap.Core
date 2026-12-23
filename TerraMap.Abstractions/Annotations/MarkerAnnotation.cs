@@ -34,7 +34,7 @@ namespace TerraMap.Abstractions.Annotations
         public double? Rotation { get; set; }
 
         /// <summary>
-        /// Gets or sets the text next to the marker, or null.
+        /// Gets or sets the text next to the marker, or null. <c>TerraMap.Markers</c> doesn't draw it yet.
         /// </summary>
         public string Label { get; set; }
     }
