@@ -60,6 +60,35 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
             return invalidOptimizedRouteRequests;
         }
 
+        public static TheoryData<OptimizedRouteRequest, OptimizedRouteCapabilities, string>
+            UnsupportedOptimizedRouteRequests()
+        {
+            OptimizedRouteRequest optimizedRouteRequest = CreateRandomOptimizedRouteRequest();
+            OptimizedRouteRequest truckOptimizedRouteRequest = CreateRandomOptimizedRouteRequest();
+            truckOptimizedRouteRequest.Profile = RouteProfile.Trucking;
+            OptimizedRouteCapabilities smallCapabilities = CreateOptimizedRouteCapabilities();
+            smallCapabilities.MaximumStopCount = 3;
+
+            return new TheoryData<OptimizedRouteRequest, OptimizedRouteCapabilities, string>
+            {
+                {
+                    optimizedRouteRequest,
+                    null,
+                    "Optimized routes are not supported, no optimized route provider is registered."
+                },
+                {
+                    truckOptimizedRouteRequest,
+                    CreateOptimizedRouteCapabilities(),
+                    "Route profile Trucking is not supported by the provider."
+                },
+                {
+                    optimizedRouteRequest,
+                    smallCapabilities,
+                    "4 stops are not supported, the provider supports up to 3."
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfOptimizedRouteRequestIsNullAndLogItAsync()
         {
@@ -131,6 +160,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.OptimizedRoutes
             // then
             actualOptimizedRouteValidationException.Should().BeEquivalentTo(
                 expectedOptimizedRouteValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOptimizedRouteValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedOptimizedRouteRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfOptimizedRouteRequestIsNotSupportedAndLogItAsync(
+            OptimizedRouteRequest unsupportedOptimizedRouteRequest,
+            OptimizedRouteCapabilities optimizedRouteCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedOptimizedRouteException =
+                new NotSupportedOptimizedRouteException(
+                    message: expectedMessage);
+
+            var expectedOptimizedRouteValidationException =
+                new OptimizedRouteValidationException(
+                    message: "Optimized route validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedOptimizedRouteException);
+
+            SetupCapabilities(optimizedRouteCapabilities);
+
+            // when
+            ValueTask<OptimizedRoute> retrieveOptimizedRouteTask =
+                this.optimizedRouteService.RetrieveOptimizedRouteAsync(
+                    unsupportedOptimizedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OptimizedRouteValidationException actualOptimizedRouteValidationException =
+                await Assert.ThrowsAsync<OptimizedRouteValidationException>(
+                    retrieveOptimizedRouteTask.AsTask);
+
+            // then
+            actualOptimizedRouteValidationException.Should().BeEquivalentTo(
+                expectedOptimizedRouteValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
