@@ -18,5 +18,9 @@ namespace TerraMap.Core.Services.Orchestrations.NavigationSessions
         ValueTask<Route> RetrieveNavigationRouteAsync(
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default);
+
+        ValueTask<NavigationSession> StartNavigationSessionAsync(
+            NavigationRequest navigationRequest,
+            CancellationToken cancellationToken = default);
     }
 }
