@@ -35,6 +35,16 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
         },
         cancellationToken);
 
+        public ValueTask ModifyStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sceneService.ModifyStyleOptionsAsync(mapStyleOptions, cancellationToken);
+        },
+        cancellationToken);
+
         private async ValueTask ModifySceneStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken)
         {
             var sceneStyle = new SceneStyle

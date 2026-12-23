@@ -16,5 +16,9 @@ namespace TerraMap.Rendering.Mapbox.Brokers.Mapboxes
         ValueTask<List<MapStyle>> SelectAllStylesAsync();
         ValueTask<SceneStyle> SelectStyleAsync();
         ValueTask UpdateStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default);
+
+        ValueTask UpdateStyleOptionsAsync(
+            MapStyleOptions mapStyleOptions,
+            CancellationToken cancellationToken = default);
     }
 }
