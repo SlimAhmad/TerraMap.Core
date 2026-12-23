@@ -174,5 +174,53 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Places
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrievePlacesIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceRequest somePlaceRequest = CreateRandomPlaceRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedPlaceOrchestrationServiceException =
+                new FailedPlaceOrchestrationServiceException(
+                    message: "Failed place orchestration service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedPlaceOrchestrationServiceException =
+                new PlaceOrchestrationServiceException(
+                    message: "Place orchestration service error occurred, contact support.",
+                    innerException: failedPlaceOrchestrationServiceException);
+
+            this.placeServiceMock.Setup(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesTask =
+                this.placeOrchestrationService.RetrievePlacesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceOrchestrationServiceException actualPlaceOrchestrationServiceException =
+                await Assert.ThrowsAsync<PlaceOrchestrationServiceException>(
+                    retrievePlacesTask.AsTask);
+
+            // then
+            actualPlaceOrchestrationServiceException.Should().BeEquivalentTo(
+                expectedPlaceOrchestrationServiceException);
+
+            this.placeServiceMock.Verify(service =>
+                service.RetrievePlacesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceOrchestrationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
