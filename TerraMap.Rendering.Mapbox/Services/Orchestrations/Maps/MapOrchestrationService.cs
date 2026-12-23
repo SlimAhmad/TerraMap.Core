@@ -148,10 +148,14 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
 
         public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
             MapAnchor mapAnchor,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new System.NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.sceneService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken);
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
