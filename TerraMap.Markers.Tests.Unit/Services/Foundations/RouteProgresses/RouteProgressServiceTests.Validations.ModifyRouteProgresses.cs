@@ -33,7 +33,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteProgresses
 
             // when
             ValueTask<List<RouteProgress>> actualTask =
-                this.routeProgressService.ModifyRouteProgressesAsync(nullMarkers, TestContext.Current.CancellationToken);
+                this.routeProgressService.ModifyRouteProgressesAsync(
+                    nullMarkers,
+                    TestContext.Current.CancellationToken);
 
             RouteProgressValidationException actualRouteProgressValidationException =
                 await Assert.ThrowsAsync<RouteProgressValidationException>(actualTask.AsTask);

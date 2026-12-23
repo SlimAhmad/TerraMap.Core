@@ -57,7 +57,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteProgresses
 
             // when
             ValueTask<List<RouteProgress>> actualTask =
-                this.routeProgressService.ModifyRouteProgressesAsync(someMarkers, TestContext.Current.CancellationToken);
+                this.routeProgressService.ModifyRouteProgressesAsync(
+                    someMarkers,
+                    TestContext.Current.CancellationToken);
 
             RouteProgressDependencyException actualRouteProgressDependencyException =
                 await Assert.ThrowsAsync<RouteProgressDependencyException>(actualTask.AsTask);
@@ -102,7 +104,9 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteProgresses
 
             // when
             ValueTask<List<RouteProgress>> actualTask =
-                this.routeProgressService.ModifyRouteProgressesAsync(someMarkers, TestContext.Current.CancellationToken);
+                this.routeProgressService.ModifyRouteProgressesAsync(
+                    someMarkers,
+                    TestContext.Current.CancellationToken);
 
             RouteProgressServiceException actualRouteProgressServiceException =
                 await Assert.ThrowsAsync<RouteProgressServiceException>(actualTask.AsTask);

@@ -17,7 +17,8 @@ namespace TerraMap.Markers.Tests.Unit.Services.Foundations.RouteProgresses
         [InlineData(null)]
         [InlineData("")]
         [InlineData(" ")]
-        public async Task ShouldThrowValidationExceptionOnRemoveRouteByMarkerIdIfIdIsInvalidAndLogItAsync(string invalidId)
+        public async Task ShouldThrowValidationExceptionOnRemoveRouteByMarkerIdIfIdIsInvalidAndLogItAsync(
+            string invalidId)
         {
             // given
             var invalidRouteProgressException =
