@@ -181,5 +181,62 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            AddressRequest someAddressRequest = CreateAddressRequest();
+
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: true));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutNominatimAddressException =
+                new TimeoutNominatimAddressException(
+                    message: "Failed Nominatim address timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedNominatimAddressDependencyException =
+                new NominatimAddressDependencyException(
+                    message: "Nominatim address dependency error occurred, contact support.",
+                    innerException: timeoutNominatimAddressException);
+
+            this.nominatimBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.nominatimAddressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            NominatimAddressDependencyException actualNominatimAddressDependencyException =
+                await Assert.ThrowsAsync<NominatimAddressDependencyException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualNominatimAddressDependencyException.Should().BeEquivalentTo(
+                expectedNominatimAddressDependencyException);
+
+            this.nominatimBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNominatimAddressDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
