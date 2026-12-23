@@ -36,6 +36,6 @@ namespace TerraMap.Navigation.Services.Processings.VoiceInstructions
             return await this.voiceInstructionService.SpeakVoiceInstructionAsync(
                 voiceInstruction,
                 cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
