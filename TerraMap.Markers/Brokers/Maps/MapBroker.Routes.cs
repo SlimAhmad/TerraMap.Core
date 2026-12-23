@@ -18,7 +18,8 @@ namespace TerraMap.Markers.Brokers.Maps
 {
     /// <summary>
     /// Draws a route as two lines: the whole route in the color of the travelled part, and the
-    /// remaining part over it. So only the start of the upper line has to move.
+    /// remaining part over it. So only the start of the upper line has to move. The coordinates of the
+    /// remaining part must be on the map before the route is inserted, so the upper line comes first.
     /// </summary>
     internal partial class MapBroker
     {
@@ -34,18 +35,20 @@ namespace TerraMap.Markers.Brokers.Maps
         {
             string markerId = markerRoute.MarkerId;
 
-            await InsertOrUpdateLineAsync(
-                GetRouteId(markerId),
-                markerRoute.TravelledColor,
-                this.markerConfiguration.RouteLayerOrder,
-                markerRoute,
-                cancellationToken);
-
-            await InsertOrUpdateLineAsync(
+            await InsertOrUpdateLineLayerAsync(
                 GetRemainingRouteId(markerId),
                 markerRoute.RemainingColor,
                 this.markerConfiguration.RouteLayerOrder + 1,
-                markerRoute,
+                markerRoute.Width,
+                cancellationToken);
+
+            await UpdateLineAsync(GetRouteId(markerId), markerRoute.Coordinates, cancellationToken);
+
+            await InsertOrUpdateLineLayerAsync(
+                GetRouteId(markerId),
+                markerRoute.TravelledColor,
+                this.markerConfiguration.RouteLayerOrder,
+                markerRoute.Width,
                 cancellationToken);
 
             this.createdRoutes[markerId] = true;
@@ -85,11 +88,11 @@ namespace TerraMap.Markers.Brokers.Maps
             this.createdRoutes.TryRemove(markerId, out _);
         }
 
-        private async ValueTask InsertOrUpdateLineAsync(
+        private ValueTask InsertOrUpdateLineLayerAsync(
             string lineId,
             string color,
             int order,
-            MarkerRoute markerRoute,
+            double width,
             CancellationToken cancellationToken)
         {
             var mapLayer = new MapLayer
@@ -104,12 +107,11 @@ namespace TerraMap.Markers.Brokers.Maps
                 StyleProperties = new Dictionary<string, object>
                 {
                     [MapStyleProperties.LineColor] = color,
-                    [MapStyleProperties.LineWidth] = markerRoute.Width
+                    [MapStyleProperties.LineWidth] = width
                 }
             };
 
-            await UpdateLineAsync(lineId, markerRoute.Coordinates, cancellationToken);
-            await this.mapRenderer.AddOrUpdateLayerAsync(mapLayer, cancellationToken);
+            return this.mapRenderer.AddOrUpdateLayerAsync(mapLayer, cancellationToken);
         }
 
         private ValueTask UpdateLineAsync(

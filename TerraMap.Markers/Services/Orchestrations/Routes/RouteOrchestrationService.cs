@@ -43,7 +43,7 @@ namespace TerraMap.Markers.Services.Orchestrations.Routes
             RouteProgress routeProgress =
                 await this.routeProgressService.AddOrModifyRouteAsync(markerRoute, cancellationToken);
 
-            await this.routeLayerService.AddOrModifyRouteAsync(routeProgress.Route, cancellationToken);
+            await this.routeLayerService.AddOrModifyRouteAsync(routeProgress, cancellationToken);
         },
         cancellationToken);
 
