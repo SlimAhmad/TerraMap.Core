@@ -252,5 +252,57 @@ namespace TerraMap.Providers.Vroom.Tests.Unit.Services.Foundations.VroomFleetPla
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            FleetPlanRequest someFleetPlanRequest = CreateFleetPlanRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedVroomFleetPlanServiceException =
+                new FailedVroomFleetPlanServiceException(
+                    message: "Failed VROOM fleet plan service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedVroomFleetPlanServiceException =
+                new VroomFleetPlanServiceException(
+                    message: "VROOM fleet plan service error occurred, contact support.",
+                    innerException: failedVroomFleetPlanServiceException);
+
+            this.vroomBrokerMock.Setup(broker =>
+                broker.PostPlanRequestAsync(
+                    It.IsAny<VroomPlanRequest>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.vroomFleetPlanService.RetrieveFleetPlanAsync(
+                    someFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            VroomFleetPlanServiceException actualVroomFleetPlanServiceException =
+                await Assert.ThrowsAsync<VroomFleetPlanServiceException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualVroomFleetPlanServiceException.Should().BeEquivalentTo(
+                expectedVroomFleetPlanServiceException);
+
+            this.vroomBrokerMock.Verify(broker =>
+                broker.PostPlanRequestAsync(
+                    It.IsAny<VroomPlanRequest>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVroomFleetPlanServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
