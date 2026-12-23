@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaces.Exceptions;
@@ -51,6 +52,28 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedMapboxPlaceDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxPlaceDependencyException =
+                    new FailedMapboxPlaceDependencyException(
+                        message: "Failed Mapbox place dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxPlaceDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxPlaceDependencyException =
+                    new FailedMapboxPlaceDependencyException(
+                        message: "Failed Mapbox place dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxPlaceDependencyException);
+            }
         }
 
         private async ValueTask<MapboxPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxPlaceDependencyException);
+
+            return mapboxPlaceDependencyException;
+        }
+
+        private async ValueTask<MapboxPlaceDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxPlaceDependencyException =
+                new MapboxPlaceDependencyException(
+                    message: "Mapbox place dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxPlaceDependencyException);
 
             return mapboxPlaceDependencyException;
         }
