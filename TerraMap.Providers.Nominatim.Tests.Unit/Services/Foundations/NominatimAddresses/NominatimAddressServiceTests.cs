@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using KellermanSoftware.CompareNetObjects;
 using Moq;
@@ -35,6 +37,9 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.Nominatim
                 nominatimBroker: this.nominatimBrokerMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
         }
+
+        private static HttpRequestException CreateHttpRequestException(HttpStatusCode? statusCode) =>
+            new HttpRequestException(GetRandomString(), inner: null, statusCode);
 
         private static string GetRandomString() =>
             new MnemonicString().GetValue();

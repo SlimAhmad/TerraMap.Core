@@ -1,0 +1,78 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using KellermanSoftware.CompareNetObjects;
+using Moq;
+using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Geometries;
+using TerraMap.Providers.Nominatim.Models.Brokers.Nominatims;
+using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimAddresses.Exceptions;
+
+namespace TerraMap.Providers.Nominatim.Tests.Unit.Services.Foundations.NominatimAddresses
+{
+    public partial class NominatimAddressServiceTests
+    {
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfServerRejectsAndLogItAsync(
+            HttpStatusCode statusCode)
+        {
+            // given
+            AddressRequest someAddressRequest = CreateAddressRequest();
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
+
+            var rejectedNominatimAddressException =
+                new RejectedNominatimAddressException(
+                    message: "Nominatim address request was rejected by the server, fix the errors and try again.",
+                    innerException: httpRequestException,
+                    data: httpRequestException.Data);
+
+            var expectedNominatimAddressDependencyValidationException =
+                new NominatimAddressDependencyValidationException(
+                    message: "Nominatim address dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedNominatimAddressException);
+
+            this.nominatimBrokerMock.Setup(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(httpRequestException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.nominatimAddressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            NominatimAddressDependencyValidationException actualNominatimAddressDependencyValidationException =
+                await Assert.ThrowsAsync<NominatimAddressDependencyValidationException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualNominatimAddressDependencyValidationException.Should().BeEquivalentTo(
+                expectedNominatimAddressDependencyValidationException);
+
+            this.nominatimBrokerMock.Verify(broker =>
+                broker.GetPlacesAsync(
+                    It.IsAny<NominatimSearch>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNominatimAddressDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
