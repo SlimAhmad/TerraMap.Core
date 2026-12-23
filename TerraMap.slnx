@@ -1,9 +1,17 @@
 <Solution>
   <Folder Name="/Documentation/">
     <File Path="README.md" />
+    <File Path="CHANGELOG.md" />
+    <File Path="Documentation/SupportMatrix.md" />
     <File Path="Documentation/Audit/RepositoryAudit.md" />
     <File Path="Documentation/Audit/KeepOrReplace.md" />
     <File Path="Documentation/Audit/RiskRegister.md" />
+  </Folder>
+  <Folder Name="/Documentation/Compliance/">
+    <File Path="Documentation/Compliance/ProviderCompliance.md" />
+  </Folder>
+  <Folder Name="/Documentation/Releases/">
+    <File Path="Documentation/Releases/ReleaseChecklist.md" />
   </Folder>
   <Folder Name="/Documentation/Decisions/">
     <File Path="Documentation/Decisions/0001-gmapnet-code-reuse.md" />
