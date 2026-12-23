@@ -1,6 +1,10 @@
+/* The element has no size, so it can't catch taps next to its content. */
 .terramap-overlay {
     position: absolute;
     top: 0;
     left: 0;
+    width: 0;
+    height: 0;
+    outline: none;
     visibility: hidden;
 }
