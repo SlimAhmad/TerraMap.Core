@@ -43,6 +43,9 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Topographic.IsCheckedChanged += (_, _) => ShowTiles();
             Tilt.IsCheckedChanged += (_, _) => Run(TiltAsync);
             MapLibre.IsCheckedChanged += (_, _) => Run(ShowRendererAsync);
+            PickupPin.Moved += (_, _) => PickupPopup.IsOpen = false;
+            PickupPin.Chosen += (_, _) => AskToConfirm();
+            Confirm.Click += (_, _) => ConfirmPickup();
             Map.Ready += (_, _) => Run(AddMapAsync);
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
             Closed += (_, _) => Run(CloseAsync);
@@ -149,6 +152,25 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Bearing = bearing,
                 Pitch = pitch
             };
+        }
+
+        // An app would look up the address of the coordinate here.
+        private void AskToConfirm()
+        {
+            PickupPopup.IsOpen = true;
+            ShowPickup(action: "Chosen");
+        }
+
+        private void ConfirmPickup()
+        {
+            PickupPopup.IsOpen = false;
+            ShowPickup(action: "Confirmed");
+        }
+
+        private void ShowPickup(string action)
+        {
+            Coordinate coordinate = PickupPin.Coordinate;
+            Status.Text = $"{action}: {coordinate.Latitude:F5}, {coordinate.Longitude:F5}";
         }
 
         private async ValueTask CloseAsync()

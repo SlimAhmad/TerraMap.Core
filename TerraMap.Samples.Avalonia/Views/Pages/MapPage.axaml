@@ -7,6 +7,31 @@
     Width="1000"
     Height="680">
     <components:MapComponent x:Name="Map">
+        <components:PinComponent
+            x:Name="PickupPin"
+            Fill="#10231A"
+            IsMovedByTap="True"
+            Label="Pickup point" />
+        <components:PopupComponent
+            x:Name="PickupPopup"
+            Title="Pickup point"
+            Background="#10231A"
+            Coordinate="{Binding #PickupPin.Coordinate}"
+            Distance="50"
+            Foreground="White"
+            HasCloseButton="False"
+            IsOpen="False">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Pick you up here?" />
+                <Button
+                    x:Name="Confirm"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#2ECC71"
+                    Content="Confirm"
+                    Foreground="#10231A" />
+            </StackPanel>
+        </components:PopupComponent>
         <Border
             Margin="12"
             Padding="12"
@@ -23,7 +48,7 @@
                 <CheckBox x:Name="MapLibre" Content="Draw with MapLibre" />
                 <CheckBox x:Name="Tilt" Content="Tilt the map" />
                 <TextBlock x:Name="TileRequests" Text="Tiles downloaded: 0" />
-                <TextBlock x:Name="Status" Text="Tap a shape on the map." TextWrapping="Wrap" />
+                <TextBlock x:Name="Status" Text="Tap the map to choose a pickup point, or tap a shape." TextWrapping="Wrap" />
             </StackPanel>
         </Border>
     </components:MapComponent>
