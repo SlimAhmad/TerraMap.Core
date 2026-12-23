@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxOptimizedRoutes.Exceptions;
 
 namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
@@ -28,6 +29,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             Validate(
                 (Rule: IsInvalid(optimizedRouteRequest.Stops),
                     Parameter: nameof(OptimizedRouteRequest.Stops)));
+        }
+
+        private static void ValidateMapboxTripResponse(MapboxTripResponse mapboxTripResponse)
+        {
+            if (mapboxTripResponse.Code is not (SuccessCode or NoTripsCode or NoRouteCode or NoSegmentCode))
+            {
+                throw new RejectedMapboxOptimizedRouteException(
+                    message: "Mapbox optimized route request was rejected by the server: " +
+                        $"{mapboxTripResponse.Code} {mapboxTripResponse.Message}");
+            }
         }
 
         private static dynamic IsInvalid(List<Coordinate> stops) => new

@@ -29,6 +29,10 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidMapboxOptimizedRouteRequestException);
             }
+            catch (RejectedMapboxOptimizedRouteException rejectedMapboxOptimizedRouteException)
+            {
+                throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxOptimizedRouteException);
+            }
         }
 
         private async ValueTask<MapboxOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -42,6 +46,20 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
             await this.loggingBroker.LogErrorAsync(mapboxOptimizedRouteValidationException);
 
             return mapboxOptimizedRouteValidationException;
+        }
+
+        private async ValueTask<MapboxOptimizedRouteDependencyValidationException>
+            CreateAndLogDependencyValidationExceptionAsync(Xeption exception)
+        {
+            var mapboxOptimizedRouteDependencyValidationException =
+                new MapboxOptimizedRouteDependencyValidationException(
+                    message: "Mapbox optimized route dependency validation error occurred, " +
+                        "fix the errors and try again.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxOptimizedRouteDependencyValidationException);
+
+            return mapboxOptimizedRouteDependencyValidationException;
         }
     }
 }

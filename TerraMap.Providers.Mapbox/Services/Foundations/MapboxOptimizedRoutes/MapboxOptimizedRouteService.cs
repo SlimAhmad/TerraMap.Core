@@ -40,6 +40,8 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxOptimizedRoutes
                     optimizedRouteRequest.Language,
                     cancellationToken);
 
+            ValidateMapboxTripResponse(mapboxTripResponse);
+
             return MapToOptimizedRoute(mapboxTripResponse);
         });
     }
