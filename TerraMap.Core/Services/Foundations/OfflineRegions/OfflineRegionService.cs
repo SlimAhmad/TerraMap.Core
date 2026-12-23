@@ -36,5 +36,14 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
                 offlineRegion,
                 cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<List<OfflineRegion>> RetrieveAllOfflineRegionsAsync(
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.offlineRegionStorageBroker.SelectAllOfflineRegionsAsync(cancellationToken);
+        }, cancellationToken);
     }
 }
