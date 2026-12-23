@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Components.Web
 @using TerraMap.Blazor.Views.Components
 
 <section>
@@ -13,5 +14,9 @@
                       Ready="AddRideAsync"
                       Failed="ShowFailure"
                       aria-label="@(this.IsDriver ? "Map of the driver" : "Map of the rider")" />
+        @if (this.isFollowing is false)
+        {
+            <button type="button" @onclick="FollowCarAsync">Follow the car</button>
+        }
     </div>
 </section>

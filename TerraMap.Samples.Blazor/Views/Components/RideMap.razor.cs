@@ -14,6 +14,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor;
 using TerraMap.Markers.Clients.Markers;
+using TerraMap.Markers.Models.Cameras;
 using TerraMap.Samples.Blazor.Brokers.Maps;
 using TerraMap.Samples.Blazor.Brokers.Rides;
 using TerraMap.Samples.Blazor.Models.Rides;
@@ -29,12 +30,14 @@ namespace TerraMap.Samples.Blazor.Views.Components
     public partial class RideMap : ComponentBase, IAsyncDisposable
     {
         private const string CarId = "car";
+        private const double DriverPitch = 45;
         private IWebMapRenderer webMapRenderer;
         private IMapViewService mapViewService;
         private MarkerClient markerClient;
         private MapCamera mapCamera;
         private string mapSourceId;
         private RideStage? rideStage;
+        private bool isFollowing = true;
         private string status = "Waiting for the car";
 
         [Parameter]
@@ -85,7 +88,43 @@ namespace TerraMap.Samples.Blazor.Views.Components
             await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateTripLayer());
             await this.webMapRenderer.AddOrUpdateLayerAsync(SampleLayers.CreateStopLayer());
             this.markerClient = new MarkerClient(this.webMapRenderer);
+            this.markerClient.FollowingStopped += OnFollowingStopped;
+            await FollowCarAsync();
             RideBroker.PositionChanged += OnPositionChanged;
+        }
+
+        /// <summary>
+        /// The driver looks ahead along the road, and the rider sees the streets with north up.
+        /// </summary>
+        private async Task FollowCarAsync()
+        {
+            var markerCamera = new MarkerCamera
+            {
+                MarkerId = CarId,
+                Zoom = 16,
+                Pitch = IsDriver ? DriverPitch : 0,
+                IsHeadingUp = IsDriver
+            };
+
+            try
+            {
+                await this.markerClient.FollowMarkerAsync(markerCamera);
+                this.isFollowing = true;
+            }
+            catch (Exception exception)
+            {
+                ShowFailure(exception);
+            }
+        }
+
+        // The user moved the map, so the button to follow the car again appears.
+        private void OnFollowingStopped(object sender, EventArgs arguments)
+        {
+            InvokeAsync(() =>
+            {
+                this.isFollowing = false;
+                StateHasChanged();
+            });
         }
 
         private void OnPositionChanged(object sender, RidePosition ridePosition) =>
