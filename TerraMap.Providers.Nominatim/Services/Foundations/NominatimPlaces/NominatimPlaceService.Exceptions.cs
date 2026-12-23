@@ -42,6 +42,10 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimPlaces
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutNominatimPlaceException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullNominatimPlaceRequestException nullNominatimPlaceRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullNominatimPlaceRequestException);
