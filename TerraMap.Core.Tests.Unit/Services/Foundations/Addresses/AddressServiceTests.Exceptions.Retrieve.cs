@@ -199,5 +199,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Addresses
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            AddressRequest someAddressRequest = CreateRandomAddressRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedAddressServiceException =
+                new FailedAddressServiceException(
+                    message: "Failed address service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedAddressServiceException =
+                new AddressServiceException(
+                    message: "Address service error occurred, contact support.",
+                    innerException: failedAddressServiceException);
+
+            SetupCapabilities(CreateAddressCapabilities());
+
+            this.addressBrokerMock.Setup(broker =>
+                broker.GetAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Address>> retrieveAddressesTask =
+                this.addressService.RetrieveAddressesAsync(
+                    someAddressRequest,
+                    TestContext.Current.CancellationToken);
+
+            AddressServiceException actualAddressServiceException =
+                await Assert.ThrowsAsync<AddressServiceException>(
+                    retrieveAddressesTask.AsTask);
+
+            // then
+            actualAddressServiceException.Should().BeEquivalentTo(
+                expectedAddressServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedAddressServiceException))),
+                        Times.Once);
+
+            this.addressBrokerMock.Verify(broker =>
+                broker.GetAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
