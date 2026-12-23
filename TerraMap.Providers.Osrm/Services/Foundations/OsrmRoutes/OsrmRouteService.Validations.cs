@@ -3,6 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Generic;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRoutes.Exceptions;
 
@@ -21,6 +23,34 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
         private static void ValidateRouteRequestOnRetrieve(RouteRequest routeRequest)
         {
             ValidateRouteRequestIsNotNull(routeRequest);
+
+            Validate(
+                (Rule: IsInvalid(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)));
+        }
+
+        private static dynamic IsInvalid(List<Coordinate> waypoints) => new
+        {
+            Condition = waypoints is null || waypoints.Contains(null),
+            Message = "Coordinates are required"
+        };
+
+        private static void Validate(params (dynamic Rule, string Parameter)[] validations)
+        {
+            var invalidOsrmRouteRequestException =
+                new InvalidOsrmRouteRequestException(
+                    message: "OSRM route request is invalid, fix the errors and try again.");
+
+            foreach ((dynamic rule, string parameter) in validations)
+            {
+                if (rule.Condition)
+                {
+                    invalidOsrmRouteRequestException.UpsertDataList(
+                        key: parameter,
+                        value: rule.Message);
+                }
+            }
+
+            invalidOsrmRouteRequestException.ThrowIfContainsErrors();
         }
     }
 }
