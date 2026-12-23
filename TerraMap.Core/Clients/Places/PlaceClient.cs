@@ -75,6 +75,14 @@ namespace TerraMap.Core.Clients.Places
                 throw CreatePlaceClientDependencyException(
                     placeOrchestrationServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreatePlaceClientServiceException(exception);
+            }
         }
 
         private static PlaceClientValidationException CreatePlaceClientValidationException(
@@ -93,6 +101,17 @@ namespace TerraMap.Core.Clients.Places
                 message: "Place client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static PlaceClientServiceException CreatePlaceClientServiceException(Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new PlaceClientServiceException(
+                message: "Place client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
