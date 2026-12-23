@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,12 +31,45 @@ namespace TerraMap.Core.Services.Processings.Geofences
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Geofence>> RetrieveGeofencesByLocationAsync(
+        public async ValueTask<List<Geofence>> RetrieveGeofencesByLocationAsync(
             List<Geofence> geofences,
             LocationRequest locationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            Location location =
+                await this.locationService.RetrieveLocationAsync(locationRequest, cancellationToken);
+
+            return await GetGeofencesAtCoordinateAsync(geofences, location.Coordinate);
+        }
+
+        private async ValueTask<List<Geofence>> GetGeofencesAtCoordinateAsync(
+            List<Geofence> geofences,
+            Coordinate coordinate)
+        {
+            var geofencesAtCoordinate = new List<Geofence>();
+
+            foreach (Geofence geofence in geofences)
+            {
+                if (await IsAtCoordinateAsync(geofence, coordinate))
+                {
+                    geofencesAtCoordinate.Add(geofence);
+                }
+            }
+
+            return geofencesAtCoordinate;
+        }
+
+        private async ValueTask<bool> IsAtCoordinateAsync(Geofence geofence, Coordinate coordinate)
+        {
+            if (geofence.Area is not null)
+            {
+                return await this.geometryBroker.ContainsCoordinateAsync(geofence.Area, coordinate);
+            }
+
+            double distanceInMeters =
+                await this.geometryBroker.GetDistanceInMetersAsync(geofence.Center, coordinate);
+
+            return distanceInMeters <= geofence.RadiusInMeters;
         }
     }
 }
