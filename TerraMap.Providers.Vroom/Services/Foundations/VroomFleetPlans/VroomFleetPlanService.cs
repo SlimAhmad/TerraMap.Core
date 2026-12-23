@@ -28,6 +28,7 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateFleetPlanRequestOnRetrieve(fleetPlanRequest);
 
             VroomPlanResponse vroomPlanResponse =
