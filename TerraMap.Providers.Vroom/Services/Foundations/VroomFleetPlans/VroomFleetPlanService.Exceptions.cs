@@ -94,6 +94,16 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedVroomFleetPlanDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedVroomFleetPlanServiceException =
+                    new FailedVroomFleetPlanServiceException(
+                        message: "Failed VROOM fleet plan service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedVroomFleetPlanServiceException);
+            }
         }
 
         private async ValueTask<VroomFleetPlanValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Vroom.Services.Foundations.VroomFleetPlans
             await this.loggingBroker.LogErrorAsync(vroomFleetPlanDependencyException);
 
             return vroomFleetPlanDependencyException;
+        }
+
+        private async ValueTask<VroomFleetPlanServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var vroomFleetPlanServiceException =
+                new VroomFleetPlanServiceException(
+                    message: "VROOM fleet plan service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(vroomFleetPlanServiceException);
+
+            return vroomFleetPlanServiceException;
         }
     }
 }
