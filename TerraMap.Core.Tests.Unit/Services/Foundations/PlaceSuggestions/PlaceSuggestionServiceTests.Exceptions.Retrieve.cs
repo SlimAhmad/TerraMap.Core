@@ -120,5 +120,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.PlaceSuggestions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            PlaceSuggestionRequest somePlaceSuggestionRequest = CreateRandomPlaceSuggestionRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedPlaceSuggestionServiceException =
+                new FailedPlaceSuggestionServiceException(
+                    message: "Failed place suggestion service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedPlaceSuggestionServiceException =
+                new PlaceSuggestionServiceException(
+                    message: "Place suggestion service error occurred, contact support.",
+                    innerException: failedPlaceSuggestionServiceException);
+
+            SetupCapabilities(CreatePlaceSuggestionCapabilities());
+
+            this.placeSuggestionBrokerMock.Setup(broker =>
+                broker.GetPlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<PlaceSuggestion>> retrievePlaceSuggestionsTask =
+                this.placeSuggestionService.RetrievePlaceSuggestionsAsync(
+                    somePlaceSuggestionRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceSuggestionServiceException actualPlaceSuggestionServiceException =
+                await Assert.ThrowsAsync<PlaceSuggestionServiceException>(
+                    retrievePlaceSuggestionsTask.AsTask);
+
+            // then
+            actualPlaceSuggestionServiceException.Should().BeEquivalentTo(
+                expectedPlaceSuggestionServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedPlaceSuggestionServiceException))),
+                        Times.Once);
+
+            this.placeSuggestionBrokerMock.Verify(broker =>
+                broker.GetPlaceSuggestionsAsync(somePlaceSuggestionRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
