@@ -97,6 +97,42 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
             };
         }
 
+        public static TheoryData<FleetPlanRequest, FleetPlanCapabilities, string>
+            UnsupportedFleetPlanRequests()
+        {
+            FleetPlanRequest fleetPlanRequest = CreateRandomFleetPlanRequest();
+            FleetPlanRequest truckFleetPlanRequest = CreateRandomFleetPlanRequest();
+            truckFleetPlanRequest.Vehicles[0].Profile = RouteProfile.Trucking;
+            FleetPlanRequest bigFleetPlanRequest = CreateRandomFleetPlanRequest();
+            bigFleetPlanRequest.Vehicles.Add(CreateRandomFleetVehicle());
+            FleetPlanCapabilities smallCapabilities = CreateFleetPlanCapabilities();
+            smallCapabilities.MaximumJobCount = 1;
+
+            return new TheoryData<FleetPlanRequest, FleetPlanCapabilities, string>
+            {
+                {
+                    fleetPlanRequest,
+                    null,
+                    "Fleet plans are not supported, no fleet plan provider is registered."
+                },
+                {
+                    truckFleetPlanRequest,
+                    CreateFleetPlanCapabilities(),
+                    "Route profile Trucking is not supported by the provider."
+                },
+                {
+                    fleetPlanRequest,
+                    smallCapabilities,
+                    "2 jobs are not supported, the provider supports up to 1."
+                },
+                {
+                    bigFleetPlanRequest,
+                    CreateFleetPlanCapabilities(),
+                    "2 vehicles are not supported, the provider supports up to 1."
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfFleetPlanRequestIsNullAndLogItAsync()
         {
@@ -171,6 +207,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.FleetPlans
             // then
             actualFleetPlanValidationException.Should().BeEquivalentTo(
                 expectedFleetPlanValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedFleetPlanValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedFleetPlanRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfFleetPlanRequestIsNotSupportedAndLogItAsync(
+            FleetPlanRequest unsupportedFleetPlanRequest,
+            FleetPlanCapabilities fleetPlanCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedFleetPlanException =
+                new NotSupportedFleetPlanException(
+                    message: expectedMessage);
+
+            var expectedFleetPlanValidationException =
+                new FleetPlanValidationException(
+                    message: "Fleet plan validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedFleetPlanException);
+
+            SetupCapabilities(fleetPlanCapabilities);
+
+            // when
+            ValueTask<FleetPlan> retrieveFleetPlanTask =
+                this.fleetPlanService.RetrieveFleetPlanAsync(
+                    unsupportedFleetPlanRequest,
+                    TestContext.Current.CancellationToken);
+
+            FleetPlanValidationException actualFleetPlanValidationException =
+                await Assert.ThrowsAsync<FleetPlanValidationException>(
+                    retrieveFleetPlanTask.AsTask);
+
+            // then
+            actualFleetPlanValidationException.Should().BeEquivalentTo(
+                expectedFleetPlanValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
