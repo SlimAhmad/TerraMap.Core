@@ -24,10 +24,13 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<RouteMatrix> RetrieveRouteMatrixAsync(
+        public ValueTask<RouteMatrix> RetrieveRouteMatrixAsync(
             RouteMatrixRequest routeMatrixRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateRouteMatrixRequestOnRetrieve(routeMatrixRequest);
+
             int originCount = routeMatrixRequest.Origins.Count;
             int destinationCount = routeMatrixRequest.Destinations.Count;
 
@@ -43,6 +46,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRouteMatrices
                     cancellationToken);
 
             return MapToRouteMatrix(osrmTableResponse, originCount, destinationCount);
-        }
+        });
     }
 }
