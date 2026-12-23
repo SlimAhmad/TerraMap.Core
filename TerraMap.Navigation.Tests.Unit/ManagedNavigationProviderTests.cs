@@ -206,6 +206,63 @@ namespace TerraMap.Navigation.Tests.Unit
             actualException.InnerException.Should().BeSameAs(tripCoordinationException.InnerException);
         }
 
+        [Fact]
+        public void ShouldDescribeWhatItsProvidersSupport()
+        {
+            // given . when
+            var navigationProvider = new ManagedNavigationProvider(CreateNavigationConfiguration());
+
+            // then
+            navigationProvider.Name.Should().Be("TerraMap");
+            navigationProvider.Capabilities.Profiles.Should().Equal(RouteProfile.Cycling);
+            navigationProvider.Capabilities.IsVoiceSupported.Should().BeFalse();
+            navigationProvider.Capabilities.Attribution.Should().Be("Some map");
+        }
+
+        [Fact]
+        public void ShouldThrowArgumentNullExceptionOnCreateIfConfigurationIsNull()
+        {
+            // given
+            NavigationConfiguration nullNavigationConfiguration = null;
+
+            // when
+            Action createAction = () => new ManagedNavigationProvider(nullNavigationConfiguration);
+
+            // then
+            createAction.Should().Throw<ArgumentNullException>();
+        }
+
+        public static TheoryData<Action<NavigationConfiguration>> InvalidChanges()
+        {
+            return new TheoryData<Action<NavigationConfiguration>>
+            {
+                configuration => configuration.RouteProvider = null,
+                configuration => configuration.LocationProvider = null,
+                configuration => configuration.MaximumRouteDistanceInMeters = double.NaN,
+                configuration => configuration.OffRouteLocationCount = 0,
+                configuration => configuration.ArrivalDistanceInMeters = 0,
+                configuration => configuration.InstructionDistancesInMeters = null,
+                configuration => configuration.InstructionDistancesInMeters = [],
+                configuration => configuration.InstructionDistancesInMeters = [500, -1]
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidChanges))]
+        public void ShouldThrowArgumentExceptionOnCreateIfConfigurationIsInvalid(
+            Action<NavigationConfiguration> invalidChange)
+        {
+            // given
+            NavigationConfiguration invalidNavigationConfiguration = CreateNavigationConfiguration();
+            invalidChange(invalidNavigationConfiguration);
+
+            // when
+            Action createAction = () => new ManagedNavigationProvider(invalidNavigationConfiguration);
+
+            // then
+            createAction.Should().Throw<ArgumentException>();
+        }
+
         private static NavigationConfiguration CreateNavigationConfiguration()
         {
             var routeCapabilities = new RouteCapabilities
