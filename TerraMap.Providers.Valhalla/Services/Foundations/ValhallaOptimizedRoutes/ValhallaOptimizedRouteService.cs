@@ -38,6 +38,6 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             ValidateValhallaTripResponse(valhallaTripResponse);
 
             return MapToOptimizedRoute(valhallaTripResponse, optimizedRouteRequest.Stops.Count);
-        });
+        }, cancellationToken);
     }
 }
