@@ -35,6 +35,10 @@ namespace TerraMap.Rendering.Mapbox.Services.Orchestrations.Maps
 
         ValueTask ModifyStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default);
 
+        ValueTask ModifyStyleByTypeAsync(
+            MapStyleType mapStyleType,
+            CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(
             MapSource mapSource,
             CancellationToken cancellationToken = default);
