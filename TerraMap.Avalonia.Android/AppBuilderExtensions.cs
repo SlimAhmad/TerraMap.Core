@@ -28,10 +28,32 @@ namespace TerraMap.Avalonia.Android
             ArgumentNullException.ThrowIfNull(appBuilder);
 
             return appBuilder.AfterSetup(_ =>
-                NativeMapBase.HandleFactory = nativeView => CreateHandle((View)nativeView));
+                NativeMapBase.HandleFactory = (nativeMapBase, parent) =>
+                    CreateHandle(nativeMapBase, (AndroidViewControlHandle)parent));
         }
 
-        private static AndroidViewControlHandle CreateHandle(View nativeView) =>
-            new AndroidViewControlHandle(new NativeMapLayout(nativeView.Context, nativeView));
+        private static AndroidViewControlHandle CreateHandle(
+            NativeMapBase nativeMapBase,
+            AndroidViewControlHandle parent)
+        {
+            RaiseAvalonia((ViewGroup)parent.View);
+
+            return new AndroidViewControlHandle(new NativeMapLayout(parent.View.Context, nativeMapBase));
+        }
+
+        /// <summary>
+        /// Puts what Avalonia draws above the map. Both have a surface of their own, and Android
+        /// otherwise shows the newer one on top. Views without a surface stay above both.
+        /// </summary>
+        private static void RaiseAvalonia(ViewGroup avaloniaView)
+        {
+            for (int index = 0; index < avaloniaView.ChildCount; index++)
+            {
+                if (avaloniaView.GetChildAt(index) is SurfaceView surfaceView)
+                {
+                    surfaceView.SetZOrderMediaOverlay(true);
+                }
+            }
+        }
     }
 }

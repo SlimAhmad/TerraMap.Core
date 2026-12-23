@@ -27,7 +27,7 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Vector tiles | No | Yes | Yes | Yes |
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
 | Moving markers (`TerraMap.Markers`) | Yes | Not tested | Yes | Not tested |
-| Popups and pins | Yes, not tried on a phone | Yes, not tried on a phone | Yes | Yes in Blazor, not tried in .NET MAUI, no in Avalonia |
+| Popups and pins | Yes | Yes, not tried on Android | Yes | Yes in Blazor and .NET MAUI, not tried in Avalonia |
 | Clustering | No | Yes | Yes | Yes |
 | Bearing | Yes | Yes | Yes | Yes |
 | Pitch | No | Yes | Yes | Yes |
