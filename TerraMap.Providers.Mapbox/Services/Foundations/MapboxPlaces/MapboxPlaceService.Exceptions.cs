@@ -4,6 +4,8 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Places;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaces.Exceptions;
@@ -34,6 +36,21 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedMapboxPlaceException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedMapboxPlaceDependencyException =
+                    new FailedMapboxPlaceDependencyException(
+                        message: "Failed Mapbox place dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedMapboxPlaceDependencyException);
+            }
         }
 
         private async ValueTask<MapboxPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -60,6 +77,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             await this.loggingBroker.LogErrorAsync(mapboxPlaceDependencyValidationException);
 
             return mapboxPlaceDependencyValidationException;
+        }
+
+        private async ValueTask<MapboxPlaceDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxPlaceDependencyException =
+                new MapboxPlaceDependencyException(
+                    message: "Mapbox place dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(mapboxPlaceDependencyException);
+
+            return mapboxPlaceDependencyException;
         }
     }
 }
