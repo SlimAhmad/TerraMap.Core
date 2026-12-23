@@ -10,6 +10,9 @@ using System.Net;
 using System.Threading.Tasks;
 using FluentAssertions;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Providers.Valhalla.Models.Configurations;
+using WireMock.RequestBuilders;
+using WireMock.ResponseBuilders;
 
 namespace TerraMap.Providers.Valhalla.Tests.Acceptance.Clients.Routes
 {
@@ -88,6 +91,29 @@ namespace TerraMap.Providers.Valhalla.Tests.Acceptance.Clients.Routes
 
             // then
             actualRoute.Duration.Should().Be(TimeSpan.FromMinutes(4));
+        }
+
+        [Fact]
+        public async Task ShouldSendNameOfLibraryIfAppGivesNoneAsync()
+        {
+            // given
+            var valhallaConfiguration = new ValhallaConfiguration
+            {
+                ServerUrl = this.wireMockServer.Url,
+                Timeout = TimeSpan.FromSeconds(5)
+            };
+
+            this.wireMockServer.Given(Request.Create()).RespondWith(Response.Create().WithBody(RoutesJson));
+            using var valhallaRouteProvider = new ValhallaRouteProvider(valhallaConfiguration);
+
+            // when
+            await valhallaRouteProvider.GetRoutesAsync(
+                CreateRouteRequest(),
+                TestContext.Current.CancellationToken);
+
+            // then
+            this.wireMockServer.LogEntries.Single().RequestMessage.Headers["User-Agent"]
+                .Should().Equal("TerraMap");
         }
     }
 }
