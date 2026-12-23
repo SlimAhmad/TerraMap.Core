@@ -45,6 +45,6 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxMatchedRoutes
             ValidateMapboxMatchResponse(mapboxMatchResponse);
 
             return MapToMatchedRoutes(mapboxMatchResponse);
-        });
+        }, cancellationToken);
     }
 }
