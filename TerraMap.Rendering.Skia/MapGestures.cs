@@ -31,9 +31,7 @@ namespace TerraMap.Rendering.Skia
 
         private ScreenPoint pressedPoint;
         private bool isTapPossible;
-        private ScreenPoint tappedPoint;
-        private int tapCount;
-        private bool isTapWaiting;
+        private MapTap waitingTap;
         private bool isDoubleTapPossible;
         private double turnedDegrees;
         private bool isTurning;
@@ -51,10 +49,15 @@ namespace TerraMap.Rendering.Skia
             this.isTapPossible = this.pointers.Count == 0;
 
             this.isDoubleTapPossible = this.isTapPossible
-                && this.isTapWaiting
-                && GetDistance(this.tappedPoint, screenPoint) <= DoubleTapDistance;
+                && this.waitingTap is not null
+                && GetDistance(this.waitingTap.ScreenPoint, screenPoint) <= DoubleTapDistance;
 
-            this.isTapWaiting &= this.isDoubleTapPossible is false;
+            if (this.isDoubleTapPossible)
+            {
+                this.waitingTap.IsTakenBack = true;
+                this.waitingTap = null;
+            }
+
             this.pointers[pointerId] = screenPoint;
             this.pressedPoint = screenPoint;
             StopTurning(pointerId);
@@ -179,17 +182,14 @@ namespace TerraMap.Rendering.Skia
             ICanvasMapRenderer canvasMapRenderer,
             ScreenPoint screenPoint)
         {
-            int tapNumber = ++this.tapCount;
-            this.tappedPoint = screenPoint;
-            this.isTapWaiting = true;
+            var mapTap = new MapTap(screenPoint);
+            this.waitingTap = mapTap;
             await Task.Delay(doubleTapTime);
 
-            // A tap somewhere else doesn't take this one back.
-            bool isLastTap = tapNumber == this.tapCount;
-
-            if (isLastTap is false || this.isTapWaiting)
+            if (mapTap.IsTakenBack is false)
             {
-                this.isTapWaiting &= isLastTap is false;
+                // A tap somewhere else can be waiting by now.
+                this.waitingTap = this.waitingTap == mapTap ? null : this.waitingTap;
                 await canvasMapRenderer.TapAsync(screenPoint);
             }
         }
@@ -221,5 +221,14 @@ namespace TerraMap.Rendering.Skia
 
         private static double GetDistance(ScreenPoint firstPoint, ScreenPoint secondPoint) =>
             Math.Sqrt(Math.Pow(firstPoint.X - secondPoint.X, 2) + Math.Pow(firstPoint.Y - secondPoint.Y, 2));
+
+        private sealed class MapTap
+        {
+            public MapTap(ScreenPoint screenPoint) =>
+                ScreenPoint = screenPoint;
+
+            public ScreenPoint ScreenPoint { get; }
+            public bool IsTakenBack { get; set; }
+        }
     }
 }
