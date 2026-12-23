@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,11 +23,11 @@ namespace TerraMap.Navigation.Services.Foundations.VoiceInstructions
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<VoiceInstruction> SpeakVoiceInstructionAsync(
+        public async ValueTask<VoiceInstruction> SpeakVoiceInstructionAsync(
             VoiceInstruction voiceInstruction,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.voiceBroker.SpeakVoiceInstructionAsync(voiceInstruction, cancellationToken);
         }
     }
 }
