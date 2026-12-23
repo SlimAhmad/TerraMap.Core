@@ -58,5 +58,45 @@ namespace TerraMap.Core.Tests.Unit.Clients.Places
 
             this.placeOrchestrationServiceMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrievePlacesOrAddressesIfDependencyErrorOccursAsync(
+            Xeption dependencyException)
+        {
+            // given
+            PlaceRequest somePlaceRequest = new Filler<PlaceRequest>().Create();
+            var innerException = dependencyException.InnerException as Xeption;
+
+            var expectedPlaceClientDependencyException =
+                new PlaceClientDependencyException(
+                    message: "Place client dependency error occurred, contact support.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.placeOrchestrationServiceMock.Setup(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<List<Place>> retrievePlacesOrAddressesTask =
+                this.placeClient.RetrievePlacesOrAddressesAsync(
+                    somePlaceRequest,
+                    TestContext.Current.CancellationToken);
+
+            PlaceClientDependencyException actualPlaceClientDependencyException =
+                await Assert.ThrowsAsync<PlaceClientDependencyException>(
+                    retrievePlacesOrAddressesTask.AsTask);
+
+            // then
+            actualPlaceClientDependencyException.Should().BeEquivalentTo(
+                expectedPlaceClientDependencyException);
+
+            this.placeOrchestrationServiceMock.Verify(service =>
+                service.RetrievePlacesOrAddressesAsync(somePlaceRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.placeOrchestrationServiceMock.VerifyNoOtherCalls();
+        }
     }
 }

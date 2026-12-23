@@ -41,6 +41,18 @@ namespace TerraMap.Core.Tests.Unit.Clients.Places
             };
         }
 
+        public static TheoryData<Xeption> DependencyExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new PlaceOrchestrationDependencyException(GetRandomString(), innerException),
+                new PlaceOrchestrationServiceException(GetRandomString(), innerException)
+            };
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
     }
