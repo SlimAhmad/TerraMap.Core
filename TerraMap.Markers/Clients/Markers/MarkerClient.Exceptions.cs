@@ -7,7 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Markers.Models.Clients.Markers.Exceptions;
-using TerraMap.Markers.Models.Services.Orchestrations.Markers.Exceptions;
+using TerraMap.Markers.Models.Services.Coordinations.Markers.Exceptions;
 using Xeptions;
 
 namespace TerraMap.Markers.Clients.Markers
@@ -29,21 +29,21 @@ namespace TerraMap.Markers.Clients.Markers
             {
                 await returningNothingFunction();
             }
-            catch (MarkerOrchestrationDependencyValidationException
-                markerOrchestrationDependencyValidationException)
+            catch (MarkerCoordinationDependencyValidationException
+                markerCoordinationDependencyValidationException)
             {
                 throw CreateMarkerClientValidationException(
-                    markerOrchestrationDependencyValidationException.InnerException as Xeption);
+                    markerCoordinationDependencyValidationException.InnerException as Xeption);
             }
-            catch (MarkerOrchestrationDependencyException markerOrchestrationDependencyException)
+            catch (MarkerCoordinationDependencyException markerCoordinationDependencyException)
             {
                 throw CreateMarkerClientDependencyException(
-                    markerOrchestrationDependencyException.InnerException as Xeption);
+                    markerCoordinationDependencyException.InnerException as Xeption);
             }
-            catch (MarkerOrchestrationServiceException markerOrchestrationServiceException)
+            catch (MarkerCoordinationServiceException markerCoordinationServiceException)
             {
                 throw CreateMarkerClientDependencyException(
-                    markerOrchestrationServiceException.InnerException as Xeption);
+                    markerCoordinationServiceException.InnerException as Xeption);
             }
             catch (OperationCanceledException)
             {

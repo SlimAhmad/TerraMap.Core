@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using TerraMap.Markers.Models.Clients.Markers.Exceptions;
-using TerraMap.Markers.Models.Services.Orchestrations.Markers.Exceptions;
+using TerraMap.Markers.Models.Services.Coordinations.Markers.Exceptions;
 using Xeptions;
 
 namespace TerraMap.Markers.Tests.Unit.Clients.Markers
@@ -23,7 +23,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             Xeption innerException = CreateInnerException();
 
             var validationException =
-                new MarkerOrchestrationDependencyValidationException(GetRandomString(), innerException);
+                new MarkerCoordinationDependencyValidationException(GetRandomString(), innerException);
 
             var expectedMarkerClientValidationException =
                 new MarkerClientValidationException(
@@ -31,7 +31,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     innerException: innerException,
                     data: innerException.Data);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(validationException);
 
@@ -46,11 +46,11 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             actualMarkerClientValidationException.Should().BeEquivalentTo(
                 expectedMarkerClientValidationException);
 
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
 
         [Theory]
@@ -67,7 +67,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     innerException: innerException,
                     data: innerException.Data);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(dependencyException);
 
@@ -82,11 +82,11 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             actualMarkerClientDependencyException.Should().BeEquivalentTo(
                 expectedMarkerClientDependencyException);
 
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -102,7 +102,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
                     innerException: innerException,
                     data: serviceException.Data);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()))
                     .ThrowsAsync(serviceException);
 
@@ -117,11 +117,11 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             actualMarkerClientServiceException.Should().BeEquivalentTo(
                 expectedMarkerClientServiceException);
 
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.StopFollowingAsync(It.IsAny<CancellationToken>()),
                     Times.Once);
 
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -135,7 +135,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
 
             // then
             await Assert.ThrowsAnyAsync<OperationCanceledException>(actualTask.AsTask);
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
     }
 }

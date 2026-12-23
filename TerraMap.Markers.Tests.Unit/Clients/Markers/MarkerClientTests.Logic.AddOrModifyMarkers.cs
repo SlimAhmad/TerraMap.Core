@@ -26,12 +26,12 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             await this.markerClient.AddOrModifyMarkersAsync(inputMarkers, TestContext.Current.CancellationToken);
 
             // then
-            this.markerOrchestrationServiceMock.Verify(service =>
+            this.markerCoordinationServiceMock.Verify(service =>
                 service.AddOrModifyMarkersAsync(inputMarkers, TestContext.Current.CancellationToken),
                     Times.Once);
 
             await this.markerClient.DisposeAsync();
-            this.markerOrchestrationServiceMock.VerifyNoOtherCalls();
+            this.markerCoordinationServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -42,9 +42,9 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             int refreshCount = 0;
             SetupHasMovingMarkers(hasMovingMarkers: true);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.RefreshMarkersAsync(It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(() => CreateMarkerFrame(isMoving: ++refreshCount < 3))
+                    .ReturnsAsync(() => ++refreshCount < 3)
                     .Callback(() => _ = refreshCount == 2 && arrivedSource.TrySetResult());
 
             // when
@@ -71,7 +71,7 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             var refreshedSource = new TaskCompletionSource();
             SetupHasMovingMarkers(hasMovingMarkers: true);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.RefreshMarkersAsync(It.IsAny<CancellationToken>()))
                     .Callback(() => failedSource.TrySetResult())
                     .ThrowsAsync(new Exception(GetRandomString()));
@@ -82,10 +82,10 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
 
             await failedSource.Task.WaitAsync(timeout, TestContext.Current.CancellationToken);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.RefreshMarkersAsync(It.IsAny<CancellationToken>()))
                     .Callback(() => refreshedSource.TrySetResult())
-                    .ReturnsAsync(CreateMarkerFrame(isMoving: false));
+                    .ReturnsAsync(false);
 
             // when
             await this.markerClient.AddOrModifyMarkersAsync(
@@ -104,10 +104,10 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
             int refreshCount = 0;
             SetupHasMovingMarkers(hasMovingMarkers: true);
 
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.RefreshMarkersAsync(It.IsAny<CancellationToken>()))
                     .Callback(() => refreshCount++)
-                    .ReturnsAsync(CreateMarkerFrame(isMoving: true));
+                    .ReturnsAsync(true);
 
             await this.markerClient.AddOrModifyMarkersAsync(
                 CreateRandomMarkers(),

@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Markers.Models.Cameras;
+using TerraMap.Markers.Models.Routes;
 
 namespace TerraMap.Markers.Clients.Markers
 {
@@ -35,6 +36,18 @@ namespace TerraMap.Markers.Clients.Markers
         /// Removes a marker. Nothing happens if the map doesn't have it.
         /// </summary>
         ValueTask RemoveMarkerByIdAsync(string markerId, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Draws the route of a marker, or replaces it. The part that the marker has travelled gets its
+        /// own color and grows while the marker moves. A marker that leaves the route by more than 50
+        /// meters keeps its progress until it is back. Removing the marker removes its route too.
+        /// </summary>
+        ValueTask AddOrModifyRouteAsync(MarkerRoute markerRoute, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Removes the route of a marker, and keeps the marker.
+        /// </summary>
+        ValueTask RemoveRouteByMarkerIdAsync(string markerId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Keeps a marker in the middle of the map while it moves, until the user moves the map or

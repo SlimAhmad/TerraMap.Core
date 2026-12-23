@@ -12,8 +12,8 @@ using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Markers.Models.Cameras;
 using TerraMap.Markers.Models.Configurations;
-using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
-using TerraMap.Markers.Services.Orchestrations.Markers;
+using TerraMap.Markers.Models.Routes;
+using TerraMap.Markers.Services.Coordinations.Markers;
 
 namespace TerraMap.Markers.Clients.Markers
 {
@@ -27,7 +27,7 @@ namespace TerraMap.Markers.Clients.Markers
         /// <inheritdoc />
         public event EventHandler FollowingStopped;
 
-        private readonly IMarkerOrchestrationService markerOrchestrationService;
+        private readonly IMarkerCoordinationService markerCoordinationService;
         private readonly TimeSpan frameDuration;
         private readonly SemaphoreSlim markerSemaphore = new SemaphoreSlim(initialCount: 1, maxCount: 1);
         private readonly CancellationTokenSource movementCancellationTokenSource = new CancellationTokenSource();
@@ -38,15 +38,15 @@ namespace TerraMap.Markers.Clients.Markers
         public MarkerClient(IMapRenderer mapRenderer, MarkerConfiguration markerConfiguration = null)
             : this(
                 ConfigureDependencies(mapRenderer, markerConfiguration ?? new MarkerConfiguration())
-                    .GetRequiredService<IMarkerOrchestrationService>(),
+                    .GetRequiredService<IMarkerCoordinationService>(),
                 markerConfiguration ?? new MarkerConfiguration())
         { }
 
         internal MarkerClient(
-            IMarkerOrchestrationService markerOrchestrationService,
+            IMarkerCoordinationService markerCoordinationService,
             MarkerConfiguration markerConfiguration)
         {
-            this.markerOrchestrationService = markerOrchestrationService;
+            this.markerCoordinationService = markerCoordinationService;
 
             int framesPerSecond =
                 Math.Clamp(markerConfiguration.FramesPerSecond, min: 1, max: MaximumFramesPerSecond);
@@ -59,10 +59,10 @@ namespace TerraMap.Markers.Clients.Markers
             CancellationToken cancellationToken = default) =>
         TryCatchAsync(async () =>
         {
-            MarkerFrame markerFrame =
-                await this.markerOrchestrationService.AddOrModifyMarkersAsync(markers, cancellationToken);
+            bool hasMovingMarkers =
+                await this.markerCoordinationService.AddOrModifyMarkersAsync(markers, cancellationToken);
 
-            if (markerFrame.IsMoving && this.isMoving is false)
+            if (hasMovingMarkers && this.isMoving is false)
             {
                 this.isMoving = true;
                 this.movementTask = MoveMarkersAsync(this.movementCancellationTokenSource.Token);
@@ -73,7 +73,27 @@ namespace TerraMap.Markers.Clients.Markers
         public ValueTask RemoveMarkerByIdAsync(string markerId, CancellationToken cancellationToken = default) =>
         TryCatchAsync(async () =>
         {
-            await this.markerOrchestrationService.RemoveMarkerByIdAsync(markerId, cancellationToken);
+            await this.markerCoordinationService.RemoveMarkerByIdAsync(markerId, cancellationToken);
+        },
+        cancellationToken);
+
+        /// <inheritdoc />
+        public ValueTask AddOrModifyRouteAsync(
+            MarkerRoute markerRoute,
+            CancellationToken cancellationToken = default) =>
+        TryCatchAsync(async () =>
+        {
+            await this.markerCoordinationService.AddOrModifyRouteAsync(markerRoute, cancellationToken);
+        },
+        cancellationToken);
+
+        /// <inheritdoc />
+        public ValueTask RemoveRouteByMarkerIdAsync(
+            string markerId,
+            CancellationToken cancellationToken = default) =>
+        TryCatchAsync(async () =>
+        {
+            await this.markerCoordinationService.RemoveRouteByMarkerIdAsync(markerId, cancellationToken);
         },
         cancellationToken);
 
@@ -82,7 +102,7 @@ namespace TerraMap.Markers.Clients.Markers
             CancellationToken cancellationToken = default) =>
         TryCatchAsync(async () =>
         {
-            await this.markerOrchestrationService.FollowMarkerAsync(
+            await this.markerCoordinationService.FollowMarkerAsync(
                 markerCamera,
                 OnMapGestured,
                 cancellationToken);
@@ -94,7 +114,7 @@ namespace TerraMap.Markers.Clients.Markers
         public ValueTask StopFollowingAsync(CancellationToken cancellationToken = default) =>
         TryCatchAsync(async () =>
         {
-            await this.markerOrchestrationService.StopFollowingAsync(cancellationToken);
+            await this.markerCoordinationService.StopFollowingAsync(cancellationToken);
             this.isFollowing = false;
         },
         cancellationToken);
@@ -131,10 +151,7 @@ namespace TerraMap.Markers.Clients.Markers
 
             try
             {
-                MarkerFrame markerFrame =
-                    await this.markerOrchestrationService.RefreshMarkersAsync(cancellationToken);
-
-                this.isMoving = markerFrame.IsMoving;
+                this.isMoving = await this.markerCoordinationService.RefreshMarkersAsync(cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -167,7 +184,7 @@ namespace TerraMap.Markers.Clients.Markers
                 }
 
                 this.isFollowing = false;
-                await this.markerOrchestrationService.StopFollowingAsync();
+                await this.markerCoordinationService.StopFollowingAsync();
 
                 return true;
             }

@@ -10,9 +10,8 @@ using Moq;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Markers.Clients.Markers;
 using TerraMap.Markers.Models.Configurations;
-using TerraMap.Markers.Models.Services.Foundations.MarkerMovements;
-using TerraMap.Markers.Models.Services.Orchestrations.Markers.Exceptions;
-using TerraMap.Markers.Services.Orchestrations.Markers;
+using TerraMap.Markers.Models.Services.Coordinations.Markers.Exceptions;
+using TerraMap.Markers.Services.Coordinations.Markers;
 using Tynamix.ObjectFiller;
 using Xeptions;
 
@@ -21,18 +20,17 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
     public partial class MarkerClientTests
     {
         private static readonly TimeSpan timeout = TimeSpan.FromSeconds(10);
-        private readonly Mock<IMarkerOrchestrationService> markerOrchestrationServiceMock;
+        private readonly Mock<IMarkerCoordinationService> markerCoordinationServiceMock;
         private readonly IMarkerClient markerClient;
 
         public MarkerClientTests()
         {
-            this.markerOrchestrationServiceMock = new Mock<IMarkerOrchestrationService>();
-            SetupHasMovingMarkers(hasMovingMarkers: false);
+            this.markerCoordinationServiceMock = new Mock<IMarkerCoordinationService>();
             var markerConfiguration = new MarkerConfiguration();
             markerConfiguration.FramesPerSecond = 120;
 
             this.markerClient = new MarkerClient(
-                this.markerOrchestrationServiceMock.Object,
+                this.markerCoordinationServiceMock.Object,
                 markerConfiguration);
         }
 
@@ -42,8 +40,8 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
 
             return new TheoryData<Xeption>
             {
-                new MarkerOrchestrationDependencyException(GetRandomString(), innerException),
-                new MarkerOrchestrationServiceException(GetRandomString(), innerException)
+                new MarkerCoordinationDependencyException(GetRandomString(), innerException),
+                new MarkerCoordinationServiceException(GetRandomString(), innerException)
             };
         }
 
@@ -63,17 +61,9 @@ namespace TerraMap.Markers.Tests.Unit.Clients.Markers
 
         private void SetupHasMovingMarkers(bool hasMovingMarkers)
         {
-            this.markerOrchestrationServiceMock.Setup(service =>
+            this.markerCoordinationServiceMock.Setup(service =>
                 service.AddOrModifyMarkersAsync(It.IsAny<List<MarkerAnnotation>>(), It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(CreateMarkerFrame(hasMovingMarkers));
-        }
-
-        private static MarkerFrame CreateMarkerFrame(bool isMoving)
-        {
-            var markerFrame = new MarkerFrame();
-            markerFrame.IsMoving = isMoving;
-
-            return markerFrame;
+                    .ReturnsAsync(hasMovingMarkers);
         }
     }
 }
