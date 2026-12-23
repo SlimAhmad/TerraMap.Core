@@ -95,6 +95,16 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedValhallaRouteDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedValhallaRouteServiceException =
+                    new FailedValhallaRouteServiceException(
+                        message: "Failed Valhalla route service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedValhallaRouteServiceException);
+            }
         }
 
         private async ValueTask<ValhallaRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             await this.loggingBroker.LogErrorAsync(valhallaRouteDependencyException);
 
             return valhallaRouteDependencyException;
+        }
+
+        private async ValueTask<ValhallaRouteServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var valhallaRouteServiceException =
+                new ValhallaRouteServiceException(
+                    message: "Valhalla route service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(valhallaRouteServiceException);
+
+            return valhallaRouteServiceException;
         }
     }
 }
