@@ -36,6 +36,9 @@
     <Project Path="TerraMap.Providers.Mapbox.Tests.Acceptance/TerraMap.Providers.Mapbox.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.Mapbox.Tests.Unit/TerraMap.Providers.Mapbox.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.Mapbox/TerraMap.Providers.Mapbox.csproj" />
+    <Project Path="TerraMap.Providers.Nominatim.Tests.Acceptance/TerraMap.Providers.Nominatim.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Nominatim.Tests.Unit/TerraMap.Providers.Nominatim.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Nominatim/TerraMap.Providers.Nominatim.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Acceptance/TerraMap.Providers.OpenStreetMap.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Unit/TerraMap.Providers.OpenStreetMap.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
