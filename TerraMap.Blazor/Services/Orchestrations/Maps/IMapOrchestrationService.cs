@@ -46,6 +46,8 @@ namespace TerraMap.Blazor.Services.Orchestrations.Maps
 
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
 
+        ValueTask ModifyStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(
             MapSource mapSource,
             CancellationToken cancellationToken = default);

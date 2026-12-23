@@ -38,6 +38,8 @@ namespace TerraMap.Rendering.MapLibre.Services.Orchestrations.Maps
             double bearingDelta,
             CancellationToken cancellationToken = default);
         ValueTask<MapCamera> RetrieveCameraAsync(CancellationToken cancellationToken = default);
+        ValueTask ModifyStyleAsync(MapStyle mapStyle, CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(MapSource mapSource, CancellationToken cancellationToken = default);
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);
