@@ -11,8 +11,12 @@ using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.Locations.Exceptions;
 using TerraMap.Providers.LocationFeed.Models.Configurations;
+using TerraMap.Providers.LocationFeed.Models.Services.Foundations.LocationFeeds.Exceptions;
 using TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds;
+using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.LocationFeed.Tests.Unit
 {
@@ -25,6 +29,28 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
         {
             this.locationFeedServiceMock = new Mock<ILocationFeedService>();
             this.locationFeedProvider = new LocationFeedProvider(this.locationFeedServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new LocationFeedValidationException(GetRandomString(), innerException),
+                    typeof(ILocationProviderValidationException)
+                },
+                {
+                    new LocationFeedDependencyException(GetRandomString(), innerException),
+                    typeof(ILocationProviderDependencyException)
+                },
+                {
+                    new LocationFeedServiceException(GetRandomString(), innerException),
+                    typeof(ILocationProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -81,6 +107,58 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
             this.locationFeedServiceMock.VerifyNoOtherCalls();
         }
 
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnAddIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            Location someLocation = CreateLocation();
+
+            this.locationFeedServiceMock.Setup(service =>
+                service.AddLocationAsync(someLocation, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Location> addLocationTask =
+                this.locationFeedProvider.AddLocationAsync(someLocation, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(addLocationTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            LocationRequest someLocationRequest = new LocationRequest();
+
+            this.locationFeedServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Location> getLocationTask =
+                this.locationFeedProvider.GetLocationAsync(someLocationRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getLocationTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
         [Fact]
         public void ShouldDescribeWhatTheFeedSupports()
         {
@@ -109,5 +187,8 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit
                 RecordedAt = DateTimeOffset.UtcNow
             };
         }
+
+        private static string GetRandomString() =>
+            new MnemonicString().GetValue();
     }
 }
