@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,11 +25,15 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<Location> AddLocationAsync(
+        public async ValueTask<Location> AddLocationAsync(
             Location location,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            LocationEntry newestEntry = await this.locationFeedBroker.SelectNewestEntryAsync(cancellationToken);
+
+            return newestEntry.Location?.RecordedAt >= location.RecordedAt
+                ? newestEntry.Location
+                : await this.locationFeedBroker.InsertOrReplaceLocationAsync(location, cancellationToken);
         }
     }
 }
