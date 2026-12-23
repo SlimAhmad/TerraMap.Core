@@ -21,11 +21,21 @@ namespace TerraMap.Blazor.Tests.Acceptance.Views.Pages
         [Inject]
         public IJSRuntime JSRuntime { get; set; }
 
-        public ValueTask DisposeAsync() =>
-            this.webMapRenderer.DisposeAsync();
+        public ValueTask DisposeAsync()
+        {
+            MapTestSession.MapContentChanged -= ShowMapContent;
 
-        protected override void OnInitialized() =>
+            return this.webMapRenderer.DisposeAsync();
+        }
+
+        protected override void OnInitialized()
+        {
             this.webMapRenderer = MapTestSession.CreateRenderer(JSRuntime);
+            MapTestSession.MapContentChanged += ShowMapContent;
+        }
+
+        private void ShowMapContent(object sender, EventArgs arguments) =>
+            _ = InvokeAsync(StateHasChanged);
 
         private void CompleteStart() =>
             MapTestSession.Start.TrySetResult(this.webMapRenderer);

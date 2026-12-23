@@ -1,13 +1,15 @@
 @page "/"
-@using TerraMap.Blazor.Views.Bases
+@using TerraMap.Blazor.Views.Components
 
 @if (this.webMapRenderer is not null)
 {
     <div class="test-map">
-        <MapBase Renderer="this.webMapRenderer"
-                 InitialCamera="MapTestSession.InitialCamera"
-                 Ready="CompleteStart"
-                 Failed="FailStart"
-                 aria-label="Test map" />
+        <MapComponent Renderer="this.webMapRenderer"
+                      InitialCamera="MapTestSession.InitialCamera"
+                      Ready="CompleteStart"
+                      Failed="FailStart"
+                      aria-label="Test map">
+            @MapTestSession.MapContent
+        </MapComponent>
     </div>
 }
