@@ -8,7 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.FleetPlans;
+using TerraMap.Core.Models.Clients.FleetPlans.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.FleetPlans.Exceptions;
 using TerraMap.Core.Services.Foundations.FleetPlans;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.FleetPlans
 {
@@ -29,13 +32,35 @@ namespace TerraMap.Core.Clients.FleetPlans
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IFleetPlanService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IFleetPlanService fleetPlanService =
-                serviceScope.ServiceProvider.GetRequiredService<IFleetPlanService>();
+                IFleetPlanService fleetPlanService =
+                    serviceScope.ServiceProvider.GetRequiredService<IFleetPlanService>();
 
-            return await returningFunction(fleetPlanService);
+                return await returningFunction(fleetPlanService);
+            }
+            catch (FleetPlanValidationException fleetPlanValidationException)
+            {
+                throw CreateFleetPlanClientValidationException(
+                    fleetPlanValidationException.InnerException as Xeption);
+            }
+            catch (FleetPlanDependencyValidationException fleetPlanDependencyValidationException)
+            {
+                throw CreateFleetPlanClientValidationException(
+                    fleetPlanDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static FleetPlanClientValidationException CreateFleetPlanClientValidationException(
+            Xeption innerException)
+        {
+            return new FleetPlanClientValidationException(
+                message: "Fleet plan client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
