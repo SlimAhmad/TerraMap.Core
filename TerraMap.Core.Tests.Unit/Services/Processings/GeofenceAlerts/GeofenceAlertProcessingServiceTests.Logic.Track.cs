@@ -208,5 +208,62 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.GeofenceAlerts
             VerifyTryModify(expectedGeofencePresence, outdatedGeofencePresence, Times.Once());
             VerifyTryModify(expectedGeofencePresence, previousGeofencePresence, Times.Once());
         }
+
+        [Theory]
+        [InlineData(false, 0, true)]
+        [InlineData(false, 1, false)]
+        [InlineData(true, 5, true)]
+        [InlineData(true, 6, false)]
+        public async Task ShouldTrackVehicleAtCircleGeofenceAsync(
+            bool isPreviouslyInside,
+            double distanceOutsideInMeters,
+            bool isExpectedInside)
+        {
+            // given
+            VehicleLocation inputVehicleLocation = CreateRandomVehicleLocation();
+
+            var geofence = new Geofence
+            {
+                Id = GetRandomString(),
+                Center = CreateRandomVehicleLocation().Location.Coordinate,
+                RadiusInMeters = GetRandomNumber()
+            };
+
+            GeofenceAlertRequest inputGeofenceAlertRequest =
+                CreateGeofenceAlertRequest(inputVehicleLocation, geofence);
+
+            inputGeofenceAlertRequest.LeaveMarginInMeters = 5;
+
+            GeofencePresence previousGeofencePresence = CreatePreviousGeofencePresence(
+                inputVehicleLocation,
+                isPreviouslyInside ? [geofence.Id] : []);
+
+            GeofencePresence expectedGeofencePresence = CreateGeofencePresence(
+                inputVehicleLocation,
+                isExpectedInside ? [geofence.Id] : []);
+
+            SetupGeofencePresence(inputVehicleLocation.VehicleId, previousGeofencePresence);
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetDistanceInMetersAsync(geofence.Center, inputVehicleLocation.Location.Coordinate))
+                    .ReturnsAsync(geofence.RadiusInMeters + distanceOutsideInMeters);
+
+            // when
+            List<GeofenceAlert> actualGeofenceAlerts =
+                await this.geofenceAlertProcessingService.TrackVehicleLocationsAsync(
+                    inputGeofenceAlertRequest,
+                    TestContext.Current.CancellationToken);
+
+            // then
+            actualGeofenceAlerts.Should().HaveCount(isPreviouslyInside == isExpectedInside ? 0 : 1);
+            VerifyRetrieve(inputVehicleLocation.VehicleId, Times.Once());
+
+            this.geometryBrokerMock.Verify(broker =>
+                broker.GetDistanceInMetersAsync(geofence.Center, inputVehicleLocation.Location.Coordinate),
+                    Times.Once);
+
+            VerifyTryModify(expectedGeofencePresence, previousGeofencePresence, Times.Once());
+            VerifyNoOtherCalls();
+        }
     }
 }
