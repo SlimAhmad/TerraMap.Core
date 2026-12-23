@@ -5,6 +5,7 @@
 
 using System;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
@@ -42,6 +43,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for matching recorded traces to roads.
         /// </summary>
         IMatchedRouteClient MatchedRouteClient { get; }
+
+        /// <summary>
+        /// Gets the client for the location of a device or vehicle.
+        /// </summary>
+        ILocationClient LocationClient { get; }
 
         /// <summary>
         /// Gets the client for map tiles.
