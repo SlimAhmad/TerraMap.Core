@@ -61,5 +61,48 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(DependencyExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveRouteIfDependencyErrorOccursAndLogItAsync(
+            Xeption dependencyException)
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+
+            var expectedNavigationOrchestrationDependencyException =
+                new NavigationOrchestrationDependencyException(
+                    message: "Navigation orchestration dependency error occurred, contact support.",
+                    innerException: dependencyException.InnerException as Xeption);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyException);
+
+            // when
+            ValueTask<Route> retrieveNavigationRouteTask =
+                this.navigationOrchestrationService.RetrieveNavigationRouteAsync(
+                    someNavigationRequest,
+                    TestContext.Current.CancellationToken);
+
+            NavigationOrchestrationDependencyException actualNavigationOrchestrationDependencyException =
+                await Assert.ThrowsAsync<NavigationOrchestrationDependencyException>(
+                    retrieveNavigationRouteTask.AsTask);
+
+            // then
+            actualNavigationOrchestrationDependencyException.Should().BeEquivalentTo(
+                expectedNavigationOrchestrationDependencyException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedNavigationOrchestrationDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
