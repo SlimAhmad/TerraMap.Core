@@ -24,7 +24,19 @@ namespace TerraMap.Core.Clients.MatchedRoutes
             MatchedRouteRequest matchedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(matchedRouteService =>
+                matchedRouteService.RetrieveMatchedRoutesAsync(matchedRouteRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IMatchedRouteService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IMatchedRouteService matchedRouteService =
+                serviceScope.ServiceProvider.GetRequiredService<IMatchedRouteService>();
+
+            return await returningFunction(matchedRouteService);
         }
     }
 }
