@@ -25,14 +25,16 @@ namespace TerraMap.Core.Clients.NavigationSessions
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(navigationCoordinationService =>
+                navigationCoordinationService.RetrieveNavigationRouteAsync(navigationRequest, cancellationToken));
         }
 
         public ValueTask<NavigationSession> StartNavigationSessionAsync(
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(navigationCoordinationService =>
+                navigationCoordinationService.StartNavigationSessionAsync(navigationRequest, cancellationToken));
         }
 
         public ValueTask<NavigationSession> StartNavigationSessionToPlaceAsync(
@@ -40,21 +42,35 @@ namespace TerraMap.Core.Clients.NavigationSessions
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(navigationCoordinationService =>
+                navigationCoordinationService.StartNavigationSessionToPlaceAsync(placeRequest, navigationRequest, cancellationToken));
         }
 
         public ValueTask<NavigationProgress> RetrieveNavigationProgressAsync(
             Guid navigationSessionId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(navigationCoordinationService =>
+                navigationCoordinationService.RetrieveNavigationProgressAsync(navigationSessionId, cancellationToken));
         }
 
         public ValueTask<NavigationSession> StopNavigationSessionAsync(
             Guid navigationSessionId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(navigationCoordinationService =>
+                navigationCoordinationService.StopNavigationSessionAsync(navigationSessionId, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<INavigationCoordinationService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            INavigationCoordinationService navigationCoordinationService =
+                serviceScope.ServiceProvider.GetRequiredService<INavigationCoordinationService>();
+
+            return await returningFunction(navigationCoordinationService);
         }
     }
 }
