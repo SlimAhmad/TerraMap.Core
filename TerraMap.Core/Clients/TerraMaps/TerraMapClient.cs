@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using TerraMap.Core.Brokers.Addresses;
 using TerraMap.Core.Brokers.Capabilities;
 using TerraMap.Core.Brokers.DateTimes;
+using TerraMap.Core.Brokers.GeofencePresences;
 using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Locations;
 using TerraMap.Core.Brokers.Loggings;
@@ -26,6 +27,7 @@ using TerraMap.Core.Brokers.Tiles;
 using TerraMap.Core.Brokers.TileStorages;
 using TerraMap.Core.Brokers.VehicleLocations;
 using TerraMap.Core.Clients.Capabilities;
+using TerraMap.Core.Clients.GeofenceAlerts;
 using TerraMap.Core.Clients.Geofences;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
@@ -41,6 +43,7 @@ using TerraMap.Core.Models.Configurations;
 using TerraMap.Core.Services.Coordinations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Capabilities;
+using TerraMap.Core.Services.Foundations.GeofencePresences;
 using TerraMap.Core.Services.Foundations.Locations;
 using TerraMap.Core.Services.Foundations.MatchedRoutes;
 using TerraMap.Core.Services.Foundations.NavigationSessions;
@@ -57,6 +60,7 @@ using TerraMap.Core.Services.Orchestrations.NavigationSessions;
 using TerraMap.Core.Services.Orchestrations.OfflineRegions;
 using TerraMap.Core.Services.Orchestrations.Places;
 using TerraMap.Core.Services.Orchestrations.Tiles;
+using TerraMap.Core.Services.Processings.GeofenceAlerts;
 using TerraMap.Core.Services.Processings.Geofences;
 using TerraMap.Core.Services.Processings.Locations;
 using TerraMap.Core.Services.Processings.NavigationSessions;
@@ -95,6 +99,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             LocationClient = this.serviceProvider.GetRequiredService<ILocationClient>();
             VehicleLocationClient = this.serviceProvider.GetRequiredService<IVehicleLocationClient>();
             GeofenceClient = this.serviceProvider.GetRequiredService<IGeofenceClient>();
+            GeofenceAlertClient = this.serviceProvider.GetRequiredService<IGeofenceAlertClient>();
             OfflineRegionClient = this.serviceProvider.GetRequiredService<IOfflineRegionClient>();
             NavigationClient = this.serviceProvider.GetRequiredService<INavigationClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
@@ -126,6 +131,9 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         /// <inheritdoc />
         public IGeofenceClient GeofenceClient { get; }
+
+        /// <inheritdoc />
+        public IGeofenceAlertClient GeofenceAlertClient { get; }
 
         /// <inheritdoc />
         public IOfflineRegionClient OfflineRegionClient { get; }
@@ -227,6 +235,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddTransient<IAddressBroker, AddressBroker>();
             services.AddTransient<ICapabilityBroker, CapabilityBroker>();
             services.AddTransient<IDateTimeBroker, DateTimeBroker>();
+            services.AddSingleton<IGeofencePresenceBroker, GeofencePresenceBroker>();
             services.AddTransient<IGeometryBroker, GeometryBroker>();
             services.AddTransient<ILocationBroker, LocationBroker>();
             services.AddTransient<ILoggingBroker, LoggingBroker>();
@@ -275,6 +284,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddTransient<IAddressService, AddressService>();
             services.AddTransient<ICapabilityService, CapabilityService>();
+            services.AddTransient<IGeofencePresenceService, GeofencePresenceService>();
             services.AddTransient<ILocationService, LocationService>();
             services.AddTransient<IMatchedRouteService, MatchedRouteService>();
             services.AddTransient<INavigationSessionService, NavigationSessionService>();
@@ -299,6 +309,7 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         private static void RegisterProcessingServices(IServiceCollection services)
         {
+            services.AddTransient<IGeofenceAlertProcessingService, GeofenceAlertProcessingService>();
             services.AddTransient<IGeofenceProcessingService, GeofenceProcessingService>();
             services.AddTransient<ILocationProcessingService, LocationProcessingService>();
             services.AddTransient<INavigationSessionProcessingService, NavigationSessionProcessingService>();
@@ -311,6 +322,7 @@ namespace TerraMap.Core.Clients.TerraMaps
         private static void RegisterClients(IServiceCollection services)
         {
             services.AddSingleton<ICapabilityClient, CapabilityClient>();
+            services.AddSingleton<IGeofenceAlertClient, GeofenceAlertClient>();
             services.AddSingleton<IGeofenceClient, GeofenceClient>();
             services.AddSingleton<ILocationClient, LocationClient>();
             services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
