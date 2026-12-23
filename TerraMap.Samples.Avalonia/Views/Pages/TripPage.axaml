@@ -143,6 +143,17 @@
                 Grid.Row="2"
                 Grid.ColumnSpan="2"
                 Content="Simulate the drive" />
+            <Button
+                x:Name="FollowAgain"
+                Grid.Row="2"
+                Grid.ColumnSpan="2"
+                MinWidth="110"
+                MinHeight="44"
+                HorizontalAlignment="Right"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Content="Re-center"
+                IsVisible="False" />
             <TextBlock
                 Grid.Row="3"
                 VerticalAlignment="Center"

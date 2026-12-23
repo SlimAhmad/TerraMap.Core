@@ -158,8 +158,13 @@ namespace TerraMap.Avalonia.Views.Components
         /// <inheritdoc />
         protected override void OnMoved(OverlayMovedEventArgs eventArgs)
         {
+            SetCurrentValue(CoordinateProperty, eventArgs.Coordinate);
             base.OnMoved(eventArgs);
-            MoveTo(eventArgs.Coordinate, eventArgs.IsFinished);
+
+            if (eventArgs.IsFinished)
+            {
+                Chosen?.Invoke(this, new PlaceChosenEventArgs(eventArgs.Coordinate));
+            }
         }
 
         /// <inheritdoc />
@@ -208,16 +213,7 @@ namespace TerraMap.Avalonia.Views.Components
         {
             if (IsMovedByTap)
             {
-                MoveTo(coordinate, isChosen: true);
-            }
-        }
-
-        private void MoveTo(Coordinate coordinate, bool isChosen)
-        {
-            SetCurrentValue(CoordinateProperty, coordinate);
-
-            if (isChosen)
-            {
+                SetCurrentValue(CoordinateProperty, coordinate);
                 Chosen?.Invoke(this, new PlaceChosenEventArgs(coordinate));
             }
         }

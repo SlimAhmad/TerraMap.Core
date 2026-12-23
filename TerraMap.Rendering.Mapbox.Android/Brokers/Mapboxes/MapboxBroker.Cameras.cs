@@ -6,6 +6,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Android.Views.Animations;
 using Com.Mapbox.Common;
 using Com.Mapbox.Geojson;
 using Com.Mapbox.Maps;
@@ -27,9 +28,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         {
             CameraOptions cameraOptions = CreateCameraOptions(mapCamera);
 
-            MapAnimationOptions animationOptions = new MapAnimationOptions.Builder()
-                .Duration((long)cameraTransition.Duration.TotalMilliseconds)
-                    .Build();
+            MapAnimationOptions animationOptions = CreateAnimationOptions(cameraTransition);
 
             await RunAsync(map =>
             {
@@ -38,6 +37,7 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 switch (cameraTransition.Type)
                 {
                     case CameraTransitionType.Ease:
+                    case CameraTransitionType.Linear:
                         this.cameraAnimation = CameraAnimationsUtils.EaseTo(map, cameraOptions, animationOptions);
                         break;
 
@@ -88,6 +88,16 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
                 left: mapPadding.Left * this.density,
                 bottom: mapPadding.Bottom * this.density,
                 right: mapPadding.Right * this.density);
+        }
+
+        private static MapAnimationOptions CreateAnimationOptions(CameraTransition cameraTransition)
+        {
+            MapAnimationOptions.Builder builder = new MapAnimationOptions.Builder()
+                .Duration((long)cameraTransition.Duration.TotalMilliseconds);
+
+            return cameraTransition.Type is CameraTransitionType.Linear
+                ? builder.Interpolator(new LinearInterpolator()).Build()
+                : builder.Build();
         }
 
         private static CameraOptions CreateCameraOptions(MapCamera mapCamera, EdgeInsets edgeInsets = null)
