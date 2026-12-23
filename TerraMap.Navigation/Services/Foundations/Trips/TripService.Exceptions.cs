@@ -3,6 +3,9 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
+
+using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Navigation.Models.Services.Foundations.Trips.Exceptions;
 using Xeptions;
@@ -13,11 +16,27 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
     {
         private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
+            CancellationToken cancellationToken)
         {
             try
             {
                 return await returningFunction();
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutTripException =
+                    new TimeoutTripException(
+                        message: "Failed trip timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutTripException);
             }
             catch (NullTripException nullTripException)
             {
@@ -44,6 +63,19 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
             await this.loggingBroker.LogErrorAsync(tripValidationException);
 
             return tripValidationException;
+        }
+
+        private async ValueTask<TripDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tripDependencyException =
+                new TripDependencyException(
+                    message: "Trip dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripDependencyException);
+
+            return tripDependencyException;
         }
     }
 }

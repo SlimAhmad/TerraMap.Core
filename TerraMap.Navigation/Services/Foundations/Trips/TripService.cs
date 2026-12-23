@@ -33,6 +33,6 @@ namespace TerraMap.Navigation.Services.Foundations.Trips
 
 
             return await this.tripStorageBroker.InsertTripAsync(trip, cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
