@@ -102,5 +102,56 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.Locations
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync()
+        {
+            // given
+            LocationRequest someLocationRequest = CreateRandomLocationRequest();
+            var operationCanceledException = new OperationCanceledException();
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutLocationProcessingException =
+                new TimeoutLocationProcessingException(
+                    message: "Failed location processing timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedLocationProcessingDependencyException =
+                new LocationProcessingDependencyException(
+                    message: "Location processing dependency error occurred, contact support.",
+                    innerException: timeoutLocationProcessingException);
+
+            this.locationServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationProcessingService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationProcessingDependencyException actualLocationProcessingDependencyException =
+                await Assert.ThrowsAsync<LocationProcessingDependencyException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationProcessingDependencyException.Should().BeEquivalentTo(
+                expectedLocationProcessingDependencyException);
+
+            this.locationServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(It.IsAny<LocationRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationProcessingDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
