@@ -54,7 +54,7 @@ namespace TerraMap.Avalonia.Views.Bases
         /// Gets or sets how the app wraps the view of a renderer for Avalonia, or null if the
         /// platform can't show one. Set it once, when the app starts.
         /// </summary>
-        public static Func<object, IPlatformHandle> HandleFactory { get; set; }
+        public static Func<NativeMapBase, IPlatformHandle, IPlatformHandle> HandleFactory { get; set; }
 
         /// <summary>
         /// Gets or sets the renderer that draws the map. Set it before the control is on the screen,
@@ -86,6 +86,13 @@ namespace TerraMap.Avalonia.Views.Bases
         }
 
         /// <inheritdoc />
+        /// <summary>
+        /// Tells whether another control lies over the map at a point of the map, and takes the
+        /// touches there.
+        /// </summary>
+        public bool IsCoveredAt(Point point) =>
+            false;
+
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
@@ -101,7 +108,7 @@ namespace TerraMap.Avalonia.Views.Bases
         {
             if (HandleFactory is not null && Renderer is not null)
             {
-                return HandleFactory(Renderer.NativeView);
+                return HandleFactory(this, parent);
             }
 
             return base.CreateNativeControlCore(parent);
