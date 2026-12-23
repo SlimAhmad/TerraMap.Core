@@ -95,6 +95,16 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
                 throw await CreateAndLogDependencyExceptionAsync(
                     failedMapboxPlaceDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedMapboxPlaceServiceException =
+                    new FailedMapboxPlaceServiceException(
+                        message: "Failed Mapbox place service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedMapboxPlaceServiceException);
+            }
         }
 
         private async ValueTask<MapboxPlaceValidationException> CreateAndLogValidationExceptionAsync(
@@ -147,6 +157,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaces
             await this.loggingBroker.LogErrorAsync(mapboxPlaceDependencyException);
 
             return mapboxPlaceDependencyException;
+        }
+
+        private async ValueTask<MapboxPlaceServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxPlaceServiceException =
+                new MapboxPlaceServiceException(
+                    message: "Mapbox place service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxPlaceServiceException);
+
+            return mapboxPlaceServiceException;
         }
     }
 }
