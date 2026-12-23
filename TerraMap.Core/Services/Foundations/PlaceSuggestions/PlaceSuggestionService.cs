@@ -24,11 +24,15 @@ namespace TerraMap.Core.Services.Foundations.PlaceSuggestions
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+        public async ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
             PlaceSuggestionRequest placeSuggestionRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new System.NotImplementedException();
+            await this.placeSuggestionBroker.GetPlaceSuggestionCapabilitiesAsync(cancellationToken);
+
+            return await this.placeSuggestionBroker.GetPlaceSuggestionsAsync(
+                placeSuggestionRequest,
+                cancellationToken);
         }
 
         public ValueTask<Place> RetrievePlaceAsync(
