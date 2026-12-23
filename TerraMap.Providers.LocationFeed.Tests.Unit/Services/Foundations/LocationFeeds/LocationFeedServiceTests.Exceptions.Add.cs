@@ -68,5 +68,25 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Locati
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnAddAsync()
+        {
+            // given
+            Location someLocation = CreateLocation(DateTimeOffset.UtcNow);
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<Location> addLocationTask =
+                this.locationFeedService.AddLocationAsync(
+                    someLocation,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                addLocationTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
