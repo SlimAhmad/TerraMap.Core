@@ -90,7 +90,7 @@ dotnet workload install maui-android
 dotnet build TerraMap.Samples.Maui --target:Run
 ```
 
-Its **Navigation** tab guides you with your phone's GPS and voice: search for a place or tap the map, and press Start. Switch on **Simulate the drive** to try it without moving. A trip that starts at another place than your location is always simulated. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out. With a [Mapbox token](#show-a-mapbox-map-on-android), they come from Mapbox instead. That part hasn't run on a device yet.
+Its **Navigation** tab guides you with your phone's GPS and voice: search for a place or tap the map, and press Start. Switch on **Simulate the drive** to try it without moving. A trip that starts at another place than your location is always simulated. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out. With a [Mapbox token](#show-a-mapbox-map-on-android), they come from Mapbox instead.
 
 The sample runs on an Android emulator, but hasn't been tried on a phone yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
 
@@ -205,7 +205,7 @@ terraMapConfiguration.NavigationProvider = mapboxAndroidProviders.NavigationProv
 - When road matching fails, Mapbox's SDK doesn't say whether the trace matches no roads or the connection failed. TerraMap reports both as a dependency error.
 - Travel-time tables and the best order of stops aren't available, because Mapbox's phone SDKs don't have them.
 - Mapbox's terms forbid storing the results, and its logo and credit must stay visible. Apps that are used in vehicles need an additional licence.
-- The package builds into an app, but hasn't run on a device yet.
+- Suggestions, routes and simulated trips ran on an Android emulator. Address search, road matching, real GPS and phones haven't been tried yet.
 
 ## Use the Mapbox SDKs on Android
 
@@ -219,7 +219,7 @@ SetContentView(new MapView(this));
 - The package contains no Mapbox files. Your build downloads the SDKs from Mapbox, so it needs Java 17 or later and an internet connection. It doesn't need a download token.
 - The app needs a public Mapbox token (`pk.`) at run time.
 - Left out: Navigation's `internal` packages, and Mapbox's older HTTP clients, such as Matrix. On phones, Mapbox's terms require its mobile SDKs.
-- The Maps SDK runs on an Android emulator. Navigation and Search only build so far, and nothing has been tried on a phone yet.
+- The Maps, Navigation and Search SDKs run on an Android emulator. Nothing has been tried on a phone yet.
 
 To move to a newer release, change the three versions in `TerraMap.Bindings.Mapbox.Android.targets`. The build fails if they don't belong together.
 
