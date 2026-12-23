@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.FleetPlans;
@@ -23,11 +22,17 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<FleetPlan> RetrieveFleetPlanAsync(
+        public async ValueTask<FleetPlan> RetrieveFleetPlanAsync(
             FleetPlanRequest fleetPlanRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            FleetPlanCapabilities fleetPlanCapabilities =
+                await this.fleetPlanBroker.GetFleetPlanCapabilitiesAsync(cancellationToken);
+
+            FleetPlan fleetPlan =
+                await this.fleetPlanBroker.GetFleetPlanAsync(fleetPlanRequest, cancellationToken);
+
+            return fleetPlan;
         }
     }
 }
