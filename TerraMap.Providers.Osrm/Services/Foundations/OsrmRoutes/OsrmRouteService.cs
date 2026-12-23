@@ -24,10 +24,13 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Route>> RetrieveRoutesAsync(
+        public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateRouteRequestOnRetrieve(routeRequest);
+
             string coordinates = MapToOsrmCoordinates(routeRequest.Waypoints);
 
             OsrmRouteResponse osrmRouteResponse =
@@ -38,6 +41,6 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
                     cancellationToken);
 
             return MapToRoutes(osrmRouteResponse);
-        }
+        });
     }
 }
