@@ -23,10 +23,13 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<VehicleLocationUpdate> RetrieveVehicleLocationsAsync(
+        public ValueTask<VehicleLocationUpdate> RetrieveVehicleLocationsAsync(
             VehicleLocationRequest vehicleLocationRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateVehicleLocationRequestIsNotNull(vehicleLocationRequest);
+
             LocationCapabilities locationCapabilities =
                 await this.vehicleLocationBroker.GetVehicleLocationCapabilitiesAsync(cancellationToken);
 
@@ -34,6 +37,6 @@ namespace TerraMap.Core.Services.Foundations.VehicleLocations
                 await this.vehicleLocationBroker.GetVehicleLocationsAsync(vehicleLocationRequest, cancellationToken);
 
             return vehicleLocationUpdate;
-        }
+        }, cancellationToken);
     }
 }
