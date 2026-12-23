@@ -12,7 +12,10 @@ using TerraMap.Abstractions.OptimizedRoutes;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Providers.Exceptions;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmOptimizedRoutes.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmOptimizedRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Osrm
 {
@@ -75,9 +78,33 @@ namespace TerraMap.Providers.Osrm
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.osrmOptimizedRouteService.RetrieveOptimizedRouteAsync(
+            try
+            {
+                return await this.osrmOptimizedRouteService.RetrieveOptimizedRouteAsync(
                     optimizedRouteRequest,
                     cancellationToken);
+            }
+            catch (OsrmOptimizedRouteValidationException osrmOptimizedRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmOptimizedRouteValidationException.InnerException as Xeption);
+            }
+            catch (OsrmOptimizedRouteDependencyValidationException
+                osrmOptimizedRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmOptimizedRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (OsrmOptimizedRouteDependencyException osrmOptimizedRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    osrmOptimizedRouteDependencyException.InnerException as Xeption);
+            }
+            catch (OsrmOptimizedRouteServiceException osrmOptimizedRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    osrmOptimizedRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -94,6 +121,33 @@ namespace TerraMap.Providers.Osrm
                 MaximumStopCount = osrmConfiguration.MaximumTripStopCount,
                 Attribution = osrmConfiguration.Attribution
             };
+        }
+
+        private static OsrmOptimizedRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new OsrmOptimizedRouteProviderValidationException(
+                message: "OSRM optimized route provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmOptimizedRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new OsrmOptimizedRouteProviderDependencyException(
+                message: "OSRM optimized route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmOptimizedRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new OsrmOptimizedRouteProviderServiceException(
+                message: "OSRM optimized route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
