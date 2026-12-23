@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.Routes;
+using TerraMap.Abstractions.VoiceInstructions;
+using TerraMap.Navigation.Models.Brokers.Geometries;
 using TerraMap.Navigation.Models.Services.Foundations.Trips;
 
 namespace TerraMap.Navigation.Services.Processings.Trips
@@ -18,6 +20,8 @@ namespace TerraMap.Navigation.Services.Processings.Trips
     {
         // Locations jump around a little, so a traveller may seem to go back. The search ahead is
         // short at first, so that a road that is driven twice doesn't skip a part of the trip.
+        private const double BacktrackDistanceInMeters = 50;
+        private const double LookAheadDistanceInMeters = 1000;
         private const double StepToleranceInMeters = 1;
 
         private async ValueTask ResetProgressAsync(Trip trip, NavigationStatus navigationStatus)
@@ -102,6 +106,73 @@ namespace TerraMap.Navigation.Services.Processings.Trips
                 .Aggregate(
                     seed: trip.CurrentStep.Duration * currentFraction,
                     (duration, step) => duration + step.Duration);
+        }
+
+        private async ValueTask<RoutePosition> GetRoutePositionAsync(
+            Trip trip,
+            Coordinate coordinate,
+            double allowedDistanceInMeters)
+        {
+            double minimumDistanceInMeters =
+                Math.Max(0, trip.TravelledDistanceInMeters - BacktrackDistanceInMeters);
+
+            RoutePosition routePosition = await this.geometryBroker.GetRoutePositionAsync(
+                trip.Route.Path,
+                coordinate,
+                minimumDistanceInMeters,
+                maximumDistanceInMeters: trip.TravelledDistanceInMeters + LookAheadDistanceInMeters);
+
+            return routePosition?.DistanceFromRouteInMeters <= allowedDistanceInMeters
+                ? routePosition
+                : await this.geometryBroker.GetRoutePositionAsync(
+                    trip.Route.Path,
+                    coordinate,
+                    minimumDistanceInMeters,
+                    maximumDistanceInMeters: double.MaxValue);
+        }
+
+        private static void MarkOffRoute(Trip trip)
+        {
+            trip.OffRouteLocationCount++;
+            trip.RouteCoordinate = null;
+
+            if (trip.OffRouteLocationCount >= trip.Settings.OffRouteLocationCount)
+            {
+                trip.Status = NavigationStatus.OffRoute;
+            }
+        }
+
+        // Each instruction is spoken once for each distance. When the traveller is already closer
+        // than several of them, only the closest one is spoken.
+        private static void AnnounceNextStep(Trip trip, int nextStepIndex)
+        {
+            double announcedDistanceInMeters =
+                trip.Settings.InstructionDistancesInMeters
+                    .Where(distance => distance >= trip.DistanceToNextStepInMeters)
+                        .DefaultIfEmpty(0)
+                            .Min();
+
+            bool isAnnounced = trip.AnnouncedStepIndex == nextStepIndex
+                && trip.AnnouncedDistanceInMeters <= announcedDistanceInMeters;
+
+            if (trip.NextStep is null || announcedDistanceInMeters is 0 || isAnnounced)
+            {
+                return;
+            }
+
+            bool isClose =
+                announcedDistanceInMeters <= trip.Settings.InstructionDistancesInMeters.Min();
+
+            trip.AnnouncedStepIndex = nextStepIndex;
+            trip.AnnouncedDistanceInMeters = announcedDistanceInMeters;
+
+            trip.VoiceInstruction = new VoiceInstruction
+            {
+                Text = trip.NextStep.Instruction
+                    ?? DescribeStep(trip.NextStep, isClose ? 0 : trip.DistanceToNextStepInMeters),
+
+                Language = trip.NextStep.Instruction is null ? "en" : trip.Request.Language
+            };
         }
     }
 }

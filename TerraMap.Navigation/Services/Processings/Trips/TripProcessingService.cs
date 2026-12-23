@@ -53,5 +53,52 @@ namespace TerraMap.Navigation.Services.Processings.Trips
 
             return await this.tripService.AddTripAsync(trip, cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<Trip> AdvanceTripAsync(
+            Guid tripId,
+            Location location,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Trip trip = await this.tripService.RetrieveTripByIdAsync(tripId, cancellationToken);
+
+            double allowedDistanceInMeters =
+                Math.Max(trip.Settings.MaximumRouteDistanceInMeters, location.AccuracyInMeters ?? 0);
+
+            RoutePosition routePosition =
+                await GetRoutePositionAsync(trip, location.Coordinate, allowedDistanceInMeters);
+
+            trip.Location = location;
+            trip.VoiceInstruction = null;
+
+            if (routePosition?.DistanceFromRouteInMeters <= allowedDistanceInMeters)
+            {
+                await FollowRouteAsync(trip, routePosition);
+            }
+            else
+            {
+                MarkOffRoute(trip);
+            }
+
+            return await this.tripService.ModifyTripAsync(trip, cancellationToken);
+        }, cancellationToken);
+
+        private async ValueTask FollowRouteAsync(Trip trip, RoutePosition routePosition)
+        {
+            (_, int nextStepIndex) = await MoveAlongRouteAsync(
+                trip,
+                routePosition.Coordinate,
+                routePosition.DistanceFromStartInMeters);
+
+            trip.OffRouteLocationCount = 0;
+
+            trip.Status = trip.RemainingDistanceInMeters <= trip.Settings.ArrivalDistanceInMeters
+                ? NavigationStatus.Arrived
+                : NavigationStatus.OnRoute;
+
+            AnnounceNextStep(trip, nextStepIndex);
+        }
     }
 }
