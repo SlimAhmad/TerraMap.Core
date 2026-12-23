@@ -205,7 +205,7 @@ namespace TerraMap.Rendering.Raster.Geometries
             };
         }
 
-        private static ScreenPoint GetAnchor(MapState mapState)
+        internal static ScreenPoint GetAnchor(MapState mapState)
         {
             MapPadding padding = mapState.Padding ?? new MapPadding();
 

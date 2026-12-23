@@ -69,6 +69,53 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
         }
 
         [Fact]
+        public async Task ShouldTurnTilesAgainstBearingAsync()
+        {
+            // given
+            using SKCanvas inputCanvas = CreateCanvas();
+            using SKImage image = CreateImage();
+            Scene inputScene = CreateRasterScene();
+            inputScene.State.Camera = new MapCamera { Bearing = 30 };
+            VisibleTile visibleTile = CreateVisibleTile(zoom: 4, x: 5, y: 6);
+            TileImageKey tileImageKey = CreateKey(inputScene, visibleTile);
+            SetupVisibleTiles(inputScene, visibleTile);
+            SetupTileImages();
+            SetupTileImage(CreateTileImage(tileImageKey, TileImageStatus.Loaded, image));
+            var calls = new List<string>();
+
+            this.geometryBrokerMock.Setup(broker =>
+                broker.GetAnchorAsync(inputScene.State))
+                    .ReturnsAsync(new ScreenPoint(X: 40, Y: 50));
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.BeginTurningAsync(inputCanvas, new SKPoint(40, 50), -30))
+                    .Callback(() => calls.Add("begin"));
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.DrawImageAsync(
+                    inputCanvas,
+                    image,
+                    It.IsAny<SKRect>(),
+                    It.IsAny<SKRect>(),
+                    It.IsAny<double>()))
+                        .Callback(() => calls.Add("draw"));
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.EndTurningAsync(inputCanvas))
+                    .Callback(() => calls.Add("end"));
+
+            // when
+            await this.surfaceService.DrawSceneAsync(
+                inputCanvas,
+                inputScene,
+                TestContext.Current.CancellationToken);
+
+            // then
+            calls.Should().Equal("begin", "draw", "end");
+            VerifyDrawingBeginsAndEnds(inputCanvas);
+        }
+
+        [Fact]
         public async Task ShouldDrawPolygonAsync()
         {
             // given

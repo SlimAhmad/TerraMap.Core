@@ -17,6 +17,7 @@ namespace TerraMap.Rendering.Raster.Brokers.Geometries
     {
         ValueTask<ScreenPoint[]> GetScreenPointsAsync(MapState mapState, IReadOnlyList<Coordinate> coordinates);
         ValueTask<Coordinate> GetCoordinateAsync(MapState mapState, ScreenPoint screenPoint);
+        ValueTask<ScreenPoint> GetAnchorAsync(MapState mapState);
         ValueTask<ScreenPoint[]> GetWorldOffsetsAsync(MapState mapState);
         ValueTask<List<VisibleTile>> GetVisibleTilesAsync(MapState mapState, TileCapabilities tileCapabilities);
         ValueTask<Coordinate> GetPannedCenterAsync(MapState mapState, double deltaX, double deltaY);
