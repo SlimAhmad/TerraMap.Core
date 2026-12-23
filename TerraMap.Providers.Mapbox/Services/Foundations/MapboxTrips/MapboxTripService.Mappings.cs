@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Linq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Locations;
 using TerraMap.Abstractions.NavigationSessions;
@@ -65,7 +66,7 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
                     : MapToCoordinate(mapboxTripProgress.EnhancedLocation),
 
                 CurrentStep = route.Legs[mapboxTripProgress.LegIndex].Steps[mapboxTripProgress.StepIndex],
-                NextStep = route.Legs[mapboxTripProgress.LegIndex].Steps[mapboxTripProgress.StepIndex + 1],
+                NextStep = FindNextStep(route, mapboxTripProgress),
                 DistanceToNextStepInMeters = mapboxTripProgress.StepDistanceRemaining,
                 RemainingDistanceInMeters = mapboxTripProgress.DistanceRemaining,
                 RemainingDuration = TimeSpan.FromSeconds(mapboxTripProgress.DurationRemaining)
@@ -84,6 +85,14 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips
                 { IsRerouted: true } => NavigationStatus.Rerouted,
                 _ => NavigationStatus.OnRoute
             };
+        }
+
+        private static RouteStep FindNextStep(Route route, MapboxTripProgress mapboxTripProgress)
+        {
+            return route.Legs[mapboxTripProgress.LegIndex].Steps
+                .Skip(mapboxTripProgress.StepIndex + 1)
+                    .Concat(route.Legs.Skip(mapboxTripProgress.LegIndex + 1).SelectMany(leg => leg.Steps))
+                        .FirstOrDefault();
         }
 
         private static Location MapToLocation(MapboxLocation mapboxLocation)
