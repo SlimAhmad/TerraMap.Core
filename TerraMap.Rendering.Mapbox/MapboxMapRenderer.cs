@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +27,7 @@ namespace TerraMap.Rendering.Mapbox
     /// You need a Mapbox account, and Mapbox bills it for the use of the map. Don't hide the Mapbox logo
     /// or the credits on the map.
     /// </remarks>
-    public abstract partial class MapboxMapRenderer : IOverlayMapRenderer
+    public abstract partial class MapboxMapRenderer : IOverlayMapRenderer, IStyledMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
@@ -41,6 +42,7 @@ namespace TerraMap.Rendering.Mapbox
                 CreateMapboxConfiguration(mapboxMapRendererConfiguration),
                 mapboxMapRendererConfiguration.LoggerFactory,
                 mapboxBroker);
+            MapStyles = mapboxMapRendererConfiguration.MapStyles ?? new List<MapStyle>();
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();
