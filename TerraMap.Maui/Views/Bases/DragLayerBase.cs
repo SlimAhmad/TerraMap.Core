@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using Microsoft.Maui.Graphics;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 using TerraMap.Abstractions.Maps;
@@ -40,6 +41,13 @@ namespace TerraMap.Maui.Views.Bases
         /// Occurs when the platform takes the pointer away.
         /// </summary>
         public event EventHandler Cancelled;
+
+        /// <summary>
+        /// Asks for no space, because the layer covers the control that it is in. The canvas would
+        /// ask for all the space that there is on Android, and make the control as tall as the map.
+        /// </summary>
+        protected override Size MeasureOverride(double widthConstraint, double heightConstraint) =>
+            DesiredSize = Size.Zero;
 
         /// <inheritdoc />
         protected override void OnTouch(SKTouchEventArgs eventArgs)

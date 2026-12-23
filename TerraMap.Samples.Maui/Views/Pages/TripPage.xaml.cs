@@ -12,6 +12,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Avalonia.Brokers.Places;
 using TerraMap.Samples.Avalonia.Models.Trips;
 using TerraMap.Samples.Avalonia.Services.Views.TripViews;
 using TerraMap.Samples.Maui.Brokers.Locations;
@@ -28,19 +29,25 @@ namespace TerraMap.Samples.Maui.Views.Pages
             MapBroker mapBroker,
             IMapViewService mapViewService,
             PhoneLocationBroker phoneLocationBroker,
-            NavigationBroker navigationBroker)
+            NavigationBroker navigationBroker,
+            PlaceBroker placeBroker)
         {
             InitializeComponent();
             IMapRenderer mapRenderer = mapBroker.CreateMapRenderer(Platform.CurrentActivity);
-            this.tripViewService = new TripViewService(mapRenderer, phoneLocationBroker, navigationBroker);
+
+            this.tripViewService =
+                new TripViewService(mapRenderer, phoneLocationBroker, navigationBroker, placeBroker);
+
             this.tripViewService.TripChanged += (_, trip) => ShowTrip(trip);
             ShowTrip(this.tripViewService.Trip);
+            SetUpSearch();
 
             mapRenderer.MapTapped += (_, eventArgs) =>
                 Dispatcher.Dispatch(() =>
-                    Run(() => this.tripViewService.ChooseDestinationAsync(eventArgs.Coordinate)));
+                    Run(() => ChoosePlaceOnMapAsync(eventArgs.Coordinate)));
 
             StartOrStop.Clicked += (_, _) => Run(StartOrStopAsync);
+            FollowAgain.Clicked += (_, _) => Run(this.tripViewService.FollowAgainAsync);
 
             Map.InitialCamera = new MapCamera
             {
@@ -63,6 +70,7 @@ namespace TerraMap.Samples.Maui.Views.Pages
             }
             else
             {
+                CloseSearch();
                 await this.tripViewService.DriveAsync(isSimulated: Simulate.IsToggled);
             }
         }
@@ -70,10 +78,18 @@ namespace TerraMap.Samples.Maui.Views.Pages
         private void ShowTrip(TripView trip)
         {
             Instruction.Text = trip.Title;
+            Heading.Text = trip.Title;
+            Heading.IsVisible = trip.IsRunning is false;
             Detail.Text = trip.Detail;
+            Banner.IsVisible = trip.IsRunning;
+            SearchCard.IsVisible = trip.IsRunning is false;
+            ShowPlaceNames(trip);
             StartOrStop.Text = trip.IsRunning ? "Stop" : "Start";
             StartOrStop.IsEnabled = trip.IsRunning || trip.IsStartPossible;
-            Simulate.IsEnabled = trip.IsRunning is false;
+            Simulate.IsVisible = trip.IsRunning is false && trip.IsSimulationRequired is false;
+            SimulateLabel.IsVisible = Simulate.IsVisible;
+            FollowAgain.IsVisible = trip.IsRunning;
+            FollowAgain.IsEnabled = trip.IsMapMoved;
             DeviceDisplay.Current.KeepScreenOn = trip.IsRunning;
         }
 

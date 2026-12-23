@@ -57,6 +57,8 @@ Map.Renderer = rasterMapRenderer;
 dotnet run --project TerraMap.Samples.Avalonia
 ```
 
+Press **Try navigation** to drive a simulated trip in Lagos: search for a place or click the map, and press Start. The trip starts at your location, or at another place that you search for. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out. [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) has the same page on a **Navigation** tab, and guides you with your phone's GPS and voice.
+
 Set `TERRAMAP_STYLE_URL` to start with a MapLibre style, or `TERRAMAP_TILE_URL` to use another tile server, for example `http://localhost:8080/data/tiles/{z}/{x}/{y}.png`.
 
 ### Vector tiles, bearing and pitch
@@ -88,7 +90,7 @@ dotnet workload install maui-android
 dotnet build TerraMap.Samples.Maui --target:Run
 ```
 
-Its **Navigation** tab guides you with your phone's GPS and voice: tap the map to choose where to go, and press Start. Switch on **Simulate the drive** to try it without moving. The routes come from the public OSRM demo server, which is only for trying things out.
+Its **Navigation** tab guides you with your phone's GPS and voice: search for a place or tap the map, and press Start. Switch on **Simulate the drive** to try it without moving. A trip that starts at another place than your location is always simulated. Routes come from the public OSRM demo server and places from OpenStreetMap's Nominatim server, which are only for trying things out.
 
 The sample runs on an Android emulator, but hasn't been tried on a phone yet. The control itself has no Android code, so it should also work on Windows, iOS and Mac Catalyst. None of them has been tried.
 
@@ -166,7 +168,8 @@ await renderer.InitializeAsync(mapState);
 ```
 
 - To show it in a `MapComponent`, reference `TerraMap.Maui.Android` or `TerraMap.Avalonia.Android`, call `UseTerraMapAndroid()` on the app builder, and set the renderer as usual. The component then calls `InitializeAsync` itself.
-- Android draws the map above Avalonia controls, so in Avalonia put buttons next to the map, not over it. MAUI controls can lie over it.
+- In Avalonia and MAUI, put your own controls over the map as usual, such as a floating button that comes after the `MapComponent` in a `Grid`. A touch goes to the control that is on top, and to the map elsewhere.
+- In Avalonia, the map lies under everything that Avalonia draws. Other Android views with a surface of their own, such as a video player, then also lie under Avalonia on that screen.
 - [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. The token becomes part of the app.
 - It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
@@ -387,8 +390,6 @@ This is Avalonia. .NET MAUI looks the same, except for the names of the colors:
 | The text of the popup | `Foreground` | `--terramap-popup-color` | `TextColor`, not for your own view |
 | The default pin | `Fill` | `--terramap-pin-color` | `PinColor` |
 
-With the Mapbox renderer in Avalonia on Android, popups and pins don't show, because Android draws the map above the controls of Avalonia. Use the raster renderer there, or .NET MAUI.
-
 The samples for Avalonia and .NET MAUI let you choose a pickup point. The Blazor sample has a popup that follows a car at http://localhost:5180/cars, and a pickup point at http://localhost:5180/pickup.
 
 ## Deliveries and trucks
@@ -432,6 +433,8 @@ dotnet run --project TerraMap.Samples.Logistics.AppHost
 ```
 
 Open http://localhost:5190 when the page has started. To use the roads of another place, set the environment variable `OsmFilePath` to an `.osm.pbf` file, and change the deliveries in `MonacoDeliveries.cs`.
+
+If the `osrm` container stops and says that Docker can't see the road data, the file is in a folder that isn't shared with Docker. Copy it to a folder that is, and set `OsmFilePath` to the copy.
 
 ## Build and test
 

@@ -15,6 +15,9 @@ namespace TerraMap.Rendering.Raster.Brokers.Scenes
     {
         ValueTask UpdateStateAsync(MapState mapState);
         ValueTask<MapState> SelectStateAsync();
+        ValueTask<List<MapStyle>> SelectAllStylesAsync();
+        ValueTask UpdateStyleAsync(SceneStyle sceneStyle);
+        ValueTask<SceneStyle> SelectStyleAsync();
         ValueTask UpsertSourceAsync(SceneSource sceneSource);
         ValueTask<Dictionary<string, SceneSource>> SelectAllSourcesAsync();
         ValueTask DeleteSourceByIdAsync(string mapSourceId);

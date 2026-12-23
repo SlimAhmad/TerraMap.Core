@@ -21,7 +21,6 @@ namespace TerraMap.Rendering.MapLibre.Brokers.MapLibres
 
         ValueTask<bool> SelectIsMapCreatedAsync();
         ValueTask InsertMapAsync(MapViewport mapViewport);
-        ValueTask UpdateStyleAsync();
         ValueTask UpdateLimitsAsync(CameraConstraints cameraConstraints, MapPadding mapPadding);
         ValueTask UpdateViewportAsync(MapViewport mapViewport);
         ValueTask<SceneImage> SelectFrameAsync(CancellationToken cancellationToken = default);

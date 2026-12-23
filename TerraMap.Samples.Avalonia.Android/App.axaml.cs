@@ -19,7 +19,7 @@ namespace TerraMap.Samples.Avalonia.Android
         {
             if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime)
             {
-                activityLifetime.MainViewFactory = () => new MapPage();
+                activityLifetime.MainViewFactory = () => new MainPage();
             }
 
             base.OnFrameworkInitializationCompleted();

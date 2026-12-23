@@ -25,7 +25,7 @@ namespace TerraMap.Blazor
     /// Draws vector tiles, raster tiles and features in the browser. The derived class chooses the
     /// JavaScript library that draws the map.
     /// </summary>
-    public abstract partial class WebMapRenderer : IWebMapRenderer
+    public abstract partial class WebMapRenderer : IWebMapRenderer, IStyledMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
@@ -37,6 +37,7 @@ namespace TerraMap.Blazor
         {
             ArgumentNullException.ThrowIfNull(jsRuntime);
             this.serviceProvider = ConfigureDependencies(webMapConfiguration, loggerFactory, jsRuntime);
+            MapStyles = webMapConfiguration.MapStyles ?? new List<MapStyle>();
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();

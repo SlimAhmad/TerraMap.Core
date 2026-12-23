@@ -12,7 +12,10 @@ using TerraMap.Abstractions.Layers;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Rendering.Skia;
+using TerraMap.Samples.Avalonia.Brokers.Locations;
 using TerraMap.Samples.Avalonia.Brokers.Maps;
+using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Avalonia.Brokers.Places;
 
 namespace TerraMap.Samples.Avalonia.Views.Pages
 {
@@ -43,9 +46,9 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             Topographic.IsCheckedChanged += (_, _) => ShowTiles();
             Tilt.IsCheckedChanged += (_, _) => Run(TiltAsync);
             MapLibre.IsCheckedChanged += (_, _) => Run(ShowRendererAsync);
-            PickupPin.Moved += (_, _) => PickupPopup.IsOpen = false;
             PickupPin.Chosen += (_, _) => AskToConfirm();
             Confirm.Click += (_, _) => ConfirmPickup();
+            Navigation.Click += (_, _) => ShowTripPage();
             Map.Ready += (_, _) => Run(AddMapAsync);
             Map.Failed += (_, eventArgs) => ShowFailure(eventArgs.Exception);
             Closed += (_, _) => Run(CloseAsync);
@@ -171,6 +174,35 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
         {
             Coordinate coordinate = PickupPin.Coordinate;
             Status.Text = $"{action}: {coordinate.Latitude:F5}, {coordinate.Longitude:F5}";
+        }
+
+        private void ShowTripPage()
+        {
+            ICanvasMapRenderer canvasMapRenderer = MapLibre.IsChecked is true
+                ? this.mapBroker.CreateMapLibreMapRenderer()
+                : this.mapBroker.CreateRasterMapRenderer();
+
+            bool isStyleShown = MapLibre.IsChecked is true && this.mapBroker.StyleUrl is not null;
+
+            var tripPage = new TripPage(
+                canvasMapRenderer,
+                mapViewService: this.mapBroker.CreateMapViewService(MapBroker.StreetSourceId),
+                mapSourceId: isStyleShown ? null : MapBroker.StreetSourceId,
+                locationBroker: new FixedLocationBroker(),
+                navigationBroker: new NavigationBroker(),
+                placeBroker: new PlaceBroker(),
+                isSimulationOnly: true);
+
+            var tripWindow = new Window
+            {
+                Title = "TerraMap navigation",
+                Width = 480,
+                Height = 760,
+                Content = tripPage
+            };
+
+            tripWindow.Closed += (_, _) => Run(tripPage.DisposeAsync);
+            tripWindow.Show(owner: this);
         }
 
         private async ValueTask CloseAsync()

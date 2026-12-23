@@ -24,7 +24,7 @@ namespace TerraMap.Rendering.MapLibre
     /// <summary>
     /// Draws vector tiles, raster tiles and features with MapLibre.
     /// </summary>
-    public partial class MapLibreMapRenderer : ICanvasMapRenderer
+    public partial class MapLibreMapRenderer : ICanvasMapRenderer, IStyledMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
@@ -40,6 +40,7 @@ namespace TerraMap.Rendering.MapLibre
         {
             ArgumentNullException.ThrowIfNull(mapLibreMapRendererConfiguration);
             this.serviceProvider = ConfigureDependencies(mapLibreMapRendererConfiguration);
+            MapStyles = mapLibreMapRendererConfiguration.MapStyles ?? new List<MapStyle>();
 
             this.mapOrchestrationService =
                 this.serviceProvider.GetRequiredService<IMapOrchestrationService>();

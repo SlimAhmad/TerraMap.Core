@@ -38,6 +38,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
             double bearingDelta,
             CancellationToken cancellationToken = default);
 
+        ValueTask<MapStyle> RetrieveStyleByTypeAsync(
+            MapStyleType mapStyleType,
+            CancellationToken cancellationToken = default);
+
+        ValueTask ModifyStyleAsync(SceneStyle sceneStyle, CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(SceneSource sceneSource, CancellationToken cancellationToken = default);
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);

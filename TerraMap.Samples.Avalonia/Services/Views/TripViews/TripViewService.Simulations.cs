@@ -18,6 +18,10 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         private const double MetersPerDegree = 111_320;
         private static readonly TimeSpan locationInterval = TimeSpan.FromSeconds(1);
 
+        // Locations don't arrive exactly every second. The car and the camera take a little longer
+        // than that, so that neither of them stops before the next location is there.
+        private static readonly TimeSpan movementDuration = locationInterval * 1.2;
+
         private async Task SimulateDriveAsync(List<Coordinate> path, CancellationToken cancellationToken)
         {
             using var locationTimer = new PeriodicTimer(locationInterval);
@@ -29,25 +33,31 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 {
                     drivenDistance += SimulatedMetersPerSecond * locationInterval.TotalSeconds;
 
-                    await UseLocationAsync(new Location
-                    {
-                        Coordinate = GetCoordinate(path, drivenDistance),
-                        RecordedAt = GetNextRecordedAt(),
-                        AccuracyInMeters = 5
-                    });
+                    await UseLocationAsync(
+                        CreateSimulatedLocation(GetCoordinate(path, drivenDistance)));
                 }
             }
             catch (OperationCanceledException)
             { }
         }
 
+        private Location CreateSimulatedLocation(Coordinate coordinate)
+        {
+            return new Location
+            {
+                Coordinate = coordinate,
+                RecordedAt = GetNextRecordedAt(),
+                AccuracyInMeters = 5
+            };
+        }
+
         // The clock of the GPS can be ahead of the clock of the device.
         private DateTimeOffset GetNextRecordedAt()
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
-            DateTimeOffset afterLastLocation = this.location.RecordedAt.AddMilliseconds(1);
+            DateTimeOffset? afterLastLocation = this.location?.RecordedAt.AddMilliseconds(1);
 
-            return now > afterLastLocation ? now : afterLastLocation;
+            return afterLastLocation > now ? afterLastLocation.Value : now;
         }
 
         private static Coordinate GetCoordinate(List<Coordinate> path, double distanceInMeters)
