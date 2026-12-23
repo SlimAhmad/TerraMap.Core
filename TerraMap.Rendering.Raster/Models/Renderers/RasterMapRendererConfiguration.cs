@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
+using TerraMap.Abstractions.Maps;
 using TerraMap.Core.Clients.TerraMaps;
 
 namespace TerraMap.Rendering.Raster.Models.Renderers
@@ -21,6 +22,12 @@ namespace TerraMap.Rendering.Raster.Models.Renderers
         /// </summary>
         public Dictionary<string, ITerraMapClient> TerraMapClients { get; set; } =
             new Dictionary<string, ITerraMapClient>();
+
+        /// <summary>
+        /// Gets or sets the styles that the user can choose while the map is shown. The renderer only
+        /// draws raster tiles, so every style must have a <see cref="MapStyle.TileSourceId"/>.
+        /// </summary>
+        public List<MapStyle> MapStyles { get; set; } = new List<MapStyle>();
 
         /// <summary>
         /// Gets or sets how many decoded tiles to keep. Tiles on the screen are always kept. A tile
