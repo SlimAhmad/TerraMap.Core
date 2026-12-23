@@ -29,6 +29,16 @@ namespace TerraMap.Navigation.Services.Processings.Trips
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     tripValidationException.InnerException as Xeption);
             }
+            catch (TripDependencyException tripDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripDependencyException.InnerException as Xeption);
+            }
+            catch (TripServiceException tripServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    tripServiceException.InnerException as Xeption);
+            }
         }
 
         private async ValueTask<TripProcessingValidationException> CreateAndLogValidationExceptionAsync(
@@ -55,6 +65,19 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             await this.loggingBroker.LogErrorAsync(tripProcessingDependencyValidationException);
 
             return tripProcessingDependencyValidationException;
+        }
+
+        private async ValueTask<TripProcessingDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var tripProcessingDependencyException =
+                new TripProcessingDependencyException(
+                    message: "Trip processing dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripProcessingDependencyException);
+
+            return tripProcessingDependencyException;
         }
     }
 }
