@@ -48,6 +48,7 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(tileFailureHandler, name: "Tile failure handler");
             await this.mapLibreBroker.ListenToTileFailuresAsync(tileFailureHandler);
         },

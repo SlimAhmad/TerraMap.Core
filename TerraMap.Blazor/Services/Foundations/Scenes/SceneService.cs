@@ -85,6 +85,7 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(tileFailureHandler, name: "Tile failure handler");
             await this.webMapBroker.ListenToTileFailuresAsync(tileFailureHandler);
         },

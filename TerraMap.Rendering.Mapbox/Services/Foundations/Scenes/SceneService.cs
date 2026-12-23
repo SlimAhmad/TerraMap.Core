@@ -82,6 +82,7 @@ namespace TerraMap.Rendering.Mapbox.Services.Foundations.Scenes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateIsNotNull(tileFailureHandler, name: "Tile failure handler");
             await this.mapboxBroker.ListenToTileFailuresAsync(tileFailureHandler);
         },
