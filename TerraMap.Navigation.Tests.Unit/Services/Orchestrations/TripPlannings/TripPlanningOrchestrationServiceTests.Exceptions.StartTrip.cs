@@ -175,5 +175,53 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripPlannings
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnStartIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedTripPlanningOrchestrationServiceException =
+                new FailedTripPlanningOrchestrationServiceException(
+                    message: "Failed trip planning orchestration service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedTripPlanningOrchestrationServiceException =
+                new TripPlanningOrchestrationServiceException(
+                    message: "Trip planning orchestration service error occurred, contact support.",
+                    innerException: failedTripPlanningOrchestrationServiceException);
+
+            this.routeProcessingServiceMock.Setup(service =>
+                service.RetrieveFastestRouteAsync(It.IsAny<RouteRequest>(), It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Trip> startTripTask =
+                this.tripPlanningOrchestrationService.StartTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripPlanningOrchestrationServiceException actualTripPlanningOrchestrationServiceException =
+                await Assert.ThrowsAsync<TripPlanningOrchestrationServiceException>(
+                    startTripTask.AsTask);
+
+            // then
+            actualTripPlanningOrchestrationServiceException.Should().BeEquivalentTo(
+                expectedTripPlanningOrchestrationServiceException);
+
+            this.routeProcessingServiceMock.Verify(service =>
+                service.RetrieveFastestRouteAsync(It.IsAny<RouteRequest>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripPlanningOrchestrationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
