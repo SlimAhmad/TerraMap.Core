@@ -89,5 +89,44 @@ namespace TerraMap.Providers.LocationFeed.Tests.Unit.Services.Foundations.Vehicl
             VerifyStateSelected(Times.Once());
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldWaitForChangeOnRetrieveIfNothingChangedAfterVersionAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+            VehicleLocation movedLocation =
+                CreateVehicleLocation(GetRandomString(), DateTimeOffset.UtcNow);
+
+            VehicleLocationState currentState = CreateState();
+            VehicleLocationState nextState = CreateState(movedLocation);
+            nextState.Version = currentState.Version + 1;
+            nextState.Entries[movedLocation.VehicleId].Version = nextState.Version;
+            var vehicleLocationRequest = new VehicleLocationRequest();
+            vehicleLocationRequest.ChangedAfterVersion = currentState.Version;
+            SetupState(currentState);
+
+            this.vehicleLocationFeedBrokerMock.Setup(broker =>
+                broker.SelectNextStateAsync(currentState, cancellationToken))
+                    .ReturnsAsync(nextState);
+
+            // when
+            VehicleLocationUpdate actualUpdate =
+                await this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(
+                    vehicleLocationRequest,
+                    cancellationToken);
+
+            // then
+            actualUpdate.Version.Should().Be(nextState.Version);
+            actualUpdate.VehicleLocations.Should().ContainSingle().Which.Should().BeSameAs(movedLocation);
+            VerifyStateSelected(Times.Once());
+
+            this.vehicleLocationFeedBrokerMock.Verify(broker =>
+                broker.SelectNextStateAsync(currentState, cancellationToken),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
