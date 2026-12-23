@@ -8,6 +8,7 @@ using System.Linq.Expressions;
 using Moq;
 using TerraMap.Providers.Mapbox.Brokers.Loggings;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips.Exceptions;
+using TerraMap.Providers.Mapbox.Models.Services.Foundations.VoiceInstructions.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxTrips;
 using TerraMap.Providers.Mapbox.Services.Foundations.VoiceInstructions;
 using TerraMap.Providers.Mapbox.Services.Orchestrations.MapboxTrips;
@@ -54,6 +55,19 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Orchestrations.MapboxTri
             {
                 new MapboxTripDependencyException(GetRandomString(), innerException),
                 new MapboxTripServiceException(GetRandomString(), innerException)
+            };
+        }
+
+        public static TheoryData<Xeption> VoiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new VoiceInstructionValidationException(GetRandomString(), innerException),
+                new VoiceInstructionDependencyValidationException(GetRandomString(), innerException),
+                new VoiceInstructionDependencyException(GetRandomString(), innerException),
+                new VoiceInstructionServiceException(GetRandomString(), innerException)
             };
         }
 

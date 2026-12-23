@@ -12,6 +12,7 @@ using Moq;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxTrips;
 using Tynamix.ObjectFiller;
+using Xeptions;
 
 namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Orchestrations.MapboxTrips
 {
@@ -75,6 +76,44 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Orchestrations.MapboxTri
 
             this.mapboxTripServiceMock.Verify(service =>
                 service.RetrieveTripUpdateByIdAsync(inputTripId, cancellationToken),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(VoiceExceptions))]
+        public async Task ShouldGuideTripByIdIfVoiceFailsAsync(Xeption voiceException)
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Guid inputTripId = Guid.NewGuid();
+            MapboxTripUpdate mapboxTripUpdate = CreateMapboxTripUpdate();
+            NavigationProgress expectedNavigationProgress = mapboxTripUpdate.Progress.DeepClone();
+
+            this.mapboxTripServiceMock.Setup(service =>
+                service.RetrieveTripUpdateByIdAsync(inputTripId, cancellationToken))
+                    .ReturnsAsync(mapboxTripUpdate);
+
+            this.voiceInstructionServiceMock.Setup(service =>
+                service.SpeakVoiceInstructionAsync(mapboxTripUpdate.VoiceInstruction, cancellationToken))
+                    .ThrowsAsync(voiceException);
+
+            // when
+            NavigationProgress actualNavigationProgress =
+                await this.mapboxTripOrchestrationService.GuideTripByIdAsync(
+                    inputTripId,
+                    cancellationToken);
+
+            // then
+            actualNavigationProgress.Should().BeEquivalentTo(expectedNavigationProgress);
+
+            this.mapboxTripServiceMock.Verify(service =>
+                service.RetrieveTripUpdateByIdAsync(inputTripId, cancellationToken),
+                    Times.Once);
+
+            this.voiceInstructionServiceMock.Verify(service =>
+                service.SpeakVoiceInstructionAsync(mapboxTripUpdate.VoiceInstruction, cancellationToken),
                     Times.Once);
 
             VerifyNoOtherCalls();
