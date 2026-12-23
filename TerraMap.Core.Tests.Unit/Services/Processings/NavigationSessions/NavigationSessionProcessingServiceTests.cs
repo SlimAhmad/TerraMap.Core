@@ -12,6 +12,7 @@ using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.NavigationSessions;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.NavigationSessions.Exceptions;
 using TerraMap.Core.Services.Foundations.NavigationSessions;
 using TerraMap.Core.Services.Processings.NavigationSessions;
 using Tynamix.ObjectFiller;
@@ -33,6 +34,17 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
             this.navigationSessionProcessingService = new NavigationSessionProcessingService(
                 navigationSessionService: this.navigationSessionServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new NavigationSessionValidationException(GetRandomString(), innerException),
+                new NavigationSessionDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
