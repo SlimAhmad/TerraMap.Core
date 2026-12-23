@@ -42,6 +42,7 @@ namespace TerraMap.Providers.Valhalla
         {
             ArgumentNullException.ThrowIfNull(valhallaConfiguration);
             ArgumentException.ThrowIfNullOrWhiteSpace(valhallaConfiguration.Name);
+            ArgumentException.ThrowIfNullOrWhiteSpace(valhallaConfiguration.UserAgent);
             ArgumentException.ThrowIfNullOrWhiteSpace(valhallaConfiguration.ServerUrl);
 
             ILoggerFactory loggerFactory =

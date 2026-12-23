@@ -41,6 +41,7 @@ namespace TerraMap.Providers.Osrm
         {
             ArgumentNullException.ThrowIfNull(osrmConfiguration);
             ArgumentException.ThrowIfNullOrWhiteSpace(osrmConfiguration.Name);
+            ArgumentException.ThrowIfNullOrWhiteSpace(osrmConfiguration.UserAgent);
 
             if (osrmConfiguration.ServerUrls is not { Count: > 0 })
             {

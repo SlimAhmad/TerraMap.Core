@@ -25,9 +25,9 @@ namespace TerraMap.Providers.Valhalla.Models.Configurations
         public string ServerUrl { get; set; }
 
         /// <summary>
-        /// Gets or sets the name and version of the app, for example "FleetApp/1.0", or null.
+        /// Gets or sets the name and version of the app, for example "FleetApp/1.0".
         /// </summary>
-        public string UserAgent { get; set; }
+        public string UserAgent { get; set; } = "TerraMap";
 
         /// <summary>
         /// Gets or sets how many waypoints the server allows in a route.
