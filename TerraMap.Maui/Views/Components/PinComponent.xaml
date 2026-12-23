@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<bases:OverlayBase
+    x:Class="TerraMap.Maui.Views.Components.PinComponent"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:bases="clr-namespace:TerraMap.Maui.Views.Bases">
+    <bases:OverlayBase.Resources>
+        <ResourceDictionary Source="PinComponentStyles.xaml" />
+    </bases:OverlayBase.Resources>
+    <bases:OverlayBase.Content>
+        <Grid>
+            <Grid x:Name="DefaultPin">
+                <Path x:Name="Shape" Style="{StaticResource MapPinShape}" />
+                <Ellipse Style="{StaticResource MapPinDot}" />
+            </Grid>
+            <ContentView x:Name="CustomPin" />
+            <bases:DragLayerBase x:Name="DragLayer" />
+        </Grid>
+    </bases:OverlayBase.Content>
+</bases:OverlayBase>
