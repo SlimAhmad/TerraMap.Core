@@ -153,5 +153,25 @@ namespace TerraMap.Core.Tests.Unit.Services.Processings.NavigationSessions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnStartAsync()
+        {
+            // given
+            NavigationRequest someNavigationRequest = CreateRandomNavigationRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<NavigationSession> startNavigationSessionTask =
+                this.navigationSessionProcessingService.StartNavigationSessionAsync(
+                    someNavigationRequest,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                startNavigationSessionTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
