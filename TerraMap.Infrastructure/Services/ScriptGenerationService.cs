@@ -286,6 +286,44 @@ namespace TerraMap.Infrastructure.Services
                 path: $"{WorkflowsPath}/mobile.yml");
         }
 
+        public void GenerateReleaseScript(string dotNetVersion)
+        {
+            var githubPipeline = new GithubPipeline
+            {
+                Name = "Release",
+
+                OnEvents = new ReleaseEvents
+                {
+                    Release = new ReleaseEvent { Types = ["published"] }
+                },
+
+                Jobs = new Dictionary<string, Job>
+                {
+                    {
+                        "publish",
+                        new Job
+                        {
+                            Name = "Publish To NuGet",
+                            RunsOn = BuildMachines.UbuntuLatest,
+                            Environment = "release",
+
+                            Permissions = new Dictionary<string, string>
+                            {
+                                { "contents", "read" },
+                                { "id-token", "write" }
+                            },
+
+                            Steps = CreateReleaseSteps(dotNetVersion)
+                        }
+                    }
+                }
+            };
+
+            this.adotNetClient.SerializeAndWriteToFile(
+                adoPipeline: githubPipeline,
+                path: $"{WorkflowsPath}/release.yml");
+        }
+
         public void GeneratePrLintScript()
         {
             var githubPipeline = new GithubPipeline
@@ -388,6 +426,79 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Test - Integration",
                     Run = "dotnet test TerraMap.Tests.Integration --verbosity normal"
+                }
+            ];
+        }
+
+        private static List<GithubTask> CreateReleaseSteps(string dotNetVersion)
+        {
+            return
+            [
+                new CheckoutTaskV5 { Name = "Check out" },
+
+                new SetupDotNetTaskV5
+                {
+                    Name = "Setup .Net",
+                    With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+                },
+
+                new TestTask
+                {
+                    Name = "Build",
+                    Run = "dotnet build TerraMap.slnx --configuration Release -p:Version=${GITHUB_REF_NAME#v}"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Core Unit",
+
+                    Run =
+                        "dotnet test TerraMap.Core.Tests.Unit " +
+                        "--no-build --configuration Release --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Packages Acceptance",
+
+                    Run =
+                        "dotnet test TerraMap.Packages.Tests.Acceptance " +
+                        "--no-build --configuration Release --verbosity normal"
+                },
+
+                new TestTask
+                {
+                    Name = "Pack",
+
+                    Run =
+                        "dotnet pack TerraMap.slnx --no-build --configuration Release " +
+                        "--output packages -p:Version=${GITHUB_REF_NAME#v}"
+                },
+
+                new GithubTask
+                {
+                    Name = "Log in to NuGet",
+                    Id = "login",
+                    Uses = "NuGet/login@v1",
+
+                    With = new Dictionary<string, string>
+                    {
+                        { "user", "${{ secrets.NUGET_USER }}" }
+                    }
+                },
+
+                new GithubTask
+                {
+                    Name = "Publish",
+
+                    EnvironmentVariables = new Dictionary<string, string>
+                    {
+                        { "NUGET_API_KEY", "${{ steps.login.outputs.NUGET_API_KEY }}" }
+                    },
+
+                    Run =
+                        "dotnet nuget push \"packages/*.nupkg\" --api-key \"$NUGET_API_KEY\" " +
+                        "--source https://api.nuget.org/v3/index.json --skip-duplicate"
                 }
             ];
         }
