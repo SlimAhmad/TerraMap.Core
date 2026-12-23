@@ -26,6 +26,10 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
             {
                 throw await CreateAndLogValidationExceptionAsync(nullNominatimAddressRequestException);
             }
+            catch (InvalidNominatimAddressRequestException invalidNominatimAddressRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidNominatimAddressRequestException);
+            }
         }
 
         private async ValueTask<NominatimAddressValidationException> CreateAndLogValidationExceptionAsync(
