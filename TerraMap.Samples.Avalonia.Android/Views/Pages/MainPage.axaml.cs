@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Microsoft.Maui.Devices;
 using TerraMap.Samples.Avalonia.Android.Brokers.Maps;
 using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Avalonia.Brokers.Places;
 using TerraMap.Samples.Avalonia.Views.Pages;
 using TerraMap.Samples.Maui.Brokers.Locations;
 using TerraMap.Samples.Maui.Brokers.Voices;
@@ -38,6 +39,7 @@ namespace TerraMap.Samples.Avalonia.Android.Views.Pages
                 this.mapBroker.MapSourceId,
                 locationBroker: new PhoneLocationBroker(),
                 navigationBroker: new NavigationBroker(new PhoneVoiceBroker()),
+                placeBroker: new PlaceBroker(),
                 isSimulationOnly: false);
 
             tripPage.TripChanged += (_, trip) => DeviceDisplay.Current.KeepScreenOn = trip.IsRunning;

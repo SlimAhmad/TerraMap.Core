@@ -2,9 +2,22 @@
     x:Class="TerraMap.Samples.Avalonia.Views.Pages.TripPage"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:components="using:TerraMap.Avalonia.Views.Components">
+    xmlns:components="using:TerraMap.Avalonia.Views.Components"
+    xmlns:trips="using:TerraMap.Samples.Avalonia.Models.Trips"
+    Focusable="True">
     <Grid RowDefinitions="Auto,*,Auto">
-        <Border Padding="16,12" Background="#1565C0">
+        <components:MapComponent
+            x:Name="Map"
+            Grid.RowSpan="2"
+            AutomationProperties.Name="Map of the trip" />
+        <Border
+            x:Name="Banner"
+            Margin="12"
+            Padding="16,12"
+            VerticalAlignment="Top"
+            Background="#1565C0"
+            CornerRadius="12"
+            IsVisible="False">
             <TextBlock
                 x:Name="Instruction"
                 MinHeight="56"
@@ -14,37 +27,132 @@
                 Foreground="White"
                 TextWrapping="Wrap" />
         </Border>
-        <components:MapComponent
-            x:Name="Map"
-            Grid.Row="1"
-            AutomationProperties.Name="Map of the trip" />
+        <Border
+            x:Name="SearchCard"
+            Margin="12"
+            Padding="12"
+            VerticalAlignment="Top"
+            Background="White"
+            BoxShadow="0 2 10 0 #40000000"
+            CornerRadius="12">
+            <Grid
+                ColumnDefinitions="Auto,*"
+                ColumnSpacing="12"
+                RowDefinitions="Auto,Auto,Auto"
+                RowSpacing="8">
+                <Ellipse
+                    Width="12"
+                    Height="12"
+                    Fill="#1B5E20" />
+                <TextBox
+                    x:Name="Start"
+                    Grid.Column="1"
+                    MinHeight="44"
+                    VerticalContentAlignment="Center"
+                    AutomationProperties.Name="Start"
+                    PlaceholderForeground="#5F5F5F"
+                    PlaceholderText="Your location"
+                    TextInputOptions.ReturnKeyType="Search" />
+                <Rectangle
+                    Grid.Row="1"
+                    Width="12"
+                    Height="12"
+                    Fill="#C62828" />
+                <TextBox
+                    x:Name="Destination"
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    MinHeight="44"
+                    VerticalContentAlignment="Center"
+                    AutomationProperties.Name="Destination"
+                    PlaceholderForeground="#5F5F5F"
+                    PlaceholderText="Where to?"
+                    TextInputOptions.ReturnKeyType="Search" />
+                <StackPanel
+                    x:Name="SearchPanel"
+                    Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    IsVisible="False"
+                    Spacing="4">
+                    <Button
+                        x:Name="UseLocation"
+                        MinHeight="44"
+                        HorizontalAlignment="Stretch"
+                        VerticalContentAlignment="Center"
+                        Content="Use your location" />
+                    <Button
+                        x:Name="Search"
+                        MinHeight="44"
+                        HorizontalAlignment="Stretch"
+                        VerticalContentAlignment="Center" />
+                    <TextBlock
+                        x:Name="SearchStatus"
+                        AutomationProperties.LiveSetting="Polite"
+                        TextWrapping="Wrap" />
+                    <ScrollViewer MaxHeight="220">
+                        <ItemsControl x:Name="Results">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="trips:TripPlace">
+                                    <Button
+                                        MinHeight="48"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Background="Transparent"
+                                        Click="OnPlaceClicked">
+                                        <StackPanel>
+                                            <TextBlock
+                                                FontWeight="Bold"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                Foreground="#5F5F5F"
+                                                Text="{Binding Detail}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
+        </Border>
         <Grid
             Grid.Row="2"
             Margin="16,12"
             ColumnDefinitions="*,Auto"
             ColumnSpacing="12"
-            RowDefinitions="Auto,Auto,Auto"
+            RowDefinitions="Auto,Auto,Auto,Auto"
             RowSpacing="8">
             <TextBlock
+                x:Name="Heading"
+                Grid.ColumnSpan="2"
+                AutomationProperties.LiveSetting="Polite"
+                FontSize="20"
+                FontWeight="Bold"
+                TextWrapping="Wrap" />
+            <TextBlock
                 x:Name="Detail"
+                Grid.Row="1"
                 Grid.ColumnSpan="2"
                 FontSize="16"
                 TextWrapping="Wrap" />
             <CheckBox
                 x:Name="Simulate"
-                Grid.Row="1"
+                Grid.Row="2"
                 Grid.ColumnSpan="2"
                 Content="Simulate the drive" />
             <TextBlock
-                Grid.Row="2"
+                Grid.Row="3"
                 VerticalAlignment="Center"
                 FontSize="12"
                 Foreground="#5F5F5F"
-                Text="Routes: OSRM, © OpenStreetMap contributors. For trying out only: watch the road."
+                Text="Routes: OSRM. Search: Nominatim. © OpenStreetMap contributors. For trying out only: watch the road."
                 TextWrapping="Wrap" />
             <Button
                 x:Name="StartOrStop"
-                Grid.Row="2"
+                Grid.Row="3"
                 Grid.Column="1"
                 MinWidth="110"
                 MinHeight="44"

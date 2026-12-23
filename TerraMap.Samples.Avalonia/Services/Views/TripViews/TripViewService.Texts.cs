@@ -27,15 +27,23 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             if (progress.Status is NavigationStatus.Arrived)
             {
-                return "Tap the map to choose another place";
+                return "Choose another place to go again.";
             }
 
-            double minutes = Math.Ceiling(progress.RemainingDuration.TotalMinutes);
             DateTime arrivalTime = DateTime.Now + progress.RemainingDuration;
 
             return string.Create(
                 CultureInfo.CurrentCulture,
-                $"{DescribeDistance(progress.RemainingDistanceInMeters)} left, {minutes:0} min, arrival {arrivalTime:t}");
+                $"{DescribeDistance(progress.RemainingDistanceInMeters)} left, {DescribeDuration(progress.RemainingDuration)}, arrival {arrivalTime:t}");
+        }
+
+        private static string DescribeDuration(TimeSpan duration)
+        {
+            double minutes = Math.Ceiling(duration.TotalMinutes);
+
+            return minutes < 60
+                ? string.Create(CultureInfo.CurrentCulture, $"{minutes:0} min")
+                : string.Create(CultureInfo.CurrentCulture, $"{Math.Floor(minutes / 60):0} h {minutes % 60:0} min");
         }
 
         private static string DescribeDistance(double distanceInMeters)

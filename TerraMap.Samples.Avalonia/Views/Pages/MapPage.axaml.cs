@@ -15,6 +15,7 @@ using TerraMap.Rendering.Skia;
 using TerraMap.Samples.Avalonia.Brokers.Locations;
 using TerraMap.Samples.Avalonia.Brokers.Maps;
 using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Avalonia.Brokers.Places;
 
 namespace TerraMap.Samples.Avalonia.Views.Pages
 {
@@ -190,6 +191,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 mapSourceId: isStyleShown ? null : MapBroker.StreetSourceId,
                 locationBroker: new FixedLocationBroker(),
                 navigationBroker: new NavigationBroker(),
+                placeBroker: new PlaceBroker(),
                 isSimulationOnly: true);
 
             var tripWindow = new Window

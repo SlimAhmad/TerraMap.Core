@@ -4,7 +4,6 @@
 // ---------------------------------------------------------------
 
 using System.Collections.Generic;
-using System.Linq;
 using SkiaSharp;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
@@ -20,6 +19,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
     {
         public const string CarImageId = "car";
         private const string RouteSourceId = "trip-route";
+        private const string StartSourceId = "trip-start";
         private const string DestinationSourceId = "trip-destination";
 
         public static MapSource CreateRouteSource(List<Coordinate> path)
@@ -36,15 +36,13 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             return CreateFeatureSource(RouteSourceId, mapFeatures);
         }
 
-        public static MapSource CreateDestinationSource(params Coordinate[] coordinates)
-        {
-            List<MapFeature> mapFeatures =
-                coordinates.Select(coordinate =>
-                    new MapFeature { Id = "trip-destination", Geometry = coordinate })
-                        .ToList();
+        /// <param name="coordinate">Where the trip starts, or null to show nothing.</param>
+        public static MapSource CreateStartSource(Coordinate coordinate) =>
+            CreatePlaceSource(StartSourceId, coordinate);
 
-            return CreateFeatureSource(DestinationSourceId, mapFeatures);
-        }
+        /// <param name="coordinate">Where the trip goes, or null to show nothing.</param>
+        public static MapSource CreateDestinationSource(Coordinate coordinate) =>
+            CreatePlaceSource(DestinationSourceId, coordinate);
 
         public static MapLayer CreateRouteLayer()
         {
@@ -64,6 +62,26 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
             };
         }
 
+        public static MapLayer CreateStartLayer()
+        {
+            return new MapLayer
+            {
+                Id = StartSourceId,
+                SourceId = StartSourceId,
+                Type = MapLayerType.Circle,
+                Order = 2,
+                IsVisible = true,
+                MaximumZoom = 22,
+                StyleProperties = new Dictionary<string, object>
+                {
+                    [MapStyleProperties.CircleColor] = "#1B5E20",
+                    [MapStyleProperties.CircleRadius] = 8,
+                    [MapStyleProperties.CircleStrokeColor] = "#FFFFFF",
+                    [MapStyleProperties.CircleStrokeWidth] = 3
+                }
+            };
+        }
+
         public static MapLayer CreateDestinationLayer()
         {
             return new MapLayer
@@ -71,7 +89,7 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Id = DestinationSourceId,
                 SourceId = DestinationSourceId,
                 Type = MapLayerType.Symbol,
-                Order = 2,
+                Order = 3,
                 IsVisible = true,
                 MaximumZoom = 22,
                 StyleProperties = new Dictionary<string, object>
@@ -100,6 +118,18 @@ namespace TerraMap.Samples.Avalonia.Views.Pages
                 Content = content.ToArray(),
                 PixelRatio = 2
             };
+        }
+
+        private static MapSource CreatePlaceSource(string mapSourceId, Coordinate coordinate)
+        {
+            var mapFeatures = new List<MapFeature>();
+
+            if (coordinate is not null)
+            {
+                mapFeatures.Add(new MapFeature { Id = mapSourceId, Geometry = coordinate });
+            }
+
+            return CreateFeatureSource(mapSourceId, mapFeatures);
         }
 
         private static MapSource CreateFeatureSource(string mapSourceId, List<MapFeature> mapFeatures)
