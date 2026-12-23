@@ -51,9 +51,46 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
 
         public ValueTask<Trip> GuideTripByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Trip trip =
+                await this.tripProcessingService.RetrieveTripByIdAsync(tripId, cancellationToken);
+
+            var locationRequest = new LocationRequest();
+            locationRequest.RecordedAfter = trip.Location.RecordedAt;
+
+            Location location =
+                await this.locationProcessingService.RetrieveLocationAsync(
+                    locationRequest,
+                    cancellationToken);
+
+            Trip advancedTrip =
+                await this.tripProcessingService.AdvanceTripAsync(tripId, location, cancellationToken);
+
+            await SpeakVoiceInstructionAsync(advancedTrip.VoiceInstruction, cancellationToken);
+
+            return advancedTrip;
+        }, cancellationToken);
+
+        // A trip goes on when its voice fails. The voice services have logged the failure by then.
+        private async ValueTask SpeakVoiceInstructionAsync(
+            VoiceInstruction voiceInstruction,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.voiceInstructionProcessingService.SpeakVoiceInstructionAsync(
+                    voiceInstruction,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is VoiceInstructionProcessingDependencyValidationException
+                    or VoiceInstructionProcessingDependencyException
+                    or VoiceInstructionProcessingServiceException)
+            { }
         }
     }
 }
