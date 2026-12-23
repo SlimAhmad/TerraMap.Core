@@ -39,15 +39,18 @@ namespace TerraMap.Navigation.Services.Processings.Trips
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Trip> StartTripAsync(
+        public ValueTask<Trip> StartTripAsync(
             Trip trip,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateTripRoute(trip?.Route);
+
             trip.Id = Guid.NewGuid();
             trip.StartedDate = await this.dateTimeBroker.GetCurrentDateTimeOffsetAsync();
             await ResetProgressAsync(trip, NavigationStatus.OnRoute);
 
             return await this.tripService.AddTripAsync(trip, cancellationToken);
-        }
+        });
     }
 }
