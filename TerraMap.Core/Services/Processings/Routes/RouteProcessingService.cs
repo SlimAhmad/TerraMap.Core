@@ -3,8 +3,8 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
@@ -36,9 +36,15 @@ namespace TerraMap.Core.Services.Processings.Routes
 
         public ValueTask<Route> RetrieveFastestRouteAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            List<Route> routes =
+                await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+
+            return routes.MinBy(route => route.Duration);
+        }, cancellationToken);
     }
 }
