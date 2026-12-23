@@ -93,5 +93,57 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Trips
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnAddIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            Trip someTrip = CreateRandomTrip();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedTripServiceException =
+                new FailedTripServiceException(
+                    message: "Failed trip service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedTripServiceException =
+                new TripServiceException(
+                    message: "Trip service error occurred, contact support.",
+                    innerException: failedTripServiceException);
+
+            this.tripStorageBrokerMock.Setup(broker =>
+                broker.InsertTripAsync(
+                    It.IsAny<Trip>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Trip> addTripTask =
+                this.tripService.AddTripAsync(
+                    someTrip,
+                    TestContext.Current.CancellationToken);
+
+            TripServiceException actualTripServiceException =
+                await Assert.ThrowsAsync<TripServiceException>(
+                    addTripTask.AsTask);
+
+            // then
+            actualTripServiceException.Should().BeEquivalentTo(
+                expectedTripServiceException);
+
+            this.tripStorageBrokerMock.Verify(broker =>
+                broker.InsertTripAsync(
+                    It.IsAny<Trip>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
