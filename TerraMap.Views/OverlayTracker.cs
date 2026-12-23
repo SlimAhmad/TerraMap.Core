@@ -156,10 +156,28 @@ namespace TerraMap.Views
 
         private async ValueTask ReportMoveAsync(bool isFinished)
         {
-            if (this.mapRenderer is not null && Point is ScreenPoint place)
+            if (await FindCoordinateAsync() is Coordinate coordinate)
             {
-                Coordinate coordinate = await this.mapRenderer.RetrieveCoordinateAsync(place);
                 Moved?.Invoke(this, new OverlayMovedEventArgs(coordinate, isFinished));
+            }
+            else
+            {
+                Update();
+            }
+        }
+
+        private async ValueTask<Coordinate> FindCoordinateAsync()
+        {
+            try
+            {
+                return this.mapRenderer is not null && Point is ScreenPoint place
+                    ? await this.mapRenderer.RetrieveCoordinateAsync(place)
+                    : null;
+            }
+            catch (Exception)
+            {
+                // The renderer has logged the failure. The control returns to its place on the map.
+                return null;
             }
         }
 
