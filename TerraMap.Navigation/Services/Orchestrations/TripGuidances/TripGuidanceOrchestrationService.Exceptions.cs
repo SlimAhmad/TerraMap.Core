@@ -95,6 +95,16 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
                 throw await CreateAndLogDependencyExceptionAsync(
                     voiceInstructionProcessingServiceException.InnerException as Xeption);
             }
+            catch (Exception exception)
+            {
+                var failedTripGuidanceOrchestrationServiceException =
+                    new FailedTripGuidanceOrchestrationServiceException(
+                        message: "Failed trip guidance orchestration service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedTripGuidanceOrchestrationServiceException);
+            }
         }
 
         private async ValueTask<TripGuidanceOrchestrationDependencyValidationException>
@@ -121,6 +131,19 @@ namespace TerraMap.Navigation.Services.Orchestrations.TripGuidances
             await this.loggingBroker.LogErrorAsync(tripGuidanceOrchestrationDependencyException);
 
             return tripGuidanceOrchestrationDependencyException;
+        }
+
+        private async ValueTask<TripGuidanceOrchestrationServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var tripGuidanceOrchestrationServiceException =
+                new TripGuidanceOrchestrationServiceException(
+                    message: "Trip guidance orchestration service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(tripGuidanceOrchestrationServiceException);
+
+            return tripGuidanceOrchestrationServiceException;
         }
     }
 }
