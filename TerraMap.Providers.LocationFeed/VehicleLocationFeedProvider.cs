@@ -29,6 +29,8 @@ namespace TerraMap.Providers.LocationFeed
     {
         private readonly IVehicleLocationFeedService vehicleLocationFeedService;
 
+        private delegate ValueTask<T> ReturningFunction<T>();
+
         /// <summary>
         /// Initializes a new instance of the <see cref="VehicleLocationFeedProvider"/> class.
         /// </summary>
@@ -72,7 +74,8 @@ namespace TerraMap.Providers.LocationFeed
             List<VehicleLocation> vehicleLocations,
             CancellationToken cancellationToken = default)
         {
-            return this.vehicleLocationFeedService.AddVehicleLocationsAsync(vehicleLocations, cancellationToken);
+            return TryCatch(() =>
+                this.vehicleLocationFeedService.AddVehicleLocationsAsync(vehicleLocations, cancellationToken));
         }
 
         /// <summary>
@@ -91,7 +94,8 @@ namespace TerraMap.Providers.LocationFeed
             string vehicleId,
             CancellationToken cancellationToken = default)
         {
-            return this.vehicleLocationFeedService.RemoveVehicleLocationByIdAsync(vehicleId, cancellationToken);
+            return TryCatch(() =>
+                this.vehicleLocationFeedService.RemoveVehicleLocationByIdAsync(vehicleId, cancellationToken));
         }
 
         /// <inheritdoc />
@@ -99,7 +103,37 @@ namespace TerraMap.Providers.LocationFeed
             VehicleLocationRequest vehicleLocationRequest,
             CancellationToken cancellationToken = default)
         {
-            return this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(vehicleLocationRequest, cancellationToken);
+            return TryCatch(() =>
+                this.vehicleLocationFeedService.RetrieveVehicleLocationsAsync(vehicleLocationRequest, cancellationToken));
+        }
+
+        private static async ValueTask<T> TryCatch<T>(ReturningFunction<T> returningFunction)
+        {
+            try
+            {
+                return await returningFunction();
+            }
+            catch (VehicleLocationFeedValidationException vehicleLocationFeedValidationException)
+            {
+                throw new VehicleLocationFeedProviderValidationException(
+                    message: "Vehicle location feed provider validation error occurred, fix the errors and try again.",
+                    innerException: vehicleLocationFeedValidationException.InnerException as Xeption,
+                    data: vehicleLocationFeedValidationException.InnerException.Data);
+            }
+            catch (VehicleLocationFeedDependencyException vehicleLocationFeedDependencyException)
+            {
+                throw new VehicleLocationFeedProviderDependencyException(
+                    message: "Vehicle location feed provider dependency error occurred, contact support.",
+                    innerException: vehicleLocationFeedDependencyException.InnerException as Xeption,
+                    data: vehicleLocationFeedDependencyException.InnerException.Data);
+            }
+            catch (VehicleLocationFeedServiceException vehicleLocationFeedServiceException)
+            {
+                throw new VehicleLocationFeedProviderServiceException(
+                    message: "Vehicle location feed provider service error occurred, contact support.",
+                    innerException: vehicleLocationFeedServiceException.InnerException as Xeption,
+                    data: vehicleLocationFeedServiceException.InnerException.Data);
+            }
         }
     }
 }
