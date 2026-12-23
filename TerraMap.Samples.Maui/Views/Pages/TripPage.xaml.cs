@@ -47,6 +47,7 @@ namespace TerraMap.Samples.Maui.Views.Pages
                     Run(() => ChoosePlaceOnMapAsync(eventArgs.Coordinate)));
 
             StartOrStop.Clicked += (_, _) => Run(StartOrStopAsync);
+            FollowAgain.Clicked += (_, _) => Run(this.tripViewService.FollowAgainAsync);
 
             Map.InitialCamera = new MapCamera
             {
@@ -85,9 +86,10 @@ namespace TerraMap.Samples.Maui.Views.Pages
             ShowPlaceNames(trip);
             StartOrStop.Text = trip.IsRunning ? "Stop" : "Start";
             StartOrStop.IsEnabled = trip.IsRunning || trip.IsStartPossible;
-            Simulate.IsEnabled = trip.IsRunning is false;
-            Simulate.IsVisible = trip.IsSimulationRequired is false;
+            Simulate.IsVisible = trip.IsRunning is false && trip.IsSimulationRequired is false;
             SimulateLabel.IsVisible = Simulate.IsVisible;
+            FollowAgain.IsVisible = trip.IsRunning;
+            FollowAgain.IsEnabled = trip.IsMapMoved;
             DeviceDisplay.Current.KeepScreenOn = trip.IsRunning;
         }
 

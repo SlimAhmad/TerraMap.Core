@@ -35,7 +35,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
         {
             this.canvasMapRendererMock = new Mock<ICanvasMapRenderer>();
             this.mapViewServiceMock = new Mock<IMapViewService>();
-            NativeMapBase.HandleFactory = _ => new Mock<IPlatformHandle>().Object;
+            NativeMapBase.HandleFactory = (_, _) => new Mock<IPlatformHandle>().Object;
 
             this.canvasMapRendererMock.Setup(renderer =>
                 renderer.RetrieveAttributionsAsync(It.IsAny<CancellationToken>()))
