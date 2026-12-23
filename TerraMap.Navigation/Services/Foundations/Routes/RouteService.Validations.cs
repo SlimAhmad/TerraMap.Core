@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Navigation.Models.Services.Foundations.Routes.Exceptions;
@@ -91,6 +92,42 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
                 throw new NotSupportedRouteException(
                     message: "Alternative routes are not supported by the provider.");
             }
+
+            ValidateRouteVehicleIsSupported(routeRequest, routeCapabilities);
+        }
+
+        // A route that ignores a limit could end at a low bridge, so it's refused instead.
+        private static void ValidateRouteVehicleIsSupported(
+            RouteRequest routeRequest,
+            RouteCapabilities routeCapabilities)
+        {
+            List<RouteVehicleLimit> supportedLimits =
+                routeCapabilities.VehicleLimits?.GetValueOrDefault(routeRequest.Profile) ?? [];
+
+            foreach (RouteVehicleLimit limit in GetRouteVehicleLimits(routeRequest.Vehicle))
+            {
+                if (supportedLimits.Contains(limit) is false)
+                {
+                    throw new NotSupportedRouteException(
+                        message: $"Vehicle limit {limit} is not supported by the provider " +
+                            $"for route profile {routeRequest.Profile}.");
+                }
+            }
+        }
+
+        private static IEnumerable<RouteVehicleLimit> GetRouteVehicleLimits(RouteVehicle routeVehicle)
+        {
+            (bool IsUsed, RouteVehicleLimit Limit)[] limits =
+            [
+                (routeVehicle?.HeightInMeters is not null, RouteVehicleLimit.Height),
+                (routeVehicle?.WidthInMeters is not null, RouteVehicleLimit.Width),
+                (routeVehicle?.LengthInMeters is not null, RouteVehicleLimit.Length),
+                (routeVehicle?.WeightInTonnes is not null, RouteVehicleLimit.Weight),
+                (routeVehicle?.AxleLoadInTonnes is not null, RouteVehicleLimit.AxleLoad),
+                (routeVehicle?.IsCarryingHazardousGoods is true, RouteVehicleLimit.HazardousGoods)
+            ];
+
+            return limits.Where(limit => limit.IsUsed).Select(limit => limit.Limit);
         }
 
         private static void ValidateRoutesExist(List<Route> routes)
