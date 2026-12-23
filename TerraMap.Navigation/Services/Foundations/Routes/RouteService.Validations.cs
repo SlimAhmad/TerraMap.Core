@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Navigation.Models.Services.Foundations.Routes.Exceptions;
@@ -23,8 +24,36 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
                 (Rule: IsInvalid(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)),
                 (Rule: IsInvalid(routeRequest.Profile), Parameter: nameof(RouteRequest.Profile)));
 
+            ValidateRouteVehicle(routeRequest.Vehicle);
+
             Validate(
                 (Rule: IsOutsideWorld(routeRequest.Waypoints), Parameter: nameof(RouteRequest.Waypoints)));
+        }
+
+        private static void ValidateRouteVehicle(RouteVehicle routeVehicle)
+        {
+            if (routeVehicle is null)
+            {
+                return;
+            }
+
+            const string parameter = nameof(RouteRequest.Vehicle);
+
+            Validate(
+                (Rule: IsInvalid(routeVehicle.HeightInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.HeightInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.WidthInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.WidthInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.LengthInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.LengthInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.WeightInTonnes),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.WeightInTonnes)}"),
+
+                (Rule: IsInvalid(routeVehicle.AxleLoadInTonnes),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.AxleLoadInTonnes)}"));
         }
 
         private static void ValidateRouteRequestIsNotNull(RouteRequest routeRequest)
@@ -63,6 +92,42 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
                 throw new NotSupportedRouteException(
                     message: "Alternative routes are not supported by the provider.");
             }
+
+            ValidateRouteVehicleIsSupported(routeRequest, routeCapabilities);
+        }
+
+        // A route that ignores a limit could end at a low bridge, so it's refused instead.
+        private static void ValidateRouteVehicleIsSupported(
+            RouteRequest routeRequest,
+            RouteCapabilities routeCapabilities)
+        {
+            List<RouteVehicleLimit> supportedLimits =
+                routeCapabilities.VehicleLimits?.GetValueOrDefault(routeRequest.Profile) ?? [];
+
+            foreach (RouteVehicleLimit limit in GetRouteVehicleLimits(routeRequest.Vehicle))
+            {
+                if (supportedLimits.Contains(limit) is false)
+                {
+                    throw new NotSupportedRouteException(
+                        message: $"Vehicle limit {limit} is not supported by the provider " +
+                            $"for route profile {routeRequest.Profile}.");
+                }
+            }
+        }
+
+        private static IEnumerable<RouteVehicleLimit> GetRouteVehicleLimits(RouteVehicle routeVehicle)
+        {
+            (bool IsUsed, RouteVehicleLimit Limit)[] limits =
+            [
+                (routeVehicle?.HeightInMeters is not null, RouteVehicleLimit.Height),
+                (routeVehicle?.WidthInMeters is not null, RouteVehicleLimit.Width),
+                (routeVehicle?.LengthInMeters is not null, RouteVehicleLimit.Length),
+                (routeVehicle?.WeightInTonnes is not null, RouteVehicleLimit.Weight),
+                (routeVehicle?.AxleLoadInTonnes is not null, RouteVehicleLimit.AxleLoad),
+                (routeVehicle?.IsCarryingHazardousGoods is true, RouteVehicleLimit.HazardousGoods)
+            ];
+
+            return limits.Where(limit => limit.IsUsed).Select(limit => limit.Limit);
         }
 
         private static void ValidateRoutesExist(List<Route> routes)
@@ -87,6 +152,12 @@ namespace TerraMap.Navigation.Services.Foundations.Routes
         {
             Condition = Enum.IsDefined(routeProfile) is false,
             Message = "Value is not recognized"
+        };
+
+        private static dynamic IsInvalid(double? measure) => new
+        {
+            Condition = measure is not (null or (> 0 and < double.PositiveInfinity)),
+            Message = "Value must be more than 0"
         };
 
         private static dynamic IsOutsideWorld(List<Coordinate> waypoints) => new
