@@ -37,6 +37,7 @@ namespace TerraMap.Core.Services.Processings.Geofences
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateGeofences(geofences);
 
             Location location =

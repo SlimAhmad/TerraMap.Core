@@ -38,6 +38,10 @@ namespace TerraMap.Core.Services.Processings.Geofences
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutGeofenceProcessingException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (InvalidGeofenceException invalidGeofenceException)
             {
                 throw await CreateAndLogValidationExceptionAsync(invalidGeofenceException);
