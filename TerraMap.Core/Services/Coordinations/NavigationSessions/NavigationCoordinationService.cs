@@ -1,0 +1,43 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using TerraMap.Abstractions.NavigationSessions;
+using TerraMap.Abstractions.Places;
+using TerraMap.Abstractions.Routes;
+using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Services.Orchestrations.NavigationSessions;
+using TerraMap.Core.Services.Orchestrations.Places;
+
+namespace TerraMap.Core.Services.Coordinations.NavigationSessions
+{
+    internal partial class NavigationCoordinationService : INavigationCoordinationService
+    {
+        private readonly INavigationOrchestrationService navigationOrchestrationService;
+        private readonly IPlaceOrchestrationService placeOrchestrationService;
+        private readonly ILoggingBroker loggingBroker;
+
+        public NavigationCoordinationService(
+            INavigationOrchestrationService navigationOrchestrationService,
+            IPlaceOrchestrationService placeOrchestrationService,
+            ILoggingBroker loggingBroker)
+        {
+            this.navigationOrchestrationService = navigationOrchestrationService;
+            this.placeOrchestrationService = placeOrchestrationService;
+            this.loggingBroker = loggingBroker;
+        }
+
+        public ValueTask<NavigationSession> StartNavigationSessionToPlaceAsync(
+            PlaceRequest placeRequest,
+            NavigationRequest navigationRequest,
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
