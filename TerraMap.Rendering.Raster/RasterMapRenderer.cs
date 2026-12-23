@@ -235,7 +235,8 @@ namespace TerraMap.Rendering.Raster
             MapAnchor mapAnchor,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken));
         }
 
         /// <inheritdoc />

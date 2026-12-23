@@ -226,7 +226,8 @@ namespace TerraMap.Rendering.MapLibre
             MapAnchor mapAnchor,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken));
         }
 
         /// <inheritdoc />

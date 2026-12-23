@@ -124,6 +124,7 @@ namespace TerraMap.Rendering.MapLibre
                     await this.redrawSemaphore.WaitAsync(cancellationToken);
                     await this.mapOrchestrationService.LoadFrameAsync(cancellationToken);
                     Invalidated?.Invoke(this, EventArgs.Empty);
+                    PlacesMoved?.Invoke(this, EventArgs.Empty);
                     RaiseCameraChanged(await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken));
                     await Task.Delay(minimumFrameInterval, cancellationToken);
                 }

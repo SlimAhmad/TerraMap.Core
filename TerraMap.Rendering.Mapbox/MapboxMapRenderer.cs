@@ -172,7 +172,8 @@ namespace TerraMap.Rendering.Mapbox
             MapAnchor mapAnchor,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveScreenPointByAnchorAsync(mapAnchor, cancellationToken));
         }
 
         /// <inheritdoc />
@@ -180,7 +181,8 @@ namespace TerraMap.Rendering.Mapbox
             ScreenPoint screenPoint,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatch(() =>
+                this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken));
         }
     }
 }
