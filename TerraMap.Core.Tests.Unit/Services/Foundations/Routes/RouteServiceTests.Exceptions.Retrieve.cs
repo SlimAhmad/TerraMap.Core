@@ -199,5 +199,57 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedRouteServiceException =
+                new FailedRouteServiceException(
+                    message: "Failed route service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedRouteServiceException =
+                new RouteServiceException(
+                    message: "Route service error occurred, contact support.",
+                    innerException: failedRouteServiceException);
+
+            SetupCapabilities(CreateRouteCapabilities());
+
+            this.routeBrokerMock.Setup(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteServiceException actualRouteServiceException =
+                await Assert.ThrowsAsync<RouteServiceException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteServiceException.Should().BeEquivalentTo(
+                expectedRouteServiceException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteServiceException))),
+                        Times.Once);
+
+            this.routeBrokerMock.Verify(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
