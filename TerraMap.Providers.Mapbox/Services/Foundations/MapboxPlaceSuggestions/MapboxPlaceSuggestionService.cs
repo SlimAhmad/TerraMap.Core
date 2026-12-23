@@ -28,11 +28,18 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
+        public async ValueTask<List<PlaceSuggestion>> RetrievePlaceSuggestionsAsync(
             PlaceSuggestionRequest placeSuggestionRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new System.NotImplementedException();
+            List<MapboxSuggestion> mapboxSuggestions =
+                await this.mapboxSuggestionBroker.GetSuggestionsAsync(
+                    MapToMapboxSearch(placeSuggestionRequest),
+                    cancellationToken);
+
+            return mapboxSuggestions.Where(mapboxSuggestion => mapboxSuggestion.IsPlace)
+                .Select(MapToPlaceSuggestion)
+                    .ToList();
         }
 
         public ValueTask<Place> RetrievePlaceAsync(
