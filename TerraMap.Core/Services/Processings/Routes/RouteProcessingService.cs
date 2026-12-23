@@ -23,11 +23,12 @@ namespace TerraMap.Core.Services.Processings.Routes
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<Route>> RetrieveRoutesAsync(
+        public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
             return await this.routeService.RetrieveRoutesAsync(routeRequest, cancellationToken);
-        }
+        });
     }
 }
