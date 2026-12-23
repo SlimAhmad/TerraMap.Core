@@ -66,11 +66,11 @@ namespace TerraMap.Providers.Mapbox
         public AddressCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<List<Address>> GetAddressesAsync(
+        public async ValueTask<List<Address>> GetAddressesAsync(
             AddressRequest addressRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.mapboxAddressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
         }
 
         /// <summary>
