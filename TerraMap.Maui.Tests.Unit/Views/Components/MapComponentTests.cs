@@ -193,6 +193,36 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
             mapComponent.State.Should().Be(ComponentState.Error);
         }
 
+        [Fact]
+        public void ShouldDescribeMapToScreenReaders()
+        {
+            // given
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: null);
+            View mapBase = mapComponent.FindByName<ContentView>("MapHost").Content;
+            string defaultDescription = SemanticProperties.GetDescription(mapBase);
+
+            // when
+            mapComponent.MapDescription = "Deliveries in Lagos";
+
+            // then
+            defaultDescription.Should().Be("Map");
+            SemanticProperties.GetDescription(mapBase).Should().Be("Deliveries in Lagos");
+        }
+
+        [Fact]
+        public void ShouldDescribeLoadingToScreenReaders()
+        {
+            // given
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: null);
+            var loading = mapComponent.FindByName<ActivityIndicator>("Loading");
+
+            // when
+            mapComponent.LoadingText = "One moment";
+
+            // then
+            SemanticProperties.GetDescription(loading).Should().Be("One moment");
+        }
+
         private MapComponent CreateMapComponent(string mapSourceId)
         {
             return new MapComponent

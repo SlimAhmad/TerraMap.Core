@@ -59,6 +59,20 @@ namespace TerraMap.Maui.Views.Components
             BindableProperty.Create(nameof(ErrorText), typeof(string), typeof(MapComponent),
                 defaultValue: "The map can't be shown right now. Try again later.");
 
+        /// <summary>
+        /// Defines the <see cref="LoadingText"/> property.
+        /// </summary>
+        public static readonly BindableProperty LoadingTextProperty =
+            BindableProperty.Create(nameof(LoadingText), typeof(string), typeof(MapComponent),
+                defaultValue: "Loading the map");
+
+        /// <summary>
+        /// Defines the <see cref="MapDescription"/> property.
+        /// </summary>
+        public static readonly BindableProperty MapDescriptionProperty =
+            BindableProperty.Create(nameof(MapDescription), typeof(string), typeof(MapComponent),
+                defaultValue: "Map");
+
         public MapComponent() =>
             InitializeComponent();
 
@@ -128,6 +142,25 @@ namespace TerraMap.Maui.Views.Components
         {
             get => (string)GetValue(ErrorTextProperty);
             set => SetValue(ErrorTextProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the text that screen readers say while the map loads.
+        /// </summary>
+        public string LoadingText
+        {
+            get => (string)GetValue(LoadingTextProperty);
+            set => SetValue(LoadingTextProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets what screen readers call the map. Don't set a semantic description on the component
+        /// itself: iOS then hides everything inside it from screen readers.
+        /// </summary>
+        public string MapDescription
+        {
+            get => (string)GetValue(MapDescriptionProperty);
+            set => SetValue(MapDescriptionProperty, value);
         }
 
         /// <summary>
