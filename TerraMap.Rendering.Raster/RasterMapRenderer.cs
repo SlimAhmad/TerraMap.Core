@@ -24,7 +24,7 @@ namespace TerraMap.Rendering.Raster
     /// <summary>
     /// Draws raster tiles and features with SkiaSharp.
     /// </summary>
-    public partial class RasterMapRenderer : ICanvasMapRenderer
+    public partial class RasterMapRenderer : ICanvasMapRenderer, IStyledMapRenderer
     {
         private readonly ServiceProvider serviceProvider;
         private readonly IMapOrchestrationService mapOrchestrationService;
