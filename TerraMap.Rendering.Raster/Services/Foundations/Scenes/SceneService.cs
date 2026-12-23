@@ -130,6 +130,12 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
+        public ValueTask<MapCamera> ModifyCameraByRotationAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
         public ValueTask AddOrModifySourceAsync(
             SceneSource sceneSource,
             CancellationToken cancellationToken = default) =>

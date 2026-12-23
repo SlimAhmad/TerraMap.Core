@@ -185,6 +185,35 @@ namespace TerraMap.Rendering.Raster.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldKeepCoordinateUnderPointWhenMapIsRotatedAsync()
+        {
+            // given
+            var inputPoint = new ScreenPoint(X: 300, Y: 60);
+            MapCamera actualMapCamera = null;
+            this.rasterMapRenderer.CameraChanged += (_, arguments) => actualMapCamera = arguments.Camera;
+
+            Coordinate expectedCoordinate = await this.rasterMapRenderer.RetrieveCoordinateAsync(
+                inputPoint,
+                TestContext.Current.CancellationToken);
+
+            // when
+            await this.rasterMapRenderer.RotateAsync(
+                inputPoint,
+                bearingDelta: 30,
+                TestContext.Current.CancellationToken);
+
+            // then
+            Coordinate actualCoordinate = await this.rasterMapRenderer.RetrieveCoordinateAsync(
+                inputPoint,
+                TestContext.Current.CancellationToken);
+
+            actualMapCamera.Bearing.Should().BeApproximately(30, 0.001);
+            actualMapCamera.Center.Longitude.Should().NotBeApproximately(0, 0.1);
+            actualCoordinate.Latitude.Should().BeApproximately(expectedCoordinate.Latitude, 0.001);
+            actualCoordinate.Longitude.Should().BeApproximately(expectedCoordinate.Longitude, 0.001);
+        }
+
+        [Fact]
         public async Task ShouldDrawFeaturesWhenServerFailsAsync()
         {
             // given

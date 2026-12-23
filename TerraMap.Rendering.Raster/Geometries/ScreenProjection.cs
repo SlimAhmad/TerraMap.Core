@@ -134,6 +134,9 @@ namespace TerraMap.Rendering.Raster.Geometries
                 zoom);
         }
 
+        internal static Coordinate GetTurnedCenter(MapState mapState, ScreenPoint screenPoint, double bearing) =>
+            throw new NotImplementedException();
+
         private static (ScreenPoint Start, ScreenPoint End) GetNorthUpBounds(MapState mapState)
         {
             ScreenPoint anchor = GetAnchor(mapState);

@@ -55,6 +55,14 @@ namespace TerraMap.Rendering.Raster.Brokers.Geometries
             return ScreenProjection.GetZoomedCenter(mapState, screenPoint, zoom);
         }
 
+        public async ValueTask<Coordinate> GetTurnedCenterAsync(
+            MapState mapState,
+            ScreenPoint screenPoint,
+            double bearing)
+        {
+            return ScreenProjection.GetTurnedCenter(mapState, screenPoint, bearing);
+        }
+
         public async ValueTask<double> GetDistanceAsync(ScreenPoint startPoint, ScreenPoint endPoint) =>
             ScreenHitTest.GetDistance(startPoint, endPoint);
 

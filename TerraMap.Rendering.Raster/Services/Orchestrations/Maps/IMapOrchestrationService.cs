@@ -36,6 +36,11 @@ namespace TerraMap.Rendering.Raster.Services.Orchestrations.Maps
             double zoomDelta,
             CancellationToken cancellationToken = default);
 
+        ValueTask<MapCamera> ModifyCameraByRotationAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default);
+
         ValueTask AddOrModifySourceAsync(MapSource mapSource, CancellationToken cancellationToken = default);
         ValueTask RemoveSourceByIdAsync(string mapSourceId, CancellationToken cancellationToken = default);
         ValueTask AddOrModifyLayerAsync(MapLayer mapLayer, CancellationToken cancellationToken = default);

@@ -132,6 +132,13 @@ namespace TerraMap.Rendering.Raster
         }
 
         /// <inheritdoc />
+        public ValueTask RotateAsync(
+            ScreenPoint screenPoint,
+            double bearingDelta,
+            CancellationToken cancellationToken = default) =>
+            throw new NotImplementedException();
+
+        /// <inheritdoc />
         public ValueTask AddOrUpdateSourceAsync(MapSource mapSource, CancellationToken cancellationToken = default)
         {
             return ChangeAsync(

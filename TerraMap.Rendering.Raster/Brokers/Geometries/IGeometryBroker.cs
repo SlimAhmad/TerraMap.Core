@@ -22,6 +22,7 @@ namespace TerraMap.Rendering.Raster.Brokers.Geometries
         ValueTask<List<VisibleTile>> GetVisibleTilesAsync(MapState mapState, TileCapabilities tileCapabilities);
         ValueTask<Coordinate> GetPannedCenterAsync(MapState mapState, double deltaX, double deltaY);
         ValueTask<Coordinate> GetZoomedCenterAsync(MapState mapState, ScreenPoint screenPoint, double zoom);
+        ValueTask<Coordinate> GetTurnedCenterAsync(MapState mapState, ScreenPoint screenPoint, double bearing);
         ValueTask<double> GetDistanceAsync(ScreenPoint startPoint, ScreenPoint endPoint);
         ValueTask<double> GetDistanceToLineAsync(ScreenPoint screenPoint, IReadOnlyList<ScreenPoint> linePoints);
 
