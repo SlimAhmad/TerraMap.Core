@@ -8,6 +8,7 @@ using TerraMap.Core.Clients.Capabilities;
 using TerraMap.Core.Clients.Geofences;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
+using TerraMap.Core.Clients.OfflineRegions;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
@@ -54,6 +55,11 @@ namespace TerraMap.Core.Clients.TerraMaps
         /// Gets the client for geofences.
         /// </summary>
         IGeofenceClient GeofenceClient { get; }
+
+        /// <summary>
+        /// Gets the client for maps that work without a network.
+        /// </summary>
+        IOfflineRegionClient OfflineRegionClient { get; }
 
         /// <summary>
         /// Gets the client for map tiles.
