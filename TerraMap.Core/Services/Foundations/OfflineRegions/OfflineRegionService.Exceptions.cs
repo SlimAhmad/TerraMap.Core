@@ -70,6 +70,16 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
 
                 throw await CreateAndLogCriticalDependencyExceptionAsync(failedOfflineRegionDependencyException);
             }
+            catch (Exception exception)
+            {
+                var failedOfflineRegionServiceException =
+                    new FailedOfflineRegionServiceException(
+                        message: "Failed offline region service error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogServiceExceptionAsync(failedOfflineRegionServiceException);
+            }
         }
 
         private async ValueTask<OfflineRegionValidationException> CreateAndLogValidationExceptionAsync(
@@ -109,6 +119,19 @@ namespace TerraMap.Core.Services.Foundations.OfflineRegions
             await this.loggingBroker.LogErrorAsync(offlineRegionDependencyException);
 
             return offlineRegionDependencyException;
+        }
+
+        private async ValueTask<OfflineRegionServiceException> CreateAndLogServiceExceptionAsync(
+            Xeption exception)
+        {
+            var offlineRegionServiceException =
+                new OfflineRegionServiceException(
+                    message: "Offline region service error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(offlineRegionServiceException);
+
+            return offlineRegionServiceException;
         }
     }
 }
