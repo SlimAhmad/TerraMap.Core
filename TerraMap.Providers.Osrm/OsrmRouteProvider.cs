@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Osrm.Brokers.Loggings;
 using TerraMap.Providers.Osrm.Brokers.Osrms;
 using TerraMap.Providers.Osrm.Models.Configurations;
+using TerraMap.Providers.Osrm.Models.Providers.Exceptions;
+using TerraMap.Providers.Osrm.Models.Services.Foundations.OsrmRoutes.Exceptions;
 using TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes;
+using Xeptions;
 
 namespace TerraMap.Providers.Osrm
 {
@@ -74,7 +77,30 @@ namespace TerraMap.Providers.Osrm
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.osrmRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+            try
+            {
+                return await this.osrmRouteService.RetrieveRoutesAsync(routeRequest, cancellationToken);
+            }
+            catch (OsrmRouteValidationException osrmRouteValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmRouteValidationException.InnerException as Xeption);
+            }
+            catch (OsrmRouteDependencyValidationException osrmRouteDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    osrmRouteDependencyValidationException.InnerException as Xeption);
+            }
+            catch (OsrmRouteDependencyException osrmRouteDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    osrmRouteDependencyException.InnerException as Xeption);
+            }
+            catch (OsrmRouteServiceException osrmRouteServiceException)
+            {
+                throw CreateProviderServiceException(
+                    osrmRouteServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -92,6 +118,33 @@ namespace TerraMap.Providers.Osrm
                 IsAlternativesSupported = true,
                 Attribution = osrmConfiguration.Attribution
             };
+        }
+
+        private static OsrmRouteProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new OsrmRouteProviderValidationException(
+                message: "OSRM route provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmRouteProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new OsrmRouteProviderDependencyException(
+                message: "OSRM route provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static OsrmRouteProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new OsrmRouteProviderServiceException(
+                message: "OSRM route provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
