@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.OfflineRegions;
@@ -20,6 +21,12 @@ namespace TerraMap.Core.Brokers.OfflineRegionStorages
             CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException("Offline regions need a tile provider and a tile storage file.");
+        }
+
+        public async ValueTask<List<OfflineRegion>> SelectAllOfflineRegionsAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return [];
         }
     }
 }

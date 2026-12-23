@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,6 +27,10 @@ namespace TerraMap.Core.Brokers.OfflineRegionStorages
         private const string InsertOrReplaceOfflineRegionSql = """
             INSERT OR REPLACE INTO OfflineRegions (Source, Id, Content)
             VALUES ($source, $id, $content);
+            """;
+
+        private const string SelectAllOfflineRegionsSql = """
+            SELECT Content FROM OfflineRegions WHERE Source = $source ORDER BY rowid;
             """;
 
         private readonly string connectionString;
@@ -53,6 +58,25 @@ namespace TerraMap.Core.Brokers.OfflineRegionStorages
             await command.ExecuteNonQueryAsync(cancellationToken);
 
             return offlineRegion;
+        }
+
+        public async ValueTask<List<OfflineRegion>> SelectAllOfflineRegionsAsync(
+            CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqliteConnection(this.connectionString);
+            await OpenConnectionAsync(connection, cancellationToken);
+            await using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = SelectAllOfflineRegionsSql;
+            command.Parameters.AddWithValue("$source", this.source);
+            await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+            var offlineRegions = new List<OfflineRegion>();
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                offlineRegions.Add(JsonSerializer.Deserialize<OfflineRegion>(reader.GetString(0)));
+            }
+
+            return offlineRegions;
         }
 
         public void Dispose()
