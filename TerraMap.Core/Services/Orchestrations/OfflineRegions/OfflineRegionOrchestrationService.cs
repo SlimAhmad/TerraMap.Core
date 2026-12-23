@@ -102,10 +102,13 @@ namespace TerraMap.Core.Services.Orchestrations.OfflineRegions
         }, cancellationToken);
 
         public ValueTask<List<OfflineRegion>> RetrieveAllOfflineRegionsAsync(
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.offlineRegionService.RetrieveAllOfflineRegionsAsync(cancellationToken);
+        }, cancellationToken);
 
         private async ValueTask<List<TileCoordinate>> GetTileCoordinatesAsync(OfflineRegion offlineRegion)
         {
