@@ -41,5 +41,11 @@ namespace TerraMap.Abstractions.Maps
         /// whose raster tiles are the whole style.
         /// </summary>
         public string TileSourceId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether <see cref="MapStyleOptions"/> change the style, for
+        /// example to show a menu for them. The renderer doesn't read this value.
+        /// </summary>
+        public bool IsAdjustable { get; set; }
     }
 }

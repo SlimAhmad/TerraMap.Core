@@ -20,23 +20,33 @@ namespace TerraMap.Rendering.MapLibre.Styles
         {
             return
             [
-                CreateMapStyle(id: "standard", name: "Streets", MapStyleType.Streets),
+                CreateMapStyle(id: "standard", name: "Streets", MapStyleType.Streets, isAdjustable: true),
                 CreateMapStyle(id: "outdoors-v12", name: "Terrain", MapStyleType.Terrain),
                 CreateMapStyle(id: "satellite-v9", name: "Satellite", MapStyleType.Satellite),
-                CreateMapStyle(id: "standard-satellite", name: "Satellite streets", MapStyleType.SatelliteStreets),
+                CreateMapStyle(
+                    id: "standard-satellite",
+                    name: "Satellite streets",
+                    MapStyleType.SatelliteStreets,
+                    isAdjustable: true),
+
                 CreateMapStyle(id: "light-v11", name: "Light", MapStyleType.Light),
                 CreateMapStyle(id: "dark-v11", name: "Dark", MapStyleType.Dark)
             ];
         }
 
-        private static MapStyle CreateMapStyle(string id, string name, MapStyleType mapStyleType)
+        private static MapStyle CreateMapStyle(
+            string id,
+            string name,
+            MapStyleType mapStyleType,
+            bool isAdjustable = false)
         {
             return new MapStyle
             {
                 Id = id,
                 Name = name,
                 Type = mapStyleType,
-                StyleUrl = OwnerUrl + id
+                StyleUrl = OwnerUrl + id,
+                IsAdjustable = isAdjustable
             };
         }
     }
