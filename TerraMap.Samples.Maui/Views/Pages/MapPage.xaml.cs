@@ -17,12 +17,15 @@ namespace TerraMap.Samples.Maui.Views.Pages
 {
     public partial class MapPage : ContentPage
     {
+        private readonly string hint;
         private MapStyle shownMapStyle;
+        private int tileFailureCount;
         private bool isReady;
 
         public MapPage(MapBroker mapBroker)
         {
             InitializeComponent();
+            this.hint = Status.Text;
             IMapRenderer mapRenderer = mapBroker.CreateMapRenderer(Platform.CurrentActivity);
 
             mapRenderer.FeatureTapped += (_, eventArgs) =>
@@ -50,6 +53,7 @@ namespace TerraMap.Samples.Maui.Views.Pages
         private async void OnMapReady(object sender, EventArgs eventArgs)
         {
             this.isReady = true;
+            Status.Text = this.hint;
             await ShowStyleAsync();
 
             try
@@ -133,16 +137,24 @@ namespace TerraMap.Samples.Maui.Views.Pages
         private void ShowPickup(string action, Coordinate coordinate) =>
             Status.Text = $"{action}: {coordinate.Latitude:F5}, {coordinate.Longitude:F5}";
 
-        private void ShowTileFailure(MapTileFailure mapTileFailure)
+        private async void ShowTileFailure(MapTileFailure mapTileFailure)
         {
             TileFailure.Text = DescribeTileFailure(mapTileFailure);
             TileFailure.IsVisible = true;
+            int shownFailureCount = ++this.tileFailureCount;
+
+            // The map asks again after 30 seconds if there was no answer, so silence means that it worked.
+            if (mapTileFailure.StatusCode is null)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(40));
+                TileFailure.IsVisible &= shownFailureCount != this.tileFailureCount;
+            }
         }
 
         private static string DescribeTileFailure(MapTileFailure mapTileFailure)
         {
             return mapTileFailure.StatusCode is null
-                ? "Some pictures of this map can't be loaded."
+                ? "Some pictures of this map can't be loaded. Check the internet connection."
                 : $"Some pictures of this map can't be loaded. The server answered {mapTileFailure.StatusCode}.";
         }
 
