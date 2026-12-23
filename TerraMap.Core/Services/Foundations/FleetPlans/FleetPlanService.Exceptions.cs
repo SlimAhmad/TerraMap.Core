@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutFleetPlanException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullFleetPlanRequestException nullFleetPlanRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullFleetPlanRequestException);

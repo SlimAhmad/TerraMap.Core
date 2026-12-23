@@ -27,6 +27,7 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateFleetPlanRequestOnRetrieve(fleetPlanRequest);
 
             FleetPlanCapabilities fleetPlanCapabilities =
