@@ -271,6 +271,59 @@ namespace TerraMap.Rendering.Raster.Tests.Unit.Services.Foundations.Surfaces
             VerifyDrawingBeginsAndEnds(inputCanvas);
         }
 
+        [Theory]
+        [InlineData("map", 60)]
+        [InlineData("viewport", 90)]
+        [InlineData(null, 90)]
+        public async Task ShouldTurnSymbolWithMapIfAlignedToMapAsync(
+            string iconRotationAlignment,
+            double expectedRotation)
+        {
+            // given
+            using SKCanvas inputCanvas = CreateCanvas();
+            using SKImage image = CreateImage(width: 20, height: 20);
+
+            var surfaceImage = new SurfaceImage
+            {
+                Id = GetRandomString(),
+                Image = image,
+                PixelRatio = 1
+            };
+
+            Scene inputScene = CreateFeatureScene(
+                CreateCoordinate(50, 100),
+                MapLayerType.Symbol,
+                (MapStyleProperties.IconImage, surfaceImage.Id),
+                (MapStyleProperties.IconRotation, 90),
+                (MapStyleProperties.IconRotationAlignment, iconRotationAlignment));
+
+            inputScene.State.Camera.Bearing = 30;
+
+            this.surfaceBrokerMock.Setup(broker =>
+                broker.SelectSurfaceImageByIdAsync(surfaceImage.Id))
+                    .ReturnsAsync(surfaceImage);
+
+            // when
+            await this.surfaceService.DrawSceneAsync(
+                inputCanvas,
+                inputScene,
+                TestContext.Current.CancellationToken);
+
+            // then
+            this.surfaceBrokerMock.Verify(broker =>
+                broker.DrawRotatedImageAsync(
+                    inputCanvas,
+                    image,
+                    It.IsAny<SKRect>(),
+                    It.IsAny<SKRect>(),
+                    new SKPoint(50, 100),
+                    expectedRotation,
+                    1),
+                        Times.Once);
+
+            VerifyDrawingBeginsAndEnds(inputCanvas);
+        }
+
         [Fact]
         public async Task ShouldRemoveOldestUnusedTileImagesAboveLimitAsync()
         {
