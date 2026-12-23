@@ -10,6 +10,7 @@ using System.Linq.Expressions;
 using Moq;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Navigation.Brokers.Loggings;
+using TerraMap.Navigation.Models.Services.Foundations.Routes.Exceptions;
 using TerraMap.Navigation.Services.Foundations.Routes;
 using TerraMap.Navigation.Services.Processings.Routes;
 using Tynamix.ObjectFiller;
@@ -31,6 +32,17 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Routes
             this.routeProcessingService = new RouteProcessingService(
                 routeService: this.routeServiceMock.Object,
                 loggingBroker: this.loggingBrokerMock.Object);
+        }
+
+        public static TheoryData<Xeption> DependencyValidationExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+
+            return new TheoryData<Xeption>
+            {
+                new RouteValidationException(GetRandomString(), innerException),
+                new RouteDependencyValidationException(GetRandomString(), innerException)
+            };
         }
 
         private static string GetRandomString() =>
