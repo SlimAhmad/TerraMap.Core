@@ -120,5 +120,66 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutRouteException =
+                new TimeoutRouteException(
+                    message: "Failed route timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedRouteDependencyException =
+                new RouteDependencyException(
+                    message: "Route dependency error occurred, contact support.",
+                    innerException: timeoutRouteException);
+
+            SetupCapabilities(CreateRouteCapabilities());
+
+            this.routeBrokerMock.Setup(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.routeService.RetrieveRoutesAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteDependencyException actualRouteDependencyException =
+                await Assert.ThrowsAsync<RouteDependencyException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualRouteDependencyException.Should().BeEquivalentTo(
+                expectedRouteDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteDependencyException))),
+                        Times.Once);
+
+            this.routeBrokerMock.Verify(broker =>
+                broker.GetRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
