@@ -74,6 +74,14 @@ namespace TerraMap.Core.Clients.GeofenceAlerts
                 throw CreateGeofenceAlertClientDependencyException(
                     geofenceAlertProcessingServiceException.InnerException as Xeption);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateGeofenceAlertClientServiceException(exception);
+            }
         }
 
         private static GeofenceAlertClientValidationException CreateGeofenceAlertClientValidationException(
@@ -92,6 +100,18 @@ namespace TerraMap.Core.Clients.GeofenceAlerts
                 message: "Geofence alert client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
+        }
+
+        private static GeofenceAlertClientServiceException CreateGeofenceAlertClientServiceException(
+            Exception exception)
+        {
+            Xeption innerException =
+                exception as Xeption ?? new Xeption(exception.Message, exception);
+
+            return new GeofenceAlertClientServiceException(
+                message: "Geofence alert client service error occurred, contact support.",
+                innerException: innerException,
+                data: exception.Data);
         }
     }
 }
