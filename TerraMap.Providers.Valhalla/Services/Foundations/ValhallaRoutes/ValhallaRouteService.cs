@@ -3,13 +3,13 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Valhalla.Brokers.Loggings;
 using TerraMap.Providers.Valhalla.Brokers.Valhallas;
+using TerraMap.Providers.Valhalla.Models.Brokers.Valhallas;
 
 namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
 {
@@ -24,11 +24,16 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaRoutes
             this.loggingBroker = loggingBroker;
         }
 
-        public ValueTask<List<Route>> RetrieveRoutesAsync(
+        public async ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            ValhallaRouteResponse valhallaRouteResponse =
+                await this.valhallaBroker.PostRouteRequestAsync(
+                    MapToValhallaRouteRequest(routeRequest),
+                    cancellationToken);
+
+            return MapToRoutes(valhallaRouteResponse);
         }
     }
 }
