@@ -65,11 +65,13 @@ namespace TerraMap.Providers.Valhalla
         public OptimizedRouteCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<OptimizedRoute> GetOptimizedRouteAsync(
+        public async ValueTask<OptimizedRoute> GetOptimizedRouteAsync(
             OptimizedRouteRequest optimizedRouteRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return await this.valhallaOptimizedRouteService.RetrieveOptimizedRouteAsync(
+                    optimizedRouteRequest,
+                    cancellationToken);
         }
 
         /// <summary>
