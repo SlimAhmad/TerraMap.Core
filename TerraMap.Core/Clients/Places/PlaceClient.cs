@@ -25,21 +25,35 @@ namespace TerraMap.Core.Clients.Places
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(placeOrchestrationService =>
+                placeOrchestrationService.RetrievePlacesAsync(placeRequest, cancellationToken));
         }
 
         public ValueTask<List<Address>> RetrieveAddressesAsync(
             AddressRequest addressRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(placeOrchestrationService =>
+                placeOrchestrationService.RetrieveAddressesAsync(addressRequest, cancellationToken));
         }
 
         public ValueTask<List<Place>> RetrievePlacesOrAddressesAsync(
             PlaceRequest placeRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            return TryCatchAsync(placeOrchestrationService =>
+                placeOrchestrationService.RetrievePlacesOrAddressesAsync(placeRequest, cancellationToken));
+        }
+
+        private async ValueTask<T> TryCatchAsync<T>(Func<IPlaceOrchestrationService, ValueTask<T>> returningFunction)
+        {
+            await using AsyncServiceScope serviceScope =
+                this.serviceScopeFactory.CreateAsyncScope();
+
+            IPlaceOrchestrationService placeOrchestrationService =
+                serviceScope.ServiceProvider.GetRequiredService<IPlaceOrchestrationService>();
+
+            return await returningFunction(placeOrchestrationService);
         }
     }
 }
