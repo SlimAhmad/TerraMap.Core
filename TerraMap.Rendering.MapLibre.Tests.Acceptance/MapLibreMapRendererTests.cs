@@ -30,7 +30,7 @@ using WireMock.Server;
 
 namespace TerraMap.Rendering.MapLibre.Tests.Acceptance
 {
-    public sealed class MapLibreMapRendererTests : IAsyncLifetime
+    public sealed partial class MapLibreMapRendererTests : IAsyncLifetime
     {
         private const string FirstSourceId = "first";
         private const string SecondSourceId = "second";
