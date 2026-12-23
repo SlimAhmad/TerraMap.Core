@@ -59,6 +59,15 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             }
         }
 
+        private static void ValidateOptimizedRouteExists(OptimizedRoute optimizedRoute)
+        {
+            if (optimizedRoute is null)
+            {
+                throw new NotFoundOptimizedRouteException(
+                    message: "Could not find a route through the stops.");
+            }
+        }
+
         private static dynamic IsInvalid(List<Coordinate> stops) => new
         {
             Condition = stops is not { Count: >= MinimumStopCount } || stops.All(IsInWorld) is false,

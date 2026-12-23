@@ -37,6 +37,8 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             OptimizedRoute optimizedRoute =
                 await this.optimizedRouteBroker.GetOptimizedRouteAsync(optimizedRouteRequest, cancellationToken);
 
+            ValidateOptimizedRouteExists(optimizedRoute);
+
             return optimizedRoute;
         });
     }
