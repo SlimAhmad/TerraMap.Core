@@ -25,6 +25,10 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             {
                 throw await CreateAndLogValidationExceptionAsync(nullValhallaOptimizedRouteRequestException);
             }
+            catch (InvalidValhallaOptimizedRouteRequestException invalidValhallaOptimizedRouteRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidValhallaOptimizedRouteRequestException);
+            }
         }
 
         private async ValueTask<ValhallaOptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
