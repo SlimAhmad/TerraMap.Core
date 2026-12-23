@@ -25,15 +25,19 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<Location> AddLocationAsync(
+        public ValueTask<Location> AddLocationAsync(
             Location location,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateLocationOnAdd(location);
+
+
             LocationEntry newestEntry = await this.locationFeedBroker.SelectNewestEntryAsync(cancellationToken);
 
             return newestEntry.Location?.RecordedAt >= location.RecordedAt
                 ? newestEntry.Location
                 : await this.locationFeedBroker.InsertOrReplaceLocationAsync(location, cancellationToken);
-        }
+        });
     }
 }
