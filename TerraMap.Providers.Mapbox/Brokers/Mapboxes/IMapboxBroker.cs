@@ -9,7 +9,7 @@ using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 
 namespace TerraMap.Providers.Mapbox.Brokers.Mapboxes
 {
-    internal interface IMapboxBroker
+    internal partial interface IMapboxBroker
     {
         ValueTask<MapboxTile> GetTileAsync(
             int zoom,

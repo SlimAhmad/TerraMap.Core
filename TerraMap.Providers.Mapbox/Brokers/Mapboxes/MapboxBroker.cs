@@ -8,17 +8,26 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Models.Brokers.Mapboxes;
 using TerraMap.Providers.Mapbox.Models.Configurations;
 
 namespace TerraMap.Providers.Mapbox.Brokers.Mapboxes
 {
-    internal sealed class MapboxBroker : IMapboxBroker, IDisposable
+    internal sealed partial class MapboxBroker : IMapboxBroker, IDisposable
     {
+        private static readonly JsonSerializerOptions jsonSerializerOptions =
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
         private readonly HttpClient httpClient;
         private readonly string tileUrlTemplate;
+        private readonly string baseUrl;
+        private readonly string accessToken;
+        private readonly string drivingProfileName;
 
         public MapboxBroker(MapboxConfiguration mapboxConfiguration)
         {
@@ -27,6 +36,9 @@ namespace TerraMap.Providers.Mapbox.Brokers.Mapboxes
             this.httpClient = new HttpClient(httpClientHandler);
             this.httpClient.Timeout = mapboxConfiguration.Timeout;
             this.tileUrlTemplate = CreateTileUrlTemplate(mapboxConfiguration);
+            this.baseUrl = mapboxConfiguration.BaseUrl.TrimEnd('/');
+            this.accessToken = Uri.EscapeDataString(mapboxConfiguration.AccessToken);
+            this.drivingProfileName = mapboxConfiguration.IsTrafficIncluded ? "driving-traffic" : "driving";
         }
 
         public async ValueTask<MapboxTile> GetTileAsync(
@@ -57,6 +69,35 @@ namespace TerraMap.Providers.Mapbox.Brokers.Mapboxes
 
         public void Dispose() =>
             this.httpClient.Dispose();
+
+        // Mapbox explains why it can't fulfil a request as JSON, with 404 or 422, so that answer is
+        // read like any other.
+        private async ValueTask<T> GetAsync<T>(string relativeUrl, CancellationToken cancellationToken)
+        {
+            using HttpResponseMessage httpResponseMessage = await this.httpClient.GetAsync(
+                $"{this.baseUrl}/{relativeUrl}&access_token={this.accessToken}",
+                cancellationToken);
+
+            if (httpResponseMessage.StatusCode
+                is not (HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity))
+            {
+                httpResponseMessage.EnsureSuccessStatusCode();
+            }
+
+            return await httpResponseMessage.Content.ReadFromJsonAsync<T>(
+                jsonSerializerOptions,
+                cancellationToken);
+        }
+
+        private string GetProfileName(RouteProfile routeProfile)
+        {
+            return routeProfile is RouteProfile.Driving
+                ? this.drivingProfileName
+                : routeProfile.ToString().ToLowerInvariant();
+        }
+
+        private static string CreateParameter(string name, string value) =>
+            value is null ? string.Empty : $"&{name}={Uri.EscapeDataString(value)}";
 
         private static string CreateTileUrlTemplate(MapboxConfiguration mapboxConfiguration)
         {
