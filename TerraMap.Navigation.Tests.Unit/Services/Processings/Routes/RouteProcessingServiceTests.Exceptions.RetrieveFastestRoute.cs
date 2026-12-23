@@ -173,5 +173,53 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Processings.Routes
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveFastestIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            RouteRequest someRouteRequest = CreateRandomRouteRequest();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedRouteProcessingServiceException =
+                new FailedRouteProcessingServiceException(
+                    message: "Failed route processing service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedRouteProcessingServiceException =
+                new RouteProcessingServiceException(
+                    message: "Route processing service error occurred, contact support.",
+                    innerException: failedRouteProcessingServiceException);
+
+            this.routeServiceMock.Setup(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<Route> retrieveFastestRouteTask =
+                this.routeProcessingService.RetrieveFastestRouteAsync(
+                    someRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteProcessingServiceException actualRouteProcessingServiceException =
+                await Assert.ThrowsAsync<RouteProcessingServiceException>(
+                    retrieveFastestRouteTask.AsTask);
+
+            // then
+            actualRouteProcessingServiceException.Should().BeEquivalentTo(
+                expectedRouteProcessingServiceException);
+
+            this.routeServiceMock.Verify(service =>
+                service.RetrieveRoutesAsync(someRouteRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedRouteProcessingServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
