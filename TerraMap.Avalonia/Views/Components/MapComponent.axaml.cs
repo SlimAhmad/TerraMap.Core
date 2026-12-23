@@ -5,6 +5,7 @@
 
 using System;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
@@ -77,8 +78,12 @@ namespace TerraMap.Avalonia.Views.Components
 
         private ComponentState state;
 
-        public MapComponent() =>
+        public MapComponent()
+        {
             InitializeComponent();
+            Loading.Bind(AutomationProperties.NameProperty, this.GetObservable(LoadingTextProperty));
+            AutomationProperties.SetLiveSetting(Error, AutomationLiveSetting.Assertive);
+        }
 
         /// <summary>
         /// Occurs when the map and its tiles are there, and the app can add its own layers.
