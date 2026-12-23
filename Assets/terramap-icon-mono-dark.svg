@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TerraMap">
+  <defs><mask id="roads" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><path fill="#FFFFFF" d="M128 16H384A112 112 0 0 1 496 128V384A112 112 0 0 1 384 496H128A112 112 0 0 1 16 384V128A112 112 0 0 1 128 16Z"/><path fill="none" stroke="#000000" stroke-width="54" d="M0 232Q256 128 512 232M256 180C256 296 326 372 300 520"/><circle cx="256" cy="180" r="74" fill="#000000"/><circle cx="256" cy="180" r="45" fill="#FFFFFF"/></mask></defs>
+  <path fill="#12332F" mask="url(#roads)" d="M128 16H384A112 112 0 0 1 496 128V384A112 112 0 0 1 384 496H128A112 112 0 0 1 16 384V128A112 112 0 0 1 128 16Z"/>
+</svg>
