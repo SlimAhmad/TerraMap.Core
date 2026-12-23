@@ -26,6 +26,20 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions
             {
                 return await returningFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutMapboxPlaceSuggestionException =
+                    new TimeoutMapboxPlaceSuggestionException(
+                        message: "Failed Mapbox place suggestion timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutMapboxPlaceSuggestionException);
+            }
             catch (NullMapboxPlaceSuggestionRequestException nullMapboxPlaceSuggestionRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullMapboxPlaceSuggestionRequestException);
