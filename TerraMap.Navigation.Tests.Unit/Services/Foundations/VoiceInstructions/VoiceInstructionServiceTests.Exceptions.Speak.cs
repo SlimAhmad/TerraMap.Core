@@ -67,5 +67,57 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.VoiceInstructions
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [MemberData(nameof(ProviderExceptions))]
+        public async Task ShouldThrowDependencyExceptionOnSpeakIfProviderFailsAndLogItAsync(Exception providerException)
+        {
+            // given
+            VoiceInstruction someVoiceInstruction = CreateRandomVoiceInstruction();
+
+            var failedVoiceInstructionDependencyException =
+                new FailedVoiceInstructionDependencyException(
+                    message: "Failed voice instruction dependency error occurred, contact support.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedVoiceInstructionDependencyException =
+                new VoiceInstructionDependencyException(
+                    message: "Voice instruction dependency error occurred, contact support.",
+                    innerException: failedVoiceInstructionDependencyException);
+
+            this.voiceBrokerMock.Setup(broker =>
+                broker.SpeakVoiceInstructionAsync(
+                    It.IsAny<VoiceInstruction>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<VoiceInstruction> speakVoiceInstructionTask =
+                this.voiceInstructionService.SpeakVoiceInstructionAsync(
+                    someVoiceInstruction,
+                    TestContext.Current.CancellationToken);
+
+            VoiceInstructionDependencyException actualVoiceInstructionDependencyException =
+                await Assert.ThrowsAsync<VoiceInstructionDependencyException>(
+                    speakVoiceInstructionTask.AsTask);
+
+            // then
+            actualVoiceInstructionDependencyException.Should().BeEquivalentTo(
+                expectedVoiceInstructionDependencyException);
+
+            this.voiceBrokerMock.Verify(broker =>
+                broker.SpeakVoiceInstructionAsync(
+                    It.IsAny<VoiceInstruction>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVoiceInstructionDependencyException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }

@@ -32,6 +32,15 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.VoiceInstructions
                 loggingBroker: this.loggingBrokerMock.Object);
         }
 
+        public static TheoryData<Exception> ProviderExceptions()
+        {
+            return
+            [
+                new FakeVoiceProviderDependencyException(GetRandomString()),
+                new FakeVoiceProviderServiceException(GetRandomString())
+            ];
+        }
+
         private static string GetRandomString() =>
             new MnemonicString().GetValue();
 
