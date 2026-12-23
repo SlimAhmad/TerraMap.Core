@@ -57,6 +57,6 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
             return await this.navigationOrchestrationService.StartNavigationSessionAsync(
                 placeNavigationRequest,
                 cancellationToken);
-        });
+        }, cancellationToken);
     }
 }
