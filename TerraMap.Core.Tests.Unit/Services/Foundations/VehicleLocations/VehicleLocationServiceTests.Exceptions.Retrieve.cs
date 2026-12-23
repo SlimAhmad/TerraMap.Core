@@ -121,5 +121,84 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.VehicleLocations
 
             VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ShouldThrowDependencyExceptionOnRetrieveIfTimeoutOccursAndLogItAsync(
+            bool isInnerTokenCancelled)
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+
+            // HttpClient reports its own timeout with an inner token that is already cancelled.
+            var operationCanceledException =
+                new OperationCanceledException(new CancellationToken(canceled: isInnerTokenCancelled));
+
+            var timeoutException =
+                new TimeoutException("The dependency operation timed out.");
+
+            var timeoutVehicleLocationException =
+                new TimeoutVehicleLocationException(
+                    message: "Failed vehicle location timeout error occurred, contact support.",
+                    innerException: timeoutException,
+                    data: timeoutException.Data);
+
+            var expectedVehicleLocationDependencyException =
+                new VehicleLocationDependencyException(
+                    message: "Vehicle location dependency error occurred, contact support.",
+                    innerException: timeoutVehicleLocationException);
+
+            SetupCapabilities(CreateLocationCapabilities());
+
+            this.vehicleLocationBrokerMock.Setup(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationDependencyException actualVehicleLocationDependencyException =
+                await Assert.ThrowsAsync<VehicleLocationDependencyException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationDependencyException.Should().BeEquivalentTo(
+                expectedVehicleLocationDependencyException);
+
+            VerifyCapabilitiesCall();
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVehicleLocationDependencyException))),
+                        Times.Once);
+
+            this.vehicleLocationBrokerMock.Verify(broker =>
+                broker.GetVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnRetrieveAsync()
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationService.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                retrieveVehicleLocationsTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
