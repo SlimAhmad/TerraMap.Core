@@ -52,7 +52,27 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.Routes
                 nameof(RouteRequest.Profile),
                 "Value is not recognized");
 
+            foreach ((RouteVehicle routeVehicle, string measure) in CreateInvalidRouteVehicles())
+            {
+                invalidRouteRequests.Add(
+                    new RouteRequest { Waypoints = [start, start], Vehicle = routeVehicle },
+                    $"{nameof(RouteRequest.Vehicle)}.{measure}",
+                    "Value must be more than 0");
+            }
+
             return invalidRouteRequests;
+        }
+
+        private static List<(RouteVehicle RouteVehicle, string Measure)> CreateInvalidRouteVehicles()
+        {
+            return
+            [
+                (new RouteVehicle { HeightInMeters = 0 }, nameof(RouteVehicle.HeightInMeters)),
+                (new RouteVehicle { WidthInMeters = -1 }, nameof(RouteVehicle.WidthInMeters)),
+                (new RouteVehicle { LengthInMeters = double.NaN }, nameof(RouteVehicle.LengthInMeters)),
+                (new RouteVehicle { WeightInTonnes = double.PositiveInfinity }, nameof(RouteVehicle.WeightInTonnes)),
+                (new RouteVehicle { AxleLoadInTonnes = -0.5 }, nameof(RouteVehicle.AxleLoadInTonnes))
+            ];
         }
 
         public static TheoryData<RouteRequest, RouteCapabilities, string> UnsupportedRouteRequests()
