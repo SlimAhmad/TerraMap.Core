@@ -46,7 +46,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             this.navigationBroker = navigationBroker;
             this.placeBroker = placeBroker;
             var markerConfiguration = new MarkerConfiguration();
-            markerConfiguration.MovementDuration = locationInterval;
+            markerConfiguration.MovementDuration = movementDuration;
             this.markerClient = new MarkerClient(mapRenderer, markerConfiguration);
         }
 
@@ -66,6 +66,7 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
         {
             await AddMapLayersAsync();
             this.locationBroker.LocationChanged += OnLocationChanged;
+            this.mapRenderer.CameraChanged += OnCameraChanged;
             await this.locationBroker.StartListeningAsync();
         }
 
@@ -115,11 +116,14 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
             Stop();
             this.previewCancellationTokenSource?.Cancel();
             this.locationBroker.LocationChanged -= OnLocationChanged;
+            this.mapRenderer.CameraChanged -= OnCameraChanged;
+            await this.cameraCancellationTokenSource.CancelAsync();
             await this.markerClient.DisposeAsync();
         }
 
         private async ValueTask GuideAsync(CancellationToken cancellationToken)
         {
+            StartFollowing();
             ShowTrip(TripStage.FindingRoute, title: "Finding the route", detail: string.Empty);
 
             if (this.isSimulated)
@@ -212,7 +216,8 @@ namespace TerraMap.Samples.Avalonia.Services.Views.TripViews
                 Title = title,
                 Detail = detail,
                 StartName = this.start?.Name,
-                DestinationName = this.destination?.Name
+                DestinationName = this.destination?.Name,
+                IsMapMoved = this.isMapMoved
             };
 
             TripChanged?.Invoke(this, Trip);

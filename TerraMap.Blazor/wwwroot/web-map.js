@@ -242,6 +242,10 @@ class WebMap {
                 this.#map.easeTo({ ...target, duration });
                 break;
 
+            case "Linear":
+                this.#map.easeTo({ ...target, duration, easing: fraction => fraction });
+                break;
+
             case "Fly":
                 this.#map.flyTo({ ...target, duration });
                 break;

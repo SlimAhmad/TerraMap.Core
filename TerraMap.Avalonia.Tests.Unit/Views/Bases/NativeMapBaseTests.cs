@@ -5,9 +5,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Threading;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using FluentAssertions;
@@ -26,7 +32,7 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         public NativeMapBaseTests()
         {
             this.nativeMapRendererMock = new Mock<INativeMapRenderer>();
-            NativeMapBase.HandleFactory = _ => new Mock<IPlatformHandle>().Object;
+            NativeMapBase.HandleFactory = (_, _) => new Mock<IPlatformHandle>().Object;
         }
 
         public void Dispose() =>
@@ -68,27 +74,26 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
         public void ShouldGiveViewOfRendererToAvalonia()
         {
             // given
-            var nativeView = new object();
-            var actualViews = new List<object>();
+            var actualRequests = new List<(NativeMapBase Map, IPlatformHandle Parent)>();
+            IPlatformHandle parentHandle = new Mock<IPlatformHandle>().Object;
             var platformHandleMock = new Mock<IPlatformHandle>();
             var testNativeMapBase = new TestNativeMapBase();
             testNativeMapBase.Renderer = this.nativeMapRendererMock.Object;
-            this.nativeMapRendererMock.SetupGet(renderer => renderer.NativeView).Returns(nativeView);
 
-            NativeMapBase.HandleFactory = view =>
+            NativeMapBase.HandleFactory = (nativeMapBase, parent) =>
             {
-                actualViews.Add(view);
+                actualRequests.Add((nativeMapBase, parent));
 
                 return platformHandleMock.Object;
             };
 
             // when
-            IPlatformHandle actualHandle = testNativeMapBase.CreateHandle();
+            IPlatformHandle actualHandle = testNativeMapBase.CreateHandle(parentHandle);
             testNativeMapBase.DestroyHandle(actualHandle);
 
             // then
             actualHandle.Should().BeSameAs(platformHandleMock.Object);
-            actualViews.Should().ContainSingle().Which.Should().BeSameAs(nativeView);
+            actualRequests.Should().Equal((testNativeMapBase, parentHandle));
             platformHandleMock.VerifyNoOtherCalls();
         }
 
@@ -109,6 +114,71 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             this.nativeMapRendererMock.VerifyNoOtherCalls();
         }
 
+        [AvaloniaFact]
+        public void ShouldLeaveClearWindowForMapUnderControls()
+        {
+            // given
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+            Window window = ShowWindow(CreateMapWithButton(nativeMapBase));
+            window.Background = Brushes.Red;
+
+            // when
+            using WriteableBitmap frame = window.CaptureRenderedFrame();
+
+            // then
+            GetPixel(frame, x: 50, y: 50).Should().Be(0);
+            GetPixel(frame, x: 380, y: 280).Should().Be(Colors.Blue.ToUInt32());
+        }
+
+        [AvaloniaFact]
+        public void ShouldTellWhereControlsCoverMap()
+        {
+            // given
+            NativeMapBase nativeMapBase = CreateNativeMapBase();
+            Window window = ShowWindow(CreateMapWithButton(nativeMapBase));
+            using WriteableBitmap frame = window.CaptureRenderedFrame();
+
+            // when
+            bool isMapCovered = nativeMapBase.IsCoveredAt(new Point(x: 50, y: 50));
+            bool isButtonCovering = nativeMapBase.IsCoveredAt(new Point(x: 380, y: 280));
+
+            // then
+            isMapCovered.Should().BeFalse();
+            isButtonCovering.Should().BeTrue();
+        }
+
+        private static Grid CreateMapWithButton(NativeMapBase nativeMapBase)
+        {
+            var button = new Border
+            {
+                Width = 60,
+                Height = 60,
+                Background = Brushes.Blue,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Bottom
+            };
+
+            // The panel behind the map must not count as something that covers it.
+            var panel = new Border();
+            panel.Background = Brushes.Green;
+
+            var grid = new Grid();
+            grid.Children.AddRange([panel, nativeMapBase, button]);
+
+            return grid;
+        }
+
+        private static uint GetPixel(WriteableBitmap frame, int x, int y)
+        {
+            using ILockedFramebuffer framebuffer = frame.Lock();
+            int offset = y * framebuffer.RowBytes + x * 4;
+            uint pixel = (uint)Marshal.ReadInt32(framebuffer.Address, offset);
+
+            return framebuffer.Format == PixelFormat.Rgba8888
+                ? pixel & 0xFF00FF00 | (pixel & 0xFF) << 16 | pixel >> 16 & 0xFF
+                : pixel;
+        }
+
         private NativeMapBase CreateNativeMapBase()
         {
             var nativeMapBase = new NativeMapBase();
@@ -117,13 +187,13 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
             return nativeMapBase;
         }
 
-        private static Window ShowWindow(NativeMapBase nativeMapBase)
+        private static Window ShowWindow(Control control)
         {
             var window = new Window
             {
                 Width = 400,
                 Height = 300,
-                Content = nativeMapBase
+                Content = control
             };
 
             window.Show();
@@ -134,8 +204,8 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 
         private class TestNativeMapBase : NativeMapBase
         {
-            public IPlatformHandle CreateHandle() =>
-                CreateNativeControlCore(new Mock<IPlatformHandle>().Object);
+            public IPlatformHandle CreateHandle(IPlatformHandle parentHandle) =>
+                CreateNativeControlCore(parentHandle);
 
             public void DestroyHandle(IPlatformHandle platformHandle) =>
                 DestroyNativeControlCore(platformHandle);
