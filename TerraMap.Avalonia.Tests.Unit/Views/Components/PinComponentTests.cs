@@ -71,6 +71,24 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
         }
 
         [AvaloniaFact]
+        public void ShouldHaveNewCoordinateWhenItReportsMove()
+        {
+            // given
+            Coordinate reportedCoordinate = null;
+            PinComponent pinComponent = CreatePinComponent();
+            pinComponent.Coordinate = CreateCoordinate(longitude: 200, latitude: 150);
+            pinComponent.Moved += (_, _) => reportedCoordinate = pinComponent.Coordinate;
+            Window window = ShowWindow(pinComponent);
+
+            // when
+            window.MouseDown(new Point(x: 200, y: 130), MouseButton.Left);
+            window.MouseMove(new Point(x: 250, y: 160));
+
+            // then
+            reportedCoordinate.Should().BeEquivalentTo(CreateCoordinate(longitude: 250, latitude: 180));
+        }
+
+        [AvaloniaFact]
         public void ShouldAppearWhereUserTapsMap()
         {
             // given

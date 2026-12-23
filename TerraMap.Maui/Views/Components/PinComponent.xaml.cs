@@ -135,8 +135,13 @@ namespace TerraMap.Maui.Views.Components
         /// <inheritdoc />
         protected override void OnMoved(OverlayMovedEventArgs eventArgs)
         {
+            Coordinate = eventArgs.Coordinate;
             base.OnMoved(eventArgs);
-            MoveTo(eventArgs.Coordinate, eventArgs.IsFinished);
+
+            if (eventArgs.IsFinished)
+            {
+                Chosen?.Invoke(this, new PlaceChosenEventArgs(eventArgs.Coordinate));
+            }
         }
 
         /// <inheritdoc />
@@ -178,16 +183,7 @@ namespace TerraMap.Maui.Views.Components
         {
             if (IsMovedByTap)
             {
-                MoveTo(coordinate, isChosen: true);
-            }
-        }
-
-        private void MoveTo(Coordinate coordinate, bool isChosen)
-        {
-            Coordinate = coordinate;
-
-            if (isChosen)
-            {
+                Coordinate = coordinate;
                 Chosen?.Invoke(this, new PlaceChosenEventArgs(coordinate));
             }
         }

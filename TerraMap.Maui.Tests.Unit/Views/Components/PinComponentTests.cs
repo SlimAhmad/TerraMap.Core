@@ -98,6 +98,23 @@ namespace TerraMap.Maui.Tests.Unit.Views.Components
         }
 
         [Fact]
+        public void ShouldHaveNewCoordinateWhenItReportsMove()
+        {
+            // given
+            Coordinate reportedCoordinate = null;
+            PinComponent pinComponent = CreatePinComponent();
+            pinComponent.Coordinate = CreateCoordinate(longitude: 200, latitude: 150);
+            pinComponent.Moved += (_, _) => reportedCoordinate = pinComponent.Coordinate;
+
+            // when
+            RaiseTouch(pinComponent, SKTouchAction.Pressed, x: 16, y: 20);
+            RaiseTouch(pinComponent, SKTouchAction.Moved, x: 66, y: 50);
+
+            // then
+            reportedCoordinate.Should().BeEquivalentTo(CreateCoordinate(longitude: 250, latitude: 180));
+        }
+
+        [Fact]
         public void ShouldAppearWhereUserTapsMap()
         {
             // given
