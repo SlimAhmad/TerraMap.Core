@@ -37,6 +37,43 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             }
         }
 
+        private static void ValidateAddressRequestIsSupported(
+            AddressRequest addressRequest,
+            AddressCapabilities addressCapabilities)
+        {
+            if (addressCapabilities is null)
+            {
+                throw new NotSupportedAddressException(
+                    message: "Addresses are not supported, no address provider is registered.");
+            }
+
+            if (addressRequest.Coordinate is not null && addressCapabilities.IsCoordinateSupported is false)
+            {
+                throw new NotSupportedAddressException(
+                    message: "Addresses at a coordinate are not supported by the provider.");
+            }
+
+            if (addressRequest.Bounds is not null && addressCapabilities.IsBoundsSupported is false)
+            {
+                throw new NotSupportedAddressException(
+                    message: "Addresses in an area are not supported by the provider.");
+            }
+
+            if (addressRequest.CountryCodes is { Count: > 0 }
+                && addressCapabilities.IsCountryCodesSupported is false)
+            {
+                throw new NotSupportedAddressException(
+                    message: "Addresses in chosen countries are not supported by the provider.");
+            }
+
+            if (addressRequest.MaximumResultCount > addressCapabilities.MaximumResultCount)
+            {
+                throw new NotSupportedAddressException(
+                    message: $"{addressRequest.MaximumResultCount} results are not supported, " +
+                        $"the provider supports up to {addressCapabilities.MaximumResultCount}.");
+            }
+        }
+
         private static dynamic IsNotOne(string query, Coordinate coordinate) => new
         {
             Condition = string.IsNullOrWhiteSpace(query) == coordinate is null,

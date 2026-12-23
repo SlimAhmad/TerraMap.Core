@@ -33,6 +33,8 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             AddressCapabilities addressCapabilities =
                 await this.addressBroker.GetAddressCapabilitiesAsync(cancellationToken);
 
+            ValidateAddressRequestIsSupported(addressRequest, addressCapabilities);
+
             List<Address> addresses =
                 await this.addressBroker.GetAddressesAsync(addressRequest, cancellationToken);
 
