@@ -50,6 +50,17 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedOptimizedRouteException);
             }
+            catch (Exception exception)
+                when (exception is IOptimizedRouteProviderDependencyException or IOptimizedRouteProviderServiceException)
+            {
+                var failedOptimizedRouteDependencyException =
+                    new FailedOptimizedRouteDependencyException(
+                        message: "Failed optimized route dependency error occurred, contact support.",
+                        innerException: exception,
+                        data: exception.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(failedOptimizedRouteDependencyException);
+            }
         }
 
         private async ValueTask<OptimizedRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -76,6 +87,19 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             await this.loggingBroker.LogErrorAsync(optimizedRouteDependencyValidationException);
 
             return optimizedRouteDependencyValidationException;
+        }
+
+        private async ValueTask<OptimizedRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var optimizedRouteDependencyException =
+                new OptimizedRouteDependencyException(
+                    message: "Optimized route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(optimizedRouteDependencyException);
+
+            return optimizedRouteDependencyException;
         }
     }
 }
