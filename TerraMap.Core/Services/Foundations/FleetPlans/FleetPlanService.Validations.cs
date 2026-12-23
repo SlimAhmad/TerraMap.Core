@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TerraMap.Abstractions.FleetPlans;
 using TerraMap.Abstractions.Geometries;
+using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Core.Models.Services.Foundations.FleetPlans.Exceptions;
 
@@ -57,8 +58,10 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
                     message: "Fleet plans are not supported, no fleet plan provider is registered.");
             }
 
+            // With a route matrix, the provider doesn't need to know the way to travel.
             FleetVehicle unsupportedVehicle = fleetPlanRequest.Vehicles.Find(vehicle =>
-                fleetPlanCapabilities.Profiles.Contains(vehicle.Profile) is false);
+                vehicle.RouteMatrixIndex is null
+                    && fleetPlanCapabilities.Profiles.Contains(vehicle.Profile) is false);
 
             if (unsupportedVehicle is not null)
             {
@@ -78,6 +81,37 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
                 throw new NotSupportedFleetPlanException(
                     message: $"{fleetPlanRequest.Jobs.Count} jobs are not supported, " +
                         $"the provider supports up to {fleetPlanCapabilities.MaximumJobCount}.");
+            }
+
+            ValidateBreaksAreSupported(fleetPlanRequest, fleetPlanCapabilities);
+            ValidateRouteMatricesAreSupported(fleetPlanRequest, fleetPlanCapabilities);
+        }
+
+        private static void ValidateBreaksAreSupported(
+            FleetPlanRequest fleetPlanRequest,
+            FleetPlanCapabilities fleetPlanCapabilities)
+        {
+            bool isBreakUsed = fleetPlanRequest.Vehicles.Exists(vehicle => vehicle.Breaks is { Count: > 0 });
+
+            if (isBreakUsed && fleetPlanCapabilities.IsBreaksSupported is false)
+            {
+                throw new NotSupportedFleetPlanException(
+                    message: "Breaks are not supported by the provider.");
+            }
+        }
+
+        private static void ValidateRouteMatricesAreSupported(
+            FleetPlanRequest fleetPlanRequest,
+            FleetPlanCapabilities fleetPlanCapabilities)
+        {
+            bool isRouteMatrixUsed =
+                fleetPlanRequest.Vehicles.Exists(vehicle => vehicle.RouteMatrixIndex is not null);
+
+            if (isRouteMatrixUsed && fleetPlanCapabilities.IsRouteMatricesSupported is false)
+            {
+                throw new NotSupportedFleetPlanException(
+                    message: "Vehicle limits are not supported by the provider, " +
+                        "because it can't use route matrices.");
             }
         }
 
@@ -103,6 +137,12 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
 
                 (Rule: IsInvalid(vehicle.WorkingHours),
                     Parameter: $"{parameter}.{nameof(FleetVehicle.WorkingHours)}"),
+
+                (Rule: IsInvalid(vehicle.Breaks, vehicle.WorkingHours),
+                    Parameter: $"{parameter}.{nameof(FleetVehicle.Breaks)}"),
+
+                (Rule: IsInvalidIndex(vehicle.RouteMatrixIndex, fleetPlanRequest.RouteMatrices),
+                    Parameter: $"{parameter}.{nameof(FleetVehicle.RouteMatrixIndex)}"),
 
                 (Rule: IsInvalidLoad(vehicle.Capacities, measureCount, isRequired: IsLoadUsed(fleetPlanRequest)),
                     Parameter: $"{parameter}.{nameof(FleetVehicle.Capacities)}"),
@@ -194,6 +234,21 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             Message = "An end that is after the start is required"
         };
 
+        private static dynamic IsInvalid(List<FleetBreak> fleetBreaks, TimeWindow workingHours) => new
+        {
+            Condition = IsInOrder(workingHours)
+                && fleetBreaks?.TrueForAll(fleetBreak => IsPossible(fleetBreak, workingHours)) is false,
+
+            Message = "A duration of more than 0 that fits in the working hours is required, and time windows " +
+                "that end after they start, with at least one in the working hours"
+        };
+
+        private static dynamic IsInvalidIndex(int? routeMatrixIndex, List<RouteMatrix> routeMatrices) => new
+        {
+            Condition = routeMatrixIndex < 0 || routeMatrixIndex >= (routeMatrices?.Count ?? 0),
+            Message = "Value must be the position of a route matrix"
+        };
+
         private static dynamic IsInvalidLoad(List<int> load, int? measureCount, bool isRequired) => new
         {
             Condition = load is null
@@ -234,6 +289,23 @@ namespace TerraMap.Core.Services.Foundations.FleetPlans
             return IsInWorld(fleetStop.Location)
                 && fleetStop.ServiceDuration >= TimeSpan.Zero
                 && (fleetStop.TimeWindows is null || fleetStop.TimeWindows.TrueForAll(IsInOrder));
+        }
+
+        private static bool IsPossible(FleetBreak fleetBreak, TimeWindow workingHours)
+        {
+            if (fleetBreak is null
+                || fleetBreak.Duration <= TimeSpan.Zero
+                || fleetBreak.Duration > workingHours.End - workingHours.Start)
+            {
+                return false;
+            }
+
+            DateTimeOffset latestStart = workingHours.End - fleetBreak.Duration;
+
+            return fleetBreak.TimeWindows is not { Count: > 0 } timeWindows
+                || (timeWindows.TrueForAll(IsInOrder)
+                    && timeWindows.Exists(timeWindow =>
+                        timeWindow.Start <= latestStart && timeWindow.End >= workingHours.Start));
         }
 
         private static bool IsInOrder(TimeWindow timeWindow) =>

@@ -23,6 +23,34 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
                 (Rule: IsInvalid(routeMatrixRequest.Origins), Parameter: nameof(RouteMatrixRequest.Origins)),
                 (Rule: IsInvalid(routeMatrixRequest.Destinations), Parameter: nameof(RouteMatrixRequest.Destinations)),
                 (Rule: IsInvalid(routeMatrixRequest.Profile), Parameter: nameof(RouteMatrixRequest.Profile)));
+
+            ValidateRouteVehicle(routeMatrixRequest.Vehicle);
+        }
+
+        private static void ValidateRouteVehicle(RouteVehicle routeVehicle)
+        {
+            if (routeVehicle is null)
+            {
+                return;
+            }
+
+            const string parameter = nameof(RouteMatrixRequest.Vehicle);
+
+            Validate(
+                (Rule: IsInvalid(routeVehicle.HeightInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.HeightInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.WidthInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.WidthInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.LengthInMeters),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.LengthInMeters)}"),
+
+                (Rule: IsInvalid(routeVehicle.WeightInTonnes),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.WeightInTonnes)}"),
+
+                (Rule: IsInvalid(routeVehicle.AxleLoadInTonnes),
+                    Parameter: $"{parameter}.{nameof(RouteVehicle.AxleLoadInTonnes)}"));
         }
 
         private static void ValidateRouteMatrixRequestIsNotNull(RouteMatrixRequest routeMatrixRequest)
@@ -57,6 +85,42 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
                     message: $"{coordinateCount} coordinates are not supported, " +
                         $"the provider supports up to {routeMatrixCapabilities.MaximumCoordinateCount}.");
             }
+
+            ValidateRouteVehicleIsSupported(routeMatrixRequest, routeMatrixCapabilities);
+        }
+
+        // A travel time that ignores a limit could be for a road with a low bridge, so it's refused instead.
+        private static void ValidateRouteVehicleIsSupported(
+            RouteMatrixRequest routeMatrixRequest,
+            RouteMatrixCapabilities routeMatrixCapabilities)
+        {
+            List<RouteVehicleLimit> supportedLimits =
+                routeMatrixCapabilities.VehicleLimits?.GetValueOrDefault(routeMatrixRequest.Profile) ?? [];
+
+            foreach (RouteVehicleLimit limit in GetRouteVehicleLimits(routeMatrixRequest.Vehicle))
+            {
+                if (supportedLimits.Contains(limit) is false)
+                {
+                    throw new NotSupportedRouteMatrixException(
+                        message: $"Vehicle limit {limit} is not supported by the provider " +
+                            $"for route profile {routeMatrixRequest.Profile}.");
+                }
+            }
+        }
+
+        private static IEnumerable<RouteVehicleLimit> GetRouteVehicleLimits(RouteVehicle routeVehicle)
+        {
+            (bool IsUsed, RouteVehicleLimit Limit)[] limits =
+            [
+                (routeVehicle?.HeightInMeters is not null, RouteVehicleLimit.Height),
+                (routeVehicle?.WidthInMeters is not null, RouteVehicleLimit.Width),
+                (routeVehicle?.LengthInMeters is not null, RouteVehicleLimit.Length),
+                (routeVehicle?.WeightInTonnes is not null, RouteVehicleLimit.Weight),
+                (routeVehicle?.AxleLoadInTonnes is not null, RouteVehicleLimit.AxleLoad),
+                (routeVehicle?.IsCarryingHazardousGoods is true, RouteVehicleLimit.HazardousGoods)
+            ];
+
+            return limits.Where(limit => limit.IsUsed).Select(limit => limit.Limit);
         }
 
         private static dynamic IsInvalid(List<Coordinate> coordinates) => new
@@ -71,6 +135,12 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
         {
             Condition = Enum.IsDefined(routeProfile) is false,
             Message = "Value is not recognized"
+        };
+
+        private static dynamic IsInvalid(double? measure) => new
+        {
+            Condition = measure is not (null or (> 0 and < double.PositiveInfinity)),
+            Message = "Value must be more than 0"
         };
 
         private static bool IsInWorld(Coordinate coordinate)

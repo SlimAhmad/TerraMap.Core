@@ -24,7 +24,12 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
 
         public ValueTask<RouteMatrixCapabilities> RetrieveRouteMatrixCapabilitiesAsync(
             CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.routeMatrixBroker.GetRouteMatrixCapabilitiesAsync(cancellationToken);
+        }, cancellationToken);
 
         public ValueTask<RouteMatrix> RetrieveRouteMatrixAsync(
             RouteMatrixRequest routeMatrixRequest,

@@ -6,7 +6,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using TerraMap.Abstractions.RouteMatrices;
 using TerraMap.Abstractions.RouteMatrices.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.RouteMatrices.Exceptions;
 using Xeptions;
@@ -15,15 +14,15 @@ namespace TerraMap.Core.Services.Foundations.RouteMatrices
 {
     internal partial class RouteMatrixService
     {
-        private delegate ValueTask<RouteMatrix> ReturningRouteMatrixFunction();
+        private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<RouteMatrix> TryCatch(
-            ReturningRouteMatrixFunction returningRouteMatrixFunction,
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
             CancellationToken cancellationToken)
         {
             try
             {
-                return await returningRouteMatrixFunction();
+                return await returningFunction();
             }
             catch (OperationCanceledException)
                 when (cancellationToken.IsCancellationRequested is false)

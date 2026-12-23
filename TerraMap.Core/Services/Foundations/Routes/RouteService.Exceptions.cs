@@ -4,7 +4,6 @@
 // ---------------------------------------------------------------
 
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
@@ -16,15 +15,15 @@ namespace TerraMap.Core.Services.Foundations.Routes
 {
     internal partial class RouteService
     {
-        private delegate ValueTask<List<Route>> ReturningRoutesFunction();
+        private delegate ValueTask<T> ReturningFunction<T>();
 
-        private async ValueTask<List<Route>> TryCatch(
-            ReturningRoutesFunction returningRoutesFunction,
+        private async ValueTask<T> TryCatch<T>(
+            ReturningFunction<T> returningFunction,
             CancellationToken cancellationToken)
         {
             try
             {
-                return await returningRoutesFunction();
+                return await returningFunction();
             }
             catch (OperationCanceledException)
                 when (cancellationToken.IsCancellationRequested is false)

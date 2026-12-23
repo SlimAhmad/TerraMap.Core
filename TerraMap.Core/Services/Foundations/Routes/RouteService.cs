@@ -25,7 +25,12 @@ namespace TerraMap.Core.Services.Foundations.Routes
 
         public ValueTask<RouteCapabilities> RetrieveRouteCapabilitiesAsync(
             CancellationToken cancellationToken = default) =>
-            throw new System.NotImplementedException();
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.routeBroker.GetRouteCapabilitiesAsync(cancellationToken);
+        }, cancellationToken);
 
         public ValueTask<List<Route>> RetrieveRoutesAsync(
             RouteRequest routeRequest,
