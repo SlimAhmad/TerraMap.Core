@@ -144,7 +144,7 @@ this.webMapRenderer = new MapboxWebMapRenderer(mapboxWebMapRendererConfiguration
 ```
 
 - Use a public token (`pk.`). The browser receives it, so limit it to your website's address in your Mapbox account.
-- The map starts with the Mapbox Standard style. Set `StyleUrl` to use another one.
+- The map starts with the Mapbox Standard style. Set `StyleUrl` to start with another one, or [change it later](#map-styles).
 - Mapbox's licence doesn't let TerraMap include Mapbox GL JS, so the browser downloads it from Mapbox. `LibraryUrl` sets the version.
 - Mapbox bills your account for each map that loads. Its terms also need the logo and the credits to stay visible, and don't allow this renderer in mobile apps.
 - A content security policy must allow `https://*.mapbox.com`, `blob:` workers, and `data:` in `connect-src` if a `TerraMapClient` supplies tiles.
@@ -349,6 +349,51 @@ while (true)
 - The feed and the alerts are kept in memory only. After a restart, the vehicles in a zone count as entered again. On a phone, alerts come only while the app is running.
 
 The Blazor sample shows 48 simulated drivers and the alerts of four zones in Lagos at http://localhost:5180/drivers.
+
+## Map styles
+
+Every renderer implements `IStyledMapRenderer`, which changes the look of the map while it's shown. Mapbox comes with a list of styles:
+
+```csharp
+await styledMapRenderer.SetStyleAsync(MapStyleType.Terrain);
+```
+
+`MapStyles` lists what the renderer offers, for example for a menu. For the other renderers, fill the list yourself, because their styles come from the servers that you choose:
+
+```csharp
+mapLibreMapRendererConfiguration.MapStyles =
+[
+    new MapStyle { Id = "terrain", Name = "Terrain", Type = MapStyleType.Terrain, TileSourceId = "topographic" },
+    new MapStyle { Id = "dark", Name = "Dark", Type = MapStyleType.Dark, StyleUrl = "https://tiles.openfreemap.org/styles/dark" }
+];
+```
+
+A style has one of these:
+
+| | Raster | MapLibre | Mapbox |
+| --- | --- | --- | --- |
+| `TileSourceId`: the raster tiles of one of your `TerraMapClients` | Yes | Yes | Yes |
+| `StyleUrl` or `StyleJson`: a style in the MapLibre or Mapbox format | No | Yes | Yes |
+| `StyleUrl` that starts with `mapbox://` | No | No | Yes |
+
+The list that comes with Mapbox:
+
+| Type | Style of Mapbox |
+| --- | --- |
+| `Streets` | Standard |
+| `Terrain` | Outdoors |
+| `Satellite` | Satellite |
+| `SatelliteStreets` | Standard Satellite |
+| `Light` | Light |
+| `Dark` | Dark |
+
+- The camera stays, and so do the sources, layers and images that your app added. They're drawn above the new style.
+- If the new style can't be loaded, the map keeps the one that it had and `SetStyleAsync` throws an exception. The same happens for a type that no style in the list has.
+- Leave `MapSourceId` of `MapComponent` empty when you use styles. Its tiles are a layer of the app, so they would cover the style.
+- Terrain means a map with relief and contour lines. TerraMap doesn't raise the ground in 3D itself.
+- Mapbox still offers Outdoors, Satellite, Light and Dark, but no longer develops them. It recommends the two Standard styles.
+
+The samples for Avalonia, Blazor and .NET MAUI have a list of styles.
 
 ## Popups and pickup points
 
