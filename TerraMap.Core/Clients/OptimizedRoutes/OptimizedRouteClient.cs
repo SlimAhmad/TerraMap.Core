@@ -8,7 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.OptimizedRoutes;
+using TerraMap.Core.Models.Clients.OptimizedRoutes.Exceptions;
+using TerraMap.Core.Models.Services.Foundations.OptimizedRoutes.Exceptions;
 using TerraMap.Core.Services.Foundations.OptimizedRoutes;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.OptimizedRoutes
 {
@@ -29,13 +32,35 @@ namespace TerraMap.Core.Clients.OptimizedRoutes
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IOptimizedRouteService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IOptimizedRouteService optimizedRouteService =
-                serviceScope.ServiceProvider.GetRequiredService<IOptimizedRouteService>();
+                IOptimizedRouteService optimizedRouteService =
+                    serviceScope.ServiceProvider.GetRequiredService<IOptimizedRouteService>();
 
-            return await returningFunction(optimizedRouteService);
+                return await returningFunction(optimizedRouteService);
+            }
+            catch (OptimizedRouteValidationException optimizedRouteValidationException)
+            {
+                throw CreateOptimizedRouteClientValidationException(
+                    optimizedRouteValidationException.InnerException as Xeption);
+            }
+            catch (OptimizedRouteDependencyValidationException optimizedRouteDependencyValidationException)
+            {
+                throw CreateOptimizedRouteClientValidationException(
+                    optimizedRouteDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static OptimizedRouteClientValidationException CreateOptimizedRouteClientValidationException(
+            Xeption innerException)
+        {
+            return new OptimizedRouteClientValidationException(
+                message: "Optimized route client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
