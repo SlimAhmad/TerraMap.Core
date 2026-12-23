@@ -26,6 +26,10 @@ namespace TerraMap.Core.Services.Foundations.Addresses
             {
                 throw await CreateAndLogValidationExceptionAsync(nullAddressRequestException);
             }
+            catch (InvalidAddressRequestException invalidAddressRequestException)
+            {
+                throw await CreateAndLogValidationExceptionAsync(invalidAddressRequestException);
+            }
         }
 
         private async ValueTask<AddressValidationException> CreateAndLogValidationExceptionAsync(
