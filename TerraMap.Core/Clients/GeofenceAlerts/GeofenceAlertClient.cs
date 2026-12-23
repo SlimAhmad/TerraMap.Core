@@ -9,7 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Geofences;
+using TerraMap.Core.Models.Clients.GeofenceAlerts.Exceptions;
+using TerraMap.Core.Models.Services.Processings.GeofenceAlerts.Exceptions;
 using TerraMap.Core.Services.Processings.GeofenceAlerts;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.GeofenceAlerts
 {
@@ -41,6 +44,8 @@ namespace TerraMap.Core.Clients.GeofenceAlerts
         private async ValueTask<T> TryCatchAsync<T>(
             Func<IGeofenceAlertProcessingService, ValueTask<T>> returningFunction)
         {
+            try
+            {
                 await using AsyncServiceScope serviceScope =
                     this.serviceScopeFactory.CreateAsyncScope();
 
@@ -48,6 +53,26 @@ namespace TerraMap.Core.Clients.GeofenceAlerts
                     serviceScope.ServiceProvider.GetRequiredService<IGeofenceAlertProcessingService>();
 
                 return await returningFunction(geofenceAlertProcessingService);
+            }
+            catch (GeofenceAlertProcessingValidationException geofenceAlertProcessingValidationException)
+            {
+                throw CreateGeofenceAlertClientValidationException(
+                    geofenceAlertProcessingValidationException.InnerException as Xeption);
+            }
+            catch (GeofenceAlertProcessingDependencyValidationException geofenceAlertProcessingDependencyValidationException)
+            {
+                throw CreateGeofenceAlertClientValidationException(
+                    geofenceAlertProcessingDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static GeofenceAlertClientValidationException CreateGeofenceAlertClientValidationException(
+            Xeption innerException)
+        {
+            return new GeofenceAlertClientValidationException(
+                message: "Geofence alert client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
