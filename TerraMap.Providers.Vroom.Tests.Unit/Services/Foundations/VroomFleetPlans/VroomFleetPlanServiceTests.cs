@@ -49,6 +49,17 @@ namespace TerraMap.Providers.Vroom.Tests.Unit.Services.Foundations.VroomFleetPla
             };
         }
 
+        public static TheoryData<Exception> DependencyExceptions()
+        {
+            return new TheoryData<Exception>
+            {
+                CreateHttpRequestException(HttpStatusCode.TooManyRequests),
+                CreateHttpRequestException(HttpStatusCode.InternalServerError),
+                CreateHttpRequestException(HttpStatusCode.ServiceUnavailable),
+                new JsonException(GetRandomString())
+            };
+        }
+
         private static HttpRequestException CreateHttpRequestException(HttpStatusCode? statusCode) =>
             new HttpRequestException(GetRandomString(), inner: null, statusCode);
 
