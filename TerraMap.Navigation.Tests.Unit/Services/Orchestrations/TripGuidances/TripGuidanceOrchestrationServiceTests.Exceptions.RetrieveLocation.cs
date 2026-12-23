@@ -1,0 +1,65 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.Locations;
+using TerraMap.Abstractions.VoiceInstructions;
+using TerraMap.Navigation.Models.Services.Foundations.Trips;
+using TerraMap.Navigation.Models.Services.Orchestrations.TripGuidances.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Navigation.Tests.Unit.Services.Orchestrations.TripGuidances
+{
+    public partial class TripGuidanceOrchestrationServiceTests
+    {
+        [Theory]
+        [MemberData(nameof(DependencyValidationExceptions))]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveIfValidationErrorOccursAndLogItAsync(
+            Xeption dependencyValidationException)
+        {
+            // given
+            LocationRequest someLocationRequest = new LocationRequest();
+
+            var expectedTripGuidanceOrchestrationDependencyValidationException =
+                new TripGuidanceOrchestrationDependencyValidationException(
+                    message: "Trip guidance orchestration dependency validation error occurred, fix the errors and try again.",
+                    innerException: dependencyValidationException.InnerException as Xeption);
+
+            this.locationProcessingServiceMock.Setup(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(dependencyValidationException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.tripGuidanceOrchestrationService.RetrieveLocationAsync(
+                    someLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            TripGuidanceOrchestrationDependencyValidationException actualTripGuidanceOrchestrationDependencyValidationException =
+                await Assert.ThrowsAsync<TripGuidanceOrchestrationDependencyValidationException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualTripGuidanceOrchestrationDependencyValidationException.Should().BeEquivalentTo(
+                expectedTripGuidanceOrchestrationDependencyValidationException);
+
+            this.locationProcessingServiceMock.Verify(service =>
+                service.RetrieveLocationAsync(someLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedTripGuidanceOrchestrationDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
