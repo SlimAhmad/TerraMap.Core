@@ -95,5 +95,17 @@ namespace TerraMap.Core.Services.Coordinations.NavigationSessions
                 navigationSessionId,
                 cancellationToken);
         }, cancellationToken);
+
+        public ValueTask<NavigationSession> StopNavigationSessionAsync(
+            Guid navigationSessionId,
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await this.navigationOrchestrationService.StopNavigationSessionAsync(
+                navigationSessionId,
+                cancellationToken);
+        }, cancellationToken);
     }
 }
