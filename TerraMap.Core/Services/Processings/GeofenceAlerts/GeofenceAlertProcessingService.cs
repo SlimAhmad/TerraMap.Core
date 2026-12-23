@@ -34,19 +34,27 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             this.loggingBroker = loggingBroker;
         }
 
-        public async ValueTask<List<GeofenceAlert>> TrackVehicleLocationsAsync(
+        // Once a vehicle's new geofences are stored, its alerts can't be found again. So a request that
+        // has started isn't cancelled halfway.
+        public ValueTask<List<GeofenceAlert>> TrackVehicleLocationsAsync(
             GeofenceAlertRequest geofenceAlertRequest,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            ValidateGeofenceAlertRequest(geofenceAlertRequest);
             var geofenceAlerts = new List<GeofenceAlert>();
 
-            foreach (VehicleLocation vehicleLocation in geofenceAlertRequest.VehicleLocations)
+            IEnumerable<VehicleLocation> orderedVehicleLocations =
+                geofenceAlertRequest.VehicleLocations.OrderBy(vehicleLocation =>
+                    vehicleLocation.Location.RecordedAt);
+
+            foreach (VehicleLocation vehicleLocation in orderedVehicleLocations)
             {
                 geofenceAlerts.AddRange(await TrackVehicleLocationAsync(vehicleLocation, geofenceAlertRequest));
             }
 
             return geofenceAlerts;
-        }
+        }, cancellationToken);
 
         private async ValueTask<List<GeofenceAlert>> TrackVehicleLocationAsync(
             VehicleLocation vehicleLocation,
