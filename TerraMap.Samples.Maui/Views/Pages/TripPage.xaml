@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TerraMap.Samples.Maui.Views.Pages.TripPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:TerraMap.Maui.Views.Components;assembly=TerraMap.Maui"
+    Title="Navigation">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Padding="16,12" BackgroundColor="#1565C0" StrokeThickness="0">
+            <Label
+                x:Name="Instruction"
+                FontAttributes="Bold"
+                FontSize="22"
+                MinimumHeightRequest="56"
+                TextColor="White"
+                VerticalTextAlignment="Center" />
+        </Border>
+        <components:MapComponent x:Name="Map" Grid.Row="1" MapDescription="Map of the trip" />
+        <Grid
+            Grid.Row="2"
+            Padding="16,12"
+            BackgroundColor="White"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="12"
+            RowDefinitions="Auto,Auto,Auto"
+            RowSpacing="8">
+            <Label x:Name="Detail" Grid.ColumnSpan="2" FontSize="16" TextColor="#1F1F1F" />
+            <Label
+                Grid.Row="1"
+                Text="Simulate the drive"
+                TextColor="#1F1F1F"
+                VerticalOptions="Center" />
+            <Switch
+                x:Name="Simulate"
+                Grid.Row="1"
+                Grid.Column="1"
+                SemanticProperties.Description="Simulate the drive" />
+            <Label
+                Grid.Row="2"
+                FontSize="12"
+                Text="Routes: OSRM, © OpenStreetMap contributors. For trying out only: watch the road."
+                TextColor="#5F5F5F"
+                VerticalOptions="Center" />
+            <Button
+                x:Name="StartOrStop"
+                Grid.Row="2"
+                Grid.Column="1"
+                MinimumWidthRequest="110"
+                Text="Start" />
+        </Grid>
+    </Grid>
+</ContentPage>

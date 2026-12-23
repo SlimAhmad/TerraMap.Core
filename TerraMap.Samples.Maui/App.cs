@@ -3,7 +3,6 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using TerraMap.Samples.Maui.Views.Pages;
@@ -12,7 +11,24 @@ namespace TerraMap.Samples.Maui
 {
     public class App : Application
     {
-        protected override Window CreateWindow(IActivationState activationState) =>
-            new Window(activationState.Context.Services.GetRequiredService<MapPage>());
+        protected override Window CreateWindow(IActivationState activationState)
+        {
+            var tabBar = new TabBar();
+            tabBar.Items.Add(CreateTab<MapPage>(title: "Map"));
+            tabBar.Items.Add(CreateTab<TripPage>(title: "Navigation"));
+            var shell = new Shell();
+            shell.Items.Add(tabBar);
+
+            return new Window(shell);
+        }
+
+        private static ShellContent CreateTab<TPage>(string title)
+        {
+            return new ShellContent
+            {
+                Title = title,
+                ContentTemplate = new DataTemplate(typeof(TPage))
+            };
+        }
     }
 }

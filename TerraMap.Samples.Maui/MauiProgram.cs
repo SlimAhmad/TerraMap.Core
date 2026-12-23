@@ -8,12 +8,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Controls.Hosting;
 using Microsoft.Maui.Hosting;
 using Microsoft.Maui.Storage;
+using TerraMap.Abstractions.VoiceInstructions;
 using TerraMap.Core.Models.Configurations;
 using TerraMap.Maui;
 using TerraMap.Maui.Android;
 using TerraMap.Providers.OpenStreetMap;
 using TerraMap.Providers.OpenStreetMap.Models.Configurations;
+using TerraMap.Samples.Avalonia.Brokers.Navigations;
+using TerraMap.Samples.Maui.Brokers.Locations;
 using TerraMap.Samples.Maui.Brokers.Maps;
+using TerraMap.Samples.Maui.Brokers.Voices;
 using TerraMap.Samples.Maui.Views.Pages;
 
 namespace TerraMap.Samples.Maui
@@ -38,7 +42,11 @@ namespace TerraMap.Samples.Maui
                     .UseTerraMapAndroid();
 
             mauiAppBuilder.Services.AddSingleton<MapBroker>();
+            mauiAppBuilder.Services.AddSingleton<PhoneLocationBroker>();
+            mauiAppBuilder.Services.AddSingleton<IVoiceProvider, PhoneVoiceBroker>();
+            mauiAppBuilder.Services.AddSingleton<NavigationBroker>();
             mauiAppBuilder.Services.AddTransient<MapPage>();
+            mauiAppBuilder.Services.AddTransient<TripPage>();
 
             return mauiAppBuilder.Build();
         }

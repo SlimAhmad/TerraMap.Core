@@ -10,8 +10,12 @@ on:
     - TerraMap.Core/**
     - TerraMap.Maui/**
     - TerraMap.Maui.Android/**
+    - TerraMap.Markers/**
     - TerraMap.Mobile/**
+    - TerraMap.Navigation/**
+    - TerraMap.Providers.LocationFeed/**
     - TerraMap.Providers.OpenStreetMap/**
+    - TerraMap.Providers.Osrm/**
     - TerraMap.Rendering.Mapbox*/**
     - TerraMap.Rendering.MapLibre.Styles/**
     - TerraMap.Rendering.Raster/**
