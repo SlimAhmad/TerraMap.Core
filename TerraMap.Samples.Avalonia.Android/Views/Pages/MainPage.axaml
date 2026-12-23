@@ -1,0 +1,9 @@
+<UserControl
+    x:Class="TerraMap.Samples.Avalonia.Android.Views.Pages.MainPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TabControl x:Name="Tabs" Padding="0" TabStripPlacement="Bottom">
+        <TabItem x:Name="MapTab" Header="Map" />
+        <TabItem x:Name="NavigationTab" Header="Navigation" />
+    </TabControl>
+</UserControl>

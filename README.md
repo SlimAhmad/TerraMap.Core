@@ -57,6 +57,8 @@ Map.Renderer = rasterMapRenderer;
 dotnet run --project TerraMap.Samples.Avalonia
 ```
 
+Press **Try navigation** to drive a simulated trip in Lagos: click the map to choose where to go, and press Start. The routes come from the public OSRM demo server, which is only for trying things out. [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) has the same page on a **Navigation** tab, and guides you with your phone's GPS and voice.
+
 Set `TERRAMAP_STYLE_URL` to start with a MapLibre style, or `TERRAMAP_TILE_URL` to use another tile server, for example `http://localhost:8080/data/tiles/{z}/{x}/{y}.png`.
 
 ### Vector tiles, bearing and pitch
