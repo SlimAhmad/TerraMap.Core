@@ -128,7 +128,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Routes
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddOrModifyRouteIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnAddRouteIfValidationErrorOccursAndLogItAsync(
             Xeption dependencyException)
         {
             // given

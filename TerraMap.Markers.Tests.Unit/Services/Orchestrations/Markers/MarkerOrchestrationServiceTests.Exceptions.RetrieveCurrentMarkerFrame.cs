@@ -17,7 +17,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
     public partial class MarkerOrchestrationServiceTests
     {
         [Fact]
-        public async Task ShouldThrowOperationCanceledExceptionOnRetrieveCurrentMarkerFrameIfCancellationRequestedAsync()
+        public async Task ShouldThrowOperationCanceledExceptionOnRetrieveFrameIfCancellationRequestedAsync()
         {
             // given
             var canceledToken = new CancellationToken(canceled: true);
@@ -32,7 +32,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
         }
 
         [Fact]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveCurrentMarkerFrameIfTimeoutOccursAndLogItAsync()
+        public async Task ShouldThrowDependencyExceptionOnRetrieveFrameIfTimeoutOccursAndLogItAsync()
         {
             // given
             var timeoutException = new TimeoutException("The dependency operation timed out.");
@@ -76,7 +76,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
         }
 
         [Fact]
-        public async Task ShouldThrowServiceExceptionOnRetrieveCurrentMarkerFrameIfServiceErrorOccursAndLogItAsync()
+        public async Task ShouldThrowServiceExceptionOnRetrieveFrameIfServiceErrorOccursAndLogItAsync()
         {
             // given
             var serviceException = new Exception(GetRandomString());
@@ -121,7 +121,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
         [Theory]
         [MemberData(nameof(DependencyValidationExceptions))]
-        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveCurrentMarkerFrameIfValidationErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveFrameIfValidationErrorOccursAndLogItAsync(
             Xeption dependencyException)
         {
             // given
@@ -159,7 +159,7 @@ namespace TerraMap.Markers.Tests.Unit.Services.Orchestrations.Markers
 
         [Theory]
         [MemberData(nameof(DependencyExceptions))]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveCurrentMarkerFrameIfDependencyErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyExceptionOnRetrieveFrameIfDependencyErrorOccursAndLogItAsync(
             Xeption dependencyException)
         {
             // given
