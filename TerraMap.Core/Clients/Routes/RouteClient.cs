@@ -56,6 +56,16 @@ namespace TerraMap.Core.Clients.Routes
                 throw CreateRouteClientValidationException(
                     routeProcessingDependencyValidationException.InnerException as Xeption);
             }
+            catch (RouteProcessingDependencyException routeProcessingDependencyException)
+            {
+                throw CreateRouteClientDependencyException(
+                    routeProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (RouteProcessingServiceException routeProcessingServiceException)
+            {
+                throw CreateRouteClientDependencyException(
+                    routeProcessingServiceException.InnerException as Xeption);
+            }
         }
 
         private static RouteClientValidationException CreateRouteClientValidationException(
@@ -63,6 +73,15 @@ namespace TerraMap.Core.Clients.Routes
         {
             return new RouteClientValidationException(
                 message: "Route client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
+        }
+
+        private static RouteClientDependencyException CreateRouteClientDependencyException(
+            Xeption innerException)
+        {
+            return new RouteClientDependencyException(
+                message: "Route client dependency error occurred, contact support.",
                 innerException: innerException,
                 data: innerException.Data);
         }
