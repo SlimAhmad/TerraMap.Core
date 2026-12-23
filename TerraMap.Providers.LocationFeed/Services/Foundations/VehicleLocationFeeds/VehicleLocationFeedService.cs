@@ -76,12 +76,22 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
 
             foreach (VehicleLocation vehicleLocation in vehicleLocations)
             {
-                newEntries = newEntries.SetItem(
-                    vehicleLocation.VehicleId,
-                    new VehicleLocationEntry { Version = newVersion, VehicleLocation = vehicleLocation });
+                VehicleLocationEntry knownEntry = newEntries.GetValueOrDefault(vehicleLocation.VehicleId);
+
+                bool isLate =
+                    knownEntry?.VehicleLocation.Location.RecordedAt >= vehicleLocation.Location.RecordedAt;
+
+                if (isLate is false)
+                {
+                    newEntries = newEntries.SetItem(
+                        vehicleLocation.VehicleId,
+                        new VehicleLocationEntry { Version = newVersion, VehicleLocation = vehicleLocation });
+                }
             }
 
-            return new VehicleLocationState { Version = newVersion, Entries = newEntries };
+            return ReferenceEquals(newEntries, currentState.Entries)
+                ? currentState
+                : new VehicleLocationState { Version = newVersion, Entries = newEntries };
         }
     }
 }
