@@ -15,6 +15,7 @@ using TerraMap.Core.Brokers.Geometries;
 using TerraMap.Core.Brokers.Locations;
 using TerraMap.Core.Brokers.Loggings;
 using TerraMap.Core.Brokers.MatchedRoutes;
+using TerraMap.Core.Brokers.Navigations;
 using TerraMap.Core.Brokers.OfflineRegionStorages;
 using TerraMap.Core.Brokers.Places;
 using TerraMap.Core.Brokers.RouteMatrices;
@@ -26,16 +27,19 @@ using TerraMap.Core.Clients.Capabilities;
 using TerraMap.Core.Clients.Geofences;
 using TerraMap.Core.Clients.Locations;
 using TerraMap.Core.Clients.MatchedRoutes;
+using TerraMap.Core.Clients.NavigationSessions;
 using TerraMap.Core.Clients.OfflineRegions;
 using TerraMap.Core.Clients.Places;
 using TerraMap.Core.Clients.RouteMatrices;
 using TerraMap.Core.Clients.Routes;
 using TerraMap.Core.Clients.Tiles;
 using TerraMap.Core.Models.Configurations;
+using TerraMap.Core.Services.Coordinations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.Addresses;
 using TerraMap.Core.Services.Foundations.Capabilities;
 using TerraMap.Core.Services.Foundations.Locations;
 using TerraMap.Core.Services.Foundations.MatchedRoutes;
+using TerraMap.Core.Services.Foundations.NavigationSessions;
 using TerraMap.Core.Services.Foundations.OfflineRegions;
 using TerraMap.Core.Services.Foundations.Places;
 using TerraMap.Core.Services.Foundations.RouteMatrices;
@@ -43,11 +47,13 @@ using TerraMap.Core.Services.Foundations.Routes;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
 using TerraMap.Core.Services.Foundations.TileStorages;
+using TerraMap.Core.Services.Orchestrations.NavigationSessions;
 using TerraMap.Core.Services.Orchestrations.OfflineRegions;
 using TerraMap.Core.Services.Orchestrations.Places;
 using TerraMap.Core.Services.Orchestrations.Tiles;
 using TerraMap.Core.Services.Processings.Geofences;
 using TerraMap.Core.Services.Processings.Locations;
+using TerraMap.Core.Services.Processings.NavigationSessions;
 using TerraMap.Core.Services.Processings.Routes;
 
 namespace TerraMap.Core.Clients.TerraMaps
@@ -82,6 +88,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             LocationClient = this.serviceProvider.GetRequiredService<ILocationClient>();
             GeofenceClient = this.serviceProvider.GetRequiredService<IGeofenceClient>();
             OfflineRegionClient = this.serviceProvider.GetRequiredService<IOfflineRegionClient>();
+            NavigationClient = this.serviceProvider.GetRequiredService<INavigationClient>();
             TileClient = this.serviceProvider.GetRequiredService<ITileClient>();
         }
 
@@ -110,6 +117,9 @@ namespace TerraMap.Core.Clients.TerraMaps
         public IOfflineRegionClient OfflineRegionClient { get; }
 
         /// <inheritdoc />
+        public INavigationClient NavigationClient { get; }
+
+        /// <inheritdoc />
         public ITileClient TileClient { get; }
 
         /// <summary>
@@ -129,9 +139,11 @@ namespace TerraMap.Core.Clients.TerraMaps
             RegisterConfiguration(services, terraMapConfiguration);
             RegisterBrokers(services);
             RegisterStorageBrokers(services, terraMapConfiguration);
+            RegisterNavigationBroker(services, terraMapConfiguration);
             RegisterFoundationServices(services);
             RegisterOrchestrationServices(services);
             RegisterProcessingServices(services);
+            RegisterCoordinationServices(services);
             RegisterClients(services);
 
             return services.BuildServiceProvider();
@@ -179,6 +191,11 @@ namespace TerraMap.Core.Clients.TerraMaps
             {
                 services.AddSingleton(terraMapConfiguration.LocationProvider);
             }
+
+            if (terraMapConfiguration.NavigationProvider is not null)
+            {
+                services.AddSingleton(terraMapConfiguration.NavigationProvider);
+            }
         }
 
         private static void RegisterBrokers(IServiceCollection services)
@@ -214,12 +231,27 @@ namespace TerraMap.Core.Clients.TerraMaps
             }
         }
 
+        private static void RegisterNavigationBroker(
+            IServiceCollection services,
+            TerraMapConfiguration terraMapConfiguration)
+        {
+            if (terraMapConfiguration.NavigationProvider is null)
+            {
+                services.AddTransient<INavigationBroker, NullNavigationBroker>();
+            }
+            else
+            {
+                services.AddTransient<INavigationBroker, NavigationBroker>();
+            }
+        }
+
         private static void RegisterFoundationServices(IServiceCollection services)
         {
             services.AddTransient<IAddressService, AddressService>();
             services.AddTransient<ICapabilityService, CapabilityService>();
             services.AddTransient<ILocationService, LocationService>();
             services.AddTransient<IMatchedRouteService, MatchedRouteService>();
+            services.AddTransient<INavigationSessionService, NavigationSessionService>();
             services.AddTransient<IOfflineRegionService, OfflineRegionService>();
             services.AddTransient<IPlaceService, PlaceService>();
             services.AddTransient<IRouteMatrixService, RouteMatrixService>();
@@ -231,6 +263,7 @@ namespace TerraMap.Core.Clients.TerraMaps
 
         private static void RegisterOrchestrationServices(IServiceCollection services)
         {
+            services.AddTransient<INavigationOrchestrationService, NavigationOrchestrationService>();
             services.AddTransient<IOfflineRegionOrchestrationService, OfflineRegionOrchestrationService>();
             services.AddTransient<IPlaceOrchestrationService, PlaceOrchestrationService>();
             services.AddTransient<ITileOrchestrationService, TileOrchestrationService>();
@@ -240,8 +273,12 @@ namespace TerraMap.Core.Clients.TerraMaps
         {
             services.AddTransient<IGeofenceProcessingService, GeofenceProcessingService>();
             services.AddTransient<ILocationProcessingService, LocationProcessingService>();
+            services.AddTransient<INavigationSessionProcessingService, NavigationSessionProcessingService>();
             services.AddTransient<IRouteProcessingService, RouteProcessingService>();
         }
+
+        private static void RegisterCoordinationServices(IServiceCollection services) =>
+            services.AddTransient<INavigationCoordinationService, NavigationCoordinationService>();
 
         private static void RegisterClients(IServiceCollection services)
         {
@@ -249,6 +286,7 @@ namespace TerraMap.Core.Clients.TerraMaps
             services.AddSingleton<IGeofenceClient, GeofenceClient>();
             services.AddSingleton<ILocationClient, LocationClient>();
             services.AddSingleton<IMatchedRouteClient, MatchedRouteClient>();
+            services.AddSingleton<INavigationClient, NavigationClient>();
             services.AddSingleton<IOfflineRegionClient, OfflineRegionClient>();
             services.AddSingleton<IPlaceClient, PlaceClient>();
             services.AddSingleton<IRouteClient, RouteClient>();
