@@ -13,7 +13,10 @@ using TerraMap.Abstractions.Addresses;
 using TerraMap.Providers.Nominatim.Brokers.Loggings;
 using TerraMap.Providers.Nominatim.Brokers.Nominatims;
 using TerraMap.Providers.Nominatim.Models.Configurations;
+using TerraMap.Providers.Nominatim.Models.Providers.Exceptions;
+using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimAddresses.Exceptions;
 using TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses;
+using Xeptions;
 
 namespace TerraMap.Providers.Nominatim
 {
@@ -69,7 +72,30 @@ namespace TerraMap.Providers.Nominatim
             AddressRequest addressRequest,
             CancellationToken cancellationToken = default)
         {
-            return await this.nominatimAddressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
+            try
+            {
+                return await this.nominatimAddressService.RetrieveAddressesAsync(addressRequest, cancellationToken);
+            }
+            catch (NominatimAddressValidationException nominatimAddressValidationException)
+            {
+                throw CreateProviderValidationException(
+                    nominatimAddressValidationException.InnerException as Xeption);
+            }
+            catch (NominatimAddressDependencyValidationException nominatimAddressDependencyValidationException)
+            {
+                throw CreateProviderValidationException(
+                    nominatimAddressDependencyValidationException.InnerException as Xeption);
+            }
+            catch (NominatimAddressDependencyException nominatimAddressDependencyException)
+            {
+                throw CreateProviderDependencyException(
+                    nominatimAddressDependencyException.InnerException as Xeption);
+            }
+            catch (NominatimAddressServiceException nominatimAddressServiceException)
+            {
+                throw CreateProviderServiceException(
+                    nominatimAddressServiceException.InnerException as Xeption);
+            }
         }
 
         /// <summary>
@@ -88,6 +114,33 @@ namespace TerraMap.Providers.Nominatim
                 MaximumResultCount = 40,
                 Attribution = nominatimConfiguration.Attribution
             };
+        }
+
+        private static NominatimAddressProviderValidationException CreateProviderValidationException(
+            Xeption innerException)
+        {
+            return new NominatimAddressProviderValidationException(
+                message: "Nominatim address provider validation error occurred, fix the errors and try again.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static NominatimAddressProviderDependencyException CreateProviderDependencyException(
+            Xeption innerException)
+        {
+            return new NominatimAddressProviderDependencyException(
+                message: "Nominatim address provider dependency error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
+        }
+
+        private static NominatimAddressProviderServiceException CreateProviderServiceException(
+            Xeption innerException)
+        {
+            return new NominatimAddressProviderServiceException(
+                message: "Nominatim address provider service error occurred, contact support.",
+                innerException,
+                data: innerException.Data);
         }
     }
 }
