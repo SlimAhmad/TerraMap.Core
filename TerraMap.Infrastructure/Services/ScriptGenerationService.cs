@@ -113,6 +113,16 @@ namespace TerraMap.Infrastructure.Services
                             "dotnet test TerraMap.Providers.LocationFeed.Tests.Acceptance " +
                             "--no-build --verbosity normal")
                     .AddTestStep(
+                        name: "Test - Navigation Unit",
+                        command:
+                            "dotnet test TerraMap.Navigation.Tests.Unit " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
+                        name: "Test - Navigation Acceptance",
+                        command:
+                            "dotnet test TerraMap.Navigation.Tests.Acceptance " +
+                            "--no-build --verbosity normal")
+                    .AddTestStep(
                         name: "Test - Mapbox Renderer Unit",
                         command:
                             "dotnet test TerraMap.Rendering.Mapbox.Tests.Unit " +
