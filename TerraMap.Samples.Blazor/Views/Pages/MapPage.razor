@@ -1,18 +1,26 @@
 @page "/"
 @using Microsoft.AspNetCore.Components.Web
+@using TerraMap.Abstractions.Maps
 @using TerraMap.Blazor.Views.Components
 
 <div class="map">
     <MapComponent Renderer="this.webMapRenderer"
                   InitialCamera="this.mapCamera"
-                  MapViewService="this.mapViewService"
-                  MapSourceId="@this.mapSourceId"
                   Ready="AddMapAsync"
                   Failed="ShowFailure"
                   aria-label="Map of Lagos" />
 </div>
 <div class="panel">
     <SampleNavigation />
+    <label>
+        Map style
+        <select disabled="@(this.isReady is false)" @bind="this.mapStyleId" @bind:after="ShowStyleAsync">
+            @foreach (MapStyle mapStyle in this.mapStyles)
+            {
+                <option value="@mapStyle.Id">@mapStyle.Name</option>
+            }
+        </select>
+    </label>
     <label>
         <input type="checkbox" @bind="this.isMarkerShown" @bind:after="ShowMarkerAsync" /> Marker
     </label>
@@ -21,12 +29,6 @@
     </label>
     <label>
         <input type="checkbox" @bind="this.isZoneShown" @bind:after="ShowZoneAsync" /> Zone
-    </label>
-    <label>
-        <input type="checkbox"
-               disabled="@(MapBroker.StyleUrl is not null)"
-               @bind="this.isTopographic"
-               @bind:after="ShowTiles" /> Topographic tiles
     </label>
     <label>
         <input type="checkbox" @bind="this.isTilted" @bind:after="TiltAsync" /> Tilt the map
