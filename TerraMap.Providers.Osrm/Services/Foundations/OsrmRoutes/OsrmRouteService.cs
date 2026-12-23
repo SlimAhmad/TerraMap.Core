@@ -29,6 +29,7 @@ namespace TerraMap.Providers.Osrm.Services.Foundations.OsrmRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateRouteRequestOnRetrieve(routeRequest);
 
             string coordinates = MapToOsrmCoordinates(routeRequest.Waypoints);
