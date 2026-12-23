@@ -49,9 +49,35 @@ namespace TerraMap.Navigation.Services.Coordinations.Trips
 
         public ValueTask<Trip> AdvanceTripByIdAsync(
             Guid tripId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            throw new NotImplementedException();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            Trip trip =
+                await this.tripGuidanceOrchestrationService.GuideTripByIdAsync(tripId, cancellationToken);
+
+            return trip.Status is NavigationStatus.OffRoute
+                ? await RerouteTripAsync(trip, cancellationToken)
+                : trip;
+        }, cancellationToken);
+
+        // Without a new route the trip stays off its route, and the next location tries again.
+        private async ValueTask<Trip> RerouteTripAsync(Trip trip, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await this.tripPlanningOrchestrationService.RerouteTripAsync(
+                    trip,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is TripPlanningOrchestrationDependencyValidationException
+                    or TripPlanningOrchestrationDependencyException
+                    or TripPlanningOrchestrationServiceException)
+            {
+                return trip;
+            }
         }
     }
 }
