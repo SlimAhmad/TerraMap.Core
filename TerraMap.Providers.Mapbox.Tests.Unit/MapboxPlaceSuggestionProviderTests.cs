@@ -14,6 +14,8 @@ using Moq;
 using TerraMap.Abstractions.Places;
 using TerraMap.Abstractions.PlaceSuggestions;
 using TerraMap.Abstractions.PlaceSuggestions.Exceptions;
+using TerraMap.Providers.Mapbox.Brokers.Mapboxes;
+using TerraMap.Providers.Mapbox.Models.Configurations;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxPlaceSuggestions.Exceptions;
 using TerraMap.Providers.Mapbox.Services.Foundations.MapboxPlaceSuggestions;
 using Tynamix.ObjectFiller;
@@ -172,6 +174,32 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit
             actualException.Should().BeAssignableTo(expectedExceptionType);
             actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
             actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
+        }
+
+        [Fact]
+        public void ShouldDescribeWhatMapboxSupports()
+        {
+            // given
+            var mapboxConfiguration = new MapboxConfiguration();
+
+            var expectedPlaceSuggestionCapabilities = new PlaceSuggestionCapabilities
+            {
+                IsCenterSupported = true,
+                IsBoundsSupported = true,
+                MaximumResultCount = 10,
+                Attribution = "© Mapbox © OpenStreetMap"
+            };
+
+            // when
+            var mapboxPlaceSuggestionProvider = new MapboxPlaceSuggestionProvider(
+                mapboxConfiguration,
+                mapboxSuggestionBroker: new Mock<IMapboxSuggestionBroker>().Object);
+
+            // then
+            mapboxPlaceSuggestionProvider.Name.Should().Be("Mapbox");
+
+            mapboxPlaceSuggestionProvider.Capabilities.Should().BeEquivalentTo(
+                expectedPlaceSuggestionCapabilities);
         }
 
         private static string GetRandomString() =>
