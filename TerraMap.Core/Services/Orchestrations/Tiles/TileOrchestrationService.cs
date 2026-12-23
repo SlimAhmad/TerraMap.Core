@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using TerraMap.Abstractions.Tiles;
 using TerraMap.Core.Brokers.DateTimes;
 using TerraMap.Core.Brokers.Loggings;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 using TerraMap.Core.Models.Services.Foundations.TileStorages.Exceptions;
 using TerraMap.Core.Services.Foundations.TileMemoryCaches;
 using TerraMap.Core.Services.Foundations.Tiles;
@@ -78,15 +79,24 @@ namespace TerraMap.Core.Services.Orchestrations.Tiles
                 return await this.tileMemoryCacheService.AddTileAsync(maybeStoredTile, cancellationToken);
             }
 
-            Tile providedTile =
-                await RetrieveProvidedTileAsync(tileCoordinate, currentDate, cancellationToken);
-
-            if (providedTile.ExpiresDate > currentDate)
+            try
             {
-                await AddStoredTileAsync(providedTile, cancellationToken);
-            }
+                Tile providedTile =
+                    await RetrieveProvidedTileAsync(tileCoordinate, currentDate, cancellationToken);
 
-            return providedTile;
+                if (providedTile.ExpiresDate > currentDate)
+                {
+                    await AddStoredTileAsync(providedTile, cancellationToken);
+                }
+
+                return providedTile;
+            }
+            catch (TileDependencyException) when (maybeStoredTile is not null)
+            {
+                // Without a network an old tile is better than none. The tile service has already
+                // logged the failure.
+                return maybeStoredTile;
+            }
         }
 
         private async ValueTask<Tile> RetrieveProvidedTileAsync(

@@ -11,6 +11,7 @@ using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Tiles;
 using Xeptions;
+using TerraMap.Core.Models.Services.Foundations.Tiles.Exceptions;
 
 namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
 {
@@ -228,6 +229,63 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.Tiles
             VerifyMemoryCacheWrite(providedTile);
             VerifyStorageWrite(providedTile);
             VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveExpiredTileFromStorageIfProviderFailsAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            DateTimeOffset currentDate = GetRandomDateTimeOffset();
+            TileCoordinate inputTileCoordinate = CreateRandomTileCoordinate();
+            Tile noTile = null;
+            Tile expiredTile = CreateRandomTile(inputTileCoordinate, currentDate.AddMinutes(-1));
+            var tileCapabilities = new TileCapabilities();
+            tileCapabilities.IsPersistentCachingAllowed = true;
+
+            var tileDependencyException =
+                new TileDependencyException(GetRandomString(), new Xeption(GetRandomString()));
+
+            this.dateTimeBrokerMock.Setup(broker =>
+                broker.GetCurrentDateTimeOffsetAsync())
+                    .ReturnsAsync(currentDate);
+
+            this.tileMemoryCacheServiceMock.Setup(service =>
+                service.RetrieveTileByCoordinateAsync(inputTileCoordinate, cancellationToken))
+                    .ReturnsAsync(noTile);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileCapabilitiesAsync(cancellationToken))
+                    .ReturnsAsync(tileCapabilities);
+
+            this.tileStorageServiceMock.Setup(service =>
+                service.RetrieveTileByCoordinateAsync(inputTileCoordinate, cancellationToken))
+                    .ReturnsAsync(expiredTile);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileAsync(inputTileCoordinate, cancellationToken))
+                    .ThrowsAsync(tileDependencyException);
+
+            // when
+            Tile actualTile =
+                await this.tileOrchestrationService.RetrieveTileAsync(
+                    inputTileCoordinate,
+                    cancellationToken);
+
+            // then
+            actualTile.Should().BeSameAs(expiredTile);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileAsync(inputTileCoordinate, cancellationToken),
+                    Times.Once);
+
+            this.tileMemoryCacheServiceMock.Verify(service =>
+                service.AddTileAsync(It.IsAny<Tile>(), It.IsAny<CancellationToken>()),
+                    Times.Never);
+
+            this.tileStorageServiceMock.Verify(service =>
+                service.AddTileAsync(It.IsAny<Tile>(), It.IsAny<CancellationToken>()),
+                    Times.Never);
         }
     }
 }
