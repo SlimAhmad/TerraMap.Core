@@ -38,6 +38,10 @@ namespace TerraMap.Core.Services.Processings.NavigationSessions
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutNavigationSessionProcessingException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NavigationSessionValidationException navigationSessionValidationException)
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(
