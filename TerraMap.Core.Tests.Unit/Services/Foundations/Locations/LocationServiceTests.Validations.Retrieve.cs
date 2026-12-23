@@ -14,6 +14,21 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Locations
 {
     public partial class LocationServiceTests
     {
+        public static TheoryData<LocationRequest, string, string> InvalidLocationRequests()
+        {
+            var zeroLocationRequest = new LocationRequest();
+            zeroLocationRequest.MaximumErrorInMeters = 0;
+            var unknownLocationRequest = new LocationRequest();
+            unknownLocationRequest.MaximumErrorInMeters = double.NaN;
+            const string message = "Value must be above 0";
+
+            return new TheoryData<LocationRequest, string, string>
+            {
+                { zeroLocationRequest, nameof(LocationRequest.MaximumErrorInMeters), message },
+                { unknownLocationRequest, nameof(LocationRequest.MaximumErrorInMeters), message }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfLocationRequestIsNullAndLogItAsync()
         {
@@ -33,6 +48,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.Locations
             ValueTask<Location> retrieveLocationTask =
                 this.locationService.RetrieveLocationAsync(
                     nullLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            LocationValidationException actualLocationValidationException =
+                await Assert.ThrowsAsync<LocationValidationException>(
+                    retrieveLocationTask.AsTask);
+
+            // then
+            actualLocationValidationException.Should().BeEquivalentTo(
+                expectedLocationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedLocationValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidLocationRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfLocationRequestIsInvalidAndLogItAsync(
+            LocationRequest invalidLocationRequest,
+            string invalidParameter,
+            string expectedMessage)
+        {
+            // given
+            var invalidLocationRequestException =
+                new InvalidLocationRequestException(
+                    message: "Location request is invalid, fix the errors and try again.");
+
+            invalidLocationRequestException.AddData(
+                key: invalidParameter,
+                values: expectedMessage);
+
+            var expectedLocationValidationException =
+                new LocationValidationException(
+                    message: "Location validation error occurred, fix the errors and try again.",
+                    innerException: invalidLocationRequestException);
+
+            // when
+            ValueTask<Location> retrieveLocationTask =
+                this.locationService.RetrieveLocationAsync(
+                    invalidLocationRequest,
                     TestContext.Current.CancellationToken);
 
             LocationValidationException actualLocationValidationException =
