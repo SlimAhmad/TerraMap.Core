@@ -22,6 +22,16 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ===============================================================================
+OpenStreetMap
+https://www.openstreetmap.org/copyright
+A few roads in Lagos, © OpenStreetMap contributors, available under the Open
+Database License. Taken from Overture Maps, release 2026-12-16.0.
+
+Used in:
+- TerraMap.Samples.Blazor/Models/Routes/LagosRoutes.cs
+===============================================================================
+
+===============================================================================
 MapLibre GL JS 6.23.1
 https://github.com/maplibre/maplibre-gl-js
 Included without changes.

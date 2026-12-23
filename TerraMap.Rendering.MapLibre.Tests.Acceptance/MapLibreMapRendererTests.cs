@@ -151,6 +151,35 @@ namespace TerraMap.Rendering.MapLibre.Tests.Acceptance
         }
 
         [Fact]
+        public async Task ShouldKeepCoordinateUnderPointWhenMapIsRotatedAsync()
+        {
+            // given
+            var inputPoint = new ScreenPoint(X: 300, Y: 60);
+            MapCamera actualMapCamera = null;
+            this.mapLibreMapRenderer.CameraChanged += (_, arguments) => actualMapCamera = arguments.Camera;
+
+            Coordinate expectedCoordinate = await this.mapLibreMapRenderer.RetrieveCoordinateAsync(
+                inputPoint,
+                TestContext.Current.CancellationToken);
+
+            // when
+            await this.mapLibreMapRenderer.RotateAsync(
+                inputPoint,
+                bearingDelta: 30,
+                TestContext.Current.CancellationToken);
+
+            // then
+            Coordinate actualCoordinate = await this.mapLibreMapRenderer.RetrieveCoordinateAsync(
+                inputPoint,
+                TestContext.Current.CancellationToken);
+
+            actualMapCamera.Bearing.Should().BeApproximately(30, 0.001);
+            actualMapCamera.Center.Longitude.Should().NotBeApproximately(0, 0.1);
+            actualCoordinate.Latitude.Should().BeApproximately(expectedCoordinate.Latitude, 0.001);
+            actualCoordinate.Longitude.Should().BeApproximately(expectedCoordinate.Longitude, 0.001);
+        }
+
+        [Fact]
         public async Task ShouldDrawFeaturesWhenServerFailsAsync()
         {
             // given

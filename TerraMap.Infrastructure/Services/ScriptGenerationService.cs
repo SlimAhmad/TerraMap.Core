@@ -351,6 +351,8 @@ namespace TerraMap.Infrastructure.Services
                     name: "Test - Location Feed Acceptance",
                     projectName: "TerraMap.Providers.LocationFeed.Tests.Acceptance"),
 
+                CreateTestTask(name: "Test - Markers Unit", projectName: "TerraMap.Markers.Tests.Unit"),
+                CreateTestTask(name: "Test - Markers Acceptance", projectName: "TerraMap.Markers.Tests.Acceptance"),
                 CreateTestTask(name: "Test - Navigation Unit", projectName: "TerraMap.Navigation.Tests.Unit"),
 
                 CreateTestTask(

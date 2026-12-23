@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------
 
 export const tileScheme = "terramap:";
+const idProperty = "terramap:id";
 
 // The function createEngine takes the settings that all libraries share and a function that gets
 // the bytes of a tile. It returns the map, and a function to call once the map is removed.
@@ -37,7 +38,103 @@ function encodeHtml(text) {
     return element.innerHTML;
 }
 
+// The part of a turn or of the way around the world that is shortest, between -180 and 180.
+function getShortestTurn(start, end) {
+    return ((end - start) % 360 + 540) % 360 - 180;
+}
+
+function getRotation(feature, rotationProperty) {
+    return rotationProperty === null ? undefined : feature.properties[rotationProperty];
+}
+
+function createMovedFeature(movement, fraction) {
+    const [startLongitude, startLatitude] = movement.start.geometry.coordinates;
+    const [endLongitude, endLatitude] = movement.end.geometry.coordinates;
+    const startRotation = getRotation(movement.start, movement.rotationProperty);
+    const endRotation = getRotation(movement.end, movement.rotationProperty);
+    const properties = { ...movement.end.properties };
+
+    if (Number.isFinite(startRotation) && Number.isFinite(endRotation)) {
+        // The turn takes the first part of the way, as a car turns before it drives on.
+        const turnFraction = Math.min(1, fraction * 3);
+
+        properties[movement.rotationProperty] =
+            startRotation + getShortestTurn(startRotation, endRotation) * turnFraction;
+    }
+
+    return {
+        type: "Feature",
+        properties,
+        geometry: {
+            type: "Point",
+            coordinates: [
+                startLongitude + getShortestTurn(startLongitude, endLongitude) * fraction,
+                startLatitude + (endLatitude - startLatitude) * fraction
+            ]
+        }
+    };
+}
+
+class FeatureSource {
+    #features = new Map();
+    #movements = new Map();
+
+    constructor(featureCollection) {
+        for (const feature of featureCollection.features) {
+            this.#features.set(feature.properties[idProperty], feature);
+        }
+    }
+
+    get isMoving() {
+        return this.#movements.size > 0;
+    }
+
+    get data() {
+        return { type: "FeatureCollection", features: [...this.#features.values()] };
+    }
+
+    updateFeatures(featureCollection, duration, rotationProperty, time) {
+        this.advance(time);
+
+        for (const end of featureCollection.features) {
+            const id = end.properties[idProperty];
+            const start = this.#features.get(id);
+            this.#movements.delete(id);
+
+            if (duration > 0 && start?.geometry.type === "Point" && end.geometry.type === "Point") {
+                const movement = { start, end, duration, rotationProperty, time };
+                this.#movements.set(id, movement);
+                this.#features.set(id, createMovedFeature(movement, 0));
+            } else {
+                this.#features.set(id, end);
+            }
+        }
+    }
+
+    deleteFeatures(ids) {
+        for (const id of ids) {
+            this.#movements.delete(id);
+            this.#features.delete(id);
+        }
+    }
+
+    advance(time) {
+        for (const [id, movement] of this.#movements) {
+            const fraction = (time - movement.time) / movement.duration;
+
+            if (fraction < 1) {
+                this.#features.set(id, createMovedFeature(movement, Math.max(0, fraction)));
+            } else {
+                this.#features.set(id, movement.end);
+                this.#movements.delete(id);
+            }
+        }
+    }
+}
+
 class WebMap {
+    #featureSources = new Map();
+    #frame = null;
     #map;
     #release;
     #listener;
@@ -91,6 +188,8 @@ class WebMap {
     }
 
     remove() {
+        this.#featureSources.clear();
+        cancelAnimationFrame(this.#frame);
         this.#map.remove();
         this.#release();
     }
@@ -143,14 +242,37 @@ class WebMap {
         }
 
         this.#change(() => this.#map.addSource(id, options));
+
+        if (options.type === "geojson") {
+            this.#featureSources.set(id, new FeatureSource(options.data));
+        }
     }
 
     updateSourceFeatures(id, features) {
-        this.#change(() => this.#map.getSource(id).setData(JSON.parse(features)));
+        const featureCollection = JSON.parse(features);
+        this.#change(() => this.#map.getSource(id).setData(featureCollection));
+        this.#featureSources.set(id, new FeatureSource(featureCollection));
+    }
+
+    updateFeatures(id, features, duration, rotationProperty) {
+        const featureSource = this.#featureSources.get(id);
+        featureSource.updateFeatures(JSON.parse(features), duration, rotationProperty, performance.now());
+        this.#change(() => this.#map.getSource(id).setData(featureSource.data));
+
+        if (featureSource.isMoving) {
+            this.#frame ??= requestAnimationFrame(time => this.#moveFeatures(time));
+        }
+    }
+
+    deleteFeatures(id, featureIds) {
+        const featureSource = this.#featureSources.get(id);
+        featureSource.deleteFeatures(featureIds);
+        this.#change(() => this.#map.getSource(id).setData(featureSource.data));
     }
 
     deleteSource(id) {
         this.#change(() => this.#map.removeSource(id));
+        this.#featureSources.delete(id);
     }
 
     insertLayer(layer, nextLayerId) {
@@ -184,6 +306,21 @@ class WebMap {
             layerId: feature.layer.id,
             feature: JSON.stringify({ id: feature.id, properties: feature.properties })
         }));
+    }
+
+    #moveFeatures(time) {
+        this.#frame = null;
+
+        for (const [id, featureSource] of this.#featureSources) {
+            if (featureSource.isMoving) {
+                featureSource.advance(time);
+                this.#map.getSource(id).setData(featureSource.data);
+            }
+        }
+
+        if ([...this.#featureSources.values()].some(featureSource => featureSource.isMoving)) {
+            this.#frame = requestAnimationFrame(nextTime => this.#moveFeatures(nextTime));
+        }
     }
 
     // The library reports a change that it refuses as an event, and keeps the map as it was.
