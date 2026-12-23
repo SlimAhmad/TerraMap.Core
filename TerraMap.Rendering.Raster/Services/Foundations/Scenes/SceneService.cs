@@ -235,17 +235,22 @@ namespace TerraMap.Rendering.Raster.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
             MapAnchor mapAnchor,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapAnchor(mapAnchor);
             MapState mapState = await this.sceneBroker.SelectStateAsync();
+            ValidateMapStateExists(mapState);
             Coordinate maybeCoordinate = await FindCoordinateAsync(mapAnchor);
 
             return maybeCoordinate is null
-                ? null
+                ? default(ScreenPoint?)
                 : await FindScreenPointAsync(mapState, maybeCoordinate);
-        }
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,

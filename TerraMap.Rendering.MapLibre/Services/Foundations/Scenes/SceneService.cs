@@ -275,17 +275,21 @@ namespace TerraMap.Rendering.MapLibre.Services.Foundations.Scenes
         },
         cancellationToken);
 
-        public async ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
+        public ValueTask<ScreenPoint?> RetrieveScreenPointByAnchorAsync(
             MapAnchor mapAnchor,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+        TryCatch(async () =>
         {
-            await this.mapLibreBroker.SelectIsMapCreatedAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateMapAnchor(mapAnchor);
+            await ValidateMapIsCreatedAsync();
             Coordinate maybeCoordinate = await FindCoordinateAsync(mapAnchor);
 
             return maybeCoordinate is null
-                ? null
+                ? default(ScreenPoint?)
                 : await this.mapLibreBroker.SelectScreenPointAsync(maybeCoordinate);
-        }
+        },
+        cancellationToken);
 
         public ValueTask<SceneFeature> RetrieveFeatureByPointAsync(
             ScreenPoint screenPoint,
