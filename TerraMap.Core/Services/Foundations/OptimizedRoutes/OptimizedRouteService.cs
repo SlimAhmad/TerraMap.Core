@@ -27,6 +27,7 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
 
             OptimizedRouteCapabilities optimizedRouteCapabilities =

@@ -39,6 +39,10 @@ namespace TerraMap.Core.Services.Foundations.OptimizedRoutes
 
                 throw await CreateAndLogDependencyExceptionAsync(timeoutOptimizedRouteException);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullOptimizedRouteRequestException nullOptimizedRouteRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullOptimizedRouteRequestException);
