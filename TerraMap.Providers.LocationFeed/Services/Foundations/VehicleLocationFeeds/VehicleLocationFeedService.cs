@@ -68,7 +68,7 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             VehicleLocationState state =
                 await this.vehicleLocationFeedBroker.SelectStateAsync(cancellationToken);
 
-            return CreateUpdate(state);
+            return CreateUpdate(state, vehicleLocationRequest.ChangedAfterVersion);
         }
 
         // Starts again from the newest state if another caller changed it in the meantime.
@@ -149,14 +149,22 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.VehicleLocationFe
             };
         }
 
-        private static VehicleLocationUpdate CreateUpdate(VehicleLocationState state)
+        private static VehicleLocationUpdate CreateUpdate(VehicleLocationState state, long? changedAfterVersion)
         {
+            VehicleLocationEntry[] changedEntries = state.Entries.Values
+                .Where(entry => changedAfterVersion is null || entry.Version > changedAfterVersion)
+                    .ToArray();
+
             return new VehicleLocationUpdate
             {
                 Version = state.Version,
 
-                VehicleLocations = state.Entries.Values.Where(entry => entry.IsRemoved is false)
+                VehicleLocations = changedEntries.Where(entry => entry.IsRemoved is false)
                     .Select(entry => entry.VehicleLocation)
+                        .ToList(),
+
+                RemovedVehicleIds = changedEntries.Where(entry => entry.IsRemoved && changedAfterVersion is not null)
+                    .Select(entry => entry.VehicleLocation.VehicleId)
                         .ToList()
             };
         }
