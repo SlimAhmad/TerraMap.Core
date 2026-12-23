@@ -96,5 +96,68 @@ namespace TerraMap.Core.Tests.Unit.Clients.RouteMatrices
 
             this.routeMatrixServiceMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnRetrieveIfServiceErrorOccursAsync()
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = new Filler<RouteMatrixRequest>().Create();
+            var serviceException = new Exception(GetRandomString());
+            var innerException = new Xeption(serviceException.Message, serviceException);
+
+            var expectedRouteMatrixClientServiceException =
+                new RouteMatrixClientServiceException(
+                    message: "Route matrix client service error occurred, contact support.",
+                    innerException: innerException,
+                    data: serviceException.Data);
+
+            this.routeMatrixServiceMock.Setup(service =>
+                service.RetrieveRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixClient.RetrieveRouteMatrixAsync(
+                    someRouteMatrixRequest,
+                    TestContext.Current.CancellationToken);
+
+            RouteMatrixClientServiceException actualRouteMatrixClientServiceException =
+                await Assert.ThrowsAsync<RouteMatrixClientServiceException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualRouteMatrixClientServiceException.Should().BeEquivalentTo(
+                expectedRouteMatrixClientServiceException);
+
+            this.routeMatrixServiceMock.Verify(service =>
+                service.RetrieveRouteMatrixAsync(someRouteMatrixRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.routeMatrixServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawOnRetrieveAsync()
+        {
+            // given
+            RouteMatrixRequest someRouteMatrixRequest = new Filler<RouteMatrixRequest>().Create();
+            var cancelledToken = new CancellationToken(canceled: true);
+            var operationCanceledException = new OperationCanceledException(cancelledToken);
+
+            this.routeMatrixServiceMock.Setup(service =>
+                service.RetrieveRouteMatrixAsync(someRouteMatrixRequest, cancelledToken))
+                    .ThrowsAsync(operationCanceledException);
+
+            // when
+            ValueTask<RouteMatrix> retrieveRouteMatrixTask =
+                this.routeMatrixClient.RetrieveRouteMatrixAsync(someRouteMatrixRequest, cancelledToken);
+
+            OperationCanceledException actualException =
+                await Assert.ThrowsAsync<OperationCanceledException>(
+                    retrieveRouteMatrixTask.AsTask);
+
+            // then
+            actualException.Should().BeSameAs(operationCanceledException);
+        }
     }
 }
