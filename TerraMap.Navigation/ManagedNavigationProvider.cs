@@ -77,27 +77,44 @@ namespace TerraMap.Navigation
         public NavigationCapabilities Capabilities { get; }
 
         /// <inheritdoc />
-        public ValueTask<NavigationSession> StartNavigationSessionAsync(
+        public async ValueTask<NavigationSession> StartNavigationSessionAsync(
             NavigationRequest navigationRequest,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var trip = new Trip
+            {
+                Request = navigationRequest,
+                Settings = MapToTripSettings(this.navigationConfiguration)
+            };
+
+            Trip startedTrip =
+                await this.tripCoordinationService.StartTripAsync(trip, cancellationToken);
+
+            return MapToNavigationSession(startedTrip);
         }
 
         /// <inheritdoc />
-        public ValueTask<NavigationProgress> GetNavigationProgressAsync(
+        public async ValueTask<NavigationProgress> GetNavigationProgressAsync(
             Guid navigationSessionId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            Trip trip = await this.tripCoordinationService.AdvanceTripByIdAsync(
+                navigationSessionId,
+                cancellationToken);
+
+            return MapToNavigationProgress(trip);
         }
 
         /// <inheritdoc />
-        public ValueTask<NavigationSession> StopNavigationSessionAsync(
+        public async ValueTask<NavigationSession> StopNavigationSessionAsync(
             Guid navigationSessionId,
             CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            Trip trip = await this.tripCoordinationService.StopTripByIdAsync(
+                navigationSessionId,
+                cancellationToken);
+
+            return MapToNavigationSession(trip);
         }
 
         private static TripCoordinationService CreateTripCoordinationService(
@@ -175,6 +192,45 @@ namespace TerraMap.Navigation
             {
                 throw new ArgumentException(message, paramName: "navigationConfiguration");
             }
+        }
+
+        private static TripSettings MapToTripSettings(NavigationConfiguration navigationConfiguration)
+        {
+            return new TripSettings
+            {
+                MaximumRouteDistanceInMeters = navigationConfiguration.MaximumRouteDistanceInMeters,
+                OffRouteLocationCount = navigationConfiguration.OffRouteLocationCount,
+                ArrivalDistanceInMeters = navigationConfiguration.ArrivalDistanceInMeters,
+                InstructionDistancesInMeters = [.. navigationConfiguration.InstructionDistancesInMeters]
+            };
+        }
+
+        private static NavigationSession MapToNavigationSession(Trip trip)
+        {
+            return new NavigationSession
+            {
+                Id = trip.Id,
+                Request = trip.Request,
+                Route = trip.Route,
+                StartedDate = trip.StartedDate
+            };
+        }
+
+        private static NavigationProgress MapToNavigationProgress(Trip trip)
+        {
+            return new NavigationProgress
+            {
+                NavigationSessionId = trip.Id,
+                Status = trip.Status,
+                Route = trip.Route,
+                Location = trip.Location,
+                RouteCoordinate = trip.RouteCoordinate,
+                CurrentStep = trip.CurrentStep,
+                NextStep = trip.NextStep,
+                DistanceToNextStepInMeters = trip.DistanceToNextStepInMeters,
+                RemainingDistanceInMeters = trip.RemainingDistanceInMeters,
+                RemainingDuration = trip.RemainingDuration
+            };
         }
     }
 }
