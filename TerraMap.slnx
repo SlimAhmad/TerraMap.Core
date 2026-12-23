@@ -39,6 +39,9 @@
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Acceptance/TerraMap.Providers.OpenStreetMap.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap.Tests.Unit/TerraMap.Providers.OpenStreetMap.Tests.Unit.csproj" />
     <Project Path="TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
+    <Project Path="TerraMap.Providers.Osrm.Tests.Acceptance/TerraMap.Providers.Osrm.Tests.Acceptance.csproj" />
+    <Project Path="TerraMap.Providers.Osrm.Tests.Unit/TerraMap.Providers.Osrm.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Providers.Osrm/TerraMap.Providers.Osrm.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Rendering/">
     <Project Path="TerraMap.Rendering.Mapbox.Tests.Unit/TerraMap.Rendering.Mapbox.Tests.Unit.csproj" />

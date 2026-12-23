@@ -27,6 +27,7 @@
     <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Mapbox\TerraMap.Providers.Mapbox.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.OpenStreetMap\TerraMap.Providers.OpenStreetMap.csproj" />
+    <ProjectReference Include="..\TerraMap.Providers.Osrm\TerraMap.Providers.Osrm.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Mapbox\TerraMap.Rendering.Mapbox.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.MapLibre\TerraMap.Rendering.MapLibre.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
