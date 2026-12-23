@@ -1,0 +1,59 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.VehicleLocations;
+using TerraMap.Core.Models.Clients.VehicleLocations.Exceptions;
+using Xeptions;
+
+namespace TerraMap.Core.Tests.Unit.Clients.VehicleLocations
+{
+    public partial class VehicleLocationClientTests
+    {
+        [Theory]
+        [MemberData(nameof(ValidationExceptions))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfValidationErrorOccursAsync(
+            Xeption validationException)
+        {
+            // given
+            VehicleLocationRequest someVehicleLocationRequest = CreateRandomVehicleLocationRequest();
+            var innerException = validationException.InnerException as Xeption;
+
+            var expectedVehicleLocationClientValidationException =
+                new VehicleLocationClientValidationException(
+                    message: "Vehicle location client validation error occurred, fix the errors and try again.",
+                    innerException: innerException,
+                    data: innerException.Data);
+
+            this.vehicleLocationServiceMock.Setup(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(validationException);
+
+            // when
+            ValueTask<VehicleLocationUpdate> retrieveVehicleLocationsTask =
+                this.vehicleLocationClient.RetrieveVehicleLocationsAsync(
+                    someVehicleLocationRequest,
+                    TestContext.Current.CancellationToken);
+
+            VehicleLocationClientValidationException actualVehicleLocationClientValidationException =
+                await Assert.ThrowsAsync<VehicleLocationClientValidationException>(
+                    retrieveVehicleLocationsTask.AsTask);
+
+            // then
+            actualVehicleLocationClientValidationException.Should().BeEquivalentTo(
+                expectedVehicleLocationClientValidationException);
+
+            this.vehicleLocationServiceMock.Verify(service =>
+                service.RetrieveVehicleLocationsAsync(someVehicleLocationRequest, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.vehicleLocationServiceMock.VerifyNoOtherCalls();
+        }
+    }
+}
