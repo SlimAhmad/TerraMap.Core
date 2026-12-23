@@ -103,7 +103,7 @@ namespace TerraMap.Rendering.Mapbox
             Coordinate coordinate =
                 await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint);
 
-            _ = MapTapped;
+            MapTapped?.Invoke(this, new MapTappedEventArgs(screenPoint, coordinate));
 
             SceneFeature sceneFeature =
                 await this.mapOrchestrationService.RetrieveFeatureByPointAsync(screenPoint);

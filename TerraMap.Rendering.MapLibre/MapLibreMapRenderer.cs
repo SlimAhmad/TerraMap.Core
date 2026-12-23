@@ -188,7 +188,7 @@ namespace TerraMap.Rendering.MapLibre
             Coordinate coordinate =
                 await this.mapOrchestrationService.RetrieveCoordinateByPointAsync(screenPoint, cancellationToken);
 
-            _ = MapTapped;
+            MapTapped?.Invoke(this, new MapTappedEventArgs(screenPoint, coordinate));
 
             SceneFeature sceneFeature =
                 await this.mapOrchestrationService.RetrieveFeatureByPointAsync(screenPoint, cancellationToken);
