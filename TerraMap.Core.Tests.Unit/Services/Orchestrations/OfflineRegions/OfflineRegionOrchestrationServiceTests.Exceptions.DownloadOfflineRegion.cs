@@ -183,5 +183,55 @@ namespace TerraMap.Core.Tests.Unit.Services.Orchestrations.OfflineRegions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowServiceExceptionOnDownloadIfServiceErrorOccursAndLogItAsync()
+        {
+            // given
+            OfflineRegion someOfflineRegion = CreateRandomOfflineRegion();
+            IProgress<OfflineRegion> someProgress = new Progress<OfflineRegion>();
+            var serviceException = new Exception(GetRandomString());
+
+            var failedOfflineRegionOrchestrationServiceException =
+                new FailedOfflineRegionOrchestrationServiceException(
+                    message: "Failed offline region orchestration service error occurred, contact support.",
+                    innerException: serviceException,
+                    data: serviceException.Data);
+
+            var expectedOfflineRegionOrchestrationServiceException =
+                new OfflineRegionOrchestrationServiceException(
+                    message: "Offline region orchestration service error occurred, contact support.",
+                    innerException: failedOfflineRegionOrchestrationServiceException);
+
+            this.tileServiceMock.Setup(service =>
+                service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<OfflineRegion> downloadOfflineRegionTask =
+                this.offlineRegionOrchestrationService.DownloadOfflineRegionAsync(
+                    someOfflineRegion,
+                    someProgress,
+                    TestContext.Current.CancellationToken);
+
+            OfflineRegionOrchestrationServiceException actualOfflineRegionOrchestrationServiceException =
+                await Assert.ThrowsAsync<OfflineRegionOrchestrationServiceException>(
+                    downloadOfflineRegionTask.AsTask);
+
+            // then
+            actualOfflineRegionOrchestrationServiceException.Should().BeEquivalentTo(
+                expectedOfflineRegionOrchestrationServiceException);
+
+            this.tileServiceMock.Verify(service =>
+                service.RetrieveTileCapabilitiesAsync(It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOfflineRegionOrchestrationServiceException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
