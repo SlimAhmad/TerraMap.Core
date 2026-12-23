@@ -44,6 +44,21 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
 
                 throw await CreateAndLogDependencyValidationExceptionAsync(rejectedNominatimAddressException);
             }
+            catch (HttpRequestException httpRequestException)
+                when (httpRequestException.StatusCode is null
+                    or HttpStatusCode.Unauthorized
+                    or HttpStatusCode.Forbidden
+                    or HttpStatusCode.NotFound)
+            {
+                var failedNominatimAddressDependencyException =
+                    new FailedNominatimAddressDependencyException(
+                        message: "Failed Nominatim address dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogCriticalDependencyExceptionAsync(
+                    failedNominatimAddressDependencyException);
+            }
         }
 
         private async ValueTask<NominatimAddressValidationException> CreateAndLogValidationExceptionAsync(
@@ -70,6 +85,19 @@ namespace TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses
             await this.loggingBroker.LogErrorAsync(nominatimAddressDependencyValidationException);
 
             return nominatimAddressDependencyValidationException;
+        }
+
+        private async ValueTask<NominatimAddressDependencyException> CreateAndLogCriticalDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var nominatimAddressDependencyException =
+                new NominatimAddressDependencyException(
+                    message: "Nominatim address dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogCriticalAsync(nominatimAddressDependencyException);
+
+            return nominatimAddressDependencyException;
         }
     }
 }
