@@ -11,7 +11,7 @@ using TerraMap.Abstractions.Layers;
 
 namespace TerraMap.Markers.Brokers.Maps
 {
-    internal interface IMapBroker
+    internal partial interface IMapBroker
     {
         ValueTask<bool> SelectIsAnimatedAsync();
         ValueTask<bool> SelectIsLayerCreatedAsync();
