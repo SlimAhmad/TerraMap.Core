@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Markers.Geometries;
@@ -29,5 +30,24 @@ namespace TerraMap.Markers.Brokers.Geometries
 
         public async ValueTask<double> GetRotationAsync(double startRotation, double endRotation, double fraction) =>
             MarkerPath.GetRotation(startRotation, endRotation, fraction);
+
+        public async ValueTask<double> GetRouteLengthInMetersAsync(List<Coordinate> coordinates) =>
+            RoutePath.GetLengthInMeters(coordinates);
+
+        public async ValueTask<RoutePosition> GetRoutePositionAsync(
+            List<Coordinate> coordinates,
+            Coordinate coordinate,
+            double minimumDistance,
+            double maximumDistance)
+        {
+            return RoutePath.GetPosition(coordinates, coordinate, minimumDistance, maximumDistance);
+        }
+
+        public async ValueTask<List<Coordinate>> GetRemainingCoordinatesAsync(
+            List<Coordinate> coordinates,
+            double fraction)
+        {
+            return RoutePath.GetRemainingCoordinates(coordinates, fraction);
+        }
     }
 }

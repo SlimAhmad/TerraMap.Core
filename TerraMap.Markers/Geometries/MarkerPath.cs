@@ -68,7 +68,10 @@ namespace TerraMap.Markers.Geometries
             return startRotation + turn * Math.Min(1, fraction * TurnSpeed);
         }
 
-        private static (double X, double Y) GetDifference(Coordinate startCoordinate, Coordinate endCoordinate)
+        /// <summary>
+        /// Gets the way to the east and to the north in degrees of latitude.
+        /// </summary>
+        internal static (double X, double Y) GetDifference(Coordinate startCoordinate, Coordinate endCoordinate)
         {
             double latitude = (startCoordinate.Latitude + endCoordinate.Latitude) / 2 * DegreesToRadians;
 
