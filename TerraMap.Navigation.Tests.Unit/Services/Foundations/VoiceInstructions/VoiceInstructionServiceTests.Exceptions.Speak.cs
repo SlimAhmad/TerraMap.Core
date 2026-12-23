@@ -1,0 +1,71 @@
+// ---------------------------------------------------------------
+// Copyright (c) 2026 Ahmad Salim
+// Licensed under the MIT License.
+// ---------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using TerraMap.Abstractions.VoiceInstructions;
+using TerraMap.Navigation.Models.Services.Foundations.VoiceInstructions.Exceptions;
+
+namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.VoiceInstructions
+{
+    public partial class VoiceInstructionServiceTests
+    {
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnSpeakIfProviderRejectsAndLogItAsync()
+        {
+            // given
+            VoiceInstruction someVoiceInstruction = CreateRandomVoiceInstruction();
+            var providerException = new FakeVoiceProviderValidationException(GetRandomString());
+
+            var rejectedVoiceInstructionException =
+                new RejectedVoiceInstructionException(
+                    message: "Voice instruction was rejected by the provider, fix the errors and try again.",
+                    innerException: providerException,
+                    data: providerException.Data);
+
+            var expectedVoiceInstructionDependencyValidationException =
+                new VoiceInstructionDependencyValidationException(
+                    message: "Voice instruction dependency validation error occurred, fix the errors and try again.",
+                    innerException: rejectedVoiceInstructionException);
+
+            this.voiceBrokerMock.Setup(broker =>
+                broker.SpeakVoiceInstructionAsync(
+                    It.IsAny<VoiceInstruction>(),
+                    It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(providerException);
+
+            // when
+            ValueTask<VoiceInstruction> speakVoiceInstructionTask =
+                this.voiceInstructionService.SpeakVoiceInstructionAsync(
+                    someVoiceInstruction,
+                    TestContext.Current.CancellationToken);
+
+            VoiceInstructionDependencyValidationException actualVoiceInstructionDependencyValidationException =
+                await Assert.ThrowsAsync<VoiceInstructionDependencyValidationException>(
+                    speakVoiceInstructionTask.AsTask);
+
+            // then
+            actualVoiceInstructionDependencyValidationException.Should().BeEquivalentTo(
+                expectedVoiceInstructionDependencyValidationException);
+
+            this.voiceBrokerMock.Verify(broker =>
+                broker.SpeakVoiceInstructionAsync(
+                    It.IsAny<VoiceInstruction>(),
+                    It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedVoiceInstructionDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+    }
+}
