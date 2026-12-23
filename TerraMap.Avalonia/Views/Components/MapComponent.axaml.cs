@@ -60,6 +60,14 @@ namespace TerraMap.Avalonia.Views.Components
                 defaultValue: "The map can't be shown right now. Try again later.");
 
         /// <summary>
+        /// Defines the <see cref="LoadingText"/> property.
+        /// </summary>
+        public static readonly StyledProperty<string> LoadingTextProperty =
+            AvaloniaProperty.Register<MapComponent, string>(
+                nameof(LoadingText),
+                defaultValue: "Loading the map");
+
+        /// <summary>
         /// Defines the <see cref="State"/> property.
         /// </summary>
         public static readonly DirectProperty<MapComponent, ComponentState> StateProperty =
@@ -138,6 +146,15 @@ namespace TerraMap.Avalonia.Views.Components
         {
             get => GetValue(ErrorTextProperty);
             set => SetValue(ErrorTextProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the text that screen readers say while the map loads.
+        /// </summary>
+        public string LoadingText
+        {
+            get => GetValue(LoadingTextProperty);
+            set => SetValue(LoadingTextProperty, value);
         }
 
         /// <summary>

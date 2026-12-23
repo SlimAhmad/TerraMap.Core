@@ -31,5 +31,18 @@ namespace TerraMap.Avalonia.Tests.Unit.Views.Components
             MapBase mapBase = mapComponent.GetVisualDescendants().OfType<MapBase>().Single();
             AutomationProperties.GetName(mapBase).Should().Be("Deliveries in Lagos");
         }
+
+        [AvaloniaFact]
+        public void ShouldTellScreenReadersWhatHappens()
+        {
+            // given . when
+            MapComponent mapComponent = CreateMapComponent(mapSourceId: null);
+
+            // then
+            ProgressBar loading = mapComponent.FindControl<ProgressBar>("Loading");
+            TextBlock error = mapComponent.FindControl<TextBlock>("Error");
+            AutomationProperties.GetName(loading).Should().Be(mapComponent.LoadingText);
+            AutomationProperties.GetLiveSetting(error).Should().Be(AutomationLiveSetting.Assertive);
+        }
     }
 }
