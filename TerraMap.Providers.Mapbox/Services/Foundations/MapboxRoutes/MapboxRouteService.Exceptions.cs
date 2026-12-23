@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using TerraMap.Abstractions.Routes;
 using TerraMap.Providers.Mapbox.Models.Services.Foundations.MapboxRoutes.Exceptions;
@@ -51,6 +52,28 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
                 throw await CreateAndLogCriticalDependencyExceptionAsync(
                     failedMapboxRouteDependencyException);
             }
+            catch (HttpRequestException httpRequestException)
+            {
+                var failedMapboxRouteDependencyException =
+                    new FailedMapboxRouteDependencyException(
+                        message: "Failed Mapbox route dependency error occurred, contact support.",
+                        innerException: httpRequestException,
+                        data: httpRequestException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxRouteDependencyException);
+            }
+            catch (JsonException jsonException)
+            {
+                var failedMapboxRouteDependencyException =
+                    new FailedMapboxRouteDependencyException(
+                        message: "Failed Mapbox route dependency error occurred, contact support.",
+                        innerException: jsonException,
+                        data: jsonException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(
+                    failedMapboxRouteDependencyException);
+            }
         }
 
         private async ValueTask<MapboxRouteValidationException> CreateAndLogValidationExceptionAsync(
@@ -88,6 +111,19 @@ namespace TerraMap.Providers.Mapbox.Services.Foundations.MapboxRoutes
                     innerException: exception);
 
             await this.loggingBroker.LogCriticalAsync(mapboxRouteDependencyException);
+
+            return mapboxRouteDependencyException;
+        }
+
+        private async ValueTask<MapboxRouteDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var mapboxRouteDependencyException =
+                new MapboxRouteDependencyException(
+                    message: "Mapbox route dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(mapboxRouteDependencyException);
 
             return mapboxRouteDependencyException;
         }
