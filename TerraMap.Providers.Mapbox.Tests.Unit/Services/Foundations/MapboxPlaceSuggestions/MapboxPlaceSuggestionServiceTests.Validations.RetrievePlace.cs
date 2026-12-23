@@ -145,5 +145,54 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxPlaceS
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrievePlaceIfSuggestionHasNoPlaceAndLogItAsync()
+        {
+            // given
+            PlaceSuggestion somePlaceSuggestion = CreatePlaceSuggestion();
+            var mapboxFeatureResponse = new MapboxFeatureResponse();
+            mapboxFeatureResponse.Features = [];
+
+            var rejectedMapboxPlaceSuggestionException =
+                new RejectedMapboxPlaceSuggestionException(
+                    message: "Mapbox place suggestion has no place.");
+
+            var expectedMapboxPlaceSuggestionDependencyValidationException =
+                new MapboxPlaceSuggestionDependencyValidationException(
+                    message: "Mapbox place suggestion dependency validation error occurred, fix the " +
+                        "errors and try again.",
+                    innerException: rejectedMapboxPlaceSuggestionException);
+
+            this.mapboxSuggestionBrokerMock.Setup(broker =>
+                broker.GetFeaturesBySuggestionIdAsync(somePlaceSuggestion.Id, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(mapboxFeatureResponse);
+
+            // when
+            ValueTask<Place> retrievePlaceTask =
+                this.mapboxPlaceSuggestionService.RetrievePlaceAsync(
+                    somePlaceSuggestion,
+                    TestContext.Current.CancellationToken);
+
+            MapboxPlaceSuggestionDependencyValidationException
+                actualMapboxPlaceSuggestionDependencyValidationException =
+                await Assert.ThrowsAsync<MapboxPlaceSuggestionDependencyValidationException>(
+                    retrievePlaceTask.AsTask);
+
+            // then
+            actualMapboxPlaceSuggestionDependencyValidationException.Should().BeEquivalentTo(
+                expectedMapboxPlaceSuggestionDependencyValidationException);
+
+            this.mapboxSuggestionBrokerMock.Verify(broker =>
+                broker.GetFeaturesBySuggestionIdAsync(somePlaceSuggestion.Id, It.IsAny<CancellationToken>()),
+                    Times.Once);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMapboxPlaceSuggestionDependencyValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
