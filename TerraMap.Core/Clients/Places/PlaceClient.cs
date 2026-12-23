@@ -10,7 +10,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TerraMap.Abstractions.Addresses;
 using TerraMap.Abstractions.Places;
+using TerraMap.Core.Models.Clients.Places.Exceptions;
+using TerraMap.Core.Models.Services.Orchestrations.Places.Exceptions;
 using TerraMap.Core.Services.Orchestrations.Places;
+using Xeptions;
 
 namespace TerraMap.Core.Clients.Places
 {
@@ -47,13 +50,30 @@ namespace TerraMap.Core.Clients.Places
 
         private async ValueTask<T> TryCatchAsync<T>(Func<IPlaceOrchestrationService, ValueTask<T>> returningFunction)
         {
-            await using AsyncServiceScope serviceScope =
-                this.serviceScopeFactory.CreateAsyncScope();
+            try
+            {
+                await using AsyncServiceScope serviceScope =
+                    this.serviceScopeFactory.CreateAsyncScope();
 
-            IPlaceOrchestrationService placeOrchestrationService =
-                serviceScope.ServiceProvider.GetRequiredService<IPlaceOrchestrationService>();
+                IPlaceOrchestrationService placeOrchestrationService =
+                    serviceScope.ServiceProvider.GetRequiredService<IPlaceOrchestrationService>();
 
-            return await returningFunction(placeOrchestrationService);
+                return await returningFunction(placeOrchestrationService);
+            }
+            catch (PlaceOrchestrationDependencyValidationException placeOrchestrationDependencyValidationException)
+            {
+                throw CreatePlaceClientValidationException(
+                    placeOrchestrationDependencyValidationException.InnerException as Xeption);
+            }
+        }
+
+        private static PlaceClientValidationException CreatePlaceClientValidationException(
+            Xeption innerException)
+        {
+            return new PlaceClientValidationException(
+                message: "Place client validation error occurred, fix the errors and try again.",
+                innerException: innerException,
+                data: innerException.Data);
         }
     }
 }
