@@ -12,7 +12,9 @@ using FluentAssertions;
 using Force.DeepCloner;
 using Moq;
 using TerraMap.Abstractions.Addresses;
+using TerraMap.Abstractions.Addresses.Exceptions;
 using TerraMap.Providers.Nominatim.Models.Configurations;
+using TerraMap.Providers.Nominatim.Models.Services.Foundations.NominatimAddresses.Exceptions;
 using TerraMap.Providers.Nominatim.Services.Foundations.NominatimAddresses;
 using Tynamix.ObjectFiller;
 using Xeptions;
@@ -28,6 +30,32 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit
         {
             this.nominatimAddressServiceMock = new Mock<INominatimAddressService>();
             this.nominatimAddressProvider = new NominatimAddressProvider(this.nominatimAddressServiceMock.Object);
+        }
+
+        public static TheoryData<Xeption, Type> ServiceExceptions()
+        {
+            var innerException = new Xeption(GetRandomString());
+            innerException.UpsertDataList(key: GetRandomString(), value: GetRandomString());
+
+            return new TheoryData<Xeption, Type>
+            {
+                {
+                    new NominatimAddressValidationException(GetRandomString(), innerException),
+                    typeof(IAddressProviderValidationException)
+                },
+                {
+                    new NominatimAddressDependencyValidationException(GetRandomString(), innerException),
+                    typeof(IAddressProviderValidationException)
+                },
+                {
+                    new NominatimAddressDependencyException(GetRandomString(), innerException),
+                    typeof(IAddressProviderDependencyException)
+                },
+                {
+                    new NominatimAddressServiceException(GetRandomString(), innerException),
+                    typeof(IAddressProviderServiceException)
+                }
+            };
         }
 
         [Fact]
@@ -55,6 +83,32 @@ namespace TerraMap.Providers.Nominatim.Tests.Unit
                     Times.Once);
 
             this.nominatimAddressServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(ServiceExceptions))]
+        public async Task ShouldThrowProviderExceptionOnGetIfServiceFailsAsync(
+            Xeption serviceException,
+            Type expectedExceptionType)
+        {
+            // given
+            AddressRequest someAddressRequest = new Filler<AddressRequest>().Create();
+
+            this.nominatimAddressServiceMock.Setup(service =>
+                service.RetrieveAddressesAsync(someAddressRequest, It.IsAny<CancellationToken>()))
+                    .ThrowsAsync(serviceException);
+
+            // when
+            ValueTask<List<Address>> getAddressesTask =
+                this.nominatimAddressProvider.GetAddressesAsync(someAddressRequest, TestContext.Current.CancellationToken);
+
+            Xeption actualException =
+                await Assert.ThrowsAnyAsync<Xeption>(getAddressesTask.AsTask);
+
+            // then
+            actualException.Should().BeAssignableTo(expectedExceptionType);
+            actualException.InnerException.Should().BeSameAs(serviceException.InnerException);
+            actualException.Data.Should().BeEquivalentTo(serviceException.InnerException.Data);
         }
 
         [Fact]
