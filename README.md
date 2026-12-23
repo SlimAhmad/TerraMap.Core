@@ -47,7 +47,7 @@ Map.Renderer = rasterMapRenderer;
 - Don't cover the credits in the corner of the map. OpenStreetMap requires them to be visible.
 - To build your own layout, use the `MapBase` and `MapAttributionBase` controls that the component is made of.
 - The public OpenStreetMap servers are for light use and don't allow bulk downloads. Read their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), or set `TileUrlTemplate` to your own server.
-- The raster renderer doesn't support bearing, pitch, clustering, vector tiles or camera animations. It throws `RasterMapRendererValidationException` if you ask for them.
+- The raster renderer doesn't support pitch, clustering, vector tiles or camera animations. It throws `RasterMapRendererValidationException` if you ask for them.
 - The app owns the renderer and the clients, and disposes the renderer first.
 
 [TerraMap.Samples.Avalonia](TerraMap.Samples.Avalonia) is a complete app:

@@ -27,7 +27,8 @@ Tested means that the tests or the sample ran there. On Linux, that includes all
 | Vector tiles | No | Yes | Yes | Yes |
 | Markers, lines, polygons | Yes | Yes | Yes | Yes |
 | Clustering | No | Yes | Yes | Yes |
-| Bearing and pitch | No | Yes | Yes | Yes |
+| Bearing | Yes | Yes | Yes | Yes |
+| Pitch | No | Yes | Yes | Yes |
 | Camera animations | No | Yes | Yes | Yes |
 
 A renderer throws an exception if you ask for something that it can't do. `Capabilities` tells you before.
