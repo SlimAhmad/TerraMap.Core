@@ -1,0 +1,5 @@
+.terramap-pin-content {
+    width: max-content;
+    line-height: 0;
+    transform: translate(-50%, -100%);
+}
