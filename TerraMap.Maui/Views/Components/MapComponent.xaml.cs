@@ -77,6 +77,7 @@ namespace TerraMap.Maui.Views.Components
         {
             InitializeComponent();
             BindToComponent(Loading, SemanticProperties.DescriptionProperty, nameof(LoadingText));
+            FollowOverlays();
         }
 
         /// <summary>
