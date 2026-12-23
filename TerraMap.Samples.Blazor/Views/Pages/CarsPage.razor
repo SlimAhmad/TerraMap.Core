@@ -8,7 +8,13 @@
                   MapSourceId="@this.mapSourceId"
                   Ready="AddCarsAsync"
                   Failed="ShowFailure"
-                  aria-label="Map of cars in Lagos" />
+                  aria-label="Map of cars in Lagos">
+        <PopupComponent MarkerId="@this.tappedCarId"
+                        Title="@this.tappedCarId"
+                        Text="This popup follows the car."
+                        IsOpen="this.tappedCarId is not null"
+                        IsOpenChanged="CloseCar" />
+    </MapComponent>
 </div>
 <div class="panel">
     <SampleNavigation />
