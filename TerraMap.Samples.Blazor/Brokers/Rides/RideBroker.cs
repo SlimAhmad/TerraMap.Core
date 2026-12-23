@@ -18,8 +18,8 @@ namespace TerraMap.Samples.Blazor.Brokers.Rides
     /// </summary>
     public sealed class RideBroker : IAsyncDisposable
     {
-        private const double MetersPerSecond = 60;
-        private static readonly TimeSpan positionInterval = TimeSpan.FromSeconds(1);
+        private const double MetersPerSecond = 40;
+        private static readonly TimeSpan positionInterval = TimeSpan.FromMilliseconds(500);
         private static readonly TimeSpan arrivedDuration = TimeSpan.FromSeconds(8);
         private static readonly RoutePath pickupPath = new RoutePath(LagosRoutes.Pickup);
         private static readonly RoutePath tripPath = new RoutePath(LagosRoutes.Trip);
