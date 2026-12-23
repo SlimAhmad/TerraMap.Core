@@ -213,5 +213,40 @@ namespace TerraMap.Providers.Mapbox.Tests.Unit.Services.Foundations.MapboxRoutes
                     It.IsAny<CancellationToken>()),
                         Times.Once);
         }
+
+        [Fact]
+        public async Task ShouldSendRouteVehicleOnRetrieveAsync()
+        {
+            // given
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            RouteRequest inputRouteRequest = CreateRouteRequest();
+            inputRouteRequest.Vehicle = new RouteVehicle { HeightInMeters = 3.8 };
+
+            this.mapboxBrokerMock.Setup(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    It.IsAny<RouteVehicle>(),
+                    It.IsAny<CancellationToken>()))
+                        .ReturnsAsync(new MapboxRouteResponse { Code = "NoRoute" });
+
+            // when
+            await this.mapboxRouteService.RetrieveRoutesAsync(inputRouteRequest, cancellationToken);
+
+            // then
+            this.mapboxBrokerMock.Verify(broker =>
+                broker.GetRouteResponseAsync(
+                    It.IsAny<RouteProfile>(),
+                    It.IsAny<string>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string>(),
+                    inputRouteRequest.Vehicle,
+                    cancellationToken),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
