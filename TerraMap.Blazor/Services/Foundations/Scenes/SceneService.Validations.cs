@@ -150,6 +150,20 @@ namespace TerraMap.Blazor.Services.Foundations.Scenes
                 (Rule: IsInvalid(mapFeatureIds), Parameter: "FeatureIds"));
         }
 
+        private static void ValidateFeatureOnFollow(
+            string mapSourceId,
+            string mapFeatureId,
+            FeatureCamera featureCamera)
+        {
+            ValidateIsNotNull(featureCamera, name: "Feature camera");
+
+            Validate(
+                (Rule: IsInvalid(mapSourceId), Parameter: "MapSourceId"),
+                (Rule: IsInvalid(mapFeatureId), Parameter: "MapFeatureId"),
+                (Rule: IsInvalidSize(featureCamera.Zoom), Parameter: nameof(FeatureCamera.Zoom)),
+                (Rule: IsInvalidPitch(featureCamera.Pitch), Parameter: nameof(FeatureCamera.Pitch)));
+        }
+
         private static void ValidateSourceHasFeatures(
             Dictionary<string, SceneSource> sceneSources,
             string mapSourceId)
