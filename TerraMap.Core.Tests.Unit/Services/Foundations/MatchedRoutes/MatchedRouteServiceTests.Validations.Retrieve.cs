@@ -73,6 +73,35 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.MatchedRoutes
             return tracePoint;
         }
 
+        public static TheoryData<MatchedRouteRequest, MatchedRouteCapabilities, string>
+            UnsupportedMatchedRouteRequests()
+        {
+            MatchedRouteRequest matchedRouteRequest = CreateRandomMatchedRouteRequest();
+            MatchedRouteRequest truckMatchedRouteRequest = CreateRandomMatchedRouteRequest();
+            truckMatchedRouteRequest.Profile = RouteProfile.Trucking;
+            MatchedRouteCapabilities smallCapabilities = CreateMatchedRouteCapabilities();
+            smallCapabilities.MaximumPointCount = 1;
+
+            return new TheoryData<MatchedRouteRequest, MatchedRouteCapabilities, string>
+            {
+                {
+                    matchedRouteRequest,
+                    null,
+                    "Matched routes are not supported, no matched route provider is registered."
+                },
+                {
+                    truckMatchedRouteRequest,
+                    CreateMatchedRouteCapabilities(),
+                    "Route profile Trucking is not supported by the provider."
+                },
+                {
+                    matchedRouteRequest,
+                    smallCapabilities,
+                    "2 points are not supported, the provider supports up to 1."
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfMatchedRouteRequestIsNullAndLogItAsync()
         {
@@ -144,6 +173,49 @@ namespace TerraMap.Core.Tests.Unit.Services.Foundations.MatchedRoutes
             // then
             actualMatchedRouteValidationException.Should().BeEquivalentTo(
                 expectedMatchedRouteValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedMatchedRouteValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(UnsupportedMatchedRouteRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfMatchedRouteRequestIsNotSupportedAndLogItAsync(
+            MatchedRouteRequest unsupportedMatchedRouteRequest,
+            MatchedRouteCapabilities matchedRouteCapabilities,
+            string expectedMessage)
+        {
+            // given
+            var notSupportedMatchedRouteException =
+                new NotSupportedMatchedRouteException(
+                    message: expectedMessage);
+
+            var expectedMatchedRouteValidationException =
+                new MatchedRouteValidationException(
+                    message: "Matched route validation error occurred, fix the errors and try again.",
+                    innerException: notSupportedMatchedRouteException);
+
+            SetupCapabilities(matchedRouteCapabilities);
+
+            // when
+            ValueTask<List<MatchedRoute>> retrieveMatchedRoutesTask =
+                this.matchedRouteService.RetrieveMatchedRoutesAsync(
+                    unsupportedMatchedRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            MatchedRouteValidationException actualMatchedRouteValidationException =
+                await Assert.ThrowsAsync<MatchedRouteValidationException>(
+                    retrieveMatchedRoutesTask.AsTask);
+
+            // then
+            actualMatchedRouteValidationException.Should().BeEquivalentTo(
+                expectedMatchedRouteValidationException);
+
+            VerifyCapabilitiesCall();
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(
