@@ -289,6 +289,8 @@ await markerClient.AddOrModifyMarkersAsync([car], cancellationToken);
 - Taps come from the `FeatureTapped` event of the renderer. `LayerId` is the one in `MarkerConfiguration`, and `FeatureId` is the id of the marker.
 - TerraMap doesn't send positions between phones. Your app passes them through its own server, for example with SignalR.
 
+The Blazor sample shows both cases. Open http://localhost:5180/cars for many cars in Lagos, and http://localhost:5180/ride for one ride that the rider and the driver watch at the same time. The positions are simulated.
+
 ## Build and test
 
 You need the .NET 11 SDK. The integration tests also need Docker, because .NET Aspire starts tile, routing and search servers in containers. The MapLibre tests need a Vulkan driver, and the Blazor browser tests need Google Chrome, or another Chromium browser that `TERRAMAP_BROWSER_PATH` points to.

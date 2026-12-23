@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using TerraMap.Abstractions.Annotations;
 using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Layers;
+using TerraMap.Samples.Blazor.Models.Routes;
 
 namespace TerraMap.Samples.Blazor.Views.Pages
 {
@@ -16,6 +17,8 @@ namespace TerraMap.Samples.Blazor.Views.Pages
     internal static class SampleLayers
     {
         public const string CarImageId = "car";
+        private const string RideSourceId = "ride";
+        private const string TripId = "trip";
         private const string FeatureSourceId = "shapes";
         private const string PinImageId = "pin";
 
@@ -79,6 +82,49 @@ namespace TerraMap.Samples.Blazor.Views.Pages
                 Content = content,
                 PixelRatio = 2.5
             };
+        }
+
+        public static MapSource CreateRideSource()
+        {
+            return new MapSource
+            {
+                Id = RideSourceId,
+                Type = MapSourceType.Features,
+                Features =
+                [
+                    new MapFeature
+                    {
+                        Id = TripId,
+                        Geometry = new LineString { Coordinates = LagosRoutes.Trip }
+                    },
+                    new MapFeature { Id = "Pickup", Geometry = LagosRoutes.Trip[0] },
+                    new MapFeature { Id = "Destination", Geometry = LagosRoutes.Trip[^1] }
+                ]
+            };
+        }
+
+        public static MapLayer CreateTripLayer()
+        {
+            return CreateMapLayer(
+                id: TripId,
+                RideSourceId,
+                MapLayerType.Line,
+                order: 1,
+                (MapStyleProperties.LineColor, "#2E7D32"),
+                (MapStyleProperties.LineWidth, 5));
+        }
+
+        public static MapLayer CreateStopLayer()
+        {
+            return CreateMapLayer(
+                id: "stops",
+                RideSourceId,
+                MapLayerType.Circle,
+                order: 2,
+                (MapStyleProperties.CircleColor, "#2E7D32"),
+                (MapStyleProperties.CircleRadius, 8),
+                (MapStyleProperties.CircleStrokeColor, "#FFFFFF"),
+                (MapStyleProperties.CircleStrokeWidth, 3));
         }
 
         public static MapLayer CreateZoneLayer()
