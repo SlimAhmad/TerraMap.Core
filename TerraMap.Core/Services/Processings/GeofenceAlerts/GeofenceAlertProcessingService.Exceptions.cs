@@ -3,6 +3,7 @@
 // Licensed under the MIT License.
 // ---------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using TerraMap.Core.Models.Services.Foundations.GeofencePresences.Exceptions;
@@ -23,6 +24,24 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             {
                 return await returningFunction();
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested is false)
+            {
+                var timeoutException =
+                    new TimeoutException("The dependency operation timed out.");
+
+                var timeoutGeofenceAlertProcessingException =
+                    new TimeoutGeofenceAlertProcessingException(
+                        message: "Failed geofence alert processing timeout error occurred, contact support.",
+                        innerException: timeoutException,
+                        data: timeoutException.Data);
+
+                throw await CreateAndLogDependencyExceptionAsync(timeoutGeofenceAlertProcessingException);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (NullGeofenceAlertRequestException nullGeofenceAlertRequestException)
             {
                 throw await CreateAndLogValidationExceptionAsync(nullGeofenceAlertRequestException);
@@ -35,6 +54,16 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             {
                 throw await CreateAndLogDependencyValidationExceptionAsync(
                     geofencePresenceValidationException.InnerException as Xeption);
+            }
+            catch (GeofencePresenceDependencyException geofencePresenceDependencyException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    geofencePresenceDependencyException.InnerException as Xeption);
+            }
+            catch (GeofencePresenceServiceException geofencePresenceServiceException)
+            {
+                throw await CreateAndLogDependencyExceptionAsync(
+                    geofencePresenceServiceException.InnerException as Xeption);
             }
         }
 
@@ -62,6 +91,19 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             await this.loggingBroker.LogErrorAsync(geofenceAlertProcessingDependencyValidationException);
 
             return geofenceAlertProcessingDependencyValidationException;
+        }
+
+        private async ValueTask<GeofenceAlertProcessingDependencyException> CreateAndLogDependencyExceptionAsync(
+            Xeption exception)
+        {
+            var geofenceAlertProcessingDependencyException =
+                new GeofenceAlertProcessingDependencyException(
+                    message: "Geofence alert processing dependency error occurred, contact support.",
+                    innerException: exception);
+
+            await this.loggingBroker.LogErrorAsync(geofenceAlertProcessingDependencyException);
+
+            return geofenceAlertProcessingDependencyException;
         }
     }
 }

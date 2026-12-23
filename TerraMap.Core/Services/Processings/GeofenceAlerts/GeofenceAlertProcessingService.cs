@@ -41,6 +41,7 @@ namespace TerraMap.Core.Services.Processings.GeofenceAlerts
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateGeofenceAlertRequest(geofenceAlertRequest);
             var geofenceAlerts = new List<GeofenceAlert>();
 
