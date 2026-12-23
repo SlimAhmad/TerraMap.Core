@@ -43,6 +43,8 @@ namespace TerraMap.Avalonia.Views.Bases
             AvaloniaProperty.Register<NativeMapBase, CameraConstraints>(nameof(Constraints));
 
         private INativeMapRenderer initializedRenderer;
+        private MapViewport currentMapViewport;
+        private bool isStarted;
 
         /// <summary>
         /// Occurs when the map has its first size and camera.
@@ -157,16 +159,24 @@ namespace TerraMap.Avalonia.Views.Bases
                 PixelRatio = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1
             };
 
+            this.currentMapViewport = mapViewport;
+
             try
             {
                 if (nativeMapRenderer == this.initializedRenderer)
                 {
-                    await nativeMapRenderer.ResizeAsync(mapViewport);
+                    // A renderer that is still starting gets the new size afterwards, and one that
+                    // couldn't start has no map to resize.
+                    if (this.isStarted)
+                    {
+                        await nativeMapRenderer.ResizeAsync(mapViewport);
+                    }
 
                     return;
                 }
 
                 this.initializedRenderer = nativeMapRenderer;
+                this.isStarted = false;
                 ValidateHandleFactory();
 
                 await nativeMapRenderer.InitializeAsync(new MapState
@@ -175,6 +185,16 @@ namespace TerraMap.Avalonia.Views.Bases
                     Viewport = mapViewport,
                     Constraints = Constraints
                 });
+
+                if (nativeMapRenderer == this.initializedRenderer)
+                {
+                    this.isStarted = true;
+
+                    if (this.currentMapViewport != mapViewport)
+                    {
+                        await nativeMapRenderer.ResizeAsync(this.currentMapViewport);
+                    }
+                }
 
                 Ready?.Invoke(this, EventArgs.Empty);
             }
