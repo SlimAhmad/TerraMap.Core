@@ -174,5 +174,25 @@ namespace TerraMap.Navigation.Tests.Unit.Services.Foundations.VoiceInstructions
 
             VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowOperationCanceledExceptionRawWhenCancellationIsRequestedOnSpeakAsync()
+        {
+            // given
+            VoiceInstruction someVoiceInstruction = CreateRandomVoiceInstruction();
+            var cancelledToken = new CancellationToken(canceled: true);
+
+            // when
+            ValueTask<VoiceInstruction> speakVoiceInstructionTask =
+                this.voiceInstructionService.SpeakVoiceInstructionAsync(
+                    someVoiceInstruction,
+                    cancelledToken);
+
+            // then
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                speakVoiceInstructionTask.AsTask);
+
+            VerifyNoOtherCalls();
+        }
     }
 }
