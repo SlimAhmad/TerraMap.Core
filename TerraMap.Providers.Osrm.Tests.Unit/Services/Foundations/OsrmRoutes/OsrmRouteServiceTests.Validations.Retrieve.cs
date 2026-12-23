@@ -16,6 +16,23 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRoutes
 {
     public partial class OsrmRouteServiceTests
     {
+        public static TheoryData<RouteRequest, string, string> InvalidRequests()
+        {
+            return new TheoryData<RouteRequest, string, string>
+            {
+                {
+                    new RouteRequest(),
+                    nameof(RouteRequest.Waypoints),
+                    "Coordinates are required"
+                },
+                {
+                    new RouteRequest { Waypoints = [null] },
+                    nameof(RouteRequest.Waypoints),
+                    "Coordinates are required"
+                }
+            };
+        }
+
         [Fact]
         public async Task ShouldThrowValidationExceptionOnRetrieveIfRequestIsNullAndLogItAsync()
         {
@@ -35,6 +52,49 @@ namespace TerraMap.Providers.Osrm.Tests.Unit.Services.Foundations.OsrmRoutes
             ValueTask<List<Route>> retrieveRoutesTask =
                 this.osrmRouteService.RetrieveRoutesAsync(
                     nullRouteRequest,
+                    TestContext.Current.CancellationToken);
+
+            OsrmRouteValidationException actualOsrmRouteValidationException =
+                await Assert.ThrowsAsync<OsrmRouteValidationException>(
+                    retrieveRoutesTask.AsTask);
+
+            // then
+            actualOsrmRouteValidationException.Should().BeEquivalentTo(
+                expectedOsrmRouteValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.Is(SameExceptionAs(
+                    expectedOsrmRouteValidationException))),
+                        Times.Once);
+
+            VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidRequests))]
+        public async Task ShouldThrowValidationExceptionOnRetrieveIfRequestIsInvalidAndLogItAsync(
+            RouteRequest invalidRouteRequest,
+            string invalidParameter,
+            string expectedMessage)
+        {
+            // given
+            var invalidOsrmRouteRequestException =
+                new InvalidOsrmRouteRequestException(
+                    message: "OSRM route request is invalid, fix the errors and try again.");
+
+            invalidOsrmRouteRequestException.AddData(
+                key: invalidParameter,
+                values: expectedMessage);
+
+            var expectedOsrmRouteValidationException =
+                new OsrmRouteValidationException(
+                    message: "OSRM route validation error occurred, fix the errors and try again.",
+                    innerException: invalidOsrmRouteRequestException);
+
+            // when
+            ValueTask<List<Route>> retrieveRoutesTask =
+                this.osrmRouteService.RetrieveRoutesAsync(
+                    invalidRouteRequest,
                     TestContext.Current.CancellationToken);
 
             OsrmRouteValidationException actualOsrmRouteValidationException =
