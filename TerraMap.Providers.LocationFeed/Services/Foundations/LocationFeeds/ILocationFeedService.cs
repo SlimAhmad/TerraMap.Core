@@ -17,5 +17,9 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
         ValueTask<Location> AddLocationAsync(
             Location location,
             CancellationToken cancellationToken = default);
+
+        ValueTask<Location> RetrieveLocationAsync(
+            LocationRequest locationRequest,
+            CancellationToken cancellationToken = default);
     }
 }

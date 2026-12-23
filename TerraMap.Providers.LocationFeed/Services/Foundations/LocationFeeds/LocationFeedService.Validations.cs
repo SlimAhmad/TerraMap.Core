@@ -24,6 +24,14 @@ namespace TerraMap.Providers.LocationFeed.Services.Foundations.LocationFeeds
                 (Rule: IsInvalid(location.RecordedAt), Parameter: nameof(Location.RecordedAt)));
         }
 
+        private static void ValidateLocationRequestIsNotNull(LocationRequest locationRequest)
+        {
+            if (locationRequest is null)
+            {
+                throw new NullLocationFeedRequestException(message: "Location request is null.");
+            }
+        }
+
         private static dynamic IsInvalid(Coordinate coordinate) => new
         {
             Condition = coordinate is not
