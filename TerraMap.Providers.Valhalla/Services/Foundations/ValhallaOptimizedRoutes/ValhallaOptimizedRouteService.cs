@@ -28,6 +28,7 @@ namespace TerraMap.Providers.Valhalla.Services.Foundations.ValhallaOptimizedRout
             CancellationToken cancellationToken = default) =>
         TryCatch(async () =>
         {
+            cancellationToken.ThrowIfCancellationRequested();
             ValidateOptimizedRouteRequestOnRetrieve(optimizedRouteRequest);
 
             ValhallaTripResponse valhallaTripResponse =
