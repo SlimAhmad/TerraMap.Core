@@ -42,6 +42,12 @@ namespace TerraMap.Abstractions.Renderers
         event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <summary>
+        /// Occurs when the user moves, zooms or turns the map by hand, and not when the app does. A map
+        /// that follows a vehicle can let go then. It can occur many times during one gesture.
+        /// </summary>
+        event EventHandler MapGestured;
+
+        /// <summary>
         /// Gets the unique name of the renderer.
         /// </summary>
         string Name { get; }

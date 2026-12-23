@@ -121,6 +121,36 @@ namespace TerraMap.Rendering.Raster.Tests.Unit
         }
 
         [Fact]
+        public async Task ShouldRaiseMapGesturedOnlyIfUserMovesMapAsync()
+        {
+            // given
+            int gestureCount = 0;
+            var gestureCounts = new List<int>();
+            var screenPoint = new ScreenPoint(X: 1, Y: 2);
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RasterMapRenderer rasterMapRenderer = CreateRenderer();
+            rasterMapRenderer.MapGestured += (_, _) => gestureCount++;
+
+            this.mapOrchestrationServiceMock.SetReturnsDefault(new ValueTask<MapCamera>(new MapCamera
+            {
+                Center = new Coordinate()
+            }));
+
+            // when
+            await rasterMapRenderer.SetCameraAsync(new MapCamera(), cancellationToken: cancellationToken);
+            gestureCounts.Add(gestureCount);
+            await rasterMapRenderer.PanAsync(deltaX: 3, deltaY: 4, cancellationToken);
+            gestureCounts.Add(gestureCount);
+            await rasterMapRenderer.ZoomAsync(screenPoint, zoomDelta: 0.5, cancellationToken);
+            gestureCounts.Add(gestureCount);
+            await rasterMapRenderer.RotateAsync(screenPoint, bearingDelta: 15, cancellationToken);
+            gestureCounts.Add(gestureCount);
+
+            // then
+            gestureCounts.Should().Equal(0, 1, 2, 3);
+        }
+
+        [Fact]
         public async Task ShouldRaiseMapTappedOnEveryTapAsync()
         {
             // given

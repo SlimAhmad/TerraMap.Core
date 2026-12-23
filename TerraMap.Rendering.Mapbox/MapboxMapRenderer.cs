@@ -61,6 +61,9 @@ namespace TerraMap.Rendering.Mapbox
         public event EventHandler<MapTappedEventArgs> MapTapped;
 
         /// <inheritdoc />
+        public event EventHandler MapGestured;
+
+        /// <inheritdoc />
         public event EventHandler PlacesMoved;
 
         /// <inheritdoc />
@@ -100,6 +103,7 @@ namespace TerraMap.Rendering.Mapbox
                         cancellationToken);
 
                     await this.mapOrchestrationService.ListenToTapsAsync(TapAsync, cancellationToken);
+                    await this.mapOrchestrationService.ListenToGesturesAsync(ReportGesture, cancellationToken);
                     await this.mapOrchestrationService.AddMapAsync(mapState, cancellationToken);
 
                     return await this.mapOrchestrationService.RetrieveCameraAsync(cancellationToken);

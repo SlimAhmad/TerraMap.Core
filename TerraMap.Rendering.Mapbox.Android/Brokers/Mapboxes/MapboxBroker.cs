@@ -31,8 +31,10 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         private Func<SceneTileRequest, CancellationToken, ValueTask<SceneTileResponse>> tileRequestHandler;
         private Action<MapCamera> cameraChangeHandler;
         private Func<ScreenPoint, ValueTask> tapHandler;
+        private Action gestureHandler;
         private ICancelable cameraSubscription;
         private MapClickListener mapClickListener;
+        private GestureListener gestureListener;
         private bool isMapCreated;
 
         public MapboxBroker(
@@ -67,6 +69,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
         public async ValueTask ListenToTapsAsync(Func<ScreenPoint, ValueTask> tapHandler) =>
             this.tapHandler = tapHandler;
 
+        public async ValueTask ListenToGesturesAsync(Action gestureHandler) =>
+            this.gestureHandler = gestureHandler;
+
         public async ValueTask<bool> SelectIsMapCreatedAsync() =>
             this.isMapCreated;
 
@@ -90,6 +95,11 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
 
                 this.mapClickListener = new MapClickListener(point => ReportTap(map.PixelForCoordinate(point)));
                 GesturesUtils.AddOnMapClickListener(map, this.mapClickListener);
+                this.gestureListener = new GestureListener(() => this.gestureHandler?.Invoke());
+                GesturesUtils.AddOnMoveListener(map, this.gestureListener);
+                GesturesUtils.AddOnScaleListener(map, this.gestureListener);
+                GesturesUtils.AddOnRotateListener(map, this.gestureListener);
+                GesturesUtils.AddOnShoveListener(map, this.gestureListener);
             },
             cancellationToken);
 
@@ -105,6 +115,10 @@ namespace TerraMap.Rendering.Mapbox.Android.Brokers.Mapboxes
             {
                 this.cameraSubscription?.Cancel();
                 GesturesUtils.RemoveOnMapClickListener(map, this.mapClickListener);
+                GesturesUtils.RemoveOnMoveListener(map, this.gestureListener);
+                GesturesUtils.RemoveOnScaleListener(map, this.gestureListener);
+                GesturesUtils.RemoveOnRotateListener(map, this.gestureListener);
+                GesturesUtils.RemoveOnShoveListener(map, this.gestureListener);
             },
             cancellationToken);
         }
