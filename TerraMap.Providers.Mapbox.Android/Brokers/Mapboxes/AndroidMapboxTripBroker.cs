@@ -138,6 +138,8 @@ namespace TerraMap.Providers.Mapbox.Android.Brokers.Mapboxes
 
             try
             {
+                await ForgetLastLocationAsync(cancellationToken);
+
                 await SetNavigationRoutesAsync(
                     tripObserver,
                     mapboxRoutesAnswer.NavigationRoutes,
@@ -151,6 +153,24 @@ namespace TerraMap.Providers.Mapbox.Android.Brokers.Mapboxes
             }
 
             return startedTrip;
+        }
+
+        // Mapbox still knows where the last trip ended. If the new one starts elsewhere, Mapbox takes the
+        // old location for a wrong turn, and plans another route at once.
+        private async ValueTask ForgetLastLocationAsync(CancellationToken cancellationToken)
+        {
+            var tripSessionResetCallback = new TripSessionResetCallback();
+
+            await MapboxCall.RunAsync(
+                tripSessionResetCallback.Answer,
+                start: () =>
+                {
+                    this.mapboxNavigationEngine.GetMapboxNavigation().ResetTripSession(tripSessionResetCallback);
+
+                    return () => { };
+                },
+                this.mapboxAndroidConfiguration.Timeout,
+                cancellationToken);
         }
 
         private async ValueTask SetNavigationRoutesAsync(
