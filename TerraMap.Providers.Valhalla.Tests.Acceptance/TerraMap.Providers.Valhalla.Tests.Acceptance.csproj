@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
     <ProjectReference Include="..\TerraMap.Providers.Valhalla\TerraMap.Providers.Valhalla.csproj" />
   </ItemGroup>
 
