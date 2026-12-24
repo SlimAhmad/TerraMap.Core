@@ -1,0 +1,44 @@
+<Project>
+
+  <!-- Every iOS app that installs the package imports this file. .NET builds the Xcode project with the app. -->
+  <PropertyGroup>
+    <_IsMapboxApp Condition="'$(OutputType)' == 'Exe' or '$(IsAppExtension)' == 'true'">true</_IsMapboxApp>
+    <_MapboxXcodeDirectory>$(BaseIntermediateOutputPath)mapbox/</_MapboxXcodeDirectory>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_IsMapboxApp)' == 'true'">
+    <_MapboxXcodeFile Include="$(MSBuildThisFileDirectory)Xcode/**/*" />
+    <XcodeProject Include="$(_MapboxXcodeDirectory)TerraMapMapbox.xcodeproj" SchemeName="TerraMapMapbox" Visible="false" />
+  </ItemGroup>
+
+  <!-- Xcode writes next to the project, so it works on a copy instead of the shared NuGet folder. -->
+  <Target Name="_CopyMapboxXcodeProject" BeforeTargets="_GetBuildXcodeProjectsInputs"
+          Condition="'$(_IsMapboxApp)' == 'true'">
+    <Copy SourceFiles="@(_MapboxXcodeFile)"
+          DestinationFiles="@(_MapboxXcodeFile->'$(_MapboxXcodeDirectory)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Xcode downloads these with the Swift packages. Our framework loads them, so the app must contain them. -->
+  <Target Name="_ReferenceMapboxFrameworks" AfterTargets="_BuildXcodeProjects"
+          Condition="'$(_IsMapboxApp)' == 'true'">
+    <PropertyGroup>
+      <_MapboxArtifacts>$(IntermediateOutputPath)xcode/DerivedData/SourcePackages/artifacts/</_MapboxArtifacts>
+    </PropertyGroup>
+    <ItemGroup>
+      <_MapboxFramework Include="$(_MapboxArtifacts)turf-swift/Turf/Turf.xcframework" />
+      <_MapboxFramework Include="$(_MapboxArtifacts)mapbox-common-ios/MapboxCommon/MapboxCommon.xcframework" />
+      <_MapboxFramework Include="$(_MapboxArtifacts)mapbox-core-maps-ios/MapboxCoreMaps/MapboxCoreMaps.xcframework" />
+      <_MapboxFramework Include="$(_MapboxArtifacts)mapbox-core-search-ios/MapboxCoreSearch/MapboxCoreSearch.xcframework" />
+      <_MapboxFramework Include="$(_MapboxArtifacts)mapbox-navigation-native-ios/MapboxNavigationNative/MapboxNavigationNative.xcframework" />
+    </ItemGroup>
+    <Warning Condition="!$([MSBuild]::IsOSPlatform('osx'))"
+             Text="The Mapbox SDKs for iOS can only be built on a Mac, so this app doesn't contain them." />
+    <Error Condition="$([MSBuild]::IsOSPlatform('osx')) and !Exists('%(_MapboxFramework.Identity)')"
+           Text="Xcode didn't download '%(_MapboxFramework.Identity)'." />
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('osx'))">
+      <NativeReference Include="@(_MapboxFramework)" Kind="Framework" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+</Project>

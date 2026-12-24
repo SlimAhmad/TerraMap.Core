@@ -26,4 +26,7 @@ Existing .NET bindings cover the Maps SDK only. None covers Navigation, Search, 
 - One package binds all three SDKs, because they share native libraries. Its Gradle script fails the build if the versions don't belong together.
 - Navigation's `internal` packages and Mapbox's older HTTP clients aren't bound.
 - Mapbox GL JS isn't included in `TerraMap.Blazor`, because its licence doesn't allow that. Browsers download it from Mapbox.
+- Mapbox's iOS downloads need no token either. The iOS package holds our Swift code, and the app's build compiles it with the SDKs that Xcode downloads.
+- The Swift wrapper covers what TerraMap needs, not Mapbox's whole API. Sources and layers cross it as Mapbox style JSON.
+- Xcode refuses Mapbox versions that don't belong together, so iOS needs no check of its own.
 - The renderer has a shared part, `TerraMap.Rendering.Mapbox`, and one package for each platform that implements its broker. The shared part builds and runs its tests without the mobile SDKs.

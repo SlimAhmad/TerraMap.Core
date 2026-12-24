@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios27.2</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <IsBindingProject>true</IsBindingProject>
+    <NoBindingEmbedding>true</NoBindingEmbedding>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>TerraMap.Bindings.Mapbox.iOS</PackageId>
+    <Description>.NET bindings for the Mapbox Maps, Navigation and Search SDKs for iOS. Your build downloads the SDKs from Mapbox.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ObjcBindingApiDefinition Include="ApiDefinition.cs" />
+    <ObjcBindingCoreSource Include="StructsAndEnums.cs" />
+  </ItemGroup>
+
+  <!-- Mapbox's SDKs aren't ours to redistribute, so the package holds only our Swift code. The app's build compiles it. -->
+  <ItemGroup>
+    <None Include="TerraMap.Bindings.Mapbox.iOS.targets" Pack="true" PackagePath="buildTransitive/$(TargetFramework)/" />
+    <None Include="Xcode/**/*.swift;Xcode/**/*.pbxproj;Xcode/**/*.xcscheme" Pack="true" PackagePath="buildTransitive/$(TargetFramework)/Xcode/%(RecursiveDir)" />
+  </ItemGroup>
+
+</Project>
