@@ -171,7 +171,7 @@ await renderer.InitializeAsync(mapState);
 - In Avalonia and MAUI, put your own controls over the map as usual, such as a floating button that comes after the `MapComponent` in a `Grid`. A touch goes to the control that is on top, and to the map elsewhere.
 - Keep the bottom left corner of the map free. Mapbox shows its logo and an info button there, and its terms require them to stay visible. In Avalonia, they also show above your controls.
 - TerraMap turns off the scale bar and the compass of the SDK, because they would lie over your controls. To show the scale bar, set `ScaleBarUtils.GetScaleBar((MapView)renderer.View).Enabled` to true.
-- In Avalonia, the map lies under everything that Avalonia draws. Other Android views with a surface of their own, such as a video player, then also lie under Avalonia on that screen.
+- In Avalonia, the map lies under everything that Avalonia draws. Once you call `UseTerraMapAndroid()`, other Android views with a surface of their own, such as a video player, also lie under Avalonia.
 - [TerraMap.Samples.Maui](TerraMap.Samples.Maui) and [TerraMap.Samples.Avalonia.Android](TerraMap.Samples.Avalonia.Android) show Mapbox if `TERRAMAP_MAPBOX_TOKEN` is set when you build them. Search, routes and navigation then use Mapbox's SDKs too, with suggestions while you type. The token becomes part of the app.
 - It takes the same sources, layers and images as the other renderers, and `TerraMapClients` can supply tiles.
 - TerraMap uses the HTTP interceptor of the Mapbox SDK for those tiles. The SDK has only one, so your app can't set its own.
