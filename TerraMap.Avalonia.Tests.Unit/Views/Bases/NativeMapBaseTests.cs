@@ -27,7 +27,7 @@ using TerraMap.Avalonia.Views.Bases;
 namespace TerraMap.Avalonia.Tests.Unit.Views.Bases
 {
     [Collection("Native views")]
-    public sealed class NativeMapBaseTests : IDisposable
+    public sealed partial class NativeMapBaseTests : IDisposable
     {
         private readonly Mock<INativeMapRenderer> nativeMapRendererMock;
 

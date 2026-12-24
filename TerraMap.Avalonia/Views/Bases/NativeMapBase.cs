@@ -24,7 +24,7 @@ namespace TerraMap.Avalonia.Views.Bases
     /// The platform draws the map under Avalonia, and this control leaves a clear window for it. So the
     /// controls that come after it in a panel lie over the map, as they do with other renderers.
     /// </summary>
-    public class NativeMapBase : NativeControlHost
+    public partial class NativeMapBase : NativeControlHost
     {
         /// <summary>
         /// Defines the <see cref="Renderer"/> property.
@@ -135,11 +135,19 @@ namespace TerraMap.Avalonia.Views.Bases
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs eventArgs)
         {
             base.OnAttachedToVisualTree(eventArgs);
+            FollowTransforms();
 
             if (this.isConnectionMissing)
             {
                 UpdateViewport();
             }
+        }
+
+        /// <inheritdoc />
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs eventArgs)
+        {
+            LeaveTransforms();
+            base.OnDetachedFromVisualTree(eventArgs);
         }
 
         /// <inheritdoc />

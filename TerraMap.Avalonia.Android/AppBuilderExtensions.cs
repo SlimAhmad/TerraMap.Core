@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Android;
 using TerraMap.Avalonia.Android.Views.Bases;
 using TerraMap.Avalonia.Views.Bases;
+using AndroidApplication = Android.App.Application;
 
 namespace TerraMap.Avalonia.Android
 {
@@ -28,32 +29,23 @@ namespace TerraMap.Avalonia.Android
             ArgumentNullException.ThrowIfNull(appBuilder);
 
             return appBuilder.AfterSetup(_ =>
+            {
+                var application = (AndroidApplication)AndroidApplication.Context;
+                application.RegisterActivityLifecycleCallbacks(new SurfaceRaiser());
+
                 NativeMapBase.HandleFactory = (nativeMapBase, parent) =>
-                    CreateHandle(nativeMapBase, (AndroidViewControlHandle)parent));
+                    CreateHandle(nativeMapBase, (AndroidViewControlHandle)parent);
+            });
         }
 
         private static AndroidViewControlHandle CreateHandle(
             NativeMapBase nativeMapBase,
             AndroidViewControlHandle parent)
         {
-            RaiseAvalonia((ViewGroup)parent.View);
+            // Newer versions of Android listen here too, which helps views that came after the start.
+            SurfaceRaiser.RaiseAvalonia((ViewGroup)parent.View);
 
             return new AndroidViewControlHandle(new NativeMapLayout(parent.View.Context, nativeMapBase));
-        }
-
-        /// <summary>
-        /// Puts what Avalonia draws above the map. Both have a surface of their own, and Android
-        /// otherwise shows the newer one on top. Views without a surface stay above both.
-        /// </summary>
-        private static void RaiseAvalonia(ViewGroup avaloniaView)
-        {
-            for (int index = 0; index < avaloniaView.ChildCount; index++)
-            {
-                if (avaloniaView.GetChildAt(index) is SurfaceView surfaceView)
-                {
-                    surfaceView.SetZOrderMediaOverlay(true);
-                }
-            }
         }
     }
 }
