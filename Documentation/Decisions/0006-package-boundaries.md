@@ -1,6 +1,6 @@
 # Decision 6: Start with few packages
 
-- Status: accepted on 22 December 2026, when pull request 1 was merged
+- Status: accepted on 22 December 2026, when pull request 1 was merged. [Decision 7](0007-eight-packages.md) changes which projects become packages
 - Date: 22 December 2026
 
 ## Context

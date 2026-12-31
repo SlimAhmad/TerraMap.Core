@@ -20,6 +20,7 @@
     <File Path="Documentation/Decisions/0004-renderer-surface-hosting.md" />
     <File Path="Documentation/Decisions/0005-target-frameworks.md" />
     <File Path="Documentation/Decisions/0006-package-boundaries.md" />
+    <File Path="Documentation/Decisions/0007-eight-packages.md" />
   </Folder>
   <Folder Name="/TerraMap.Avalonia/">
     <Project Path="TerraMap.Avalonia.Tests.Unit/TerraMap.Avalonia.Tests.Unit.csproj" />

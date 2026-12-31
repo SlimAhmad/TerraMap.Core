@@ -4,9 +4,21 @@ A map component for Blazor that draws with MapLibre GL JS or Mapbox GL JS.
 
 ```razor
 <div style="height: 400px">
-    <MapComponent Renderer="this.webMapRenderer" MapViewService="this.mapViewService" />
+    <MapComponent TerraMapClient="TerraMapClient" />
 </div>
 ```
+
+Set up the client in `Program.cs`, and inject `ITerraMapClient` into the page:
+
+```csharp
+using TerraMap.Setups;
+using TerraMap.Views;
+
+builder.Services.AddTerraMap(terraMapConfiguration => terraMapConfiguration
+    .UseOpenStreetMap("MyApp/1.0"));
+```
+
+The component draws with MapLibre. Set `Renderer` to use Mapbox or your own settings.
 
 Put a `PopupComponent` inside `MapComponent` to show a popup that follows a marker, or a `PinComponent` to let the user choose a place on the map.
 
