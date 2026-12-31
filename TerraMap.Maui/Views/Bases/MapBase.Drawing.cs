@@ -7,6 +7,7 @@ using System;
 using System.Threading.Tasks;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Rendering.Skia;
 
@@ -72,7 +73,7 @@ namespace TerraMap.Maui.Views.Bases
         {
             var mapState = new MapState
             {
-                Camera = InitialCamera ?? new MapCamera(),
+                Camera = InitialCamera ?? new MapCamera { Center = new Coordinate() },
                 Viewport = newMapViewport,
                 Constraints = Constraints
             };

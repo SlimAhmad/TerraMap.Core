@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TerraMap.Providers.Mapbox.Android" Version="[$(ProvidersVersion)]" />
+    <PackageReference Include="TerraMap.Providers.Mapbox" Version="[$(ProvidersVersion)]" />
   </ItemGroup>
 
 </Project>

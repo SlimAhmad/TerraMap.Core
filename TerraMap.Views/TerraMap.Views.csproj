@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <IsPackable>true</IsPackable>
-    <PackageId>TerraMap.Views</PackageId>
-    <Description>View services that the TerraMap controls for Avalonia, Blazor and .NET MAUI share.</Description>
-  </PropertyGroup>
-
   <ItemGroup>
     <InternalsVisibleTo Include="TerraMap.Views.Tests.Unit" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />

@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <IsPackable>true</IsPackable>
-    <PackageId>TerraMap.Markers</PackageId>
-    <Description>Markers and moving vehicles for TerraMap maps.</Description>
-  </PropertyGroup>
-
   <ItemGroup>
     <InternalsVisibleTo Include="TerraMap.Markers.Tests.Unit" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />

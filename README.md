@@ -7,40 +7,49 @@
 
 TerraMap is a .NET mapping engine that doesn't depend on any one map provider. It's built for fleet, logistics and GIS apps on Avalonia, .NET MAUI and Blazor, and it follows [The Standard](https://github.com/hassanhabib/The-Standard).
 
-**Status:** phase 6. TerraMap has map components for Avalonia, .NET MAUI and Blazor, and an engine for routes, travel times, address and place search, geofences, offline tiles and turn-by-turn navigation. The Mapbox bindings for iOS are written but not built yet. Nothing is published on NuGet yet.
+**Status:** phase 6. TerraMap has map components for Avalonia, .NET MAUI and Blazor, and an engine for routes, travel times, address and place search, geofences, offline tiles and turn-by-turn navigation. The Mapbox bindings for iOS are written but not built yet. The packages on NuGet are previews.
+
+## Choose your packages
+
+Most apps install one or two packages:
+
+| Your app | Install |
+| --- | --- |
+| Avalonia | `TerraMap.Avalonia` |
+| .NET MAUI | `TerraMap.Maui` |
+| Blazor | `TerraMap.Blazor` |
+| A server, or any app without a map | `TerraMap.Core` |
+
+Each of them brings the engine, markers, navigation, and the providers for OpenStreetMap, OSRM, Valhalla, VROOM and Nominatim. Add another package only for these:
+
+- `TerraMap.Providers.Mapbox` for Mapbox. On Android, it also has the map and the providers that use Mapbox's own SDKs.
+- `TerraMap.Rendering.MapLibre` for vector tiles, bearing and pitch in a desktop app. It downloads about 150 MB of native libraries.
+
+You get `TerraMap.Rendering.Raster` and `TerraMap.Bindings.Mapbox.Android` with the others. If you used `0.1.0-preview.1`, the [changelog](CHANGELOG.md) lists which package replaces each old one.
 
 ## Show a map in Avalonia
 
-Reference `TerraMap.Avalonia`, `TerraMap.Rendering.Raster` and `TerraMap.Providers.OpenStreetMap`, then create a tile client and a renderer:
+Install `TerraMap.Avalonia`, then create a client with the providers that you want:
 
 ```csharp
-var terraMapClient = new TerraMapClient(new TerraMapConfiguration
-{
-    TileProvider = new OpenStreetMapTileProvider(new OpenStreetMapConfiguration
-    {
-        UserAgent = "MyApp/1.0"
-    }),
-    TileStorageFilePath = "tiles.db"
-});
+using TerraMap.Setups;
 
-var rasterMapRendererConfiguration = new RasterMapRendererConfiguration();
-rasterMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
-var rasterMapRenderer = new RasterMapRenderer(rasterMapRendererConfiguration);
+var terraMapConfiguration = new TerraMapConfiguration { TileStorageFilePath = "tiles.db" };
+terraMapConfiguration.UseOpenStreetMap("MyApp/1.0");
+var terraMapClient = new TerraMapClient(terraMapConfiguration);
 ```
 
-Put a `MapComponent` on the page. Its children appear over the map:
+Put a `MapComponent` on the page, and give it the client. Its children appear over the map:
 
 ```xml
 <components:MapComponent x:Name="Map" />
 ```
 
 ```csharp
-Map.MapViewService = terraMapClient.CreateMapViewService();
-Map.MapSourceId = "streets";
-Map.Renderer = rasterMapRenderer;
+Map.TerraMapClient = terraMapClient;
 ```
 
-`MapSourceId` is the key of the client in `TerraMapClients`. The component adds its tiles below your layers, and shows progress, an error text and the credits. Add your own sources and layers when it raises `Ready`, with an `Order` of 1 or more.
+The component creates a raster renderer, adds the tiles of the client below your layers, and shows progress, an error text and the credits. Add your own sources and layers to `Map.Renderer` when it raises `Ready`, with an `Order` of 1 or more.
 
 - Drag the map to move it, and pinch it or turn the mouse wheel to zoom. Two quick taps on one place zoom in. To turn it, turn two fingers on it, or drag left or right with the right mouse button.
 - With the focus on the map, the arrow keys move it, and + and - zoom.
@@ -49,7 +58,18 @@ Map.Renderer = rasterMapRenderer;
 - To build your own layout, use the `MapBase` and `MapAttributionBase` controls that the component is made of.
 - The public OpenStreetMap servers are for light use and don't allow bulk downloads. Read their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), or set `TileUrlTemplate` to your own server.
 - The raster renderer doesn't support pitch, clustering, vector tiles or camera animations. It throws `RasterMapRendererValidationException` if you ask for them.
-- The app owns the renderer and the clients, and disposes the renderer first.
+- The component disposes the renderer that it created. Your app disposes the client after that.
+
+To choose the renderer or its settings yourself, set these three properties instead of `TerraMapClient`. Your app then disposes the renderer before the client. `MapSourceId` is the key of the client in `TerraMapClients`:
+
+```csharp
+var rasterMapRendererConfiguration = new RasterMapRendererConfiguration();
+rasterMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
+
+Map.MapViewService = terraMapClient.CreateMapViewService();
+Map.MapSourceId = "streets";
+Map.Renderer = new RasterMapRenderer(rasterMapRendererConfiguration);
+```
 
 [TerraMap.Samples.Avalonia](TerraMap.Samples.Avalonia) is a complete app:
 
@@ -63,7 +83,7 @@ Set `TERRAMAP_STYLE_URL` to start with a MapLibre style, or `TERRAMAP_TILE_URL` 
 
 ### Vector tiles, bearing and pitch
 
-Reference `TerraMap.Rendering.MapLibre` and use a `MapLibreMapRenderer` in the same control. It draws with MapLibre Native, and adds vector tiles, bearing, pitch, clustering and camera animations:
+Install `TerraMap.Rendering.MapLibre` and use a `MapLibreMapRenderer` in the same control. It draws with MapLibre Native, and adds vector tiles, bearing, pitch, clustering and camera animations:
 
 ```csharp
 var mapLibreMapRendererConfiguration = new MapLibreMapRendererConfiguration();
@@ -75,13 +95,18 @@ Set `StyleUrl` to start with a MapLibre style. The renderer has been tested on L
 
 ## Show a map in .NET MAUI
 
-Reference `TerraMap.Maui`, and register TerraMap in `MauiProgram`:
+Install `TerraMap.Maui`, and set up TerraMap in `MauiProgram`:
 
 ```csharp
-builder.UseMauiApp<App>().UseTerraMap(terraMapConfiguration);
+using TerraMap.Maui;
+using TerraMap.Setups;
+
+builder.UseMauiApp<App>().UseTerraMap(terraMapConfiguration => terraMapConfiguration
+    .UseOpenStreetMap("MyApp/1.0")
+    .UseOsrm("https://osrm.example.com"));
 ```
 
-Pages can then ask for `ITerraMapClient` and `IMapViewService` in their constructors. Use the `MapComponent` of `TerraMap.Maui.Views.Components` with the same properties as in Avalonia. Set `MapDescription` to say to screen readers what the map shows.
+Pages can then ask for `ITerraMapClient` in their constructors. Put the `MapComponent` of `TerraMap.Maui.Views.Components` on the page, and set its `TerraMapClient`. It has the same properties as in Avalonia. Set `MapDescription` to say to screen readers what the map shows.
 
 [TerraMap.Samples.Maui](TerraMap.Samples.Maui) is a complete app for Android. With a phone or an emulator connected:
 
@@ -96,16 +121,37 @@ The sample runs on an Android emulator, but hasn't been tried on a phone yet. Th
 
 ## Show a map in Blazor
 
-Reference `TerraMap.Blazor`. Create the renderer with the `IJSRuntime` of the page, and show it with the `MapComponent` component. The component fills its parent, so give the parent a height:
+Install `TerraMap.Blazor`, and set up TerraMap in `Program.cs`:
+
+```csharp
+using TerraMap.Setups;
+using TerraMap.Views;
+
+builder.Services.AddTerraMap(terraMapConfiguration => terraMapConfiguration
+    .UseOpenStreetMap("MyApp/1.0"));
+```
+
+Show the map with the `MapComponent` component. It fills its parent, so give the parent a height:
 
 ```razor
+@inject ITerraMapClient TerraMapClient
+
 <div style="height: 400px">
-    <MapComponent Renderer="this.webMapRenderer"
-                  InitialCamera="this.mapCamera"
-                  MapViewService="this.mapViewService"
-                  MapSourceId="streets"
-                  Ready="AddMapAsync" />
+    <MapComponent TerraMapClient="TerraMapClient" Ready="AddMapAsync" />
 </div>
+```
+
+- Add your sources and layers in `Ready`, with the same calls as in Avalonia.
+- The map needs an interactive render mode. It has been tested with Blazor Server, not yet with WebAssembly or Blazor Hybrid.
+- Tiles of a `TerraMapClient` pass through .NET, so with Blazor Server your server downloads and caches them. The browser downloads a `StyleUrl` itself, so don't put a secret in it.
+- Set `aria-label` on the component to say to screen readers what the map shows. With the focus on the map, the arrow keys move it, and + and - zoom.
+- To turn the map, turn two fingers on it, or drag left or right with the right mouse button.
+- The component creates a MapLibre renderer and disposes it. To choose the renderer yourself, create one for each map, and dispose it with the page:
+
+```razor
+<MapComponent Renderer="this.webMapRenderer"
+              MapViewService="this.mapViewService"
+              MapSourceId="streets" />
 ```
 
 ```csharp
@@ -114,13 +160,6 @@ mapLibreWebMapRendererConfiguration.TerraMapClients["streets"] = terraMapClient;
 this.webMapRenderer = new MapLibreWebMapRenderer(mapLibreWebMapRendererConfiguration, jsRuntime);
 this.mapViewService = terraMapClient.CreateMapViewService();
 ```
-
-- Add your sources and layers in `Ready`, with the same calls as in Avalonia.
-- The map needs an interactive render mode. It has been tested with Blazor Server, not yet with WebAssembly or Blazor Hybrid.
-- Tiles of a `TerraMapClient` pass through .NET, so with Blazor Server your server downloads and caches them. The browser downloads a `StyleUrl` itself, so don't put a secret in it.
-- Set `aria-label` on the component to say to screen readers what the map shows. With the focus on the map, the arrow keys move it, and + and - zoom.
-- To turn the map, turn two fingers on it, or drag left or right with the right mouse button.
-- Create one renderer for each map, and dispose it with the page.
 
 [TerraMap.Samples.Blazor](TerraMap.Samples.Blazor) is a complete app. Start it and open http://localhost:5180:
 
@@ -132,7 +171,7 @@ It reads the same two environment variables as the Avalonia sample.
 
 ### Use Mapbox instead
 
-You need a Mapbox account. Replace the renderer, and keep the rest of the page:
+You need a Mapbox account. Create this renderer, and set it as `Renderer` instead of the MapLibre one:
 
 ```csharp
 var mapboxWebMapRendererConfiguration = new MapboxWebMapRendererConfiguration();
@@ -157,7 +196,7 @@ dotnet test TerraMap.Blazor.Tests.Acceptance
 
 ## Show a Mapbox map on Android
 
-`TerraMap.Rendering.Mapbox.Android` draws a TerraMap map with the Mapbox Maps SDK. Create it on the main thread, in an activity:
+Install `TerraMap.Providers.Mapbox`. Its `AndroidMapboxMapRenderer` draws a TerraMap map with the Mapbox Maps SDK. Create it on the main thread, in an activity:
 
 ```csharp
 var configuration = new MapboxMapRendererConfiguration();
@@ -167,7 +206,7 @@ SetContentView(renderer.View);
 await renderer.InitializeAsync(mapState);
 ```
 
-- To show it in a `MapComponent`, reference `TerraMap.Maui.Android` or `TerraMap.Avalonia.Android`, call `UseTerraMapAndroid()` on the app builder, and set the renderer as usual. The component then calls `InitializeAsync` itself.
+- To show it in a `MapComponent`, call `UseTerraMapAndroid()` on the app builder, and set `Renderer`. The method is in the namespace `TerraMap.Maui.Android` or `TerraMap.Avalonia.Android`. The component then calls `InitializeAsync` itself.
 - In Avalonia and MAUI, put your own controls over the map as usual, such as a floating button that comes after the `MapComponent` in a `Grid`. A touch goes to the control that is on top, and to the map elsewhere.
 - Keep the bottom left corner of the map free. Mapbox shows its logo and an info button there, and its terms require them to stay visible. In Avalonia, they also show above your controls.
 - TerraMap turns off the scale bar and the compass of the SDK, because they would lie over your controls. To show the scale bar, set `ScaleBarUtils.GetScaleBar((MapView)renderer.View).Enabled` to true.
@@ -179,7 +218,7 @@ await renderer.InitializeAsync(mapState);
 
 ## Search and navigate with Mapbox on Android
 
-`TerraMap.Providers.Mapbox.Android` gives TerraMap search, routes and turn-by-turn navigation through Mapbox's Search and Navigation SDKs. Create one for the whole app:
+On Android, `TerraMap.Providers.Mapbox` gives TerraMap search, routes and turn-by-turn navigation through Mapbox's Search and Navigation SDKs. Create one for the whole app:
 
 ```csharp
 var mapboxAndroidProviders = new MapboxAndroidProviders(
@@ -190,12 +229,7 @@ var mapboxAndroidProviders = new MapboxAndroidProviders(
     },
     context);
 
-terraMapConfiguration.PlaceSuggestionProvider = mapboxAndroidProviders.PlaceSuggestionProvider;
-terraMapConfiguration.PlaceProvider = mapboxAndroidProviders.PlaceProvider;
-terraMapConfiguration.AddressProvider = mapboxAndroidProviders.AddressProvider;
-terraMapConfiguration.RouteProvider = mapboxAndroidProviders.RouteProvider;
-terraMapConfiguration.MatchedRouteProvider = mapboxAndroidProviders.MatchedRouteProvider;
-terraMapConfiguration.NavigationProvider = mapboxAndroidProviders.NavigationProvider;
+terraMapConfiguration.UseMapboxAndroid(mapboxAndroidProviders);
 ```
 
 - Search suggests places while the user types. `PlaceClient.RetrievePlaceSuggestionsAsync` gets the suggestions, and `RetrievePlaceAsync` gets the place of the one that the user picks. Only the newest suggestions can be picked.
@@ -246,33 +280,26 @@ Invalid, unsupported or missing tiles throw `TileClientValidationException`. Pro
 
 TerraMap hosts nothing here either. Set the providers that you want in `TerraMapConfiguration`. Each one connects to a server or an account of yours:
 
-| Package | Provides | Needs |
+| Method | Provides | Needs |
 | --- | --- | --- |
-| `TerraMap.Providers.Osrm` | Routes, stop ordering, travel-time tables, matching traces to roads | An OSRM server for each way to travel |
-| `TerraMap.Providers.Valhalla` | Routes, stop ordering and travel-time tables, also for trucks | A Valhalla server |
-| `TerraMap.Providers.Vroom` | Plans for a fleet of vehicles | A VROOM server, which needs a routing server such as OSRM |
-| `TerraMap.Providers.Nominatim` | Addresses and places | A Nominatim server |
-| `TerraMap.Providers.Mapbox` | All of the above except fleet plans and the truck profile | A Mapbox token |
-| `TerraMap.Providers.LocationFeed` | Locations of the device or of many vehicles, which your app passes in | Nothing |
-| `TerraMap.Navigation` | Turn-by-turn navigation on top of the providers above | A route provider and a location provider |
+| `UseOsrm` | Routes, stop ordering, travel-time tables, matching traces to roads | An OSRM server for each way to travel |
+| `UseValhalla` | Routes, stop ordering and travel-time tables, also for trucks | A Valhalla server |
+| `UseVroom` | Plans for a fleet of vehicles | A VROOM server, which needs a routing server such as OSRM |
+| `UseNominatim` | Addresses and places | A Nominatim server |
+| `UseMapbox`, in the package `TerraMap.Providers.Mapbox` | Tiles, and all of the above except fleet plans and the truck profile | A Mapbox token |
+| `LocationFeedProvider` | Locations of the device or of many vehicles, which your app passes in | Nothing |
+| `UseNavigation` | Turn-by-turn navigation on top of the providers above | A route provider and a location provider |
 
 ```csharp
-var osrmConfiguration = new OsrmConfiguration();
-osrmConfiguration.ServerUrls[RouteProfile.Driving] = "http://localhost:5000";
-var routeProvider = new OsrmRouteProvider(osrmConfiguration);
 var locationFeedProvider = new LocationFeedProvider(new LocationFeedConfiguration());
+var terraMapConfiguration = new TerraMapConfiguration();
 
-var terraMapConfiguration = new TerraMapConfiguration
-{
-    RouteProvider = routeProvider,
-
-    NavigationProvider = new ManagedNavigationProvider(new NavigationConfiguration
-    {
-        RouteProvider = routeProvider,
-        LocationProvider = locationFeedProvider
-    })
-};
+terraMapConfiguration.UseOsrm("http://localhost:5000")
+    .UseNominatim(serverUrl: "http://localhost:8080", userAgent: "MyApp/1.0")
+        .UseNavigation(locationFeedProvider);
 ```
+
+Call `UseNavigation` after the method that sets the routes. Each method also takes the full settings of its provider, such as an `OsrmConfiguration` with a server for each way to travel.
 
 Pass every location of the device to `locationFeedProvider.AddLocationAsync`. Then start a trip, and ask for its progress until it arrives:
 
@@ -285,20 +312,20 @@ NavigationProgress navigationProgress =
 ```
 
 - The engine asks for a new route when the traveller leaves the old one. Running trips are kept in memory only.
-- To speak the instructions, set a `VoiceProvider` in `NavigationConfiguration`. TerraMap doesn't include one yet. [PhoneVoiceBroker](TerraMap.Samples.Maui/Brokers/Voices/PhoneVoiceBroker.cs) in the MAUI sample speaks with the phone's voice.
+- To speak the instructions, pass a `voiceProvider` to `UseNavigation`. TerraMap doesn't include one yet. [PhoneVoiceBroker](TerraMap.Samples.Maui/Brokers/Voices/PhoneVoiceBroker.cs) in the MAUI sample speaks with the phone's voice.
 - Navigation has been tested with generated location traces, not with recorded ones or on the road. Don't rely on it for safety.
 - `CapabilityClient` tells what the providers that you set can do.
 - `OfflineRegionClient` downloads tiles only if the tile provider allows it. The public OpenStreetMap servers and Mapbox don't. If your own tile server does, set `IsOfflineDownloadAllowed` in `OpenStreetMapConfiguration`.
 
 If you use Mapbox for this:
 
-- Use `TerraMap.Providers.Mapbox` on desktop, web and servers only. In mobile apps, Mapbox's terms require its mobile SDKs. On Android, use `TerraMap.Providers.Mapbox.Android`. The iOS package isn't written yet.
+- Use `UseMapbox` on desktop, web and servers only. In mobile apps, Mapbox's terms require its mobile SDKs. On Android, use `UseMapboxAndroid`. The iOS part isn't written yet.
 - Don't store routes, travel times or search results. The terms don't allow it.
 - Apps that are used in vehicles need an additional licence from Mapbox.
 
 ## Markers and moving vehicles
 
-`TerraMap.Markers` shows markers on any TerraMap map and moves them. Create one `MarkerClient` for a map, and add the images of the markers to the renderer:
+`MarkerClient` in the namespace `TerraMap.Markers` shows markers on any TerraMap map and moves them. Create one `MarkerClient` for a map, and add the images of the markers to the renderer:
 
 ```csharp
 await mapRenderer.AddOrUpdateImageAsync(
@@ -640,6 +667,14 @@ dotnet test TerraMap.Bindings.Mapbox.Android.Tests.Acceptance
 dotnet test TerraMap.Rendering.Mapbox.Android.Tests.Acceptance
 dotnet test TerraMap.Providers.Mapbox.Android.Tests.Acceptance
 ```
+
+The projects are packed into eight packages. [Directory.Build.targets](Directory.Build.targets) says which project goes into which package. With the Android workloads installed, create them all:
+
+```bash
+TerraMapAndroid=true dotnet pack TerraMap.Packages/TerraMap.Packages.slnx --output packages
+```
+
+`dotnet pack TerraMap.slnx` needs no Android workload. It leaves out the Android parts and the Mapbox bindings, so don't publish its packages.
 
 The GitHub workflows are generated. Change `TerraMap.Infrastructure`, then regenerate them:
 

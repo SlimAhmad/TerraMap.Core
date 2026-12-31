@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <IsPackable>true</IsPackable>
-    <PackageId>TerraMap.Providers.Vroom</PackageId>
-    <Description>VROOM fleet planning provider for TerraMap.</Description>
-  </PropertyGroup>
-
   <ItemGroup>
     <InternalsVisibleTo Include="TerraMap.Providers.Vroom.Tests.Unit" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />

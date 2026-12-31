@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/Packages/">
+    <Project Path="../TerraMap.Avalonia/TerraMap.Avalonia.csproj" />
+    <Project Path="../TerraMap.Bindings.Mapbox.Android/TerraMap.Bindings.Mapbox.Android.csproj" />
+    <Project Path="../TerraMap.Blazor/TerraMap.Blazor.csproj" />
+    <Project Path="../TerraMap.Core/TerraMap.Core.csproj" />
+    <Project Path="../TerraMap.Maui/TerraMap.Maui.csproj" />
+    <Project Path="../TerraMap.Providers.Mapbox/TerraMap.Providers.Mapbox.csproj" />
+    <Project Path="../TerraMap.Rendering.MapLibre/TerraMap.Rendering.MapLibre.csproj" />
+    <Project Path="../TerraMap.Rendering.Raster/TerraMap.Rendering.Raster.csproj" />
+  </Folder>
+  <Folder Name="/Parts of packages/">
+    <Project Path="../TerraMap.Abstractions/TerraMap.Abstractions.csproj" />
+    <Project Path="../TerraMap.Avalonia.Android/TerraMap.Avalonia.Android.csproj" />
+    <Project Path="../TerraMap.Markers/TerraMap.Markers.csproj" />
+    <Project Path="../TerraMap.Maui.Android/TerraMap.Maui.Android.csproj" />
+    <Project Path="../TerraMap.Navigation/TerraMap.Navigation.csproj" />
+    <Project Path="../TerraMap.Providers.LocationFeed/TerraMap.Providers.LocationFeed.csproj" />
+    <Project Path="../TerraMap.Providers.Mapbox.Android/TerraMap.Providers.Mapbox.Android.csproj" />
+    <Project Path="../TerraMap.Providers.Nominatim/TerraMap.Providers.Nominatim.csproj" />
+    <Project Path="../TerraMap.Providers.OpenStreetMap/TerraMap.Providers.OpenStreetMap.csproj" />
+    <Project Path="../TerraMap.Providers.Osrm/TerraMap.Providers.Osrm.csproj" />
+    <Project Path="../TerraMap.Providers.Valhalla/TerraMap.Providers.Valhalla.csproj" />
+    <Project Path="../TerraMap.Providers.Vroom/TerraMap.Providers.Vroom.csproj" />
+    <Project Path="../TerraMap.Rendering.MapLibre.Styles/TerraMap.Rendering.MapLibre.Styles.csproj" />
+    <Project Path="../TerraMap.Rendering.Mapbox/TerraMap.Rendering.Mapbox.csproj" />
+    <Project Path="../TerraMap.Rendering.Mapbox.Android/TerraMap.Rendering.Mapbox.Android.csproj" />
+    <Project Path="../TerraMap.Rendering.Skia/TerraMap.Rendering.Skia.csproj" />
+    <Project Path="../TerraMap.Setups/TerraMap.Setups.csproj" />
+    <Project Path="../TerraMap.Views/TerraMap.Views.csproj" />
+  </Folder>
+</Solution>

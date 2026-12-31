@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>TerraMap.Rendering.Raster</PackageId>
-    <Description>SkiaSharp raster map renderer for TerraMap.</Description>
+    <Description>Raster map renderer of TerraMap, which draws with SkiaSharp. TerraMap.Avalonia and TerraMap.Maui install it for you.</Description>
   </PropertyGroup>
 
   <ItemGroup>

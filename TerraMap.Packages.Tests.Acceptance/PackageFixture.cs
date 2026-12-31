@@ -11,6 +11,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace TerraMap.Packages.Tests.Acceptance
 {
@@ -20,6 +21,10 @@ namespace TerraMap.Packages.Tests.Acceptance
     public sealed class PackageFixture : IAsyncLifetime
     {
         private readonly string outputPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+
+        // The Android parts need the Android workload, so only a release build packs them.
+        public bool IsAndroidIncluded { get; } =
+            Environment.GetEnvironmentVariable("TerraMapAndroid") is "true";
 
         public string RepositoryPath { get; } = FindRepositoryPath();
 
@@ -38,9 +43,11 @@ namespace TerraMap.Packages.Tests.Acceptance
                 RedirectStandardOutput = true
             };
 
+            string solutionPath = IsAndroidIncluded ? "TerraMap.Packages/TerraMap.Packages.slnx" : "TerraMap.slnx";
+
             string[] arguments =
                 [
-                    "pack", "TerraMap.slnx", "--no-build", "--configuration", configuration, "--output", this.outputPath,
+                    "pack", solutionPath, "--no-build", "--configuration", configuration, "--output", this.outputPath,
 
                     // On Windows, reused build processes keep the output open, and reading it would wait for them.
                     "-nodeReuse:false"
@@ -73,6 +80,15 @@ namespace TerraMap.Packages.Tests.Acceptance
             using ZipArchive package = ZipFile.OpenRead(packagePath);
 
             return package.Entries.Select(entry => entry.FullName).ToList();
+        }
+
+        public static XDocument ReadManifest(string packagePath)
+        {
+            using ZipArchive package = ZipFile.OpenRead(packagePath);
+            ZipArchiveEntry manifest = package.Entries.Single(entry => entry.FullName.EndsWith(".nuspec"));
+            using Stream stream = manifest.Open();
+
+            return XDocument.Load(stream);
         }
 
         private static string FindRepositoryPath()

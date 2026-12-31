@@ -4,7 +4,7 @@ Merging a pull request into `main` publishes a release if its title starts with 
 
 1. builds and tests everything (`build`)
 2. creates the tag and the GitHub release, with the notes from `CHANGELOG.md` (`add_tag`)
-3. builds, tests and publishes the packages of `TerraMap.slnx` on NuGet (`publish`)
+3. builds, tests and publishes the eight packages, with their Android parts, on NuGet (`publish`)
 
 A published version can't be deleted from NuGet, only hidden. So use the title `RELEASES:` for nothing else, and `INFRA:` for work on the workflow itself.
 
@@ -29,4 +29,8 @@ If `publish` fails, fix the cause and choose **Re-run failed jobs**. Packages th
 
 Each package contains its readme, the notices, code documentation and a list of its components (SPDX, in `_manifest`). Symbols are published with it.
 
-The Android packages in `TerraMap.Mobile.slnx` aren't published yet, because they have only run on an emulator, not on a phone.
+The Android parts have only run on an emulator, not on a phone. The package readmes say so.
+
+## Once, after the first release with eight packages
+
+On nuget.org, deprecate the 17 packages that no longer exist. Choose **Legacy**, all versions, and the replacement that the [changelog](../../CHANGELOG.md) names. Apps that use them keep working, and NuGet shows the replacement.

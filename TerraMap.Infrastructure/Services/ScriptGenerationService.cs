@@ -83,6 +83,7 @@ namespace TerraMap.Infrastructure.Services
                             Needs = ["add_tag"],
                             If = "needs.add_tag.result == 'success'",
                             Environment = "release",
+                            EnvironmentVariables = CreateAndroidVariables(),
 
                             Permissions = new Dictionary<string, string>
                             {
@@ -152,6 +153,7 @@ namespace TerraMap.Infrastructure.Services
                         Paths =
                         [
                             "Directory.*.props",
+                            "Directory.Build.targets",
                             "TerraMap.Abstractions/**",
                             "TerraMap.Avalonia/**",
                             "TerraMap.Avalonia.Android/**",
@@ -162,17 +164,21 @@ namespace TerraMap.Infrastructure.Services
                             "TerraMap.Markers/**",
                             "TerraMap.Mobile/**",
                             "TerraMap.Navigation/**",
+                            "TerraMap.Packages*/**",
                             "TerraMap.Providers.LocationFeed/**",
                             "TerraMap.Providers.Mapbox*/**",
                             "TerraMap.Providers.Nominatim/**",
                             "TerraMap.Providers.OpenStreetMap/**",
                             "TerraMap.Providers.Osrm/**",
+                            "TerraMap.Providers.Valhalla/**",
+                            "TerraMap.Providers.Vroom/**",
                             "TerraMap.Rendering.Mapbox*/**",
                             "TerraMap.Rendering.MapLibre.Styles/**",
                             "TerraMap.Rendering.Raster/**",
                             "TerraMap.Rendering.Skia/**",
                             "TerraMap.Samples.Avalonia*/**",
                             "TerraMap.Samples.Maui/**",
+                            "TerraMap.Setups/**",
                             "TerraMap.Views/**"
                         ]
                     }
@@ -240,22 +246,8 @@ namespace TerraMap.Infrastructure.Services
                     With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
                 },
 
-                new TestTask
-                {
-                    Name = "Install Android Workloads",
-                    Run = "dotnet workload install android maui-android"
-                },
-
-                new TestTask
-                {
-                    Name = "Install Android SDK",
-
-                    Run =
-                        "dotnet build TerraMap.Bindings.Mapbox.Android " +
-                        "--target:InstallAndroidDependencies " +
-                        "--property:AndroidSdkDirectory=$ANDROID_HOME " +
-                        "--property:AcceptAndroidSdkLicenses=true"
-                },
+                CreateInstallAndroidWorkloadsTask(),
+                CreateInstallAndroidSdkTask(),
 
                 new TestTask
                 {
@@ -285,6 +277,20 @@ namespace TerraMap.Infrastructure.Services
                 {
                     Name = "Build Avalonia Sample",
                     Run = "dotnet build TerraMap.Samples.Avalonia.Android"
+                },
+
+                new TestTask
+                {
+                    Name = "Build Packages",
+                    EnvironmentVariables = CreateAndroidVariables(),
+                    Run = "dotnet build TerraMap.Packages/TerraMap.Packages.slnx"
+                },
+
+                new TestTask
+                {
+                    Name = "Test - Packages Acceptance",
+                    EnvironmentVariables = CreateAndroidVariables(),
+                    Run = "dotnet test TerraMap.Packages.Tests.Acceptance --verbosity normal"
                 }
             ];
         }
@@ -401,6 +407,7 @@ namespace TerraMap.Infrastructure.Services
                     name: "Test - Raster Acceptance",
                     projectName: "TerraMap.Rendering.Raster.Tests.Acceptance"),
 
+                CreateTestTask(name: "Test - Setups Unit", projectName: "TerraMap.Setups.Tests.Unit"),
                 CreateTestTask(name: "Test - Skia Unit", projectName: "TerraMap.Rendering.Skia.Tests.Unit"),
                 CreateTestTask(name: "Test - Views Unit", projectName: "TerraMap.Views.Tests.Unit"),
                 CreateTestTask(name: "Test - Avalonia Unit", projectName: "TerraMap.Avalonia.Tests.Unit"),
@@ -462,12 +469,13 @@ namespace TerraMap.Infrastructure.Services
             [
                 CreateMergedCheckoutTask(),
                 CreateSetupDotNetTask(dotNetVersion),
-                new RestoreTask { Name = "Restore" },
+                CreateInstallAndroidWorkloadsTask(),
+                CreateInstallAndroidSdkTask(),
 
                 new TestTask
                 {
                     Name = "Build",
-                    Run = "dotnet build --no-restore --configuration Release"
+                    Run = "dotnet build TerraMap.Packages/TerraMap.Packages.slnx --configuration Release"
                 },
 
                 new TestTask
@@ -476,13 +484,16 @@ namespace TerraMap.Infrastructure.Services
 
                     Run =
                         "dotnet test TerraMap.Packages.Tests.Acceptance " +
-                        "--no-build --configuration Release --verbosity normal"
+                        "--configuration Release --verbosity normal"
                 },
 
                 new TestTask
                 {
                     Name = "Pack NuGet Packages",
-                    Run = "dotnet pack TerraMap.slnx --no-build --configuration Release --output packages"
+
+                    Run =
+                        "dotnet pack TerraMap.Packages/TerraMap.Packages.slnx " +
+                        "--no-build --configuration Release --output packages"
                 },
 
                 new GithubTask
@@ -537,6 +548,38 @@ namespace TerraMap.Infrastructure.Services
             {
                 Name = "Setup .Net",
                 With = new TargetDotNetVersionV5 { DotNetVersion = dotNetVersion }
+            };
+        }
+
+        private static TestTask CreateInstallAndroidWorkloadsTask()
+        {
+            return new TestTask
+            {
+                Name = "Install Android Workloads",
+                Run = "dotnet workload install android maui-android"
+            };
+        }
+
+        private static TestTask CreateInstallAndroidSdkTask()
+        {
+            return new TestTask
+            {
+                Name = "Install Android SDK",
+
+                Run =
+                    "dotnet build TerraMap.Bindings.Mapbox.Android " +
+                    "--target:InstallAndroidDependencies " +
+                    "--property:AndroidSdkDirectory=$ANDROID_HOME " +
+                    "--property:AcceptAndroidSdkLicenses=true"
+            };
+        }
+
+        // Adds the Android parts to the packages.
+        private static Dictionary<string, string> CreateAndroidVariables()
+        {
+            return new Dictionary<string, string>
+            {
+                { "TerraMapAndroid", "true" }
             };
         }
 

@@ -6,6 +6,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Threading;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Avalonia.Models.Bases;
 using TerraMap.Rendering.Skia;
@@ -46,7 +47,7 @@ namespace TerraMap.Avalonia.Views.Bases
         {
             var mapState = new MapState
             {
-                Camera = InitialCamera ?? new MapCamera(),
+                Camera = InitialCamera ?? new MapCamera { Center = new Coordinate() },
                 Viewport = mapViewport,
                 Constraints = Constraints
             };

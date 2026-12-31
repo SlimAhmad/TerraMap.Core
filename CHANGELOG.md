@@ -4,7 +4,35 @@ Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a minor v
 
 ## Unreleased
 
-The first version. Nothing is published on NuGet yet.
+Nothing yet.
+
+## 0.1.0-preview.2
+
+### Fewer packages
+
+The 25 packages of `0.1.0-preview.1` are now eight, and most apps need only one or two. Remove the old packages from your project and install the one that replaces them. Namespaces and classes stay the same.
+
+| Remove | Install |
+| --- | --- |
+| `TerraMap.Abstractions`, `TerraMap.Markers`, `TerraMap.Navigation`, `TerraMap.Views`, `TerraMap.Rendering.MapLibre.Styles`, `TerraMap.Providers.LocationFeed`, `TerraMap.Providers.Nominatim`, `TerraMap.Providers.OpenStreetMap`, `TerraMap.Providers.Osrm`, `TerraMap.Providers.Valhalla`, `TerraMap.Providers.Vroom` | `TerraMap.Core`, which you also get with the map packages |
+| `TerraMap.Avalonia.Android` | `TerraMap.Avalonia` |
+| `TerraMap.Maui.Android` | `TerraMap.Maui` |
+| `TerraMap.Rendering.Skia` | `TerraMap.Rendering.Raster`, which you also get with the map packages |
+| `TerraMap.Providers.Mapbox.Android`, `TerraMap.Rendering.Mapbox`, `TerraMap.Rendering.Mapbox.Android` | `TerraMap.Providers.Mapbox` |
+
+`TerraMap.Avalonia`, `TerraMap.Maui`, `TerraMap.Blazor`, `TerraMap.Core`, `TerraMap.Providers.Mapbox`, `TerraMap.Rendering.MapLibre`, `TerraMap.Rendering.Raster` and `TerraMap.Bindings.Mapbox.Android` keep their names. Don't mix versions: an old package next to a new one gives you the same classes twice.
+
+### Shorter setup
+
+- `UseOpenStreetMap`, `UseOsrm`, `UseValhalla`, `UseVroom`, `UseNominatim`, `UseNavigation`, `UseMapbox` and `UseMapboxAndroid` set up a provider in one line.
+- `UseTerraMap` and `AddTerraMap` accept these settings directly.
+- Set `TerraMapClient` on a `MapComponent` to show its tiles. The component creates and disposes the renderer.
+
+### Fixes
+
+- A map without an `InitialCamera` shows the whole world. Before, the raster renderer refused it.
+
+### Everything in the previews
 
 - The engine: tiles with a memory and a disk cache, routes, travel-time tables, road matching, addresses, places, locations, geofences, offline regions and turn-by-turn navigation.
 - Providers for OpenStreetMap, OSRM, Valhalla, Nominatim, Mapbox and locations that the app passes in.

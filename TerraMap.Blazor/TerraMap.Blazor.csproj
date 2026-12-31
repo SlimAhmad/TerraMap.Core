@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>TerraMap.Blazor</PackageId>
-    <Description>Blazor map component for TerraMap.</Description>
+    <Description>Map components for Blazor apps, with everything they need to show a map.</Description>
     <!-- BL0016 asks for a try/catch around JavaScript calls. Brokers leave that to the services. -->
     <NoWarn>$(NoWarn);BL0016</NoWarn>
   </PropertyGroup>

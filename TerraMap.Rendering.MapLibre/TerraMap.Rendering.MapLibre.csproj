@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>TerraMap.Rendering.MapLibre</PackageId>
-    <Description>MapLibre map renderer for TerraMap.</Description>
+    <Description>MapLibre map renderer for TerraMap in native apps, with vector tiles, bearing and pitch.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.MapLibre.Styles\TerraMap.Rendering.MapLibre.Styles.csproj" />
+    <ProjectReference Include="..\TerraMap.Rendering.Raster\TerraMap.Rendering.Raster.csproj" />
     <ProjectReference Include="..\TerraMap.Rendering.Skia\TerraMap.Rendering.Skia.csproj" />
   </ItemGroup>
 

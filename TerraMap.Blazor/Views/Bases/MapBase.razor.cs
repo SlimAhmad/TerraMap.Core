@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 
 namespace TerraMap.Blazor.Views.Bases
@@ -28,7 +29,8 @@ namespace TerraMap.Blazor.Views.Bases
         public IWebMapRenderer Renderer { get; set; }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         [Parameter]
         public MapCamera InitialCamera { get; set; }
@@ -93,7 +95,7 @@ namespace TerraMap.Blazor.Views.Bases
         {
             var mapState = new MapState
             {
-                Camera = InitialCamera ?? new MapCamera(),
+                Camera = InitialCamera ?? new MapCamera { Center = new Coordinate() },
                 Constraints = Constraints
             };
 

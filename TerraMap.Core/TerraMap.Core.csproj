@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>TerraMap.Core</PackageId>
-    <Description>Standard-compliant, provider-independent .NET mapping engine.</Description>
+    <Description>The .NET mapping engine of TerraMap: tiles, routes, search, navigation, geofences and markers, with providers for OpenStreetMap, OSRM, Valhalla, VROOM and Nominatim.</Description>
   </PropertyGroup>
 
   <ItemGroup>

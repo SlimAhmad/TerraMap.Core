@@ -66,7 +66,8 @@ namespace TerraMap.Maui.Views.Bases
         }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         public MapCamera InitialCamera
         {

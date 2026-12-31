@@ -31,7 +31,40 @@ namespace TerraMap.Views
         {
             ArgumentNullException.ThrowIfNull(services);
             ArgumentNullException.ThrowIfNull(terraMapConfiguration);
-            services.AddSingleton<ITerraMapClient>(_ => new TerraMapClient(terraMapConfiguration));
+
+            return AddTerraMap(services, _ => new TerraMapClient(terraMapConfiguration));
+        }
+
+        /// <summary>
+        /// Registers TerraMap as the other method does, with settings that are made when the app first
+        /// needs them. They already have the logs of the app.
+        /// </summary>
+        /// <param name="services">The services of the app.</param>
+        /// <param name="configureTerraMap">Sets the providers and settings to use.</param>
+        /// <returns>The same services, so that calls can be chained.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
+        public static IServiceCollection AddTerraMap(
+            this IServiceCollection services,
+            Action<TerraMapConfiguration> configureTerraMap)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configureTerraMap);
+
+            return AddTerraMap(services, serviceProvider =>
+            {
+                var terraMapConfiguration = new TerraMapConfiguration();
+                terraMapConfiguration.LoggerFactory = serviceProvider.GetService<ILoggerFactory>();
+                configureTerraMap(terraMapConfiguration);
+
+                return new TerraMapClient(terraMapConfiguration);
+            });
+        }
+
+        private static IServiceCollection AddTerraMap(
+            IServiceCollection services,
+            Func<IServiceProvider, ITerraMapClient> createTerraMapClient)
+        {
+            services.AddSingleton(createTerraMapClient);
 
             services.AddTransient<IMapViewService>(serviceProvider =>
                 serviceProvider.GetRequiredService<ITerraMapClient>()
