@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a minor v
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0-preview.2
+
 ### Fewer packages
 
 The 25 packages of `0.1.0-preview.1` are now eight, and most apps need only one or two. Remove the old packages from your project and install the one that replaces them. Namespaces and classes stay the same.
