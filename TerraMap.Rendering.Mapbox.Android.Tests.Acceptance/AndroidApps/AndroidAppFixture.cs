@@ -17,12 +17,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Tests.Acceptance.AndroidApps
     {
         private static readonly string[] packageIds =
         [
-            "TerraMap.Abstractions",
             "TerraMap.Core",
-            "TerraMap.Rendering.MapLibre.Styles",
-            "TerraMap.Rendering.Mapbox",
             "TerraMap.Bindings.Mapbox.Android",
-            "TerraMap.Rendering.Mapbox.Android"
+            "TerraMap.Providers.Mapbox"
         ];
 
         private readonly string workingPath;
@@ -45,12 +42,9 @@ namespace TerraMap.Rendering.Mapbox.Android.Tests.Acceptance.AndroidApps
 
             string feedPath = Path.Combine(this.workingPath, "feed");
 
-            foreach (string packageId in packageIds)
-            {
-                await RunSuccessfullyAsync(
-                    $"pack {Path.Combine(repositoryPath, packageId)} --output {feedPath} " +
-                    $"--property:Version={this.packageVersion}");
-            }
+            await RunSuccessfullyAsync(
+                $"pack {Path.Combine(repositoryPath, "TerraMap.Packages/TerraMap.Packages.slnx")} " +
+                $"--output {feedPath} --property:Version={this.packageVersion} --property:TerraMapAndroid=true");
 
             CopyApp(sourcePath: Path.Combine(repositoryPath, "TerraMap.Rendering.Mapbox.Android.Tests.Acceptance/App"));
 
