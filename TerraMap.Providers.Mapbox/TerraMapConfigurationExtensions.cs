@@ -26,7 +26,10 @@ namespace TerraMap.Providers.Mapbox
             this TerraMapConfiguration terraMapConfiguration,
             string accessToken)
         {
-            throw new NotImplementedException();
+            var mapboxConfiguration = new MapboxConfiguration();
+            mapboxConfiguration.AccessToken = accessToken;
+
+            return terraMapConfiguration.UseMapbox(mapboxConfiguration);
         }
 
         /// <summary>
@@ -41,7 +44,18 @@ namespace TerraMap.Providers.Mapbox
             this TerraMapConfiguration terraMapConfiguration,
             MapboxConfiguration mapboxConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(mapboxConfiguration);
+            mapboxConfiguration.LoggerFactory ??= terraMapConfiguration.LoggerFactory;
+            terraMapConfiguration.TileProvider = new MapboxTileProvider(mapboxConfiguration);
+            terraMapConfiguration.RouteProvider = new MapboxRouteProvider(mapboxConfiguration);
+            terraMapConfiguration.AddressProvider = new MapboxAddressProvider(mapboxConfiguration);
+            terraMapConfiguration.PlaceProvider = new MapboxPlaceProvider(mapboxConfiguration);
+            terraMapConfiguration.OptimizedRouteProvider = new MapboxOptimizedRouteProvider(mapboxConfiguration);
+            terraMapConfiguration.RouteMatrixProvider = new MapboxRouteMatrixProvider(mapboxConfiguration);
+            terraMapConfiguration.MatchedRouteProvider = new MapboxMatchedRouteProvider(mapboxConfiguration);
+
+            return terraMapConfiguration;
         }
     }
 }

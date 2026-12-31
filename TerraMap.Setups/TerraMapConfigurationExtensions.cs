@@ -40,7 +40,10 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             string userAgent)
         {
-            throw new NotImplementedException();
+            var openStreetMapConfiguration = new OpenStreetMapConfiguration();
+            openStreetMapConfiguration.UserAgent = userAgent;
+
+            return terraMapConfiguration.UseOpenStreetMap(openStreetMapConfiguration);
         }
 
         /// <summary>
@@ -54,7 +57,12 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             OpenStreetMapConfiguration openStreetMapConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(openStreetMapConfiguration);
+            openStreetMapConfiguration.LoggerFactory ??= terraMapConfiguration.LoggerFactory;
+            terraMapConfiguration.TileProvider = new OpenStreetMapTileProvider(openStreetMapConfiguration);
+
+            return terraMapConfiguration;
         }
 
         /// <summary>
@@ -68,7 +76,10 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             string serverUrl)
         {
-            throw new NotImplementedException();
+            var osrmConfiguration = new OsrmConfiguration();
+            osrmConfiguration.ServerUrls[RouteProfile.Driving] = serverUrl;
+
+            return terraMapConfiguration.UseOsrm(osrmConfiguration);
         }
 
         /// <summary>
@@ -83,7 +94,15 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             OsrmConfiguration osrmConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(osrmConfiguration);
+            osrmConfiguration.LoggerFactory ??= terraMapConfiguration.LoggerFactory;
+            terraMapConfiguration.RouteProvider = new OsrmRouteProvider(osrmConfiguration);
+            terraMapConfiguration.OptimizedRouteProvider = new OsrmOptimizedRouteProvider(osrmConfiguration);
+            terraMapConfiguration.RouteMatrixProvider = new OsrmRouteMatrixProvider(osrmConfiguration);
+            terraMapConfiguration.MatchedRouteProvider = new OsrmMatchedRouteProvider(osrmConfiguration);
+
+            return terraMapConfiguration;
         }
 
         /// <summary>
@@ -97,7 +116,10 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             string serverUrl)
         {
-            throw new NotImplementedException();
+            var valhallaConfiguration = new ValhallaConfiguration();
+            valhallaConfiguration.ServerUrl = serverUrl;
+
+            return terraMapConfiguration.UseValhalla(valhallaConfiguration);
         }
 
         /// <summary>
@@ -111,7 +133,14 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             ValhallaConfiguration valhallaConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(valhallaConfiguration);
+            valhallaConfiguration.LoggerFactory ??= terraMapConfiguration.LoggerFactory;
+            terraMapConfiguration.RouteProvider = new ValhallaRouteProvider(valhallaConfiguration);
+            terraMapConfiguration.OptimizedRouteProvider = new ValhallaOptimizedRouteProvider(valhallaConfiguration);
+            terraMapConfiguration.RouteMatrixProvider = new ValhallaRouteMatrixProvider(valhallaConfiguration);
+
+            return terraMapConfiguration;
         }
 
         /// <summary>
@@ -125,7 +154,10 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             string serverUrl)
         {
-            throw new NotImplementedException();
+            var vroomConfiguration = new VroomConfiguration();
+            vroomConfiguration.ServerUrl = serverUrl;
+
+            return terraMapConfiguration.UseVroom(vroomConfiguration);
         }
 
         /// <summary>
@@ -139,7 +171,12 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             VroomConfiguration vroomConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(vroomConfiguration);
+            vroomConfiguration.LoggerFactory ??= terraMapConfiguration.LoggerFactory;
+            terraMapConfiguration.FleetPlanProvider = new VroomFleetPlanProvider(vroomConfiguration);
+
+            return terraMapConfiguration;
         }
 
         /// <summary>
@@ -155,7 +192,13 @@ namespace TerraMap.Setups
             string serverUrl,
             string userAgent)
         {
-            throw new NotImplementedException();
+            var nominatimConfiguration = new NominatimConfiguration
+            {
+                ServerUrl = serverUrl,
+                UserAgent = userAgent
+            };
+
+            return terraMapConfiguration.UseNominatim(nominatimConfiguration);
         }
 
         /// <summary>
@@ -169,7 +212,13 @@ namespace TerraMap.Setups
             this TerraMapConfiguration terraMapConfiguration,
             NominatimConfiguration nominatimConfiguration)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(nominatimConfiguration);
+            nominatimConfiguration.LoggerFactory ??= terraMapConfiguration.LoggerFactory;
+            terraMapConfiguration.AddressProvider = new NominatimAddressProvider(nominatimConfiguration);
+            terraMapConfiguration.PlaceProvider = new NominatimPlaceProvider(nominatimConfiguration);
+
+            return terraMapConfiguration;
         }
 
         /// <summary>
@@ -186,7 +235,26 @@ namespace TerraMap.Setups
             ILocationProvider locationProvider,
             IVoiceProvider voiceProvider = null)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(terraMapConfiguration);
+            ArgumentNullException.ThrowIfNull(locationProvider);
+
+            if (terraMapConfiguration.RouteProvider is null)
+            {
+                throw new InvalidOperationException(
+                    "Navigation needs routes. Set a route provider first, for example with UseOsrm.");
+            }
+
+            terraMapConfiguration.LocationProvider = locationProvider;
+
+            terraMapConfiguration.NavigationProvider = new ManagedNavigationProvider(new NavigationConfiguration
+            {
+                RouteProvider = terraMapConfiguration.RouteProvider,
+                LocationProvider = locationProvider,
+                VoiceProvider = voiceProvider,
+                LoggerFactory = terraMapConfiguration.LoggerFactory
+            });
+
+            return terraMapConfiguration;
         }
     }
 }

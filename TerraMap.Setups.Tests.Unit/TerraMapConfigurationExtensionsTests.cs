@@ -109,8 +109,12 @@ namespace TerraMap.Setups.Tests.Unit
         {
             // given
             ILocationProvider locationProvider = new Mock<ILocationProvider>().Object;
+            var routeProviderMock = new Mock<IRouteProvider>();
             var terraMapConfiguration = new TerraMapConfiguration();
-            terraMapConfiguration.RouteProvider = new Mock<IRouteProvider>().Object;
+            terraMapConfiguration.RouteProvider = routeProviderMock.Object;
+
+            routeProviderMock.Setup(provider => provider.Capabilities)
+                .Returns(new RouteCapabilities());
 
             // when
             TerraMapConfiguration actualConfiguration =
