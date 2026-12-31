@@ -39,5 +39,20 @@ namespace TerraMap.Views
 
             return services;
         }
+
+        /// <summary>
+        /// Registers TerraMap as the other method does, with settings that are made when the app first
+        /// needs them. They already have the logs of the app.
+        /// </summary>
+        /// <param name="services">The services of the app.</param>
+        /// <param name="configureTerraMap">Sets the providers and settings to use.</param>
+        /// <returns>The same services, so that calls can be chained.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when an argument is null.</exception>
+        public static IServiceCollection AddTerraMap(
+            this IServiceCollection services,
+            Action<TerraMapConfiguration> configureTerraMap)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

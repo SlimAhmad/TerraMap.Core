@@ -49,5 +49,25 @@ namespace TerraMap.Maui.Tests.Unit
             // then
             useTerraMapAction.Should().Throw<ArgumentNullException>();
         }
+
+        [Fact]
+        public async Task ShouldRegisterServicesWithConfigureActionAsync()
+        {
+            // given
+            bool isConfigured = false;
+            MauiAppBuilder mauiAppBuilder = MauiApp.CreateBuilder(useDefaults: false);
+
+            // when
+            MauiAppBuilder actualBuilder = mauiAppBuilder.UseTerraMap(_ => isConfigured = true);
+
+            // then
+            actualBuilder.Should().BeSameAs(mauiAppBuilder);
+            await using MauiApp mauiApp = mauiAppBuilder.Build();
+            mauiApp.Services.GetRequiredService<IMapViewService>().Should().NotBeNull();
+            isConfigured.Should().BeTrue();
+
+            mauiApp.Services.GetRequiredService<IMauiHandlersFactory>()
+                .GetHandlerType(typeof(MapBase)).Should().NotBeNull();
+        }
     }
 }

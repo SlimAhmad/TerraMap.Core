@@ -7,6 +7,7 @@ using System;
 using Microsoft.Maui.Controls;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
+using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Maui.Models.Bases;
 using TerraMap.Maui.Views.Bases;
 using TerraMap.Views.Models.Components;
@@ -20,6 +21,12 @@ namespace TerraMap.Maui.Views.Components
     /// </summary>
     public partial class MapComponent : Grid
     {
+        /// <summary>
+        /// Defines the <see cref="TerraMapClient"/> property.
+        /// </summary>
+        public static readonly BindableProperty TerraMapClientProperty =
+            BindableProperty.Create(nameof(TerraMapClient), typeof(ITerraMapClient), typeof(MapComponent));
+
         /// <summary>
         /// Defines the <see cref="Renderer"/> property.
         /// </summary>
@@ -98,6 +105,18 @@ namespace TerraMap.Maui.Views.Components
         /// found. It's always raised on the UI thread.
         /// </summary>
         public event EventHandler<MapFailedEventArgs> Failed;
+
+        /// <summary>
+        /// Gets or sets the client whose tiles the map shows. It's all that a simple map needs: the
+        /// component then creates the renderer itself, and also disposes it when the client changes. So
+        /// leave <see cref="Renderer"/>, <see cref="MapViewService"/> and <see cref="MapSourceId"/>
+        /// alone, and set the client to null when you're done with the map. The app owns the client.
+        /// </summary>
+        public ITerraMapClient TerraMapClient
+        {
+            get => (ITerraMapClient)GetValue(TerraMapClientProperty);
+            set => SetValue(TerraMapClientProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the renderer that draws the map. Use one renderer for each component. The

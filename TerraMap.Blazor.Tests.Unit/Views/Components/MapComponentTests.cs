@@ -16,6 +16,8 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Blazor.Models.Renderers;
 using TerraMap.Blazor.Views.Bases;
 using TerraMap.Blazor.Views.Components;
+using TerraMap.Core.Clients.TerraMaps;
+using TerraMap.Core.Models.Configurations;
 using TerraMap.Views.Models.Components;
 using TerraMap.Views.Models.Views.MapViews;
 using TerraMap.Views.Services.Views.MapViews;
@@ -201,6 +203,51 @@ namespace TerraMap.Blazor.Tests.Unit.Views.Components
 
             // when . then
             VerifyErrorWhenRendered(expectedException);
+        }
+
+        [Fact]
+        public void ShouldCreateRendererForClient()
+        {
+            // given
+            JSInterop.Mode = JSRuntimeMode.Loose;
+            var terraMapClient = new TerraMapClient(new TerraMapConfiguration());
+
+            // when
+            IRenderedComponent<MapComponent> renderedMapComponent = Render<MapComponent>(parameters =>
+                parameters.Add(mapComponent => mapComponent.TerraMapClient, terraMapClient));
+
+            IWebMapRenderer createdRenderer = renderedMapComponent.Instance.Renderer;
+            renderedMapComponent.Render();
+
+            // then
+            createdRenderer.Should().BeOfType<MapLibreWebMapRenderer>();
+            renderedMapComponent.Instance.Renderer.Should().BeSameAs(createdRenderer);
+            renderedMapComponent.Instance.MapViewService.Should().NotBeNull();
+            renderedMapComponent.Instance.MapSourceId.Should().NotBeNull();
+        }
+
+        [Fact]
+        public void ShouldReplaceRendererWhenClientChanges()
+        {
+            // given
+            JSInterop.Mode = JSRuntimeMode.Loose;
+
+            IRenderedComponent<MapComponent> renderedMapComponent = Render<MapComponent>(parameters =>
+                parameters.Add(
+                    mapComponent => mapComponent.TerraMapClient,
+                    new TerraMapClient(new TerraMapConfiguration())));
+
+            IWebMapRenderer replacedRenderer = renderedMapComponent.Instance.Renderer;
+
+            // when
+            renderedMapComponent.Render(parameters =>
+                parameters.Add(
+                    mapComponent => mapComponent.TerraMapClient,
+                    new TerraMapClient(new TerraMapConfiguration())));
+
+            // then
+            renderedMapComponent.Instance.Renderer.Should().NotBeNull();
+            renderedMapComponent.Instance.Renderer.Should().NotBeSameAs(replacedRenderer);
         }
 
         private IRenderedComponent<MapComponent> RenderMapComponent(

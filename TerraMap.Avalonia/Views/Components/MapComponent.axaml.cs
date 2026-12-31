@@ -11,6 +11,7 @@ using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Avalonia.Models.Bases;
 using TerraMap.Avalonia.Views.Bases;
+using TerraMap.Core.Clients.TerraMaps;
 using TerraMap.Views.Models.Components;
 using TerraMap.Views.Services.Views.MapViews;
 
@@ -22,6 +23,12 @@ namespace TerraMap.Avalonia.Views.Components
     /// </summary>
     public partial class MapComponent : Grid
     {
+        /// <summary>
+        /// Defines the <see cref="TerraMapClient"/> property.
+        /// </summary>
+        public static readonly StyledProperty<ITerraMapClient> TerraMapClientProperty =
+            AvaloniaProperty.Register<MapComponent, ITerraMapClient>(nameof(TerraMapClient));
+
         /// <summary>
         /// Defines the <see cref="Renderer"/> property.
         /// </summary>
@@ -103,6 +110,18 @@ namespace TerraMap.Avalonia.Views.Components
         /// found. It's always raised on the UI thread.
         /// </summary>
         public event EventHandler<MapFailedEventArgs> Failed;
+
+        /// <summary>
+        /// Gets or sets the client whose tiles the map shows. It's all that a simple map needs: the
+        /// component then creates the renderer itself, and also disposes it when the client changes. So
+        /// leave <see cref="Renderer"/>, <see cref="MapViewService"/> and <see cref="MapSourceId"/>
+        /// alone, and set the client to null when you're done with the map. The app owns the client.
+        /// </summary>
+        public ITerraMapClient TerraMapClient
+        {
+            get => GetValue(TerraMapClientProperty);
+            set => SetValue(TerraMapClientProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the renderer that draws the map. Use one renderer for each component. The
