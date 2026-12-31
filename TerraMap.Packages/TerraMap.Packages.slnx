@@ -26,6 +26,7 @@
     <Project Path="../TerraMap.Rendering.Mapbox/TerraMap.Rendering.Mapbox.csproj" />
     <Project Path="../TerraMap.Rendering.Mapbox.Android/TerraMap.Rendering.Mapbox.Android.csproj" />
     <Project Path="../TerraMap.Rendering.Skia/TerraMap.Rendering.Skia.csproj" />
+    <Project Path="../TerraMap.Setups/TerraMap.Setups.csproj" />
     <Project Path="../TerraMap.Views/TerraMap.Views.csproj" />
   </Folder>
 </Solution>

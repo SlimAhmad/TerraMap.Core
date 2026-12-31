@@ -35,6 +35,8 @@
     <Project Path="TerraMap.Core.Tests.Acceptance/TerraMap.Core.Tests.Acceptance.csproj" />
     <Project Path="TerraMap.Core.Tests.Unit/TerraMap.Core.Tests.Unit.csproj" />
     <Project Path="TerraMap.Core/TerraMap.Core.csproj" />
+    <Project Path="TerraMap.Setups.Tests.Unit/TerraMap.Setups.Tests.Unit.csproj" />
+    <Project Path="TerraMap.Setups/TerraMap.Setups.csproj" />
   </Folder>
   <Folder Name="/TerraMap.Maui/">
     <Project Path="TerraMap.Maui.Tests.Unit/TerraMap.Maui.Tests.Unit.csproj" />

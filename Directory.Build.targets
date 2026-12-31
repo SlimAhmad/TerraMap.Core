@@ -35,6 +35,7 @@
     <BundledProject Include="TerraMap.Providers.Valhalla" Package="TerraMap.Core" />
     <BundledProject Include="TerraMap.Providers.Vroom" Package="TerraMap.Core" />
     <BundledProject Include="TerraMap.Rendering.MapLibre.Styles" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Setups" Package="TerraMap.Core" />
     <BundledProject Include="TerraMap.Views" Package="TerraMap.Core" />
     <BundledProject Include="TerraMap.Rendering.Skia" Package="TerraMap.Rendering.Raster" />
     <BundledProject Include="TerraMap.Avalonia.Android" Package="TerraMap.Avalonia" Platform="android" />

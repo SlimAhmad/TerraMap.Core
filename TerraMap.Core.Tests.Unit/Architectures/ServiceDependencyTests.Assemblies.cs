@@ -59,6 +59,7 @@ namespace TerraMap.Core.Tests.Unit.Architectures
         [InlineData("TerraMap.Providers.Osrm")]
         [InlineData("TerraMap.Rendering.MapLibre.Styles")]
         [InlineData("TerraMap.Rendering.Raster")]
+        [InlineData("TerraMap.Setups")]
         [InlineData("TerraMap.Views")]
         public void ShouldNotReferenceUiOrRendererAssemblies(string assemblyName)
         {
