@@ -31,13 +31,8 @@ namespace TerraMap.Views
         {
             ArgumentNullException.ThrowIfNull(services);
             ArgumentNullException.ThrowIfNull(terraMapConfiguration);
-            services.AddSingleton<ITerraMapClient>(_ => new TerraMapClient(terraMapConfiguration));
 
-            services.AddTransient<IMapViewService>(serviceProvider =>
-                serviceProvider.GetRequiredService<ITerraMapClient>()
-                    .CreateMapViewService(serviceProvider.GetService<ILoggerFactory>()));
-
-            return services;
+            return AddTerraMap(services, _ => new TerraMapClient(terraMapConfiguration));
         }
 
         /// <summary>
@@ -52,7 +47,30 @@ namespace TerraMap.Views
             this IServiceCollection services,
             Action<TerraMapConfiguration> configureTerraMap)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configureTerraMap);
+
+            return AddTerraMap(services, serviceProvider =>
+            {
+                var terraMapConfiguration = new TerraMapConfiguration();
+                terraMapConfiguration.LoggerFactory = serviceProvider.GetService<ILoggerFactory>();
+                configureTerraMap(terraMapConfiguration);
+
+                return new TerraMapClient(terraMapConfiguration);
+            });
+        }
+
+        private static IServiceCollection AddTerraMap(
+            IServiceCollection services,
+            Func<IServiceProvider, ITerraMapClient> createTerraMapClient)
+        {
+            services.AddSingleton(createTerraMapClient);
+
+            services.AddTransient<IMapViewService>(serviceProvider =>
+                serviceProvider.GetRequiredService<ITerraMapClient>()
+                    .CreateMapViewService(serviceProvider.GetService<ILoggerFactory>()));
+
+            return services;
         }
     }
 }

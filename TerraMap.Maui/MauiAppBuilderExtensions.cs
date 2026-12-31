@@ -46,7 +46,11 @@ namespace TerraMap.Maui
             this MauiAppBuilder mauiAppBuilder,
             Action<TerraMapConfiguration> configureTerraMap)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(mauiAppBuilder);
+            mauiAppBuilder.UseSkiaSharp();
+            mauiAppBuilder.Services.AddTerraMap(configureTerraMap);
+
+            return mauiAppBuilder;
         }
     }
 }

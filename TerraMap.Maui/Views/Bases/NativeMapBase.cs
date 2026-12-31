@@ -6,6 +6,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Abstractions.Renderers.Exceptions;
@@ -65,7 +66,8 @@ namespace TerraMap.Maui.Views.Bases
         }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         public MapCamera InitialCamera
         {
@@ -151,7 +153,7 @@ namespace TerraMap.Maui.Views.Bases
 
                 await nativeMapRenderer.InitializeAsync(new MapState
                 {
-                    Camera = InitialCamera ?? new MapCamera(),
+                    Camera = InitialCamera ?? new MapCamera { Center = new Coordinate() },
                     Viewport = mapViewport,
                     Constraints = Constraints
                 });

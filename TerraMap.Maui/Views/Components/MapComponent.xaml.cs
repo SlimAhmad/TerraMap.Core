@@ -25,7 +25,9 @@ namespace TerraMap.Maui.Views.Components
         /// Defines the <see cref="TerraMapClient"/> property.
         /// </summary>
         public static readonly BindableProperty TerraMapClientProperty =
-            BindableProperty.Create(nameof(TerraMapClient), typeof(ITerraMapClient), typeof(MapComponent));
+            BindableProperty.Create(nameof(TerraMapClient), typeof(ITerraMapClient), typeof(MapComponent),
+                propertyChanged: (bindable, _, newValue) =>
+                    ((MapComponent)bindable).ShowClient((ITerraMapClient)newValue));
 
         /// <summary>
         /// Defines the <see cref="Renderer"/> property.
@@ -129,7 +131,8 @@ namespace TerraMap.Maui.Views.Components
         }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         public MapCamera InitialCamera
         {

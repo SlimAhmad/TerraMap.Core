@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.VisualTree;
+using TerraMap.Abstractions.Geometries;
 using TerraMap.Abstractions.Maps;
 using TerraMap.Abstractions.Renderers;
 using TerraMap.Abstractions.Renderers.Exceptions;
@@ -77,7 +78,8 @@ namespace TerraMap.Avalonia.Views.Bases
         }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         public MapCamera InitialCamera
         {
@@ -209,7 +211,7 @@ namespace TerraMap.Avalonia.Views.Bases
 
                 await nativeMapRenderer.InitializeAsync(new MapState
                 {
-                    Camera = InitialCamera ?? new MapCamera(),
+                    Camera = InitialCamera ?? new MapCamera { Center = new Coordinate() },
                     Viewport = mapViewport,
                     Constraints = Constraints
                 });

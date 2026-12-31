@@ -134,7 +134,8 @@ namespace TerraMap.Avalonia.Views.Components
         }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         public MapCamera InitialCamera
         {
@@ -213,7 +214,11 @@ namespace TerraMap.Avalonia.Views.Components
         {
             base.OnPropertyChanged(change);
 
-            if (change.Property == RendererProperty)
+            if (change.Property == TerraMapClientProperty)
+            {
+                ShowClient(change.GetNewValue<ITerraMapClient>());
+            }
+            else if (change.Property == RendererProperty)
             {
                 ShowRenderer(change.GetNewValue<IMapRenderer>());
             }

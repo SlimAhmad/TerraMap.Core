@@ -18,7 +18,7 @@ namespace TerraMap.Blazor.Views.Components
     /// Shows a map with its tiles and credits. It also shows when the map is loading, and when it
     /// can't be shown. The component fills its parent element, so give the parent a height.
     /// </summary>
-    public partial class MapComponent : ComponentBase
+    public partial class MapComponent : ComponentBase, IAsyncDisposable
     {
         /// <summary>
         /// Gets or sets the client whose tiles the map shows. It's all that a simple map needs: the
@@ -37,7 +37,8 @@ namespace TerraMap.Blazor.Views.Components
         public IWebMapRenderer Renderer { get; set; }
 
         /// <summary>
-        /// Gets or sets where the map starts. Call the renderer to move the camera later.
+        /// Gets or sets where the map starts, or null for the whole world. Call the renderer to move the
+        /// camera later.
         /// </summary>
         [Parameter]
         public MapCamera InitialCamera { get; set; }
@@ -107,6 +108,8 @@ namespace TerraMap.Blazor.Views.Components
         /// <inheritdoc />
         protected override async Task OnParametersSetAsync()
         {
+            await ShowClientAsync();
+
             if (Renderer != this.shownRenderer)
             {
                 this.shownRenderer = Renderer;
