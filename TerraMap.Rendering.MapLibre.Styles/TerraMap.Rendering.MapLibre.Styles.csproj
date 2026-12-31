@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <IsPackable>true</IsPackable>
-    <PackageId>TerraMap.Rendering.MapLibre.Styles</PackageId>
-    <Description>MapLibre style documents that the TerraMap renderers share.</Description>
-  </PropertyGroup>
-
   <ItemGroup>
     <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox" />
     <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox.Android" />

@@ -1,9 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <IsPackable>true</IsPackable>
-    <PackageId>TerraMap.Abstractions</PackageId>
-    <Description>Provider and renderer contracts for the TerraMap .NET mapping engine.</Description>
-  </PropertyGroup>
-
 </Project>

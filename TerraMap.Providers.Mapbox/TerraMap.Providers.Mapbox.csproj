@@ -3,7 +3,17 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>TerraMap.Providers.Mapbox</PackageId>
-    <Description>Mapbox tile, routing and search providers for TerraMap.</Description>
+    <Description>Mapbox for TerraMap: tiles, routes and search, and on Android also the native map and turn-by-turn navigation.</Description>
+  </PropertyGroup>
+
+  <!-- The package also holds the Android parts. Only a release build needs them. -->
+  <PropertyGroup Condition="'$(TerraMapAndroid)' == 'true'">
+    <TargetFramework />
+    <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +28,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TerraMap.Abstractions\TerraMap.Abstractions.csproj" />
+    <ProjectReference Include="..\TerraMap.Core\TerraMap.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <ProjectReference Include="..\TerraMap.Bindings.Mapbox.Android\TerraMap.Bindings.Mapbox.Android.csproj" />
   </ItemGroup>
 
 </Project>

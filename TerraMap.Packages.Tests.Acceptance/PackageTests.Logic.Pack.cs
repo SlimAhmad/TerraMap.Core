@@ -71,7 +71,7 @@ namespace TerraMap.Packages.Tests.Acceptance
                 PackageFixture.ReadFileNames(Path.ChangeExtension(packagePath, ".snupkg"))
                     .Should().Contain(fileName => fileName.EndsWith($"/{projectName}.pdb"));
 
-                installedPackageIds.Should().Contain(neededPackageIds, because: projectName);
+                neededPackageIds.Should().BeSubsetOf(installedPackageIds, because: projectName);
             }
         }
 

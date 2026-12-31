@@ -16,4 +16,87 @@
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
+  <!-- Projects without a package of their own. Their assemblies are in the package that is named here. -->
+  <ItemDefinitionGroup>
+    <BundledProject>
+      <Package />
+      <Platform />
+    </BundledProject>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <BundledProject Include="TerraMap.Abstractions" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Markers" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Navigation" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Providers.LocationFeed" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Providers.Nominatim" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Providers.OpenStreetMap" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Providers.Osrm" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Providers.Valhalla" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Providers.Vroom" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Rendering.MapLibre.Styles" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Views" Package="TerraMap.Core" />
+    <BundledProject Include="TerraMap.Rendering.Skia" Package="TerraMap.Rendering.Raster" />
+    <BundledProject Include="TerraMap.Avalonia.Android" Package="TerraMap.Avalonia" Platform="android" />
+    <BundledProject Include="TerraMap.Maui.Android" Package="TerraMap.Maui" Platform="android" />
+    <BundledProject Include="TerraMap.Rendering.Mapbox" Package="TerraMap.Providers.Mapbox" />
+    <BundledProject Include="TerraMap.Providers.Mapbox.Android" Package="TerraMap.Providers.Mapbox" Platform="android" />
+    <BundledProject Include="TerraMap.Rendering.Mapbox.Android" Package="TerraMap.Providers.Mapbox" Platform="android" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);_AddBundledAssemblies</TargetsForTfmSpecificBuildOutput>
+    <TargetsForTfmSpecificDebugSymbolsInPackage>$(TargetsForTfmSpecificDebugSymbolsInPackage);_AddBundledSymbols</TargetsForTfmSpecificDebugSymbolsInPackage>
+  </PropertyGroup>
+
+  <Target Name="_FindBundledAssemblies">
+    <ItemGroup>
+      <_ProjectInPackage Include="@(BundledProject)"
+                         Condition="'%(Package)' == '$(PackageId)' and ('%(Platform)' == '' or '%(Platform)' == '$(TargetPlatformIdentifier.ToLowerInvariant())')" />
+      <_ProjectInPackagePath Include="@(_ProjectInPackage->'$(MSBuildThisFileDirectory)%(Identity)/%(Identity).csproj')" />
+    </ItemGroup>
+
+    <!-- The projects have one target framework each, which may differ from the one that is being packed. -->
+    <MSBuild Projects="@(_ProjectInPackagePath)" Targets="Build" RemoveProperties="TargetFramework;NoBuild"
+             Condition="'$(NoBuild)' != 'true'" />
+
+    <MSBuild Projects="@(_ProjectInPackagePath)" Targets="GetTargetPath" RemoveProperties="TargetFramework;NoBuild">
+      <Output TaskParameter="TargetOutputs" ItemName="_BundledAssembly" />
+    </MSBuild>
+  </Target>
+
+  <Target Name="_AddBundledAssemblies" DependsOnTargets="_FindBundledAssemblies">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(_BundledAssembly)" TargetPath="%(Filename)%(Extension)" />
+      <BuildOutputInPackage Include="@(_BundledAssembly->'%(RootDir)%(Directory)%(Filename).xml')" TargetPath="%(Filename).xml" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_AddBundledSymbols" DependsOnTargets="_FindBundledAssemblies">
+    <ItemGroup>
+      <TfmSpecificDebugSymbolsFile Include="@(_BundledAssembly->'%(RootDir)%(Directory)%(Filename).pdb')"
+                                   TargetPath="%(Filename).pdb" TargetFramework="$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    NuGet makes a package dependency of every project reference, and reads them from the assets file. Bundled
+    projects have no package, so NuGet reads a copy in which they are private. In the original, private references
+    would no longer flow to the projects that reference this one.
+  -->
+  <Target Name="_HideBundledProjects" AfterTargets="_GetProjectReferenceVersions" Condition="'$(IsPackable)' == 'true'">
+    <PropertyGroup>
+      <_BundledProjectNames>@(BundledProject, '|')</_BundledProjectNames>
+      <_BundledProjectPattern>("projectPath": "[^"]*[/\\](?:$(_BundledProjectNames.Replace('.', '\.')))\.csproj")</_BundledProjectPattern>
+      <_PackAssets>$([System.IO.File]::ReadAllText('$(ProjectAssetsFile)'))</_PackAssets>
+      <_PackAssets>$([System.Text.RegularExpressions.Regex]::Replace($(_PackAssets), $(_BundledProjectPattern), '$1, "privateAssets": "all"'))</_PackAssets>
+      <RestoreOutputAbsolutePath>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)pack/</RestoreOutputAbsolutePath>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(RestoreOutputAbsolutePath)" />
+
+    <WriteLinesToFile File="$(RestoreOutputAbsolutePath)project.assets.json" Overwrite="true"
+                      Lines="$([MSBuild]::Escape($(_PackAssets)))" />
+  </Target>
+
 </Project>

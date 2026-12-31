@@ -1,11 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <IsPackable>true</IsPackable>
-    <PackageId>TerraMap.Rendering.Mapbox</PackageId>
-    <Description>Shared part of the native Mapbox map renderers for TerraMap.</Description>
-  </PropertyGroup>
-
   <ItemGroup>
     <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox.Android" />
     <InternalsVisibleTo Include="TerraMap.Rendering.Mapbox.Tests.Unit" />
