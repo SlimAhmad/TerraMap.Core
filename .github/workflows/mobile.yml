@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
     - Directory.*.props
+    - Directory.Build.targets
     - TerraMap.Abstractions/**
     - TerraMap.Avalonia/**
     - TerraMap.Avalonia.Android/**
@@ -13,17 +14,21 @@ on:
     - TerraMap.Markers/**
     - TerraMap.Mobile/**
     - TerraMap.Navigation/**
+    - TerraMap.Packages*/**
     - TerraMap.Providers.LocationFeed/**
     - TerraMap.Providers.Mapbox*/**
     - TerraMap.Providers.Nominatim/**
     - TerraMap.Providers.OpenStreetMap/**
     - TerraMap.Providers.Osrm/**
+    - TerraMap.Providers.Valhalla/**
+    - TerraMap.Providers.Vroom/**
     - TerraMap.Rendering.Mapbox*/**
     - TerraMap.Rendering.MapLibre.Styles/**
     - TerraMap.Rendering.Raster/**
     - TerraMap.Rendering.Skia/**
     - TerraMap.Samples.Avalonia*/**
     - TerraMap.Samples.Maui/**
+    - TerraMap.Setups/**
     - TerraMap.Views/**
     branches:
     - main
@@ -52,3 +57,11 @@ jobs:
       run: dotnet build TerraMap.Samples.Maui
     - name: Build Avalonia Sample
       run: dotnet build TerraMap.Samples.Avalonia.Android
+    - name: Build Packages
+      env:
+        TerraMapAndroid: true
+      run: dotnet build TerraMap.Packages/TerraMap.Packages.slnx
+    - name: Test - Packages Acceptance
+      env:
+        TerraMapAndroid: true
+      run: dotnet test TerraMap.Packages.Tests.Acceptance --verbosity normal

@@ -83,6 +83,8 @@ jobs:
       run: dotnet test TerraMap.Rendering.Raster.Tests.Unit --no-build --verbosity normal
     - name: Test - Raster Acceptance
       run: dotnet test TerraMap.Rendering.Raster.Tests.Acceptance --no-build --verbosity normal
+    - name: Test - Setups Unit
+      run: dotnet test TerraMap.Setups.Tests.Unit --no-build --verbosity normal
     - name: Test - Skia Unit
       run: dotnet test TerraMap.Rendering.Skia.Tests.Unit --no-build --verbosity normal
     - name: Test - Views Unit
@@ -151,14 +153,16 @@ jobs:
       uses: actions/setup-dotnet@v5
       with:
         dotnet-version: 11.0.100
-    - name: Restore
-      run: dotnet restore
+    - name: Install Android Workloads
+      run: dotnet workload install android maui-android
+    - name: Install Android SDK
+      run: dotnet build TerraMap.Bindings.Mapbox.Android --target:InstallAndroidDependencies --property:AndroidSdkDirectory=$ANDROID_HOME --property:AcceptAndroidSdkLicenses=true
     - name: Build
-      run: dotnet build --no-restore --configuration Release
+      run: dotnet build TerraMap.Packages/TerraMap.Packages.slnx --configuration Release
     - name: Test - Packages Acceptance
-      run: dotnet test TerraMap.Packages.Tests.Acceptance --no-build --configuration Release --verbosity normal
+      run: dotnet test TerraMap.Packages.Tests.Acceptance --configuration Release --verbosity normal
     - name: Pack NuGet Packages
-      run: dotnet pack TerraMap.slnx --no-build --configuration Release --output packages
+      run: dotnet pack TerraMap.Packages/TerraMap.Packages.slnx --no-build --configuration Release --output packages
     - name: Log in to NuGet
       id: login
       uses: NuGet/login@v1
@@ -168,6 +172,8 @@ jobs:
       env:
         NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
       run: dotnet nuget push "packages/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+    env:
+      TerraMapAndroid: true
     permissions:
       contents: read
       id-token: write
